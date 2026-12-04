@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {initCollections,moveFavorite,deleteCollection,collectionItems} from './dist/collections.js';
+import {packState,unpackState} from './dist/exploration.js';
+import {resetFeedback,toggleFavorite} from './dist/choices.js';
+import {makeGenome,rng} from './dist/genetics.js';import {id,makeHybrid} from './dist/hybrid-genome.js';
+const a=makeGenome(rng(4)),b=makeHybrid(a,makeGenome(rng(5)),'mask',rng(6));
+const initial=()=>({rounds:[[a]],votes:{},favorites:{[id(a)]:a,[id(b)]:b},generation:1,descriptors:{}});
+test('old saves retain every favorite when collections are initialized',()=>{const old=initial(),loaded=unpackState(packState(old));initCollections(loaded);assert.deepEqual(loaded.favorites,old.favorites);assert.equal(collectionItems(loaded,'').length,2)});
+test('move, persist, reset and delete preserve saved source and hybrid art',()=>{const s=initial();initCollections(s);s.collections.one={name:'Organic'};moveFavorite(s,id(b),'one');let restored=unpackState(JSON.parse(JSON.stringify(packState(s))));assert.equal(collectionItems(restored,'one').length,1);assert.deepEqual(restored.favorites,s.favorites);resetFeedback(restored,[]);assert.equal(collectionItems(restored,'one').length,1);deleteCollection(restored,'one');assert.equal(collectionItems(restored,'').length,2);assert.deepEqual(restored.favorites,s.favorites)});
+test('unfavorite removes membership; re-favorite starts unfiled',()=>{const s=initial();initCollections(s);s.collections.one={name:'Organic'};moveFavorite(s,id(a),'one');toggleFavorite(s,a);toggleFavorite(s,a);assert.equal(collectionItems(s,'one').length,0);assert.equal(collectionItems(s,'').length,2)});

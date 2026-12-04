@@ -1,0 +1,18 @@
+import {rng,pick,nextBatch,makeGenome,mutate,similarity} from './genetics.js';
+import {id,isProgram,METHODS,makeHybrid,mutateHybrid,compactGraph} from './hybrid-genome.js';
+function distance(a,b,descriptors){const aa=descriptors[id(a)],bb=descriptors[id(b)];const visual=aa&&bb?Math.min(1,Math.hypot((aa[0]-bb[0])*2,(aa[1]-bb[1])*5,(aa[2]-bb[2])*2)):0;const structural=a.version===2&&b.version===2?1-similarity(a,b):.35;return .7*visual+.3*structural}
+function weighted(r,items,weights){let target=r()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<items.length;i++){target-=weights[i];if(target<=0)return items[i]}return items.at(-1)}
+export function speculativePlan(feedback,descriptors={},round=1,r=Math.random){const likes=feedback.filter(f=>f.vote===1&&isProgram(f.g)).map(f=>f.g);if(!likes.length)return {groups:[],others:nextBatch(feedback.filter(f=>f.g.version===2),.65,r)};
+const cluster=g=>{const d=descriptors[id(g)];return d?`${Math.floor(d[0]*5)}:${Math.floor(d[1]*8)}:${Math.floor(d[2]*4)}`:g.version===3?g.graph.nodes[g.graph.root].method:g.layers[0].treatment};const populations={};for(const g of likes)populations[cluster(g)]=(populations[cluster(g)]??0)+1;const methods=Object.keys(METHODS),hybridCount=likes.length>1?8:4,groups=[];for(let i=0;i<hybridCount;i++){const a=weighted(r,likes,likes.map(g=>1/populations[cluster(g)])),others=likes.filter(g=>id(g)!==id(a));const b=others.length?weighted(r,others,others.map(g=>(.1+distance(a,g,descriptors)**2*3)/populations[cluster(g)])):makeGenome(r);const method=methods[(i+(round-1)*4)%methods.length],group=[];for(let j=0;j<3;j++){try{const stack=round>1&&i%3===2?[methods[(i+round+3)%methods.length]]:[];group.push(makeHybrid(a,b,method,r,{reverse:i%2===1,stack,strength:.5}))}catch(error){if(!error.message.includes('budget'))throw error}}
+if(group.length)groups.push(group)}
+return {groups,others:likedVariations(feedback,12-groups.length,r)}}
+// Every exploratory slot and failed-cross replacement stays anchored to a like.
+export function likedVariations(feedback,count,r=Math.random){
+  const likes=feedback.filter(f=>f.vote===1&&isProgram(f.g)).map(f=>f.g);
+  if(!likes.length)return nextBatch(feedback.filter(f=>f.g.version===2),.65,r).slice(0,count);
+  return Array.from({length:count},()=>{const parent=pick(r,likes);return parent.version===3?mutateHybrid(parent,r):mutate(parent,r,.3+r()*.4)});
+}
+// Store shared ancestors once, rather than duplicating an exponentially growing
+// ancestry tree in every favorite and history entry.
+export function packState(state){const catalog={},nodes={};const register=g=>{const key=id(g);if(!catalog[key]){if(g.version===3){Object.assign(nodes,g.graph.nodes);catalog[key]={...g,graph:{root:g.graph.root}}}else catalog[key]=g}return key};return {...(state.collections?{collections:state.collections,favoriteFolders:state.favoriteFolders??{}}:{}),format:3,generation:state.generation,descriptors:state.descriptors??{},rounds:state.rounds.map(batch=>batch.map(register)),favorites:Object.values(state.favorites).map(register),votes:Object.values(state.votes).map(f=>({key:register(f.g),vote:f.vote})),catalog,nodes}}
+export function unpackState(saved){if(saved.format!==3)return saved;const get=key=>{const g=saved.catalog[key];if(!g)throw new Error('Missing saved artwork');return g.version===3?{...g,graph:compactGraph({root:g.graph.root,nodes:saved.nodes})}:g};return {...(saved.collections?{collections:saved.collections,favoriteFolders:saved.favoriteFolders??{}}:{}),generation:saved.generation,descriptors:saved.descriptors??{},rounds:saved.rounds.map(batch=>batch.map(get)),favorites:Object.fromEntries(saved.favorites.map(key=>[key,get(key)])),votes:Object.fromEntries(saved.votes.map(f=>[f.key,{g:get(f.key),vote:f.vote}]))}}

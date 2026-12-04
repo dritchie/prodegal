@@ -1,0 +1,3 @@
+import {renderPixels} from './engine.js';
+import {renderHybrid,chooseAudited,visualDescriptor} from './hybrid-renderer.js';
+self.onmessage=({data})=>{const {job,g,size,groups,rejected}=data;const progress=message=>self.postMessage({job,progress:message});try{if(groups){self.postMessage({job,genomes:chooseAudited(groups,progress,rejected)});return}const pixels=g.version===3?renderHybrid(g,size,progress):renderPixels(g,size,progress);self.postMessage({job,pixels,size,descriptor:visualDescriptor(pixels,size)},[pixels.buffer])}catch(error){self.postMessage({job,error:error.message??String(error)})}};

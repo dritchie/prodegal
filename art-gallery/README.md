@@ -1,0 +1,65 @@
+# ProDeGal — speculative hybrid art
+
+The choice interface is **Like / Don’t like**, with a **Next collection** button. A separate **Favorite** button bookmarks exceptional designs without changing generation feedback. The Favorites tab offers **Remove from favorites** only; the History tab shows current likes/dislikes since Start fresh. Removing a bookmark never changes a vote, and changing a vote never changes a bookmark. Parent selection, combination strategies, mutation, and exploration are automatic. Existing favorites, inspection, downloads, and collection history remain available.
+
+## Run
+
+From this directory, `npm start` serves http://localhost:5173. Run `npm test` for the numerical, graph, rendering, scheduling, and persistence tests. No dependencies or build step are required.
+
+## Automatic exploration
+
+- No likes: a diverse batch of twelve procedural discoveries, steered away from disliked source programs.
+- One like: four speculative crosses with new partners, eight mutations of the liked design.
+- Multiple likes: eight proposed crosses spanning all eight methods, four mutations of liked designs.
+- Coarse visual clusters are balanced when choosing parents, so repeatedly liking one mode does not automatically overwhelm a smaller liked mode. Brightness, edge density, saturation, and source-graph similarity favor crosses between different liked pieces. All retained likes remain eligible.
+- Methods reverse parent roles, vary masks/parameters, and sometimes stack a second interaction. Previously liked hybrids can become parents of further hybrids.
+- Each new hybrid gets three candidate variants. We neutralize each parent’s spatial structure separately (retaining average color/scalar values, removing velocity), then compare the resulting pixels. Ranking rewards the smaller of the two effects plus contribution balance, with a penalty for coarse resemblance to disliked images. Both parents must produce at least 2% RGB RMS change at 96×96, and the smaller effect must be at least 8% of the larger. Failed crosses are replaced by variations of liked designs (these fallback mutations are not contribution-audited). Mutated hybrid programs also undergo this check.
+
+This is a numerical influence check, not a guarantee of recognizable stylistic inheritance. Visual descriptors are deliberately lightweight; there is no learned perceptual embedding or image model. Some hybrids will still be aesthetically weak—that is what the user’s feedback is for.
+
+## Eight composable interactions
+
+| Method | Actual operation |
+| --- | --- |
+| Spatial masks | Procedural expression graphs reference either parent’s channels and mix, threshold, warp, invert, or modulate them. Percentile balancing prevents sparse masks from accidentally hiding a whole parent. |
+| Geometry × material | A’s density and selected geometry channel modulate B’s spatial color/material, retaining detail rather than copying just a palette. |
+| Field-guided filaments | A supplies particle density and velocity; B’s height/boundary/distance gradients guide traces, with colors sampled from both parents. |
+| Cross-advection | Backtrace B’s color and height through A’s velocity field, preserving a small direct contribution from A. |
+| Relief embedding | Engrave or raise A’s feature density/distance in B’s height field and relight the combined surface. |
+| Multiscale synthesis | Combine B’s low/mid-frequency color with A’s high-frequency detail, plus coupled height detail. |
+| Coupled growth | A’s density initializes Gray–Scott concentrations while B’s geometry changes spatial feed rates. Render the evolved chemistry with both materials. |
+| Spatial effects | A’s graph-derived mask and orientation control localized bloom, diffusion, chromatic dispersion, directional blur, and optional oriented smearing of B. |
+
+These are composition operators, not isolated final-image families. They can be stacked and applied recursively to prior hybrids. Whole parents remain intact as reusable nodes in an acyclic graph rather than being discarded through arbitrary subtree replacement.
+
+## Reusable parent representations
+
+Bundles expose rendered RGB, composited alpha coverage, height, visual density, distance to dense features, boundary strength, normal components, velocity, orientation, speed, vorticity, and chemical concentrations. Height aggregates source scalar fields; visual density is derived from luminance and boundaries. These are useful procedural representations, not recovered physical geometry. Fluid velocity and Gray–Scott chemistry are preserved when present; non-fluid sources use a curl field from their height, and sources without chemistry use neutral concentrations. Derived channels are evaluated lazily.
+
+The existing source engine remains available: nine scalar primitives (reaction–diffusion, fluids, fractal/ridged noise, Voronoi, waves, gyroid, distance geometry, Julia fractals), seven scalar operators, six drawing methods, five blend modes, masks, and six post-processing effects. Source mutation continues to change expression structure as well as parameters.
+
+## Computation and persistence
+
+Two workers handle rendering and contribution checks. Parent bundles and source renders are cached in bounded LRUs. DAGs are limited to 48 unique nodes and eight nested hybrid levels. When a proposed ancestry exceeds that budget, automatic exploration uses mutations of liked designs instead of blocking the user or silently flattening their program.
+
+Source simulations remain 96×96 and scalar fields 192×192. Hybrid parent color and composition use a canonical 512×512 grid; gallery previews and 900/1600-pixel views/downloads resample that same image. Larger downloads do not add underlying simulation detail. The 96×96 contribution audit uses antialiased reductions of canonical parent colors. Original v2 artwork continues using its original renderer.
+
+State is stored under `prodegal-v4`. Existing v3/v2 feedback and collection history migrate, but the new explicit Favorites collection starts empty. Previous storage keys remain untouched as a backup of formerly automatic favorites. The oldest fixed-family favorites remain viewable but cannot breed. A normalized catalog stores shared ancestors once across favorites/history rather than repeatedly embedding them. Twenty recent rounds are retained. Saved JSON includes the complete graph. There is no program-import UI.
+
+## Implementation
+
+- `dist/hybrid-genome.js`: graph schema, mask expression vocabulary, bounded graph inheritance and mutations.
+- `dist/hybrid-renderer.js`: parent bundles, derived channels, eight interactions, recursive evaluation, ablation checks, image descriptors.
+- `dist/exploration.js`: likes-only automatic scheduling, cross-mode parent sampling, deduplicated storage.
+- `dist/genetics.js`: original source-program evolution and vocabulary.
+- `dist/simulation.js`: periodic Gray–Scott and staggered-velocity fluid solver, including externally controlled chemical seeding/feed.
+- `dist/fields.js`: scalar graph evaluation and simulation reuse.
+- `dist/engine.js`: original layered rasterizer/post-processing, plus coverage output.
+- `dist/render-worker.js`, `dist/app.js`: worker protocol, progress, UI, migration, feedback, downloads.
+- `test.mjs`, `hybrid-test.mjs`, `choices-test.mjs`: numerical behavior, all interactions, contribution sensitivity, nested DAG determinism, scheduling, cycles, storage roundtrip, independent bookmarking/feedback, and session reset.
+
+References: [Design Galleries](https://billf.mit.edu/publication/design-galleries/), [Stable Fluids](https://graphics.stanford.edu/courses/cs448-01-spring/papers/stam.pdf), [Pearson’s Gray–Scott work](https://webspace.science.uu.nl/~frank011/Classes/complexity/Literature/Pearson.pdf).
+
+Favorites support named collections, with one folder per saved design, an Unfiled view, and an automatic representative thumbnail. Collection names and membership are persisted alongside the existing favorites without changing their genomes. Start fresh retains collections; deleting a collection returns its favorites to Unfiled.
+
+Export library downloads a versioned JSON backup containing all favorites, full shared program ancestry, named collections (including empty collections), and memberships. Import library validates and merges this file, preserving existing favorites, their organization, and exploration feedback. Repeated imports are deduplicated by artwork and collection IDs. Import writes browser storage before committing the in-memory change, leaving the current library intact on validation or quota failure. Backups contain recipes rather than rendered PNGs.
