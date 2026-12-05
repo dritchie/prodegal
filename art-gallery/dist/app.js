@@ -12,7 +12,7 @@ try{const saved=JSON.parse(localStorage.getItem(storageKey));if(saved)state=unpa
 if(!state)state={rounds:[nextBatch()],votes:{},favorites:{},generation:1};
 state.descriptors??={};initCollections(state);let selectedFolder="all";
 let current=state.rounds.length-1,view='explore',busy=false,selected=null,detailToken=0,galleryToken=0;
-const displayName=g=>isProgram(g)?name(g):legacyName(g);
+const displayName=name;
 function toast(message){$('#toast').textContent=message;$('#toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').style.display='none',5000)}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(packState(state)))}catch{toast('Browser storage is unavailable or full. Save your favorite programs before leaving.')}}
 const feedback=()=>Object.values(state.votes).filter(f=>isProgram(f.g));

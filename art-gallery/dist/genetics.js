@@ -1,3 +1,4 @@
+import {poeticName} from './names.js';
 import {SHAPES,randomSymmetry} from './spatial.js';
 // Bounded, typed genetic programs. Every field node produces a scalar texture;
 // vector fields are explicit inputs to advection and streamline renderers.
@@ -35,6 +36,5 @@ export function preference(g,feedback){let pos=0,neg=0;for(const f of feedback){
 export function nextBatch(feedback=[],exploration=.5,r=Math.random){const usable=feedback.filter(f=>f.g.version===2),likes=usable.filter(f=>f.vote>0).map(f=>f.g);const pool=[];for(let i=0;i<100;i++){let g;if(likes.length>1&&r()<.65){const a=pick(r,likes),b=pick(r,likes.filter(b=>id(b)!==id(a)));g=crossover(a,b,r);if(r()<exploration){const lineage=g.lineage;g=mutate(g,r,exploration);g.lineage={...lineage,change:g.lineage.change}}}else if(likes.length&&r()<.8)g=mutate(pick(r,likes),r,.3+exploration*.6);else g=makeGenome(r);pool.push(g)}
 const batch=[],seen=new Set(),exploreCount=Math.max(2,Math.round(2+exploration*4));for(let i=0;i<12;i++){const explore=i>=12-exploreCount;let winner=-1,best=-Infinity;for(let j=0;j<pool.length;j++){const g=pool[j];if(seen.has(signature(g)))continue;if(likes.length>1&&i<3&&g.lineage.kind!=='crossover')continue;const diversity=batch.length?1-Math.max(...batch.map(b=>similarity(g,b))):1;const score=preference(g,usable)*(explore?.15:1)+diversity*(1.1+exploration)+r()*.015;if(score>best){best=score;winner=j}}const g=winner>=0?pool.splice(winner,1)[0]:makeGenome(r);seen.add(signature(g));batch.push(g)}return batch}
 export function ingredients(g){return [...new Set(programNodes(g).filter(n=>!n.a).map(n=>n.op==='shapes'&&n.shape?`${n.shape} SDF`:labels[n.op])),...g.layers.filter(l=>l.symmetry).map(l=>`${l.symmetry.mode} symmetry`)]}
-const first=['Liminal','Chimeric','Opaline','Entangled','Bioluminescent','Sedimentary','Noctilucent','Prismatic','Turbulent','Mycelial'];const last=['Matter','Current','Membrane','Terrain','Bloom','Trace','Fabric','Echo','Organism','Phase'];
-export function name(g){return `${first[g.seed%first.length]} ${last[Math.floor(g.seed/13)%last.length]}`}
+export const name=poeticName;
 export function describe(n){if(!n.a)return n.op==='shapes'&&n.shape?`${n.shape} SDF (${n.profile??'bands'})`:labels[n.op];if(n.op==='symmetry')return `${n.symmetry.mode}(${describe(n.a)})`;return `${labels[n.op]}(${describe(n.a)}${n.b?`, ${describe(n.b)}`:''}${n.flow?', Fluid velocity':''})`}

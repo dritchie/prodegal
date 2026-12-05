@@ -1,9 +1,10 @@
+import {poeticName} from './names.js';
 import {randomSymmetry} from './spatial.js';
 import {rng,pick,clamp,id as oldId,makeGenome,mutate,name as oldName,ingredients as oldIngredients} from './genetics.js';
 export const METHODS={mask:'Spatial masks',material:'Geometry × material',guided:'Field-guided filaments',advect:'Cross-advection',relief:'Engraved / raised relief',multiscale:'Multiscale synthesis',coupled:'Coupled growth',effects:'Spatial effects'};
 export const CHANNELS=['height','density','coverage','edge','distance','speed','vorticity','chemA','chemB','luminance','normalX','normalY','orientation'];
 export const id=g=>g.version===3?g.graph.root:oldId(g);
-export const name=g=>g.version===3?`${METHODS[g.graph.nodes[g.graph.root].method]} · ${g.seed.toString(36).slice(-3)}`:oldName(g);
+export const name=poeticName;
 export const isProgram=g=>g?.version===2||g?.version===3;
 const copy=x=>JSON.parse(JSON.stringify(x));
 export function expression(r,depth=2){if(depth===0||r()<.27){return r()<.7?{op:'channel',parent:pick(r,['a','b']),channel:pick(r,CHANNELS)}:{op:pick(r,['noise','cells','waves','radial']),seed:Math.floor(r()*1e8),scale:2+r()*12}}const op=pick(r,['mix','multiply','difference','threshold','warp','invert','ridge']);return {op,a:expression(r,depth-1),...(['mix','multiply','difference','warp'].includes(op)?{b:expression(r,depth-1)}:{}),amount:.15+r()*.7}}

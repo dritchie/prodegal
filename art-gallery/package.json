@@ -4,6 +4,6 @@
   "type": "module",
   "scripts": {
     "start": "python3 -m http.server 5173 --directory dist",
-    "test": "node --test test.mjs hybrid-test.mjs choices-test.mjs exploration-test.mjs collections-test.mjs library-test.mjs spatial-preferences-test.mjs"
+    "test": "node --test test.mjs hybrid-test.mjs choices-test.mjs exploration-test.mjs collections-test.mjs library-test.mjs spatial-preferences-test.mjs names-test.mjs"
   }
 }
