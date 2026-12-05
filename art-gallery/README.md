@@ -77,7 +77,7 @@ Export library downloads a versioned JSON backup containing all favorites, full 
 
 Related background: https://iquilezles.org/articles/distfunctions2d/ and https://iquilezles.org/articles/distfunctions/. The implementation uses local JS renderers, not downloaded shader code.
 
-Repository workflow: `art-gallery/` is an ordinary directory in the outer `prodegal` Git repository. Do not initialize a nested repository here. Sites publication should use a separate temporary checkout outside `prodegal`, copying the reviewed app source there; leave the outer working tree uncommitted for SourceTree review unless a commit is requested.
+Repository workflow: Deploy completed changes to the existing Site unless the user explicitly requests otherwise. `art-gallery/` is an ordinary directory in the outer `prodegal` Git repository. Do not initialize a nested repository here. Sites publication should use a separate temporary checkout outside `prodegal`, copying the reviewed app source there; leave the outer working tree uncommitted for SourceTree review unless a commit is requested.
 
 ## Artwork naming
 
