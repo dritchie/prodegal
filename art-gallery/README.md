@@ -63,3 +63,18 @@ References: [Design Galleries](https://billf.mit.edu/publication/design-gallerie
 Favorites support named collections, with one folder per saved design, an Unfiled view, and an automatic representative thumbnail. Collection names and membership are persisted alongside the existing favorites without changing their genomes. Start fresh retains collections; deleting a collection returns its favorites to Unfiled.
 
 Export library downloads a versioned JSON backup containing all favorites, full shared program ancestry, named collections (including empty collections), and memberships. Import library validates and merges this file, preserving existing favorites, their organization, and exploration feedback. Repeated imports are deduplicated by artwork and collection IDs. Import writes browser storage before committing the in-memory change, leaving the current library intact on validation or quota failure. Backups contain recipes rather than rendered PNGs.
+
+
+## Spatial programs and preference learning
+
+- Fourteen independently implemented SDF primitives: circle, box, rounded box, triangle, pentagon, hexagon, octagon, star, capsule, ring, cross, diamond, crescent, and polygonal heart. Profiles support filled shapes, outlines, and distance bands. Existing shape recipes retain their original renderer.
+- Reusable coordinate mapping supports axis/four-way mirrors, grid/brick repetition, glide reflection, cyclic rotation, and dihedral reflection. Field expressions, layers, whole source images, and hybrid roots may carry symmetry. Whole-image symmetry happens after post-processing, preserving mirrored particles, lighting, blur, and grain.
+- Canonical simulations are reused across copies. Vector channels use the inverse coordinate Jacobian (including reflection signs and scale); scalar/color channels are resampled. This replicates a frozen simulation, not a globally boundary-coupled incompressible solve at copy seams.
+- Copy parity can alternate palette, contrast, inversion, quantized ink, and brightened material. Parameters evolve automatically; no additional preference controls are required.
+- Regularized logistic regression is refitted from current votes. Features include source treatments, a shared emboss feature for source/hybrid relief, operators, shapes, symmetry, effects, palettes, brightness, saturation, and 12 hue bins. Rendered color distributions are used when available; unrendered candidates use palette estimates. Candidate selection and hybrid auditing use the learned score, with exploratory probability retained. This is feature-based learning, not a guarantee of perceptual style recognition.
+- Parent weights are 0.12 + 0.88 * 2^(-newer_likes/12), with diversity adjustment for pair selection. Mutation parents use the same recency weights. All old likes remain eligible. Votes persist reviewedAt; old feedback uses existing insertion order until reviewed again. Start fresh removes training data, but preserves favorites and collections.
+- Hybrid mutation may also edit a source ancestor, rekeying affected graphs to avoid stale render-cache entries. Saved parents are never modified.
+
+Related background: https://iquilezles.org/articles/distfunctions2d/ and https://iquilezles.org/articles/distfunctions/. The implementation uses local JS renderers, not downloaded shader code.
+
+Repository workflow: `art-gallery/` is an ordinary directory in the outer `prodegal` Git repository. Do not initialize a nested repository here. Sites publication should use a separate temporary checkout outside `prodegal`, copying the reviewed app source there; leave the outer working tree uncommitted for SourceTree review unless a commit is requested.

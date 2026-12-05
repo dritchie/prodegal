@@ -1,3 +1,4 @@
+import {transformImage,transformScalar,recolor} from './spatial.js';
 import {palettes,rng,clamp} from './genetics.js';
 import {context,field,getFlow} from './fields.js';
 import {sample} from './simulation.js';
@@ -16,5 +17,6 @@ else for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,sx=x/n*ctx.n,sy=y/n*
 if(l.treatment==='contours'){const wave=Math.abs(Math.sin(v*freq*Math.PI));a=clamp((.17-wave)*12);col=color(p,.3+v*.7);if(li===1){a=1;col=col.map((c,k)=>p[0][k]*(1-clamp((.17-wave)*12))+c*clamp((.17-wave)*12))}}
 if(l.treatment==='ink'){const wave=Math.abs(Math.sin((v*freq+x/n*2)*Math.PI));const edge=clamp((.3-wave)*5);col=color(p,.1+edge*.85);a=.35+edge*.65}
 if(l.treatment==='relief'){const dx=(sample(f,ctx.n,sx+1,sy)-sample(f,ctx.n,sx-1,sy))*9,dy=(sample(f,ctx.n,sx,sy+1)-sample(f,ctx.n,sx,sy-1))*9;const inv=1/Math.sqrt(dx*dx+dy*dy+1),lx=Math.cos(l.light*6.283),ly=Math.sin(l.light*6.283),light=clamp((dx*lx+dy*ly+.7)*inv);const spec=Math.pow(light,12)*.45;col=col.map(c=>c*(.3+light*.95)+spec)}for(let c=0;c<3;c++)layer[i*3+c]=col[c];alpha[i]=a}
-for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x;const m=mask?.length?(.12+.88*sample(mask,ctx.n,x/n*ctx.n,y/n*ctx.n)):1;const a=alpha[i]*l.opacity*m;if(channels)channels.coverage[i]=1-(1-channels.coverage[i])*(1-a);for(let c=0;c<3;c++){const k=i*3+c;rgb[k]=rgb[k]*(1-a)+mix(rgb[k],layer[k],li===1?'normal':l.blend)*a}}}
-onProgress('Applying image-wide effects');const processed=postprocess(rgb,n,g.effects,g.seed),out=new Uint8ClampedArray(len*4);for(let i=0;i<len;i++){for(let c=0;c<3;c++)out[i*4+c]=clamp(processed[i*3+c])*255;out[i*4+3]=255}return out}
+const transformed=transformImage(layer,alpha,n,l.symmetry,l.symmetry?recolor(layer,palettes[(l.palette+(l.symmetry.paletteOffset??1))%palettes.length]):null),maskFinal=l.symmetry&&mask?transformScalar(mask,ctx.n,l.symmetry):mask;
+for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x;const m=maskFinal?.length?(.12+.88*sample(maskFinal,ctx.n,x/n*ctx.n,y/n*ctx.n)):1;const a=transformed.alpha[i]*l.opacity*m;if(channels)channels.coverage[i]=1-(1-channels.coverage[i])*(1-a);for(let c=0;c<3;c++){const k=i*3+c;rgb[k]=rgb[k]*(1-a)+mix(rgb[k],transformed.rgb[k],li===1?'normal':l.blend)*a}}}
+onProgress('Applying image-wide effects');const post=postprocess(rgb,n,g.effects,g.seed),processed=transformImage(post,null,n,g.symmetry,g.symmetry?recolor(post,palettes[(g.symmetry.paletteOffset??1)%palettes.length]):null).rgb;if(channels&&g.symmetry)channels.coverage=transformScalar(channels.coverage,n,g.symmetry);const out=new Uint8ClampedArray(len*4);for(let i=0;i<len;i++){for(let c=0;c<3;c++)out[i*4+c]=clamp(processed[i*3+c])*255;out[i*4+3]=255}return out}
