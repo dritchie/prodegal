@@ -1,5 +1,6 @@
-// Ingredient-driven titles. No network calls or mutable naming state: the same
-// recipe keeps the same title across tabs, reloads, exports and imports.
+import {grammarCandidates} from './name-grammar.js';
+// Ingredient vocabulary and deterministic candidate generation. The old grammar
+// remains solely to preserve the displayed titles of existing saved favorites.
 const lexicon={
  water:['tidal,liquid,estuarine,drifting,undertow,brackish','tide,current,estuary,whirlpool,tributary,undertow,delta,confluence'],
  growth:['germinating,coralline,cellular,fermenting,lichenous,spreading','lichen,coral,colony,spore,garden,membrane,mycelium,bloom'],
@@ -61,7 +62,7 @@ const pick=(r,items)=>items[Math.floor(r()*items.length)];
 const frames=['study','nocturne','cartography','lullaby','reliquary','fugue','almanac','reverie','atlas','canticle','memory','portrait','ritual','letter','field notes','dream','sonata','parable','weather report','small mythology','ballad','inventory','meditation','chronicle','epilogue','ode','constellation','secret','elegy','fragment','conversation','blueprint'];
 const actions={mask:['behind','beneath','through','within'],material:['clothed in','cast in','wearing','made of'],guided:['traced through','threaded into','written in','stitched through'],advect:['carried by','adrift in','flowing through','swept into'],relief:['etched into','carved from','pressed into','embossed in'],multiscale:['nested in','echoing through','hidden within','unfolding inside'],coupled:['growing through','rooted in','blooming inside','taking root in'],effects:['illuminated by','refracted through','dissolving into','glimmering beneath']};
 function titleCase(text){return text.split(' ').map((word,i)=>i&&['a','an','the','of','in','on','at','to','for','and','with','by','into','from','as','or'].includes(word)?word:word[0].toUpperCase()+word.slice(1)).join(' ')}
-export function poeticName(g){
+export function legacyPoeticName(g){
  const themes=collect(g),root=g.version===3?g.graph.nodes[g.graph.root]:null;
  const r=random(hash(JSON.stringify([g.seed,themes,root?.method,root?.stack,root?.variant,root?.symmetry]))),hybrid=!!root&&root.kind!=='source';
  const left=hybrid?collect(g,root.a):themes,right=hybrid?collect(g,root.b):themes;
@@ -122,3 +123,14 @@ export function poeticName(g){
  ];
  return titleCase(pick(r,templates)());
 }
+
+export function namingContext(g){
+ const themes=namingThemes(g),root=g.version===3?g.graph.nodes[g.graph.root]:null;
+ const hybrid=root&&root.kind!=='source';
+ const ordered=rootKey=>collect(g,rootKey).sort((a,b)=>b[1]-a[1]).map(([k])=>k);
+ const left=hybrid?ordered(root.a):ordered(null);
+ const right=hybrid?ordered(root.b):left;
+ return {themes,left,right,description:hybrid?`Abstract art combining ${left.slice(0,8).join(', ')} with ${right.slice(0,8).join(', ')} using ${root.method}.`:`Abstract art with ${left.slice(0,12).join(', ')}.`};
+}
+export function namingCandidates(g,attempt=0){const context=namingContext(g);return grammarCandidates(context,random(hash(JSON.stringify([g.seed,context,attempt]))));}
+export function poeticName(g){return namingCandidates(g)[0]?.text??'Study of Light';}

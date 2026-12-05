@@ -1,0 +1,252 @@
+[
+  {
+    "size": "135M",
+    "scores": [
+      {
+        "description": "Blue currents and glowing ripples",
+        "candidates": [
+          "The Azure Undertow",
+          "Current of the Between",
+          "Quarterly Tax Return"
+        ],
+        "expected": 1,
+        "values": [
+          5.803199516156077,
+          7.719398465410222,
+          7.008459837135511
+        ],
+        "ms": 203
+      },
+      {
+        "description": "Coral growth in copper relief",
+        "candidates": [
+          "Embossed the of",
+          "Copper Garden",
+          "Database Migration"
+        ],
+        "expected": 2,
+        "values": [
+          7.004348779370585,
+          5.003654188625516,
+          10.147401921513552
+        ],
+        "ms": 176
+      },
+      {
+        "description": "Mirrored stars with soft golden light",
+        "candidates": [
+          "Meeting Agenda",
+          "Stars of a the",
+          "A Constellation Held in Amber"
+        ],
+        "expected": 3,
+        "values": [
+          7.153270802828363,
+          7.3313499096276,
+          4.588472286824596
+        ],
+        "ms": 206
+      },
+      {
+        "description": "Flowing ink and delicate streamlines",
+        "candidates": [
+          "The River Remembers",
+          "To of Ink",
+          "Shopping Receipt"
+        ],
+        "expected": 1,
+        "values": [
+          4.014802341897091,
+          8.061081534039175,
+          6.789574126041993
+        ],
+        "ms": 184
+      },
+      {
+        "description": "Mosslike reaction diffusion and cellular growth",
+        "candidates": [
+          "Meeting Minutes",
+          "A Garden Without Soil",
+          "The of Growing"
+        ],
+        "expected": 2,
+        "values": [
+          5.364319199639112,
+          4.643858960472369,
+          7.495368560401124
+        ],
+        "ms": 161
+      },
+      {
+        "description": "Silver filaments crossing dark stone",
+        "candidates": [
+          "Expense Report",
+          "Thread the from",
+          "Silver Threads Through Basalt"
+        ],
+        "expected": 3,
+        "values": [
+          7.410561218272693,
+          8.809334597397527,
+          5.388506046630965
+        ],
+        "ms": 165
+      },
+      {
+        "description": "Blue ripples",
+        "candidates": [
+          "Of the and",
+          "To a from",
+          "In by the"
+        ],
+        "expected": 0,
+        "values": [
+          8.639901646279316,
+          7.360047067971244,
+          7.622141245517431
+        ],
+        "ms": 134
+      },
+      {
+        "description": "Golden glowing stars",
+        "candidates": [
+          "Annual Payroll Report",
+          "Database Backup Schedule",
+          "Invoice Processing Guide"
+        ],
+        "expected": 0,
+        "values": [
+          7.91968324806904,
+          7.971543094534335,
+          6.024674322061008
+        ],
+        "ms": 157
+      }
+    ]
+  },
+  {
+    "size": "360M",
+    "scores": [
+      {
+        "description": "Blue currents and glowing ripples",
+        "candidates": [
+          "The Azure Undertow",
+          "Current of the Between",
+          "Quarterly Tax Return"
+        ],
+        "expected": 1,
+        "values": [
+          4.898049227812757,
+          6.205783606758079,
+          5.511488458947183
+        ],
+        "ms": 277
+      },
+      {
+        "description": "Coral growth in copper relief",
+        "candidates": [
+          "Embossed the of",
+          "Copper Garden",
+          "Database Migration"
+        ],
+        "expected": 2,
+        "values": [
+          5.822411186374427,
+          5.032669699856644,
+          8.441766889454845
+        ],
+        "ms": 245
+      },
+      {
+        "description": "Mirrored stars with soft golden light",
+        "candidates": [
+          "Meeting Agenda",
+          "Stars of a the",
+          "A Constellation Held in Amber"
+        ],
+        "expected": 3,
+        "values": [
+          7.893295884965231,
+          5.8648342688033095,
+          4.017107790284427
+        ],
+        "ms": 266
+      },
+      {
+        "description": "Flowing ink and delicate streamlines",
+        "candidates": [
+          "The River Remembers",
+          "To of Ink",
+          "Shopping Receipt"
+        ],
+        "expected": 1,
+        "values": [
+          3.035800763122548,
+          7.3011976363655435,
+          6.700815440964432
+        ],
+        "ms": 241
+      },
+      {
+        "description": "Mosslike reaction diffusion and cellular growth",
+        "candidates": [
+          "Meeting Minutes",
+          "A Garden Without Soil",
+          "The of Growing"
+        ],
+        "expected": 2,
+        "values": [
+          5.424099399804437,
+          3.9837204893215663,
+          5.92558160351104
+        ],
+        "ms": 237
+      },
+      {
+        "description": "Silver filaments crossing dark stone",
+        "candidates": [
+          "Expense Report",
+          "Thread the from",
+          "Silver Threads Through Basalt"
+        ],
+        "expected": 3,
+        "values": [
+          6.476109878464025,
+          8.429220701217163,
+          4.581843961167926
+        ],
+        "ms": 243
+      },
+      {
+        "description": "Blue ripples",
+        "candidates": [
+          "Of the and",
+          "To a from",
+          "In by the"
+        ],
+        "expected": 0,
+        "values": [
+          6.298854124512424,
+          8.132709952010659,
+          7.584050602451214
+        ],
+        "ms": 195
+      },
+      {
+        "description": "Golden glowing stars",
+        "candidates": [
+          "Annual Payroll Report",
+          "Database Backup Schedule",
+          "Invoice Processing Guide"
+        ],
+        "expected": 0,
+        "values": [
+          7.14031413625257,
+          6.8667025349824105,
+          6.531891421513768
+        ],
+        "ms": 225
+      }
+    ]
+  }
+]

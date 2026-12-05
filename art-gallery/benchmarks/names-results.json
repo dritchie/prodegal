@@ -1,0 +1,200 @@
+{
+  "runtime": "Transformers.js 3.8.1 / ONNX CPU q8",
+  "hardware": "Apple M1 Max",
+  "cases": [
+    [
+      "Blue currents and glowing ripples",
+      [
+        "The Azure Undertow",
+        "Current of the Between",
+        "Quarterly Tax Return"
+      ],
+      1
+    ],
+    [
+      "Coral growth in copper relief",
+      [
+        "Embossed the of",
+        "Copper Garden",
+        "Database Migration"
+      ],
+      2
+    ],
+    [
+      "Mirrored stars with soft golden light",
+      [
+        "Meeting Agenda",
+        "Stars of a the",
+        "A Constellation Held in Amber"
+      ],
+      3
+    ],
+    [
+      "Flowing ink and delicate streamlines",
+      [
+        "The River Remembers",
+        "To of Ink",
+        "Shopping Receipt"
+      ],
+      1
+    ],
+    [
+      "Mosslike reaction diffusion and cellular growth",
+      [
+        "Meeting Minutes",
+        "A Garden Without Soil",
+        "The of Growing"
+      ],
+      2
+    ],
+    [
+      "Silver filaments crossing dark stone",
+      [
+        "Expense Report",
+        "Thread the from",
+        "Silver Threads Through Basalt"
+      ],
+      3
+    ],
+    [
+      "Blue ripples",
+      [
+        "Of the and",
+        "To a from",
+        "In by the"
+      ],
+      0
+    ],
+    [
+      "Golden glowing stars",
+      [
+        "Annual Payroll Report",
+        "Database Backup Schedule",
+        "Invoice Processing Guide"
+      ],
+      0
+    ]
+  ],
+  "models": [
+    {
+      "model": "onnx-community/SmolLM2-360M-Instruct-ONNX",
+      "loadMs": 708,
+      "rank": [
+        {
+          "text": "0",
+          "expected": 1,
+          "ms": 413
+        },
+        {
+          "text": "0",
+          "expected": 2,
+          "ms": 379
+        },
+        {
+          "text": "0",
+          "expected": 3,
+          "ms": 369
+        },
+        {
+          "text": "0",
+          "expected": 1,
+          "ms": 405
+        },
+        {
+          "text": "0",
+          "expected": 2,
+          "ms": 373
+        },
+        {
+          "text": "0",
+          "expected": 3,
+          "ms": 381
+        },
+        {
+          "text": "0",
+          "expected": 0,
+          "ms": 372
+        },
+        {
+          "text": "0",
+          "expected": 0,
+          "ms": 373
+        }
+      ],
+      "generate": [
+        {
+          "text": "The title is a poetic representation of the abstract artwork, conveying the idea of a flowing, ethereal landscape.",
+          "ms": 784
+        },
+        {
+          "text": "A serene, ethereal, and eternally captivating title.",
+          "ms": 483
+        },
+        {
+          "text": "Mirrored stars with soft golden light",
+          "ms": 338
+        }
+      ]
+    },
+    {
+      "model": "onnx-community/Qwen2.5-0.5B-Instruct",
+      "loadMs": 18490,
+      "rank": [
+        {
+          "text": "0",
+          "expected": 1,
+          "ms": 644
+        },
+        {
+          "text": "0",
+          "expected": 2,
+          "ms": 516
+        },
+        {
+          "text": "0",
+          "expected": 3,
+          "ms": 528
+        },
+        {
+          "text": "Flowing ink and delicate streamlines",
+          "expected": 1,
+          "ms": 771
+        },
+        {
+          "text": "1",
+          "expected": 2,
+          "ms": 529
+        },
+        {
+          "text": "1",
+          "expected": 3,
+          "ms": 529
+        },
+        {
+          "text": "0",
+          "expected": 0,
+          "ms": 515
+        },
+        {
+          "text": "0",
+          "expected": 0,
+          "ms": 507
+        }
+      ],
+      "generate": [
+        {
+          "text": "A tranquil blue, a gentle glow of light,\nReflecting off the calm water's surface.\nThe sky above is a",
+          "ms": 967
+        },
+        {
+          "text": "A poem about a coral reef and its inhabitants, reflecting on the beauty and fragility of life in nature.",
+          "ms": 992
+        },
+        {
+          "text": "1. \"Softly\" - A gentle, ambient sound that mirrors the starlight.\n2. \"Stars\" -",
+          "ms": 1092
+        }
+      ]
+    }
+  ]
+}

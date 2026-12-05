@@ -1,0 +1,1448 @@
+[
+  {
+    "key": "1",
+    "image": "./images/1.png",
+    "recipe": "Fractal noise; Interference; Julia fractal; Gyroid section; Fluid dye; mirrorY symmetry",
+    "genome": {
+      "version": 2,
+      "seed": 1705560180,
+      "layers": [
+        {
+          "field": {
+            "op": "warp",
+            "amount": 0.1563826567493379,
+            "a": {
+              "op": "terrace",
+              "amount": 0.7540861277608201,
+              "a": {
+                "op": "fbm",
+                "seed": 231927760,
+                "scale": 0.3387964867358096,
+                "detail": 0.7034383742138743,
+                "bias": 0.52200598269701
+              }
+            },
+            "b": {
+              "op": "difference",
+              "amount": 0.3424629985820502,
+              "a": {
+                "op": "waves",
+                "seed": 1265157933,
+                "scale": 0.461090832548216,
+                "detail": 0.5149923956487328,
+                "bias": 0.18277255771681666
+              },
+              "b": {
+                "op": "julia",
+                "seed": 1863638590,
+                "scale": 0.3636825531790964,
+                "detail": 0.2611514909658581,
+                "bias": 0.47177992668002844
+              }
+            }
+          },
+          "mask": null,
+          "flow": {
+            "op": "fluid",
+            "seed": 1647599170,
+            "scale": 0.7945645973738282,
+            "detail": 0.12392852525226772,
+            "bias": 0.4436075605917722
+          },
+          "treatment": "pigment",
+          "blend": "normal",
+          "opacity": 1,
+          "palette": 6,
+          "frequency": 0.7370435338467358,
+          "light": 0.051528662675991654
+        },
+        {
+          "symmetry": {
+            "mode": "mirrorY",
+            "count": 5,
+            "rows": 4,
+            "angle": 0,
+            "variation": "none",
+            "paletteOffset": 1,
+            "contrast": 1.1901763584464788,
+            "material": "ink"
+          },
+          "field": {
+            "op": "fold",
+            "amount": 0.6221334397559986,
+            "a": {
+              "op": "multiply",
+              "amount": 0.5520977151347324,
+              "a": {
+                "op": "gyroid",
+                "seed": 2112545507,
+                "scale": 0.3995155816152692,
+                "detail": 0.19126358511857688,
+                "bias": 0.35145983658730984
+              },
+              "b": {
+                "op": "fluid",
+                "seed": 1790339178,
+                "scale": 0.747989015369676,
+                "detail": 0.19300016737543046,
+                "bias": 0.4407351352274418
+              }
+            }
+          },
+          "mask": null,
+          "flow": {
+            "op": "fluid",
+            "seed": 1310431488,
+            "scale": 0.3880237585469149,
+            "detail": 0.12620107340626419,
+            "bias": 0.5129290109034628
+          },
+          "treatment": "contours",
+          "blend": "difference",
+          "opacity": 0.7086082741385326,
+          "palette": 4,
+          "frequency": 0.5534272963413969,
+          "light": 0.9957377251703292
+        }
+      ],
+      "effects": [
+        {
+          "op": "vignette",
+          "amount": 0.4855344947194681,
+          "angle": 0.07324382080696523
+        },
+        {
+          "op": "chromatic",
+          "amount": 0.6187696908484213,
+          "angle": 0.7717151562683284
+        }
+      ],
+      "lineage": {
+        "kind": "discovery",
+        "parents": []
+      }
+    }
+  },
+  {
+    "key": "2",
+    "image": "./images/2.png",
+    "recipe": "crescent SDF; Ridged turbulence; Fractal noise; Voronoi cells; Interference; Fluid dye; mirrorY symmetry; mirrorX symmetry",
+    "genome": {
+      "version": 2,
+      "seed": 90666239,
+      "layers": [
+        {
+          "field": {
+            "op": "shapes",
+            "shape": "crescent",
+            "profile": "outline",
+            "seed": 120186512,
+            "scale": 0.31556016114307567,
+            "detail": 0.9092292326968163,
+            "bias": 0.5839183640200645
+          },
+          "mask": null,
+          "flow": {
+            "op": "fluid",
+            "seed": 1480401030,
+            "scale": 0.49658312474610283,
+            "detail": 0.053689150139689445,
+            "bias": 0.1302940605673939
+          },
+          "treatment": "relief",
+          "blend": "normal",
+          "opacity": 1,
+          "palette": 7,
+          "frequency": 0.24026642502285542,
+          "light": 0.2882476698141545
+        },
+        {
+          "symmetry": {
+            "mode": "mirrorY",
+            "count": 3,
+            "rows": 2,
+            "angle": 0,
+            "variation": "alternate",
+            "paletteOffset": 6,
+            "contrast": 1.0647518820129334,
+            "material": "invert"
+          },
+          "field": {
+            "op": "difference",
+            "amount": 0.33134395875968037,
+            "a": {
+              "op": "difference",
+              "amount": 0.6468189059058204,
+              "a": {
+                "op": "ridged",
+                "seed": 1342605285,
+                "scale": 0.6213638119585811,
+                "detail": 0.3997150743380189,
+                "bias": 0.1164281964302063
+              },
+              "b": {
+                "op": "fbm",
+                "seed": 1205660076,
+                "scale": 0.18514712749281897,
+                "detail": 0.9307137236464769,
+                "bias": 0.12627844070084393
+              }
+            },
+            "b": {
+              "op": "warp",
+              "amount": 0.7212382470956072,
+              "a": {
+                "op": "fbm",
+                "seed": 808943797,
+                "scale": 0.38491642429260536,
+                "detail": 0.6504107723012567,
+                "bias": 0.8474344490095973
+              },
+              "b": {
+                "op": "ridged",
+                "seed": 835703848,
+                "scale": 0.6052080171718262,
+                "detail": 0.29764359863474965,
+                "bias": 0.7617355254478753
+              }
+            }
+          },
+          "mask": {
+            "op": "cells",
+            "seed": 726265274,
+            "scale": 0.5360027688508853,
+            "detail": 0.6313352251891047,
+            "bias": 0.5453816682565957
+          },
+          "flow": {
+            "op": "fluid",
+            "seed": 1735739199,
+            "scale": 0.5632300014328211,
+            "detail": 0.5211504676844925,
+            "bias": 0.5186725708190352
+          },
+          "treatment": "relief",
+          "blend": "multiply",
+          "opacity": 0.6545302871614694,
+          "palette": 4,
+          "frequency": 0.4454096666537225,
+          "light": 0.45524515118449926
+        },
+        {
+          "symmetry": {
+            "mode": "mirrorX",
+            "count": 2,
+            "rows": 3,
+            "angle": 0,
+            "variation": "alternate",
+            "paletteOffset": 4,
+            "contrast": 0.8709301215829327,
+            "material": "invert"
+          },
+          "field": {
+            "op": "mix",
+            "amount": 0.46623257277533414,
+            "a": {
+              "op": "fold",
+              "amount": 0.5314410769380629,
+              "a": {
+                "op": "waves",
+                "seed": 682526653,
+                "scale": 0.7855739717558026,
+                "detail": 0.5263049709610641,
+                "bias": 0.9915289736818522
+              }
+            },
+            "b": {
+              "op": "mix",
+              "amount": 0.7049066500971094,
+              "a": {
+                "op": "fluid",
+                "seed": 75943324,
+                "scale": 0.48560033605434,
+                "detail": 0.011872270377352834,
+                "bias": 0.8185386864934117
+              },
+              "b": {
+                "op": "cells",
+                "seed": 180096564,
+                "scale": 0.6756973241642117,
+                "detail": 0.3587916998658329,
+                "bias": 0.09290713723748922
+              }
+            }
+          },
+          "mask": {
+            "op": "fbm",
+            "seed": 554335822,
+            "scale": 0.7889699202566407,
+            "detail": 0.8044743798673153,
+            "bias": 0.15833070338703692
+          },
+          "flow": {
+            "op": "fluid",
+            "seed": 1089563742,
+            "scale": 0.8949040202493779,
+            "detail": 0.5126437055878341,
+            "bias": 0.817941966233775
+          },
+          "treatment": "ink",
+          "blend": "multiply",
+          "opacity": 0.46612903687637297,
+          "palette": 0,
+          "frequency": 0.3648135961033404,
+          "light": 0.19224165636114776
+        }
+      ],
+      "effects": [
+        {
+          "op": "grain",
+          "amount": 0.6973348348867148,
+          "angle": 0.07560563529841602
+        },
+        {
+          "op": "chromatic",
+          "amount": 0.5092150873038919,
+          "angle": 0.017176943831145763
+        },
+        {
+          "op": "soften",
+          "amount": 0.4478762255166657,
+          "angle": 0.7970629795454443
+        }
+      ],
+      "lineage": {
+        "kind": "discovery",
+        "parents": []
+      }
+    }
+  },
+  {
+    "key": "3",
+    "image": "./images/3.png",
+    "recipe": "star SDF; Voronoi cells; Fractal noise; Ridged turbulence; Reaction–diffusion; Fluid dye; mirrorY symmetry; dihedral symmetry",
+    "genome": {
+      "version": 2,
+      "seed": 1520923782,
+      "layers": [
+        {
+          "field": {
+            "op": "symmetry",
+            "amount": 0.02332926820963621,
+            "symmetry": {
+              "mode": "dihedral",
+              "count": 8,
+              "rows": 5,
+              "angle": 0,
+              "variation": "alternate",
+              "paletteOffset": 4,
+              "contrast": 1.3492035556584596,
+              "material": "glow"
+            },
+            "a": {
+              "op": "shapes",
+              "shape": "star",
+              "profile": "bands",
+              "seed": 2122342893,
+              "scale": 0.4144581584329717,
+              "detail": 0.3232621205970645,
+              "bias": 0.46442687418311834
+            }
+          },
+          "mask": {
+            "op": "cells",
+            "seed": 1578041057,
+            "scale": 0.6768633741955272,
+            "detail": 0.7506810913328081,
+            "bias": 0.8228455518838018
+          },
+          "flow": {
+            "op": "fluid",
+            "seed": 583745647,
+            "scale": 0.7519972879160195,
+            "detail": 0.43770547630265355,
+            "bias": 0.39247353724204004
+          },
+          "treatment": "relief",
+          "blend": "normal",
+          "opacity": 1,
+          "palette": 5,
+          "frequency": 0.608261572709307,
+          "light": 0.11921207583509386
+        },
+        {
+          "symmetry": {
+            "mode": "mirrorY",
+            "count": 7,
+            "rows": 5,
+            "angle": 0,
+            "variation": "none",
+            "paletteOffset": 5,
+            "contrast": 1.3630981925642116,
+            "material": "ink"
+          },
+          "field": {
+            "op": "multiply",
+            "amount": 0.38218387025408446,
+            "a": {
+              "op": "symmetry",
+              "amount": 0.9084109822288156,
+              "symmetry": {
+                "mode": "dihedral",
+                "count": 5,
+                "rows": 3,
+                "angle": 0,
+                "variation": "none",
+                "paletteOffset": 2,
+                "contrast": 1.1419784745434298,
+                "material": "invert"
+              },
+              "a": {
+                "op": "fbm",
+                "seed": 558080165,
+                "scale": 0.6388601646828465,
+                "detail": 0.759723988128826,
+                "bias": 0.30125291529111564
+              }
+            },
+            "b": {
+              "op": "fold",
+              "amount": 0.15385073323268442,
+              "a": {
+                "op": "ridged",
+                "seed": 66267515,
+                "scale": 0.2043834847351536,
+                "detail": 0.05552850291132927,
+                "bias": 0.1449206080287695
+              }
+            }
+          },
+          "mask": null,
+          "flow": {
+            "op": "fluid",
+            "seed": 855459497,
+            "scale": 0.29759369366336613,
+            "detail": 0.04970494145527482,
+            "bias": 0.5178742161951959
+          },
+          "treatment": "ink",
+          "blend": "difference",
+          "opacity": 0.6500800590962171,
+          "palette": 0,
+          "frequency": 0.25995988864451647,
+          "light": 0.6930487668141723
+        },
+        {
+          "symmetry": {
+            "mode": "dihedral",
+            "count": 6,
+            "rows": 3,
+            "angle": 0,
+            "variation": "none",
+            "paletteOffset": 3,
+            "contrast": 1.1134400051552802,
+            "material": "glow"
+          },
+          "field": {
+            "op": "mix",
+            "amount": 0.5189785899827256,
+            "a": {
+              "op": "symmetry",
+              "amount": 0.6725935616996139,
+              "symmetry": {
+                "mode": "glide",
+                "count": 7,
+                "rows": 3,
+                "angle": 0,
+                "variation": "none",
+                "paletteOffset": 2,
+                "contrast": 0.9158823801670223,
+                "material": "glow"
+              },
+              "a": {
+                "op": "reaction",
+                "seed": 649547782,
+                "scale": 0.6452464655810035,
+                "detail": 0.5798209602944553,
+                "bias": 0.1108020234387368
+              }
+            },
+            "b": {
+              "op": "terrace",
+              "amount": 0.4294260861817747,
+              "a": {
+                "op": "fbm",
+                "seed": 1713346581,
+                "scale": 0.40503010206855833,
+                "detail": 0.8222863101400435,
+                "bias": 0.8372067818418145
+              }
+            }
+          },
+          "mask": null,
+          "flow": {
+            "op": "fluid",
+            "seed": 1159166256,
+            "scale": 0.5763146124151535,
+            "detail": 0.820293381344527,
+            "bias": 0.3437431752681732
+          },
+          "treatment": "filaments",
+          "blend": "screen",
+          "opacity": 0.7588036130415275,
+          "palette": 6,
+          "frequency": 0.31742824660614133,
+          "light": 0.6397973247803748
+        }
+      ],
+      "effects": [
+        {
+          "op": "soften",
+          "amount": 0.7547854811768049,
+          "angle": 0.33146878448314965
+        },
+        {
+          "op": "bloom",
+          "amount": 0.2122712851385586,
+          "angle": 0.18375537497922778
+        },
+        {
+          "op": "chromatic",
+          "amount": 0.5658964612870477,
+          "angle": 0.840941121103242
+        }
+      ],
+      "lineage": {
+        "kind": "discovery",
+        "parents": []
+      }
+    }
+  },
+  {
+    "key": "4",
+    "image": "./images/4.png",
+    "recipe": "Reaction–diffusion; diamond SDF; Ridged turbulence; Voronoi cells; ring SDF; Fluid dye",
+    "genome": {
+      "version": 2,
+      "symmetry": {
+        "mode": "brick",
+        "count": 4,
+        "rows": 2,
+        "angle": 0,
+        "variation": "alternate",
+        "paletteOffset": 4,
+        "contrast": 1.1609790626214815,
+        "material": "ink"
+      },
+      "seed": 619561402,
+      "layers": [
+        {
+          "field": {
+            "op": "reaction",
+            "seed": 2072571840,
+            "scale": 0.5877203264459967,
+            "detail": 0.5478630329016596,
+            "bias": 0.8850949232000858
+          },
+          "mask": null,
+          "flow": {
+            "op": "fluid",
+            "seed": 1266324971,
+            "scale": 0.7216901429998688,
+            "detail": 0.9757818190846592,
+            "bias": 0.19671877496875823
+          },
+          "treatment": "relief",
+          "blend": "normal",
+          "opacity": 1,
+          "palette": 6,
+          "frequency": 0.4532664955127984,
+          "light": 0.09258135035634041
+        },
+        {
+          "field": {
+            "op": "warp",
+            "amount": 0.406474971328862,
+            "a": {
+              "op": "terrace",
+              "amount": 0.680772498366423,
+              "a": {
+                "op": "shapes",
+                "shape": "diamond",
+                "profile": "bands",
+                "seed": 404099971,
+                "scale": 0.6186530634365044,
+                "detail": 0.3917610307689756,
+                "bias": 0.6618251262698323
+              }
+            },
+            "b": {
+              "op": "warp",
+              "amount": 0.1806516668293625,
+              "a": {
+                "op": "ridged",
+                "seed": 596717034,
+                "scale": 0.7402635264513082,
+                "detail": 0.014439437771216035,
+                "bias": 0.014338211389258504
+              },
+              "b": {
+                "op": "reaction",
+                "seed": 1032896656,
+                "scale": 0.23725440534297376,
+                "detail": 0.3744748963508755,
+                "bias": 0.6087660235352814
+              }
+            }
+          },
+          "mask": null,
+          "flow": {
+            "op": "fluid",
+            "seed": 626584850,
+            "scale": 0.6415439797053113,
+            "detail": 0.2635436353739351,
+            "bias": 0.46073860116302967
+          },
+          "treatment": "contours",
+          "blend": "softlight",
+          "opacity": 0.7147273519309237,
+          "palette": 7,
+          "frequency": 0.863205202925019,
+          "light": 0.3331900951452553
+        },
+        {
+          "field": {
+            "op": "multiply",
+            "amount": 0.5700060637900606,
+            "a": {
+              "op": "terrace",
+              "amount": 0.4474482446210458,
+              "a": {
+                "op": "shapes",
+                "shape": "diamond",
+                "profile": "fill",
+                "seed": 1632480273,
+                "scale": 0.7243201528396457,
+                "detail": 0.9483847182709724,
+                "bias": 0.26101429970003664
+              }
+            },
+            "b": {
+              "op": "fold",
+              "amount": 0.3039917883230373,
+              "a": {
+                "op": "cells",
+                "seed": 1761319406,
+                "scale": 0.8084309331094846,
+                "detail": 0.569046463817358,
+                "bias": 0.06729557923972607
+              }
+            }
+          },
+          "mask": {
+            "op": "shapes",
+            "shape": "ring",
+            "profile": "bands",
+            "seed": 1426780288,
+            "scale": 0.44088618527865037,
+            "detail": 0.5547285249922425,
+            "bias": 0.053111518267542124
+          },
+          "flow": {
+            "op": "fluid",
+            "seed": 157016177,
+            "scale": 0.22388726939214393,
+            "detail": 0.6217477552127093,
+            "bias": 0.5001958927605301
+          },
+          "treatment": "filaments",
+          "blend": "normal",
+          "opacity": 0.5916286692023277,
+          "palette": 0,
+          "frequency": 0.3637810430955142,
+          "light": 0.8642185174394399
+        }
+      ],
+      "effects": [
+        {
+          "op": "grain",
+          "amount": 0.7016414807410911,
+          "angle": 0.9689308041706681
+        },
+        {
+          "op": "directional",
+          "amount": 0.4944944974035025,
+          "angle": 0.7851574916858226
+        }
+      ],
+      "lineage": {
+        "kind": "discovery",
+        "parents": []
+      }
+    }
+  },
+  {
+    "key": "5",
+    "image": "./images/5.png",
+    "recipe": "Engraved / raised relief; A supplies structure · B supplies material",
+    "genome": {
+      "version": 3,
+      "seed": 1815083175,
+      "graph": {
+        "root": "v3-1815083175",
+        "nodes": {
+          "v3-1815083175": {
+            "kind": "hybrid",
+            "a": "v2-1705560180",
+            "b": "v2-90666239",
+            "method": "relief",
+            "seed": 1815083175,
+            "reverse": false,
+            "amount": 0.47532871379517017,
+            "detail": 0.06977363605983555,
+            "variant": 1,
+            "mask": {
+              "op": "channel",
+              "parent": "b",
+              "channel": "luminance"
+            },
+            "materialChannel": "height",
+            "guideChannel": "height",
+            "effect": "directional",
+            "stack": [],
+            "strength": 0.5
+          },
+          "v2-1705560180": {
+            "kind": "source",
+            "genome": {
+              "version": 2,
+              "seed": 1705560180,
+              "layers": [
+                {
+                  "field": {
+                    "op": "warp",
+                    "amount": 0.1563826567493379,
+                    "a": {
+                      "op": "terrace",
+                      "amount": 0.7540861277608201,
+                      "a": {
+                        "op": "fbm",
+                        "seed": 231927760,
+                        "scale": 0.3387964867358096,
+                        "detail": 0.7034383742138743,
+                        "bias": 0.52200598269701
+                      }
+                    },
+                    "b": {
+                      "op": "difference",
+                      "amount": 0.3424629985820502,
+                      "a": {
+                        "op": "waves",
+                        "seed": 1265157933,
+                        "scale": 0.461090832548216,
+                        "detail": 0.5149923956487328,
+                        "bias": 0.18277255771681666
+                      },
+                      "b": {
+                        "op": "julia",
+                        "seed": 1863638590,
+                        "scale": 0.3636825531790964,
+                        "detail": 0.2611514909658581,
+                        "bias": 0.47177992668002844
+                      }
+                    }
+                  },
+                  "mask": null,
+                  "flow": {
+                    "op": "fluid",
+                    "seed": 1647599170,
+                    "scale": 0.7945645973738282,
+                    "detail": 0.12392852525226772,
+                    "bias": 0.4436075605917722
+                  },
+                  "treatment": "pigment",
+                  "blend": "normal",
+                  "opacity": 1,
+                  "palette": 6,
+                  "frequency": 0.7370435338467358,
+                  "light": 0.051528662675991654
+                },
+                {
+                  "symmetry": {
+                    "mode": "mirrorY",
+                    "count": 5,
+                    "rows": 4,
+                    "angle": 0,
+                    "variation": "none",
+                    "paletteOffset": 1,
+                    "contrast": 1.1901763584464788,
+                    "material": "ink"
+                  },
+                  "field": {
+                    "op": "fold",
+                    "amount": 0.6221334397559986,
+                    "a": {
+                      "op": "multiply",
+                      "amount": 0.5520977151347324,
+                      "a": {
+                        "op": "gyroid",
+                        "seed": 2112545507,
+                        "scale": 0.3995155816152692,
+                        "detail": 0.19126358511857688,
+                        "bias": 0.35145983658730984
+                      },
+                      "b": {
+                        "op": "fluid",
+                        "seed": 1790339178,
+                        "scale": 0.747989015369676,
+                        "detail": 0.19300016737543046,
+                        "bias": 0.4407351352274418
+                      }
+                    }
+                  },
+                  "mask": null,
+                  "flow": {
+                    "op": "fluid",
+                    "seed": 1310431488,
+                    "scale": 0.3880237585469149,
+                    "detail": 0.12620107340626419,
+                    "bias": 0.5129290109034628
+                  },
+                  "treatment": "contours",
+                  "blend": "difference",
+                  "opacity": 0.7086082741385326,
+                  "palette": 4,
+                  "frequency": 0.5534272963413969,
+                  "light": 0.9957377251703292
+                }
+              ],
+              "effects": [
+                {
+                  "op": "vignette",
+                  "amount": 0.4855344947194681,
+                  "angle": 0.07324382080696523
+                },
+                {
+                  "op": "chromatic",
+                  "amount": 0.6187696908484213,
+                  "angle": 0.7717151562683284
+                }
+              ],
+              "lineage": {
+                "kind": "discovery",
+                "parents": []
+              }
+            }
+          },
+          "v2-90666239": {
+            "kind": "source",
+            "genome": {
+              "version": 2,
+              "seed": 90666239,
+              "layers": [
+                {
+                  "field": {
+                    "op": "shapes",
+                    "shape": "crescent",
+                    "profile": "outline",
+                    "seed": 120186512,
+                    "scale": 0.31556016114307567,
+                    "detail": 0.9092292326968163,
+                    "bias": 0.5839183640200645
+                  },
+                  "mask": null,
+                  "flow": {
+                    "op": "fluid",
+                    "seed": 1480401030,
+                    "scale": 0.49658312474610283,
+                    "detail": 0.053689150139689445,
+                    "bias": 0.1302940605673939
+                  },
+                  "treatment": "relief",
+                  "blend": "normal",
+                  "opacity": 1,
+                  "palette": 7,
+                  "frequency": 0.24026642502285542,
+                  "light": 0.2882476698141545
+                },
+                {
+                  "symmetry": {
+                    "mode": "mirrorY",
+                    "count": 3,
+                    "rows": 2,
+                    "angle": 0,
+                    "variation": "alternate",
+                    "paletteOffset": 6,
+                    "contrast": 1.0647518820129334,
+                    "material": "invert"
+                  },
+                  "field": {
+                    "op": "difference",
+                    "amount": 0.33134395875968037,
+                    "a": {
+                      "op": "difference",
+                      "amount": 0.6468189059058204,
+                      "a": {
+                        "op": "ridged",
+                        "seed": 1342605285,
+                        "scale": 0.6213638119585811,
+                        "detail": 0.3997150743380189,
+                        "bias": 0.1164281964302063
+                      },
+                      "b": {
+                        "op": "fbm",
+                        "seed": 1205660076,
+                        "scale": 0.18514712749281897,
+                        "detail": 0.9307137236464769,
+                        "bias": 0.12627844070084393
+                      }
+                    },
+                    "b": {
+                      "op": "warp",
+                      "amount": 0.7212382470956072,
+                      "a": {
+                        "op": "fbm",
+                        "seed": 808943797,
+                        "scale": 0.38491642429260536,
+                        "detail": 0.6504107723012567,
+                        "bias": 0.8474344490095973
+                      },
+                      "b": {
+                        "op": "ridged",
+                        "seed": 835703848,
+                        "scale": 0.6052080171718262,
+                        "detail": 0.29764359863474965,
+                        "bias": 0.7617355254478753
+                      }
+                    }
+                  },
+                  "mask": {
+                    "op": "cells",
+                    "seed": 726265274,
+                    "scale": 0.5360027688508853,
+                    "detail": 0.6313352251891047,
+                    "bias": 0.5453816682565957
+                  },
+                  "flow": {
+                    "op": "fluid",
+                    "seed": 1735739199,
+                    "scale": 0.5632300014328211,
+                    "detail": 0.5211504676844925,
+                    "bias": 0.5186725708190352
+                  },
+                  "treatment": "relief",
+                  "blend": "multiply",
+                  "opacity": 0.6545302871614694,
+                  "palette": 4,
+                  "frequency": 0.4454096666537225,
+                  "light": 0.45524515118449926
+                },
+                {
+                  "symmetry": {
+                    "mode": "mirrorX",
+                    "count": 2,
+                    "rows": 3,
+                    "angle": 0,
+                    "variation": "alternate",
+                    "paletteOffset": 4,
+                    "contrast": 0.8709301215829327,
+                    "material": "invert"
+                  },
+                  "field": {
+                    "op": "mix",
+                    "amount": 0.46623257277533414,
+                    "a": {
+                      "op": "fold",
+                      "amount": 0.5314410769380629,
+                      "a": {
+                        "op": "waves",
+                        "seed": 682526653,
+                        "scale": 0.7855739717558026,
+                        "detail": 0.5263049709610641,
+                        "bias": 0.9915289736818522
+                      }
+                    },
+                    "b": {
+                      "op": "mix",
+                      "amount": 0.7049066500971094,
+                      "a": {
+                        "op": "fluid",
+                        "seed": 75943324,
+                        "scale": 0.48560033605434,
+                        "detail": 0.011872270377352834,
+                        "bias": 0.8185386864934117
+                      },
+                      "b": {
+                        "op": "cells",
+                        "seed": 180096564,
+                        "scale": 0.6756973241642117,
+                        "detail": 0.3587916998658329,
+                        "bias": 0.09290713723748922
+                      }
+                    }
+                  },
+                  "mask": {
+                    "op": "fbm",
+                    "seed": 554335822,
+                    "scale": 0.7889699202566407,
+                    "detail": 0.8044743798673153,
+                    "bias": 0.15833070338703692
+                  },
+                  "flow": {
+                    "op": "fluid",
+                    "seed": 1089563742,
+                    "scale": 0.8949040202493779,
+                    "detail": 0.5126437055878341,
+                    "bias": 0.817941966233775
+                  },
+                  "treatment": "ink",
+                  "blend": "multiply",
+                  "opacity": 0.46612903687637297,
+                  "palette": 0,
+                  "frequency": 0.3648135961033404,
+                  "light": 0.19224165636114776
+                }
+              ],
+              "effects": [
+                {
+                  "op": "grain",
+                  "amount": 0.6973348348867148,
+                  "angle": 0.07560563529841602
+                },
+                {
+                  "op": "chromatic",
+                  "amount": 0.5092150873038919,
+                  "angle": 0.017176943831145763
+                },
+                {
+                  "op": "soften",
+                  "amount": 0.4478762255166657,
+                  "angle": 0.7970629795454443
+                }
+              ],
+              "lineage": {
+                "kind": "discovery",
+                "parents": []
+              }
+            }
+          }
+        }
+      },
+      "lineage": {
+        "kind": "hybrid",
+        "parents": [
+          "v2-1705560180",
+          "v2-90666239"
+        ],
+        "method": "relief"
+      }
+    }
+  },
+  {
+    "key": "6",
+    "image": "./images/6.png",
+    "recipe": "Cross-advection; A supplies structure · B supplies material",
+    "genome": {
+      "version": 3,
+      "seed": 803075903,
+      "graph": {
+        "root": "v3-803075903",
+        "nodes": {
+          "v3-803075903": {
+            "kind": "hybrid",
+            "a": "v2-1520923782",
+            "b": "v2-619561402",
+            "method": "advect",
+            "seed": 803075903,
+            "reverse": false,
+            "amount": 0.7388434345135465,
+            "detail": 0.11377980140969157,
+            "variant": 2,
+            "mask": {
+              "op": "ridge",
+              "a": {
+                "op": "channel",
+                "parent": "b",
+                "channel": "chemB"
+              },
+              "amount": 0.5360779569018632
+            },
+            "materialChannel": "height",
+            "guideChannel": "edge",
+            "effect": "chromatic",
+            "stack": [],
+            "strength": 0.5
+          },
+          "v2-1520923782": {
+            "kind": "source",
+            "genome": {
+              "version": 2,
+              "seed": 1520923782,
+              "layers": [
+                {
+                  "field": {
+                    "op": "symmetry",
+                    "amount": 0.02332926820963621,
+                    "symmetry": {
+                      "mode": "dihedral",
+                      "count": 8,
+                      "rows": 5,
+                      "angle": 0,
+                      "variation": "alternate",
+                      "paletteOffset": 4,
+                      "contrast": 1.3492035556584596,
+                      "material": "glow"
+                    },
+                    "a": {
+                      "op": "shapes",
+                      "shape": "star",
+                      "profile": "bands",
+                      "seed": 2122342893,
+                      "scale": 0.4144581584329717,
+                      "detail": 0.3232621205970645,
+                      "bias": 0.46442687418311834
+                    }
+                  },
+                  "mask": {
+                    "op": "cells",
+                    "seed": 1578041057,
+                    "scale": 0.6768633741955272,
+                    "detail": 0.7506810913328081,
+                    "bias": 0.8228455518838018
+                  },
+                  "flow": {
+                    "op": "fluid",
+                    "seed": 583745647,
+                    "scale": 0.7519972879160195,
+                    "detail": 0.43770547630265355,
+                    "bias": 0.39247353724204004
+                  },
+                  "treatment": "relief",
+                  "blend": "normal",
+                  "opacity": 1,
+                  "palette": 5,
+                  "frequency": 0.608261572709307,
+                  "light": 0.11921207583509386
+                },
+                {
+                  "symmetry": {
+                    "mode": "mirrorY",
+                    "count": 7,
+                    "rows": 5,
+                    "angle": 0,
+                    "variation": "none",
+                    "paletteOffset": 5,
+                    "contrast": 1.3630981925642116,
+                    "material": "ink"
+                  },
+                  "field": {
+                    "op": "multiply",
+                    "amount": 0.38218387025408446,
+                    "a": {
+                      "op": "symmetry",
+                      "amount": 0.9084109822288156,
+                      "symmetry": {
+                        "mode": "dihedral",
+                        "count": 5,
+                        "rows": 3,
+                        "angle": 0,
+                        "variation": "none",
+                        "paletteOffset": 2,
+                        "contrast": 1.1419784745434298,
+                        "material": "invert"
+                      },
+                      "a": {
+                        "op": "fbm",
+                        "seed": 558080165,
+                        "scale": 0.6388601646828465,
+                        "detail": 0.759723988128826,
+                        "bias": 0.30125291529111564
+                      }
+                    },
+                    "b": {
+                      "op": "fold",
+                      "amount": 0.15385073323268442,
+                      "a": {
+                        "op": "ridged",
+                        "seed": 66267515,
+                        "scale": 0.2043834847351536,
+                        "detail": 0.05552850291132927,
+                        "bias": 0.1449206080287695
+                      }
+                    }
+                  },
+                  "mask": null,
+                  "flow": {
+                    "op": "fluid",
+                    "seed": 855459497,
+                    "scale": 0.29759369366336613,
+                    "detail": 0.04970494145527482,
+                    "bias": 0.5178742161951959
+                  },
+                  "treatment": "ink",
+                  "blend": "difference",
+                  "opacity": 0.6500800590962171,
+                  "palette": 0,
+                  "frequency": 0.25995988864451647,
+                  "light": 0.6930487668141723
+                },
+                {
+                  "symmetry": {
+                    "mode": "dihedral",
+                    "count": 6,
+                    "rows": 3,
+                    "angle": 0,
+                    "variation": "none",
+                    "paletteOffset": 3,
+                    "contrast": 1.1134400051552802,
+                    "material": "glow"
+                  },
+                  "field": {
+                    "op": "mix",
+                    "amount": 0.5189785899827256,
+                    "a": {
+                      "op": "symmetry",
+                      "amount": 0.6725935616996139,
+                      "symmetry": {
+                        "mode": "glide",
+                        "count": 7,
+                        "rows": 3,
+                        "angle": 0,
+                        "variation": "none",
+                        "paletteOffset": 2,
+                        "contrast": 0.9158823801670223,
+                        "material": "glow"
+                      },
+                      "a": {
+                        "op": "reaction",
+                        "seed": 649547782,
+                        "scale": 0.6452464655810035,
+                        "detail": 0.5798209602944553,
+                        "bias": 0.1108020234387368
+                      }
+                    },
+                    "b": {
+                      "op": "terrace",
+                      "amount": 0.4294260861817747,
+                      "a": {
+                        "op": "fbm",
+                        "seed": 1713346581,
+                        "scale": 0.40503010206855833,
+                        "detail": 0.8222863101400435,
+                        "bias": 0.8372067818418145
+                      }
+                    }
+                  },
+                  "mask": null,
+                  "flow": {
+                    "op": "fluid",
+                    "seed": 1159166256,
+                    "scale": 0.5763146124151535,
+                    "detail": 0.820293381344527,
+                    "bias": 0.3437431752681732
+                  },
+                  "treatment": "filaments",
+                  "blend": "screen",
+                  "opacity": 0.7588036130415275,
+                  "palette": 6,
+                  "frequency": 0.31742824660614133,
+                  "light": 0.6397973247803748
+                }
+              ],
+              "effects": [
+                {
+                  "op": "soften",
+                  "amount": 0.7547854811768049,
+                  "angle": 0.33146878448314965
+                },
+                {
+                  "op": "bloom",
+                  "amount": 0.2122712851385586,
+                  "angle": 0.18375537497922778
+                },
+                {
+                  "op": "chromatic",
+                  "amount": 0.5658964612870477,
+                  "angle": 0.840941121103242
+                }
+              ],
+              "lineage": {
+                "kind": "discovery",
+                "parents": []
+              }
+            }
+          },
+          "v2-619561402": {
+            "kind": "source",
+            "genome": {
+              "version": 2,
+              "symmetry": {
+                "mode": "brick",
+                "count": 4,
+                "rows": 2,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 4,
+                "contrast": 1.1609790626214815,
+                "material": "ink"
+              },
+              "seed": 619561402,
+              "layers": [
+                {
+                  "field": {
+                    "op": "reaction",
+                    "seed": 2072571840,
+                    "scale": 0.5877203264459967,
+                    "detail": 0.5478630329016596,
+                    "bias": 0.8850949232000858
+                  },
+                  "mask": null,
+                  "flow": {
+                    "op": "fluid",
+                    "seed": 1266324971,
+                    "scale": 0.7216901429998688,
+                    "detail": 0.9757818190846592,
+                    "bias": 0.19671877496875823
+                  },
+                  "treatment": "relief",
+                  "blend": "normal",
+                  "opacity": 1,
+                  "palette": 6,
+                  "frequency": 0.4532664955127984,
+                  "light": 0.09258135035634041
+                },
+                {
+                  "field": {
+                    "op": "warp",
+                    "amount": 0.406474971328862,
+                    "a": {
+                      "op": "terrace",
+                      "amount": 0.680772498366423,
+                      "a": {
+                        "op": "shapes",
+                        "shape": "diamond",
+                        "profile": "bands",
+                        "seed": 404099971,
+                        "scale": 0.6186530634365044,
+                        "detail": 0.3917610307689756,
+                        "bias": 0.6618251262698323
+                      }
+                    },
+                    "b": {
+                      "op": "warp",
+                      "amount": 0.1806516668293625,
+                      "a": {
+                        "op": "ridged",
+                        "seed": 596717034,
+                        "scale": 0.7402635264513082,
+                        "detail": 0.014439437771216035,
+                        "bias": 0.014338211389258504
+                      },
+                      "b": {
+                        "op": "reaction",
+                        "seed": 1032896656,
+                        "scale": 0.23725440534297376,
+                        "detail": 0.3744748963508755,
+                        "bias": 0.6087660235352814
+                      }
+                    }
+                  },
+                  "mask": null,
+                  "flow": {
+                    "op": "fluid",
+                    "seed": 626584850,
+                    "scale": 0.6415439797053113,
+                    "detail": 0.2635436353739351,
+                    "bias": 0.46073860116302967
+                  },
+                  "treatment": "contours",
+                  "blend": "softlight",
+                  "opacity": 0.7147273519309237,
+                  "palette": 7,
+                  "frequency": 0.863205202925019,
+                  "light": 0.3331900951452553
+                },
+                {
+                  "field": {
+                    "op": "multiply",
+                    "amount": 0.5700060637900606,
+                    "a": {
+                      "op": "terrace",
+                      "amount": 0.4474482446210458,
+                      "a": {
+                        "op": "shapes",
+                        "shape": "diamond",
+                        "profile": "fill",
+                        "seed": 1632480273,
+                        "scale": 0.7243201528396457,
+                        "detail": 0.9483847182709724,
+                        "bias": 0.26101429970003664
+                      }
+                    },
+                    "b": {
+                      "op": "fold",
+                      "amount": 0.3039917883230373,
+                      "a": {
+                        "op": "cells",
+                        "seed": 1761319406,
+                        "scale": 0.8084309331094846,
+                        "detail": 0.569046463817358,
+                        "bias": 0.06729557923972607
+                      }
+                    }
+                  },
+                  "mask": {
+                    "op": "shapes",
+                    "shape": "ring",
+                    "profile": "bands",
+                    "seed": 1426780288,
+                    "scale": 0.44088618527865037,
+                    "detail": 0.5547285249922425,
+                    "bias": 0.053111518267542124
+                  },
+                  "flow": {
+                    "op": "fluid",
+                    "seed": 157016177,
+                    "scale": 0.22388726939214393,
+                    "detail": 0.6217477552127093,
+                    "bias": 0.5001958927605301
+                  },
+                  "treatment": "filaments",
+                  "blend": "normal",
+                  "opacity": 0.5916286692023277,
+                  "palette": 0,
+                  "frequency": 0.3637810430955142,
+                  "light": 0.8642185174394399
+                }
+              ],
+              "effects": [
+                {
+                  "op": "grain",
+                  "amount": 0.7016414807410911,
+                  "angle": 0.9689308041706681
+                },
+                {
+                  "op": "directional",
+                  "amount": 0.4944944974035025,
+                  "angle": 0.7851574916858226
+                }
+              ],
+              "lineage": {
+                "kind": "discovery",
+                "parents": []
+              }
+            }
+          }
+        }
+      },
+      "lineage": {
+        "kind": "hybrid",
+        "parents": [
+          "v2-1520923782",
+          "v2-619561402"
+        ],
+        "method": "advect"
+      }
+    }
+  }
+]

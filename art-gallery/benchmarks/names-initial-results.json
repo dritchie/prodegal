@@ -1,0 +1,486 @@
+{
+  "runtime": "Transformers.js 3.8.1 / ONNX CPU q8",
+  "hardware": "Apple M1 Max",
+  "cases": [
+    [
+      "Blue currents and glowing ripples",
+      [
+        "The Azure Undertow",
+        "Current of the Between",
+        "Quarterly Tax Return"
+      ],
+      1
+    ],
+    [
+      "Coral growth in copper relief",
+      [
+        "Embossed the of",
+        "Copper Garden",
+        "Database Migration"
+      ],
+      2
+    ],
+    [
+      "Mirrored stars with soft golden light",
+      [
+        "Meeting Agenda",
+        "Stars of a the",
+        "A Constellation Held in Amber"
+      ],
+      3
+    ],
+    [
+      "Flowing ink and delicate streamlines",
+      [
+        "The River Remembers",
+        "To of Ink",
+        "Shopping Receipt"
+      ],
+      1
+    ],
+    [
+      "Mosslike reaction diffusion and cellular growth",
+      [
+        "Meeting Minutes",
+        "A Garden Without Soil",
+        "The of Growing"
+      ],
+      2
+    ],
+    [
+      "Silver filaments crossing dark stone",
+      [
+        "Expense Report",
+        "Thread the from",
+        "Silver Threads Through Basalt"
+      ],
+      3
+    ],
+    [
+      "Blue ripples",
+      [
+        "Of the and",
+        "To a from",
+        "In by the"
+      ],
+      0
+    ],
+    [
+      "Golden glowing stars",
+      [
+        "Annual Payroll Report",
+        "Database Backup Schedule",
+        "Invoice Processing Guide"
+      ],
+      0
+    ]
+  ],
+  "models": [
+    {
+      "model": "onnx-community/SmolLM2-135M-Instruct-ONNX",
+      "loadMs": 4490,
+      "rank": [
+        {
+          "text": [
+            {
+              "role": "system",
+              "content": "You select titles for abstract art. Allow understandable poetic metaphors. Reject broken grammar and unrelated titles. Reply with only the number of the best title, or 0 if none fit."
+            },
+            {
+              "role": "user",
+              "content": "Artwork: Blue currents and glowing ripples\n1. The Azure Undertow\n2. Current of the Between\n3. Quarterly Tax Return\nBest title number:"
+            },
+            {
+              "role": "assistant",
+              "content": "Blue currents and glowing ripples\n1."
+            }
+          ],
+          "expected": 1,
+          "ms": 241
+        },
+        {
+          "text": [
+            {
+              "role": "system",
+              "content": "You select titles for abstract art. Allow understandable poetic metaphors. Reject broken grammar and unrelated titles. Reply with only the number of the best title, or 0 if none fit."
+            },
+            {
+              "role": "user",
+              "content": "Artwork: Coral growth in copper relief\n1. Embossed the of\n2. Copper Garden\n3. Database Migration\nBest title number:"
+            },
+            {
+              "role": "assistant",
+              "content": "The Coral Garden is a painting by the"
+            }
+          ],
+          "expected": 2,
+          "ms": 209
+        },
+        {
+          "text": [
+            {
+              "role": "system",
+              "content": "You select titles for abstract art. Allow understandable poetic metaphors. Reject broken grammar and unrelated titles. Reply with only the number of the best title, or 0 if none fit."
+            },
+            {
+              "role": "user",
+              "content": "Artwork: Mirrored stars with soft golden light\n1. Meeting Agenda\n2. Stars of a the\n3. A Constellation Held in Amber\nBest title number:"
+            },
+            {
+              "role": "assistant",
+              "content": "1. Meeting Agenda\n2. Stars"
+            }
+          ],
+          "expected": 3,
+          "ms": 212
+        },
+        {
+          "text": [
+            {
+              "role": "system",
+              "content": "You select titles for abstract art. Allow understandable poetic metaphors. Reject broken grammar and unrelated titles. Reply with only the number of the best title, or 0 if none fit."
+            },
+            {
+              "role": "user",
+              "content": "Artwork: Flowing ink and delicate streamlines\n1. The River Remembers\n2. To of Ink\n3. Shopping Receipt\nBest title number:"
+            },
+            {
+              "role": "assistant",
+              "content": "The River Remembers\n\nArt"
+            }
+          ],
+          "expected": 1,
+          "ms": 207
+        },
+        {
+          "text": [
+            {
+              "role": "system",
+              "content": "You select titles for abstract art. Allow understandable poetic metaphors. Reject broken grammar and unrelated titles. Reply with only the number of the best title, or 0 if none fit."
+            },
+            {
+              "role": "user",
+              "content": "Artwork: Mosslike reaction diffusion and cellular growth\n1. Meeting Minutes\n2. A Garden Without Soil\n3. The of Growing\nBest title number:"
+            },
+            {
+              "role": "assistant",
+              "content": "1. Meeting Minutes\n2. A"
+            }
+          ],
+          "expected": 2,
+          "ms": 200
+        },
+        {
+          "text": [
+            {
+              "role": "system",
+              "content": "You select titles for abstract art. Allow understandable poetic metaphors. Reject broken grammar and unrelated titles. Reply with only the number of the best title, or 0 if none fit."
+            },
+            {
+              "role": "user",
+              "content": "Artwork: Silver filaments crossing dark stone\n1. Expense Report\n2. Thread the from\n3. Silver Threads Through Basalt\nBest title number:"
+            },
+            {
+              "role": "assistant",
+              "content": "Artwork: Silver filaments crossing dark stone"
+            }
+          ],
+          "expected": 3,
+          "ms": 217
+        },
+        {
+          "text": [
+            {
+              "role": "system",
+              "content": "You select titles for abstract art. Allow understandable poetic metaphors. Reject broken grammar and unrelated titles. Reply with only the number of the best title, or 0 if none fit."
+            },
+            {
+              "role": "user",
+              "content": "Artwork: Blue ripples\n1. Of the and\n2. To a from\n3. In by the\nBest title number:"
+            },
+            {
+              "role": "assistant",
+              "content": "The art of painting is a universal language"
+            }
+          ],
+          "expected": 0,
+          "ms": 203
+        },
+        {
+          "text": [
+            {
+              "role": "system",
+              "content": "You select titles for abstract art. Allow understandable poetic metaphors. Reject broken grammar and unrelated titles. Reply with only the number of the best title, or 0 if none fit."
+            },
+            {
+              "role": "user",
+              "content": "Artwork: Golden glowing stars\n1. Annual Payroll Report\n2. Database Backup Schedule\n3. Invoice Processing Guide\nBest title number:"
+            },
+            {
+              "role": "assistant",
+              "content": "Artwork: Golden glowing stars\n1"
+            }
+          ],
+          "expected": 0,
+          "ms": 204
+        }
+      ],
+      "generate": [
+        {
+          "text": [
+            {
+              "role": "system",
+              "content": "Write one coherent poetic title for an abstract artwork. Use 2 to 8 words. Reply with only the title."
+            },
+            {
+              "role": "user",
+              "content": "Blue currents and glowing ripples"
+            },
+            {
+              "role": "assistant",
+              "content": "Blue currents and glowing ripples - a mesmerizing display of light and color that captivates the senses."
+            }
+          ],
+          "ms": 377
+        },
+        {
+          "text": [
+            {
+              "role": "system",
+              "content": "Write one coherent poetic title for an abstract artwork. Use 2 to 8 words. Reply with only the title."
+            },
+            {
+              "role": "user",
+              "content": "Coral growth in copper relief"
+            },
+            {
+              "role": "assistant",
+              "content": "Coral growth in copper relief\n\nCoral growth in copper relief\n\nCoral growth in copper relief"
+            }
+          ],
+          "ms": 420
+        },
+        {
+          "text": [
+            {
+              "role": "system",
+              "content": "Write one coherent poetic title for an abstract artwork. Use 2 to 8 words. Reply with only the title."
+            },
+            {
+              "role": "user",
+              "content": "Mirrored stars with soft golden light"
+            },
+            {
+              "role": "assistant",
+              "content": "Mirrored stars with soft golden light"
+            }
+          ],
+          "ms": 184
+        }
+      ]
+    },
+    {
+      "model": "onnx-community/SmolLM2-360M-Instruct-ONNX",
+      "loadMs": 11678,
+      "rank": [
+        {
+          "text": [
+            {
+              "role": "system",
+              "content": "You select titles for abstract art. Allow understandable poetic metaphors. Reject broken grammar and unrelated titles. Reply with only the number of the best title, or 0 if none fit."
+            },
+            {
+              "role": "user",
+              "content": "Artwork: Blue currents and glowing ripples\n1. The Azure Undertow\n2. Current of the Between\n3. Quarterly Tax Return\nBest title number:"
+            },
+            {
+              "role": "assistant",
+              "content": "Blue currents and glowing ripples"
+            }
+          ],
+          "expected": 1,
+          "ms": 377
+        },
+        {
+          "text": [
+            {
+              "role": "system",
+              "content": "You select titles for abstract art. Allow understandable poetic metaphors. Reject broken grammar and unrelated titles. Reply with only the number of the best title, or 0 if none fit."
+            },
+            {
+              "role": "user",
+              "content": "Artwork: Coral growth in copper relief\n1. Embossed the of\n2. Copper Garden\n3. Database Migration\nBest title number:"
+            },
+            {
+              "role": "assistant",
+              "content": "3"
+            }
+          ],
+          "expected": 2,
+          "ms": 203
+        },
+        {
+          "text": [
+            {
+              "role": "system",
+              "content": "You select titles for abstract art. Allow understandable poetic metaphors. Reject broken grammar and unrelated titles. Reply with only the number of the best title, or 0 if none fit."
+            },
+            {
+              "role": "user",
+              "content": "Artwork: Mirrored stars with soft golden light\n1. Meeting Agenda\n2. Stars of a the\n3. A Constellation Held in Amber\nBest title number:"
+            },
+            {
+              "role": "assistant",
+              "content": "Best title number: 3"
+            }
+          ],
+          "expected": 3,
+          "ms": 377
+        },
+        {
+          "text": [
+            {
+              "role": "system",
+              "content": "You select titles for abstract art. Allow understandable poetic metaphors. Reject broken grammar and unrelated titles. Reply with only the number of the best title, or 0 if none fit."
+            },
+            {
+              "role": "user",
+              "content": "Artwork: Flowing ink and delicate streamlines\n1. The River Remembers\n2. To of Ink\n3. Shopping Receipt\nBest title number:"
+            },
+            {
+              "role": "assistant",
+              "content": "1. The River Remembers\n"
+            }
+          ],
+          "expected": 1,
+          "ms": 396
+        },
+        {
+          "text": [
+            {
+              "role": "system",
+              "content": "You select titles for abstract art. Allow understandable poetic metaphors. Reject broken grammar and unrelated titles. Reply with only the number of the best title, or 0 if none fit."
+            },
+            {
+              "role": "user",
+              "content": "Artwork: Mosslike reaction diffusion and cellular growth\n1. Meeting Minutes\n2. A Garden Without Soil\n3. The of Growing\nBest title number:"
+            },
+            {
+              "role": "assistant",
+              "content": "Best title number: 1"
+            }
+          ],
+          "expected": 2,
+          "ms": 374
+        },
+        {
+          "text": [
+            {
+              "role": "system",
+              "content": "You select titles for abstract art. Allow understandable poetic metaphors. Reject broken grammar and unrelated titles. Reply with only the number of the best title, or 0 if none fit."
+            },
+            {
+              "role": "user",
+              "content": "Artwork: Silver filaments crossing dark stone\n1. Expense Report\n2. Thread the from\n3. Silver Threads Through Basalt\nBest title number:"
+            },
+            {
+              "role": "assistant",
+              "content": "Best title number: 3"
+            }
+          ],
+          "expected": 3,
+          "ms": 378
+        },
+        {
+          "text": [
+            {
+              "role": "system",
+              "content": "You select titles for abstract art. Allow understandable poetic metaphors. Reject broken grammar and unrelated titles. Reply with only the number of the best title, or 0 if none fit."
+            },
+            {
+              "role": "user",
+              "content": "Artwork: Blue ripples\n1. Of the and\n2. To a from\n3. In by the\nBest title number:"
+            },
+            {
+              "role": "assistant",
+              "content": "Artwork: Blue ripples"
+            }
+          ],
+          "expected": 0,
+          "ms": 325
+        },
+        {
+          "text": [
+            {
+              "role": "system",
+              "content": "You select titles for abstract art. Allow understandable poetic metaphors. Reject broken grammar and unrelated titles. Reply with only the number of the best title, or 0 if none fit."
+            },
+            {
+              "role": "user",
+              "content": "Artwork: Golden glowing stars\n1. Annual Payroll Report\n2. Database Backup Schedule\n3. Invoice Processing Guide\nBest title number:"
+            },
+            {
+              "role": "assistant",
+              "content": "Title: Golden glowing stars"
+            }
+          ],
+          "expected": 0,
+          "ms": 315
+        }
+      ],
+      "generate": [
+        {
+          "text": [
+            {
+              "role": "system",
+              "content": "Write one coherent poetic title for an abstract artwork. Use 2 to 8 words. Reply with only the title."
+            },
+            {
+              "role": "user",
+              "content": "Blue currents and glowing ripples"
+            },
+            {
+              "role": "assistant",
+              "content": "The title is a poetic representation of the abstract artwork, conveying the idea of a flowing, ethereal landscape."
+            }
+          ],
+          "ms": 770
+        },
+        {
+          "text": [
+            {
+              "role": "system",
+              "content": "Write one coherent poetic title for an abstract artwork. Use 2 to 8 words. Reply with only the title."
+            },
+            {
+              "role": "user",
+              "content": "Coral growth in copper relief"
+            },
+            {
+              "role": "assistant",
+              "content": "A serene, ethereal, and eternally captivating title."
+            }
+          ],
+          "ms": 476
+        },
+        {
+          "text": [
+            {
+              "role": "system",
+              "content": "Write one coherent poetic title for an abstract artwork. Use 2 to 8 words. Reply with only the title."
+            },
+            {
+              "role": "user",
+              "content": "Mirrored stars with soft golden light"
+            },
+            {
+              "role": "assistant",
+              "content": "Mirrored stars with soft golden light"
+            }
+          ],
+          "ms": 349
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,392 @@
+{
+  "model": "SmolLM2-360M-Instruct q8",
+  "threshold": 6,
+  "results": [
+    {
+      "description": "Green fernlike growth and mirrored leaves",
+      "candidates": [
+        "The Mirror Garden",
+        "Invoice Form",
+        "Between of a"
+      ],
+      "expected": 1,
+      "scores": [
+        5.001704488798597,
+        7.461565123360334,
+        8.242812284825156
+      ],
+      "actual": 1,
+      "ms": 260
+    },
+    {
+      "description": "Black ink filaments moving like flowing water",
+      "candidates": [
+        "Weather Forecast",
+        "A River Written in Ink",
+        "Stream the of"
+      ],
+      "expected": 2,
+      "scores": [
+        4.604267208864227,
+        4.1138556923126925,
+        7.995241523318719
+      ],
+      "actual": 2,
+      "ms": 264
+    },
+    {
+      "description": "Crystalline geometric stars in gold and amber",
+      "candidates": [
+        "The Stars Cast in Amber",
+        "Waves Beneath the Sea",
+        "Window Installation Guide"
+      ],
+      "expected": 1,
+      "scores": [
+        3.905617956442309,
+        3.818157688958806,
+        7.146440676718413
+      ],
+      "actual": 2,
+      "ms": 271
+    },
+    {
+      "description": "Soft glowing blue waves and ripples",
+      "candidates": [
+        "Copper Quarries",
+        "The Sea Borrows the Moon",
+        "Holiday Shopping List"
+      ],
+      "expected": 2,
+      "scores": [
+        5.252637755271626,
+        4.883313104623446,
+        6.017474124478791
+      ],
+      "actual": 2,
+      "ms": 263
+    },
+    {
+      "description": "Dark stone with silver etched contours",
+      "candidates": [
+        "Pink Flowers in Spring",
+        "The the to",
+        "Silver Cartography"
+      ],
+      "expected": 3,
+      "scores": [
+        4.853033724747395,
+        6.706812490963663,
+        5.967032415992833
+      ],
+      "actual": 1,
+      "ms": 231
+    },
+    {
+      "description": "Branching coral cells with glowing edges",
+      "candidates": [
+        "A Reef of Borrowed Light",
+        "Train Timetable",
+        "Coral and of a"
+      ],
+      "expected": 1,
+      "scores": [
+        3.5021262153765575,
+        5.68875976310333,
+        5.847799612426589
+      ],
+      "actual": 1,
+      "ms": 263
+    },
+    {
+      "description": "Indigo shadows and reflected crescents",
+      "candidates": [
+        "The Crescent Remembers",
+        "Database Table",
+        "A to shadows"
+      ],
+      "expected": 1,
+      "scores": [
+        4.765857070894181,
+        7.8216249090048775,
+        7.530073004985901
+      ],
+      "actual": 1,
+      "ms": 241
+    },
+    {
+      "description": "Repeated geometric grids in charcoal",
+      "candidates": [
+        "Medical Billing Form",
+        "An Architecture of Ash",
+        "Of from Repeat"
+      ],
+      "expected": 2,
+      "scores": [
+        6.245035722838955,
+        5.999864720737044,
+        8.766091056179889
+      ],
+      "actual": 2,
+      "ms": 226
+    },
+    {
+      "description": "Blue fluid streams and soft blur",
+      "candidates": [
+        "Of blue a the",
+        "And flow a",
+        "The in by"
+      ],
+      "expected": 0,
+      "scores": [
+        6.798237972929627,
+        8.67681812084506,
+        6.731736913021414
+      ],
+      "actual": 0,
+      "ms": 232
+    },
+    {
+      "description": "Luminous green cells",
+      "candidates": [
+        "Purchase Order Number",
+        "Monthly Payroll Summary",
+        "Expense Reimbursement Form"
+      ],
+      "expected": 0,
+      "scores": [
+        6.042244343996375,
+        6.4350774105715844,
+        4.765472792777793
+      ],
+      "actual": 3,
+      "ms": 254
+    },
+    {
+      "description": "Cellular moss and jade",
+      "candidates": [
+        "Crystal Satellites",
+        "A Garden of Jade",
+        "Government Budget"
+      ],
+      "expected": 2,
+      "scores": [
+        5.1282415384887,
+        3.233060589957665,
+        7.341324000534413
+      ],
+      "actual": 2,
+      "ms": 223
+    },
+    {
+      "description": "Silver mirrored stars",
+      "candidates": [
+        "Moonlight in the Looking Glass",
+        "Brown Soil and Roots",
+        "Airport Arrivals"
+      ],
+      "expected": 1,
+      "scores": [
+        3.2553180400018245,
+        6.4637975271372285,
+        5.071574022676012
+      ],
+      "actual": 1,
+      "ms": 242
+    }
+  ],
+  "generated": [
+    {
+      "description": "Abstract art with blue, circle, crescent, dots, fractal, geometry, lines, shadow, spectrum, stone, streak, tile, violet, water, waves.",
+      "candidates": [
+        "Fragment of Scattered Aurora and Current",
+        "Scattered Pollen with a Memory of Silk",
+        "Memory of Luminous Scaffold and Delta",
+        "Between Flight and Grain",
+        "Inventory of Velvet and Ridge",
+        "Portrait of Confluence and Trail",
+        "Silk with a Memory of Rainbow",
+        "Sonata of Bedrock and Shadow"
+      ],
+      "scores": [
+        6.372069958542494,
+        5.891163060770633,
+        6.013585587075445,
+        5.845661375143353,
+        5.302999547886503,
+        4.500862874721469,
+        5.105837399896297,
+        5.692939738775957
+      ],
+      "chosen": "Portrait of Confluence and Trail"
+    },
+    {
+      "description": "Abstract art with blue, cloud, crescent, fold, geometry, labyrinth, lines, mask, polygon, relief, shadow, spectrum, stone, violet, water, waves.",
+      "candidates": [
+        "Elegy of Pale Amethyst and Unfolding",
+        "Nocturne of Repeating Weather and Curtain",
+        "Luminous Knot and Medallion in Counterpoint",
+        "Fragment of Quarry and Basalt",
+        "Ode of Weathered Vapor and Delta",
+        "Study of Estuary and Maze",
+        "Drifting Palimpsest in Twilight",
+        "Between Layered Basalt and Estuary"
+      ],
+      "scores": [
+        4.973893485740018,
+        5.16665995510967,
+        5.297556055980761,
+        4.249776910261976,
+        5.602780486364398,
+        4.948967829586205,
+        5.351785721039783,
+        5.654098104733405
+      ],
+      "chosen": "Fragment of Quarry and Basalt"
+    },
+    {
+      "description": "Abstract art with blur, cells, dots, earth, fractal, shadow, spectrum, stone, tile, violet, waves.",
+      "candidates": [
+        "Chronicle of Archipelago and Quilt",
+        "Between Layered Dust and Clay",
+        "Between Ridge and Fern",
+        "Ballad of Bronze and Iris",
+        "Meditation of Slow Resonance and Rainbow",
+        "Reverie of Luminous Bedrock and Archipelago",
+        "Between Solitary Wisteria and Veil",
+        "Nocturne of Burnished Basalt and Amethyst"
+      ],
+      "scores": [
+        5.057932355890172,
+        5.7354141188064665,
+        6.830212510222429,
+        5.963899479825458,
+        6.230218598178022,
+        4.911850032850898,
+        6.50480610524818,
+        4.129805111973381
+      ],
+      "chosen": "Nocturne of Burnished Basalt and Amethyst"
+    },
+    {
+      "description": "Abstract art with blur, cells, cloud, fold, geometry, glow, growth, ink, lines, mask, mirror, monochrome, radial, relief, sea, spectrum, star, stone, tile, violet, water.",
+      "candidates": [
+        "Portrait of Weathered Ink and Haze",
+        "Where Folded Pinwheel Meets Velvet",
+        "Where Mirrored Window Meets Drift",
+        "Inventory of Wisteria and Vapor",
+        "Between Pearl and Twin",
+        "Inventory of Luminous Ember and Whorl",
+        "Inventory of Moonlit Confluence and Filament",
+        "Sonata of Turquoise and Sea Glass"
+      ],
+      "scores": [
+        4.935054456054469,
+        5.362938412739225,
+        5.523482515386247,
+        4.533559900018945,
+        5.846890686288441,
+        4.770479185245228,
+        5.349569977935168,
+        5.321978632657146
+      ],
+      "chosen": "Inventory of Wisteria and Vapor"
+    },
+    {
+      "description": "Abstract art with capsule, cells, cloud, fractal, geometry, glow, green, growth, mask, polygon, relief, rose, spectrum, stone, violet, water.",
+      "candidates": [
+        "Chronicle of Delicate Leaf and Scaffold",
+        "Field Notes of Luminous Pod and Lantern",
+        "Field Notes of Wild Lilac and Medallion",
+        "Field Notes of Moonlit Tributary and Velvet",
+        "Atlas of Silent Engraving and Garnet",
+        "Elegy of Burnished Vermilion and Branch",
+        "Chronicle of Drift and Tide",
+        "Chronicle of Distant Cloudbank and Shard"
+      ],
+      "scores": [
+        5.026149448159612,
+        5.569524888971653,
+        6.363222038243556,
+        5.687551967196566,
+        5.1930933011218245,
+        6.259814436575144,
+        4.116018143365496,
+        5.402565631530734
+      ],
+      "chosen": "Chronicle of Drift and Tide"
+    },
+    {
+      "description": "Abstract art with cells, cloud, fold, green, ink, labyrinth, lines, mirror, monochrome, radial, relief, shadow, spectrum, stone, streak, tile, violet.",
+      "candidates": [
+        "Ballad of Delicate Skein and Spectrum",
+        "Meditation of Flight and Weather",
+        "Between Delicate Lattice and Maze",
+        "Memory of Drifting Reflection and Refraction",
+        "Study of Ink and Weather",
+        "Elegy of Catacomb and Trail",
+        "Memory of Burnished Malachite and Escarpment",
+        "Atlas of Delicate Streak and Cameo"
+      ],
+      "scores": [
+        5.4874058650708175,
+        5.563498956588701,
+        4.217616735103857,
+        6.063320453510428,
+        5.1436801081659675,
+        5.717808075019065,
+        5.332862668435761,
+        4.737922803274699
+      ],
+      "chosen": "Between Delicate Lattice and Maze"
+    },
+    {
+      "description": "Abstract art with blue, cells, crescent, dots, geometry, glow, mask, polygon, radial, relief, rose, shadow, spectrum, stone, streak, water, waves.",
+      "candidates": [
+        "Study of Comet and Granite",
+        "Nocturne of Estuary and Garnet",
+        "Nocturne of Lapis and Ripple",
+        "Meditation of Layered Carmine and Comet",
+        "Sonata of Sapphire and Streak",
+        "Faint Shadow and Pollen in Counterpoint",
+        "Study of Hidden Resonance and Window",
+        "Atlas of Fragmented Imprint and Wind"
+      ],
+      "scores": [
+        5.431268359294478,
+        4.398892506396322,
+        3.7980777790409417,
+        5.613806632568819,
+        4.633007513730796,
+        5.504995179977018,
+        6.379523804957499,
+        5.681493171380568
+      ],
+      "chosen": "Nocturne of Lapis and Ripple"
+    },
+    {
+      "description": "Abstract art with blur, circle, cross, fold, geometry, green, lines, mask, mirror, monochrome, relief, spectrum, streak, tile, water.",
+      "candidates": [
+        "Between Slow Eddy and Moon",
+        "Delicate Scaffold Cast in Chalk",
+        "Sonata of Mirrored Medallion and Streak",
+        "Meditation of Folded Cameo and Unfolding",
+        "Atlas of Diagram and Crease",
+        "Reverie of Hidden Undertow and Leaf",
+        "Cartography of Folded Oculus and Flight",
+        "Nocturne of Faint Eclipse and Rainbow"
+      ],
+      "scores": [
+        6.393842452880199,
+        5.25671990960044,
+        6.230361521035618,
+        4.38005617488666,
+        5.966705969834832,
+        6.340899027318921,
+        6.744157491072281,
+        4.777343822929056
+      ],
+      "chosen": "Meditation of Folded Cameo and Unfolding"
+    }
+  ]
+}
