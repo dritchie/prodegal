@@ -24,3 +24,5 @@
 .naming-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.naming-actions button{font-size:14px;padding:8px 12px}#naming-brief-dialog{width:min(760px,94vw);max-height:90vh;overflow:auto;padding:32px}#naming-brief-dialog p,#naming-brief-dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.6}#naming-brief-dialog h2{padding-right:36px}
 
 #auto-titles{width:100%;max-width:100%;font-size:16px;margin-bottom:8px}
+
+#history-filters{margin:0 0 24px}#history-filters label{margin-right:12px;color:var(--muted)}
