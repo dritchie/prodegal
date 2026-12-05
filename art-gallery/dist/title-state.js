@@ -9,4 +9,4 @@ export function acceptTitle(state,key,record,manual=false){if(!manual&&state.tit
 export function resetUnsavedTitles(state,items){for(const g of items){const key=id(g);if(!state.favorites[key])state.titles[key]={...state.titles[key],text:titleFor(state,g),source:'pending',version:TITLE_VERSION};}}
 export function pruneTitles(state){const keep=new Set([...state.rounds.flat(),...Object.values(state.favorites),...Object.values(state.votes).map(f=>f.g)].map(id));for(const key of Object.keys(state.titles))if(!keep.has(key))delete state.titles[key];}
 
-export function automaticTitleJobs(state,items,mode){if(mode==='none')return [];return titleJobs(state,items.filter(g=>mode==='all'||state.votes[id(g)]?.vote===1||!!state.favorites[id(g)]));}
+export function automaticTitleJobs(state,items,mode){if(mode==='none')return [];return titleJobs(state,items.filter(g=>mode==='all'||(mode==='liked'&&state.votes[id(g)]?.vote===1)||(mode==='favorite'&&!!state.favorites[id(g)])));}

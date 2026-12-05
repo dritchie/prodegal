@@ -6,7 +6,7 @@ export const DEFAULT_TITLE_PROMPTS=Object.freeze({
 });
 export function validateTitlePrompts(value){const result={};for(const key of Object.keys(DEFAULT_TITLE_PROMPTS)){if(typeof value?.[key]!=='string'||!value[key].trim()||value[key].length>4000)throw new Error('Each prompt must contain 1–4,000 characters.');result[key]=value[key].trim();}return result;}
 export function loadTitlePrompts(storage){try{const saved=JSON.parse(storage.getItem(TITLE_SETTINGS_KEY));return validateTitlePrompts(saved?.prompts);}catch{return {...DEFAULT_TITLE_PROMPTS};}}
-export const NAMING_MODES=['all','liked','none'];
+export const NAMING_MODES=['all','liked','favorite','none'];
 export function loadNamingMode(storage){try{const saved=JSON.parse(storage.getItem(TITLE_SETTINGS_KEY));return NAMING_MODES.includes(saved?.namingMode)?saved.namingMode:saved?.autoGenerate===false?'none':'all'}catch{return 'all'}}
 export function loadAutoTitles(storage){return loadNamingMode(storage)!=='none'}
 export function saveTitlePrompts(storage,prompts,namingMode=loadNamingMode(storage)){const valid=validateTitlePrompts(prompts);if(typeof namingMode==='boolean')namingMode=namingMode?'all':'none';if(!NAMING_MODES.includes(namingMode))throw new Error('Choose a valid automatic naming mode.');storage.setItem(TITLE_SETTINGS_KEY,JSON.stringify({version:1,prompts:valid,namingMode}));return valid;}

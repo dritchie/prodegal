@@ -48,18 +48,19 @@ test('explicit regeneration replaces a favorite and preserves its new brief in b
 });
 test('manual replacement ignores an active stale result and reuses the same worker',()=>{let created=0;const results=[],w={postMessage(){},terminate(){}};const n=new NameService({createWorker:()=>{created++;return w},onResult:(k,r)=>results.push(r.text)});n.replace([{key:'a'}]);n.enqueue({key:'a'});w.onmessage({data:{job:1,result:{text:'Old'}}});w.onmessage({data:{job:2,result:{text:'New'}}});assert.deepEqual(results,['New']);assert.equal(created,1);n.dispose()});
 
-test('three naming modes migrate the boolean setting and persist independently of prompt edits',async()=>{
+test('four naming modes migrate the boolean setting and persist independently of prompt edits',async()=>{
  const {loadNamingMode}=await import('./dist/title-settings.js');const s=storage();
  assert.equal(loadNamingMode(s),'all');s.setItem(TITLE_SETTINGS_KEY,JSON.stringify({autoGenerate:false}));assert.equal(loadNamingMode(s),'none');
  s.setItem(TITLE_SETTINGS_KEY,JSON.stringify({autoGenerate:true}));assert.equal(loadNamingMode(s),'all');
- for(const mode of ['all','liked','none']){saveTitlePrompts(s,DEFAULT_TITLE_PROMPTS,mode);assert.equal(loadNamingMode(s),mode);saveTitlePrompts(s,DEFAULT_TITLE_PROMPTS);assert.equal(loadNamingMode(s),mode)}
+ for(const mode of ['all','liked','favorite','none']){saveTitlePrompts(s,DEFAULT_TITLE_PROMPTS,mode);assert.equal(loadNamingMode(s),mode);saveTitlePrompts(s,DEFAULT_TITLE_PROMPTS);assert.equal(loadNamingMode(s),mode)}
  assert.throws(()=>saveTitlePrompts(s,DEFAULT_TITLE_PROMPTS,'invalid'));
 });
-test('liked mode names only pending liked or favorite artwork and never renames on a second signal',async()=>{
+test('Like and Favorite modes select independently and never rename on a second signal',async()=>{
  const {automaticTitleJobs}=await import('./dist/title-state.js');const a=makeGenome(rng(81)),b=makeGenome(rng(82)),c=makeGenome(rng(83)),items=[a,b,c];
  const s={titles:{},favorites:{[id(b)]:b},votes:{[id(a)]:{g:a,vote:1},[id(c)]:{g:c,vote:-1}}};items.forEach(g=>titleFor(s,g));
- assert.equal(automaticTitleJobs(s,items,'none').length,0);assert.equal(automaticTitleJobs(s,items,'all').length,3);assert.deepEqual(automaticTitleJobs(s,items,'liked').map(j=>j.key),[id(a),id(b)]);
- acceptTitle(s,id(a),{text:'Already Named',source:'qwen'});s.favorites[id(a)]=a;assert.deepEqual(automaticTitleJobs(s,items,'liked').map(j=>j.key),[id(b)]);
+ assert.equal(automaticTitleJobs(s,items,'none').length,0);assert.equal(automaticTitleJobs(s,items,'all').length,3);assert.deepEqual(automaticTitleJobs(s,items,'liked').map(j=>j.key),[id(a)]);
+ assert.deepEqual(automaticTitleJobs(s,items,'favorite').map(j=>j.key),[id(b)]);
+ acceptTitle(s,id(a),{text:'Already Named',source:'qwen'});s.favorites[id(a)]=a;assert.deepEqual(automaticTitleJobs(s,items,'liked').map(j=>j.key),[]);assert.deepEqual(automaticTitleJobs(s,items,'favorite').map(j=>j.key),[id(b)]);
 });
 test('automatic requests deduplicate pending and active artwork without cancelling its generation',()=>{
  const sent=[],w={postMessage:m=>sent.push(m),terminate(){}};const n=new NameService({createWorker:()=>w,onResult(){}});
