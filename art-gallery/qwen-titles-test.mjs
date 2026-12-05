@@ -76,3 +76,16 @@ test('naming progress targets the active artwork and stale progress stays cleare
  n.cancel();const count=events.length;worker.onmessage({data:{job:2,progress:'Stale'}});assert.equal(events.length,count);assert.equal(events.at(-1).message,'');n.dispose();
  n.retry();n.enqueueAutomatic({key:'c'});n.fail('GPU error');assert.equal(events.at(-1).key,'c');assert.match(events.at(-1).message,/GPU error/);n.dispose();
 });
+
+test('manual regeneration works while unrelated thumbnails render, but waits for its own pixels',async()=>{
+ const {readFile}=await import('node:fs/promises'),{runInNewContext}=await import('node:vm');
+ const app=await readFile(new URL('./dist/app.js',import.meta.url),'utf8');
+ const handler=app.slice(app.indexOf('function regenerateTitle('),app.indexOf('\nfunction showNamingBrief('));
+ const queued=[],messages=[],manualTitles=new Set(),g={key:'ready-artwork'};
+ const sandbox={busy:true,id:g=>g.key,toast:message=>messages.push(message),manualTitles,titlePrompts:{titles:'Short titles'},names:{unavailable:false,enqueue:job=>queued.push(job)}};
+ runInNewContext(handler,sandbox);
+ sandbox.regenerateTitle(g,null);assert.equal(queued.length,0);assert.match(messages.at(-1),/artwork to finish rendering/);
+ sandbox.regenerateTitle(g,{toDataURL:()=> 'data:image/png;base64,ready'});
+ assert.equal(queued.length,1);assert.equal(queued[0].key,g.key);assert.equal(queued[0].image,'data:image/png;base64,ready');assert.ok(manualTitles.has(g.key));
+ sandbox.regenerateTitle(g,{toDataURL:()=> 'unused'});assert.equal(queued.length,1);assert.match(messages.at(-1),/already queued/);
+});

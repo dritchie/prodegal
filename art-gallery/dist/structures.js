@@ -1,0 +1,66 @@
+// Deterministic, bounded geometry and simulations. Coordinates are normalized;
+// retained segments can be rasterized again for native-resolution exports.
+import {rng} from './legacy-engine.js';
+import {sample,normalize} from './simulation.js';
+export const STRUCTURES=['growth','branches','fracture','flame','tiles','deposition','gabor','physarum'];
+const tau=Math.PI*2,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const segment=(a,b,age=0,region=0,width=.002)=>({a:[...a],b:[...b],age,region,width});
+export function geometry(node,guide=()=>.5,velocity=()=>[0,0]){
+ const r=rng(node.seed),detail=node.detail??.5,bias=node.bias??.5,scale=node.scale??.5,segments=[];
+ if(node.op==='growth'){
+  let pts=Array.from({length:32},(_,i)=>{const t=i/32*tau;return [.5+Math.cos(t)*(.23+(r()-.5)*.035),.5+Math.sin(t)*(.23+(r()-.5)*.035)]});
+  for(let t=0;t<180;t++){
+   const next=pts.map((p,i)=>{const prev=pts[(i+pts.length-1)%pts.length],after=pts[(i+1)%pts.length];let dx=0,dy=0;for(const q of [prev,after]){const d=Math.hypot(p[0]-q[0],p[1]-q[1])||1,rest=.025+detail*.015+guide(...p)*.012;dx+=(p[0]-q[0])/d*(rest-d)*.3;dy+=(p[1]-q[1])/d*(rest-d)*.3;}
+    for(let j=0;j<pts.length;j++){if(j===i||j===(i+1)%pts.length||j===(i+pts.length-1)%pts.length)continue;const q=pts[j],x=p[0]-q[0],y=p[1]-q[1],d=Math.hypot(x,y);if(d>0&&d<.025){dx+=x/d*(.025-d)*.15;dy+=y/d*(.025-d)*.15}}
+    const v=velocity(...p),g=guide(...p);return [clamp(p[0]+dx+v[0]*.001+(p[0]-.5)*.001*g,.07,.93),clamp(p[1]+dy+v[1]*.001+(p[1]-.5)*.001*g,.07,.93)];});
+   pts=[];for(let i=0;i<next.length;i++){const p=next[i],q=next[(i+1)%next.length];pts.push(p);if(pts.length+next.length-i<420&&Math.hypot(p[0]-q[0],p[1]-q[1])>.012+scale*.01)pts.push([(p[0]+q[0])/2+(r()-.5)*.001,(p[1]+q[1])/2+(r()-.5)*.001]);}
+   if(t===179||(bias>.5&&t%30===0))for(let i=0;i<pts.length;i++)segments.push(segment(pts[i],pts[(i+1)%pts.length],t/180,Math.floor(t/30),.001+detail*.002));
+  }
+ }else if(node.op==='branches'){
+  let targets=Array.from({length:260},()=>[r(),r()]).filter(p=>r()<.15+.85*guide(...p));const points=[[.5,.85]],parents=[-1];
+  for(let t=0;t<100&&points.length<650&&targets.length;t++){
+   const forces=new Map();targets=targets.filter(p=>{let best=-1,dist=.28;for(let i=0;i<points.length;i++){const d=Math.hypot(p[0]-points[i][0],p[1]-points[i][1]);if(d<dist){dist=d;best=i}}if(dist<.025)return false;if(best>=0){const f=forces.get(best)??[0,0];f[0]+=(p[0]-points[best][0])/dist;f[1]+=(p[1]-points[best][1])/dist;forces.set(best,f)}return true});
+   if(!forces.size)break;for(const [i,f] of forces){if(points.length>=650)break;const p=points[i],v=velocity(...p);f[0]+=v[0]*bias;f[1]+=v[1]*bias-.1;const d=Math.hypot(...f)||1,q=[clamp(p[0]+f[0]/d*.018),clamp(p[1]+f[1]/d*.018)];parents.push(i);points.push(q);}
+  }
+  const mass=points.map(()=>1);for(let i=points.length-1;i>0;i--)mass[parents[i]]+=mass[i];for(let i=1;i<points.length;i++)segments.push(segment(points[parents[i]],points[i],i/points.length,i,.001+Math.sqrt(mass[i])*.0007));
+ }else if(node.op==='fracture'){
+  const occupied=new Uint8Array(128*128),tips=Array.from({length:5+Math.floor(detail*12)},(_,i)=>({p:[r(),r()],angle:r()*tau,id:i}));
+  for(let t=0;t<100;t++)for(const tip of [...tips]){if(tip.dead)continue;const p=tip.p,e=.01,gx=guide(p[0]+e,p[1])-guide(p[0]-e,p[1]),gy=guide(p[0],p[1]+e)-guide(p[0],p[1]-e);tip.angle+=(r()-.5)*.35+(gx*Math.cos(tip.angle)+gy*Math.sin(tip.angle))*bias;const q=[p[0]+Math.cos(tip.angle)*.009,p[1]+Math.sin(tip.angle)*.009];if(q.some(v=>v<0||v>=1)){tip.dead=true;continue}const k=Math.floor(q[1]*128)*128+Math.floor(q[0]*128);if(occupied[k]&&occupied[k]!==tip.id+1){tip.dead=true;continue}occupied[k]=tip.id+1;segments.push(segment(p,q,t/100,tip.id,.001+scale*.002));tip.p=q;if(tips.length<65&&r()<.025)tips.push({p:[...q],angle:tip.angle+(r()<.5?-1:1)*(.6+r()),id:tips.length});}
+ }else if(node.op==='tiles'){
+  const count=4+Math.floor(scale*12),horizontal=Array.from({length:count+1},()=>Array.from({length:count},()=>r()<.5)),vertical=Array.from({length:count},()=>Array.from({length:count+1},()=>r()<.5));
+  // Shared edge variables guarantee compatible neighbors. Interior routing is
+  // a local shape grammar, including junctions and curved two-port motifs.
+  for(let y=0;y<count;y++)for(let x=0;x<count;x++){const ports=[];if(horizontal[y][x])ports.push([.5,0]);if(horizontal[y+1][x])ports.push([.5,1]);if(vertical[y][x])ports.push([0,.5]);if(vertical[y][x+1])ports.push([1,.5]);const center=[.25+r()*.25+guide((x+.5)/count,(y+.5)/count)*.25,.3+r()*.4],world=p=>[(x+p[0])/count,(y+p[1])/count];for(const p of ports){let last=p;const dest=ports.length===2?ports[1-ports.indexOf(p)]:center;if(ports.length===2&&p!==ports[0])continue;for(let s=1;s<=12;s++){const t=s/12,q=[(1-t)**2*p[0]+2*t*(1-t)*center[0]+t*t*dest[0],(1-t)**2*p[1]+2*t*(1-t)*center[1]+t*t*dest[1]];segments.push(segment(world(last),world(q),t,y*count+x,.002+detail*.006));last=q;}}}
+ }
+ return {segments,kind:node.op};
+}
+export function rasterizeGeometry(model,n,channel='density'){
+ if(model.kind==='fracture'&&channel==='region'){model.regions??=fragmentRegions(model);return Float32Array.from({length:n*n},(_,i)=>sample(model.regions,96,(i%n)/n*96,Math.floor(i/n)/n*96));}
+ const out=new Float32Array(n*n),weight=new Float32Array(n*n);for(const s of model.segments){const dx=s.b[0]-s.a[0],dy=s.b[1]-s.a[1],rad=Math.max(1,s.width*n),steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)*n*1.5));for(let j=0;j<=steps;j++){const x=(s.a[0]+dx*j/steps)*n,y=(s.a[1]+dy*j/steps)*n;for(let yy=Math.max(0,Math.floor(y-rad));yy<=Math.min(n-1,Math.ceil(y+rad));yy++)for(let xx=Math.max(0,Math.floor(x-rad));xx<=Math.min(n-1,Math.ceil(x+rad));xx++){const w=clamp(rad+.5-Math.hypot(xx-x,yy-y));const i=yy*n+xx;if(w<=weight[i])continue;weight[i]=w;out[i]=channel==='age'?s.age*w:channel==='region'?((s.region*.61803398875)%1)*w:channel==='thickness'?clamp(s.width*100)*w:channel==='orientation'?(Math.atan2(dy,dx)/tau+.5)*w:w;}}}return out;
+}
+export function simulateStructure(node,guide=()=>.5,velocity=()=>[0,0],n=96){
+ const r=rng(node.seed),len=n*n;let a=new Float32Array(len);const detail=node.detail??.5,bias=node.bias??.5;
+ if(node.op==='physarum'){
+  const agents=Array.from({length:700},()=>[r()*n,r()*n,r()*tau]);
+  for(let t=0;t<150;t++){for(const p of agents){const sense=angle=>sample(a,n,p[0]+Math.cos(angle)*4,p[1]+Math.sin(angle)*4)+guide((p[0]+Math.cos(angle)*4)/n,(p[1]+Math.sin(angle)*4)/n)*.3;const l=sense(p[2]-.6),c=sense(p[2]),rr=sense(p[2]+.6);p[2]+=c>=l&&c>=rr?(r()-.5)*.1:l>rr?-.35:.35;const v=velocity(p[0]/n,p[1]/n);p[0]=(p[0]+Math.cos(p[2])+v[0]*.2+n)%n;p[1]=(p[1]+Math.sin(p[2])+v[1]*.2+n)%n;a[Math.floor(p[1])*n+Math.floor(p[0])]+=.3;}
+   const b=new Float32Array(len);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x;b[i]=(a[i]*4+sample(a,n,x-1,y)+sample(a,n,x+1,y)+sample(a,n,x,y-1)+sample(a,n,x,y+1))/8*.97}a=b;}
+ }else{
+  const drops=Array.from({length:8},()=>[r(),r(),.025+r()*.09]),substrate=Float32Array.from({length:len},()=>r());let wet=Float32Array.from({length:len},(_,i)=>{const x=(i%n)/n,y=Math.floor(i/n)/n;let pool=0;for(const [u,v,s]of drops)pool+=Math.exp(-((x-u)**2+(y-v)**2)/s);return clamp(pool)*guide(x,y);}),pig=Float32Array.from(wet,(v,i)=>v*(.5+substrate[i]));
+  for(let t=0;t<80;t++){const next=new Float32Array(len),water=new Float32Array(len);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,v=velocity(x/n,y/n),xx=x-v[0]*.3,yy=y-v[1]*.3,avg=(sample(wet,n,xx-1,yy)+sample(wet,n,xx+1,yy)+sample(wet,n,xx,yy-1)+sample(wet,n,xx,yy+1))/4;const absorb=.008+substrate[i]*.025*(.3+detail),edge=Math.abs(wet[i]-avg),deposit=clamp(absorb+edge*bias,.002,.35);water[i]=Math.max(0,(sample(wet,n,xx,yy)*.7+avg*.3)*(1-absorb));const mobile=sample(pig,n,xx,yy)*.65+(sample(pig,n,xx-1,yy)+sample(pig,n,xx+1,yy)+sample(pig,n,xx,yy-1)+sample(pig,n,xx,yy+1))*.0875;next[i]=mobile*(1-deposit);a[i]+=mobile*deposit;}wet=water;pig=next;}for(let i=0;i<len;i++)a[i]+=pig[i];
+ }
+ return normalize(a);
+}
+export function flame(node,n,guide=()=>.5){
+ const r=rng(node.seed),out=new Float32Array(n*n),transforms=node.transforms??Array.from({length:3+Math.floor(node.detail*3)},()=>({angle:r()*tau,scale:.3+r()*.45,x:(r()-.5)*1.2,y:(r()-.5)*1.2,variation:Math.floor(r()*4)}));let x=0,y=0;
+ for(let i=0;i<n*n*12+50;i++){const t=transforms[Math.floor(r()*transforms.length)],u=t.scale*(x*Math.cos(t.angle)-y*Math.sin(t.angle))+t.x,v=t.scale*(x*Math.sin(t.angle)+y*Math.cos(t.angle))+t.y,d=u*u+v*v+.1;switch(t.variation){case 0:x=u;y=v;break;case 1:x=Math.sin(u*2);y=Math.sin(v*2);break;case 2:x=u*Math.sin(d)-v*Math.cos(d);y=u*Math.cos(d)+v*Math.sin(d);break;default:x=u/d*.6;y=v/d*.6;}const xx=Math.floor((x/3+.5)*n),yy=Math.floor((y/3+.5)*n);if(i>50&&xx>=0&&yy>=0&&xx<n&&yy<n)out[yy*n+xx]+=.1+guide(xx/n,yy/n);}
+ return normalize(Float32Array.from(out,v=>Math.log1p(v)));
+}
+export function gabor(u,v,node,guide=()=>.5,velocity=()=>[0,0]){
+ const f=6+node.scale*35,cx=Math.floor(u*f),cy=Math.floor(v*f),flow=velocity(u,v),angle=node.bias*tau+Math.atan2(flow[1],flow[0])*.7+guide(u,v)*2;let sum=0;
+ for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const r=rng((node.seed^Math.imul(cx+i,73856093)^Math.imul(cy+j,19349663))>>>0),x=u*f-(cx+i+r()),y=v*f-(cy+j+r()),phase=r()*tau;sum+=Math.exp(-(x*x+y*y)*3)*Math.cos((x*Math.cos(angle)+y*Math.sin(angle))*(5+node.detail*16)+phase);}
+ return .5+sum*.25;
+}
+
+// Connected components of the space between cracks, kept at a bounded grid.
+// Fragment identity can drive per-piece materials independently of crack age.
+export function fragmentRegions(model,n=96){const cracks=rasterizeGeometry(model,n),ids=new Int32Array(n*n).fill(-1),queue=new Int32Array(n*n);let region=0;for(let i=0;i<ids.length;i++){if(ids[i]>=0||cracks[i]>.15)continue;let head=0,tail=1;queue[0]=i;ids[i]=region;while(head<tail){const k=queue[head++],x=k%n,y=Math.floor(k/n);for(const j of [x? k-1:-1,x<n-1?k+1:-1,y?k-n:-1,y<n-1?k+n:-1])if(j>=0&&ids[j]<0&&cracks[j]<=.15){ids[j]=region;queue[tail++]=j;}}region++;}return Float32Array.from(ids,v=>v<0?0:((v+1)*.61803398875)%1);}

@@ -1,6 +1,7 @@
+import {thinFilm,pigmentGlaze,compositionMask} from './materials.js';
 import {transformImage,transformScalar,recolor} from './spatial.js';
 import {palettes,rng,clamp} from './genetics.js';
-import {context,field,getFlow} from './fields.js?v=native-1';
+import {context,field,getFlow} from './fields.js?v=structures-1';
 import {sample} from './simulation.js';
 export * from './genetics.js';
 const colors=palettes.map(p=>p.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)));
@@ -16,9 +17,9 @@ else if(l.treatment==='stipple'){for(let k=0;k<17000;k++){const x=r()*n,y=r()*n,
 else for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,sx=x/n*ctx.n,sy=y/n*ctx.n,v=sample(f,ctx.n,sx,sy);let col=color(p,v),a=1;
 if(l.treatment==='contours'){const wave=Math.abs(Math.sin(v*freq*Math.PI));a=clamp((.17-wave)*12);col=color(p,.3+v*.7);if(li===1){a=1;col=col.map((c,k)=>p[0][k]*(1-clamp((.17-wave)*12))+c*clamp((.17-wave)*12))}}
 if(l.treatment==='ink'){const wave=Math.abs(Math.sin((v*freq+x/n*2)*Math.PI));const edge=clamp((.3-wave)*5);col=color(p,.1+edge*.85);a=.35+edge*.65}
-if(l.treatment==='relief'){const dx=(sample(f,ctx.n,sx+1,sy)-sample(f,ctx.n,sx-1,sy))*9*(options.nativeResolution?ctx.n/192:1),dy=(sample(f,ctx.n,sx,sy+1)-sample(f,ctx.n,sx,sy-1))*9*(options.nativeResolution?ctx.n/192:1);const inv=1/Math.sqrt(dx*dx+dy*dy+1),lx=Math.cos(l.light*6.283),ly=Math.sin(l.light*6.283),light=clamp((dx*lx+dy*ly+.7)*inv);const spec=Math.pow(light,12)*.45;col=col.map(c=>c*(.3+light*.95)+spec)}for(let c=0;c<3;c++)layer[i*3+c]=col[c];alpha[i]=a}
+if(l.treatment==='iridescent'){const dx=(sample(f,ctx.n,sx+1,sy)-sample(f,ctx.n,sx-1,sy))*ctx.n*.07,dy=(sample(f,ctx.n,sx,sy+1)-sample(f,ctx.n,sx,sy-1))*ctx.n*.07;col=thinFilm(col,v,dx,dy,l.frequency);}if(l.treatment==='glaze')col=pigmentGlaze(col,v);if(l.treatment==='relief'){const dx=(sample(f,ctx.n,sx+1,sy)-sample(f,ctx.n,sx-1,sy))*9*(options.nativeResolution?ctx.n/192:1),dy=(sample(f,ctx.n,sx,sy+1)-sample(f,ctx.n,sx,sy-1))*9*(options.nativeResolution?ctx.n/192:1);const inv=1/Math.sqrt(dx*dx+dy*dy+1),lx=Math.cos(l.light*6.283),ly=Math.sin(l.light*6.283),light=clamp((dx*lx+dy*ly+.7)*inv);const spec=Math.pow(light,12)*.45;col=col.map(c=>c*(.3+light*.95)+spec)}for(let c=0;c<3;c++)layer[i*3+c]=col[c];alpha[i]=a}
 if(channels?.height){const hf=transformScalar(f,ctx.n,l.symmetry);for(let i=0;i<len;i++)channels.height[i]+=hf[i]*l.opacity;totalHeight+=l.opacity;}
 const transformed=transformImage(layer,alpha,n,l.symmetry,l.symmetry?recolor(layer,palettes[(l.palette+(l.symmetry.paletteOffset??1))%palettes.length]):null),maskFinal=l.symmetry&&mask?transformScalar(mask,ctx.n,l.symmetry):mask;
-for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x;const m=maskFinal?.length?(.12+.88*sample(maskFinal,ctx.n,x/n*ctx.n,y/n*ctx.n)):1;const a=transformed.alpha[i]*l.opacity*m;if(channels)channels.coverage[i]=1-(1-channels.coverage[i])*(1-a);for(let c=0;c<3;c++){const k=i*3+c;rgb[k]=rgb[k]*(1-a)+mix(rgb[k],transformed.rgb[k],li===1?'normal':l.blend)*a}}if(options.nativeResolution)ctx.cache.clear();}
+for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x;const m=maskFinal?.length?(.12+.88*sample(maskFinal,ctx.n,x/n*ctx.n,y/n*ctx.n)):1;const a=transformed.alpha[i]*l.opacity*m*compositionMask(g.composition,x/n,y/n);if(channels)channels.coverage[i]=1-(1-channels.coverage[i])*(1-a);for(let c=0;c<3;c++){const k=i*3+c;rgb[k]=rgb[k]*(1-a)+mix(rgb[k],transformed.rgb[k],li===1?'normal':l.blend)*a}}if(options.nativeResolution)ctx.cache.clear();}
 if(channels?.height){for(let i=0;i<len;i++)channels.height[i]/=totalHeight||1;if(g.symmetry)channels.height=transformScalar(channels.height,n,g.symmetry);}
 onProgress('Applying image-wide effects');const post=postprocess(rgb,n,g.effects,g.seed),processed=transformImage(post,null,n,g.symmetry,g.symmetry?recolor(post,palettes[(g.symmetry.paletteOffset??1)%palettes.length]):null).rgb;if(channels&&g.symmetry)channels.coverage=transformScalar(channels.coverage,n,g.symmetry);const out=new Uint8ClampedArray(len*4);for(let i=0;i<len;i++){for(let c=0;c<3;c++)out[i*4+c]=clamp(processed[i*3+c])*255;out[i*4+3]=255}return out}

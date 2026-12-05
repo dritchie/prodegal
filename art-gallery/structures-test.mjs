@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {STRUCTURES,geometry,rasterizeGeometry} from './dist/structures.js';
+import {field,context} from './dist/fields.js';
+import {leaf,rng,makeGenome,mutate,walk} from './dist/genetics.js';
+import {preferenceFeatures} from './dist/preferences.js';
+import {thinFilm,compositionMask} from './dist/materials.js';
+const spec=op=>({op,seed:1234,scale:.5,detail:.6,bias:.4});
+test('all new sources are deterministic, finite, nonconstant, and respond to drivers',()=>{
+ for(const op of STRUCTURES){const a=field(spec(op),context(64)),b=field(spec(op),context(64));assert.deepEqual(a,b,op);assert.ok(a.every(Number.isFinite),op);assert.ok(Math.max(...a)-Math.min(...a)>.1,op);
+ const driven={...spec(op),driver:{op:'waves',seed:7,scale:.8,detail:.6,bias:.3}};
+ // Tile compatibility is structural; other generators consume the driver field.
+ if(op!=='tiles')assert.notDeepEqual(a,field(driven,context(64)),op);
+ }
+});
+test('retained geometry has bounded segments and native rasterization',()=>{for(const op of ['growth','branches','fracture','tiles']){const g=geometry(spec(op));assert.ok(g.segments.length>0&&g.segments.length<20000,op);const a=rasterizeGeometry(g,64),b=rasterizeGeometry(g,256);assert.equal(b.length,256*256);assert.ok(b.some(x=>x>0));assert.ok(g.segments.every(s=>s.a.every(Number.isFinite)&&s.b.every(Number.isFinite)));assert.notDeepEqual(a,rasterizeGeometry(g,64,'age'));}});
+test('evolution includes new sources, materials, composition, and learnable features',()=>{const r=rng(88);for(const op of STRUCTURES){const g=makeGenome(r);g.layers[0].field=leaf(r,op);assert.ok(preferenceFeatures(g)[`field:${op}`]);}let g=makeGenome(r);for(let i=0;i<200;i++){g=mutate(g,r);assert.ok(g.layers.flatMap(l=>walk(l.field)).length<2000);}});
+test('thin film responds to incidence and composition leaves negative space',()=>{assert.notDeepEqual(thinFilm([.5,.5,.5],.5,0,0),thinFilm([.5,.5,.5],.5,3,2));const c={mode:'island',x:.5,y:.5,radius:.2,softness:.05,strength:1};assert.ok(compositionMask(c,.5,.5)>.9);assert.ok(compositionMask(c,0,0)<.01);});

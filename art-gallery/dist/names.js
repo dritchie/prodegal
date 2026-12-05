@@ -41,7 +41,7 @@ const lexicon={
  monochrome:['ashen,graphite,ivory,charcoal,silver,pearl','graphite,ivory,charcoal,silver,ash,chalk,pearl,porcelain']
 };
 for(const key in lexicon)lexicon[key]=lexicon[key].map(list=>list.split(',').map(s=>s.trim()));
-const fieldThemes={fluid:'water',reaction:'growth',fbm:'cloud',ridged:'stone',cells:'cells',waves:'waves',gyroid:'labyrinth',julia:'fractal',shapes:'geometry',advect:'water',fold:'fold',warp:'waves',terrace:'stone'};
+const fieldThemes={growth:'fold',branches:'fractal',fracture:'stone',flame:'fractal',tiles:'labyrinth',deposition:'ink',gabor:'lines',physarum:'growth',fluid:'water',reaction:'growth',fbm:'cloud',ridged:'stone',cells:'cells',waves:'waves',gyroid:'labyrinth',julia:'fractal',shapes:'geometry',advect:'water',fold:'fold',warp:'waves',terrace:'stone'};
 const shapeThemes={circle:'circle',ring:'circle',box:'geometry',roundedBox:'geometry',triangle:'polygon',pentagon:'polygon',hexagon:'polygon',octagon:'polygon',diamond:'polygon',star:'star',heart:'heart',crescent:'crescent',cross:'cross',capsule:'capsule'};
 const treatmentThemes={pigment:'spectrum',contours:'lines',filaments:'lines',ink:'ink',relief:'relief',stipple:'dots'};
 const effectThemes={bloom:'glow',soften:'blur',directional:'streak',chromatic:'spectrum',grain:'dots',vignette:'shadow'};
@@ -49,7 +49,7 @@ const paletteThemes=['sea','violet','green','rose','blue','monochrome','violet',
 const methodThemes={mask:'mask',material:'geometry',guided:'lines',advect:'water',relief:'relief',multiscale:'fractal',coupled:'growth',effects:'glow'};
 function collect(g,root=null){const themes=new Map(),seen=new Set();const add=(key,w=1)=>{if(key)themes.set(key,(themes.get(key)??0)+w)};
  const sym=s=>{if(!s)return;add(s.mode?.startsWith('mirror')?'mirror':['rotate','dihedral'].includes(s.mode)?'radial':'tile',2);if(s.variation==='alternate')add('spectrum',.8)};
- const field=n=>{if(!n)return;add(fieldThemes[n.op],n.shape?.length ? .5 : 1.6);add(shapeThemes[n.shape],3);sym(n.symmetry);field(n.a);field(n.b);field(n.flow)};
+ const field=n=>{if(!n)return;add(fieldThemes[n.op],n.shape?.length ? .5 : 1.6);add(shapeThemes[n.shape],3);sym(n.symmetry);field(n.driver);field(n.a);field(n.b);field(n.flow)};
  const source=s=>{sym(s.symmetry);if(!s.layers){add(['water','lines','cells','waves','circle','lines'][s.family]??'geometry',3);add(paletteThemes[s.palette],.8);return}for(const l of s.layers){field(l.field);if(l.mask){add('mask',.6);field(l.mask)}if(l.treatment==='filaments')field(l.flow);add(treatmentThemes[l.treatment],l.treatment==='pigment'?.3:2);add(paletteThemes[l.palette],.65);sym(l.symmetry)}for(const e of s.effects??[])add(effectThemes[e.op],.5+1.5*(e.amount??.5))};
  if(g.version===3){const visit=key=>{if(seen.has(key))return;seen.add(key);const node=g.graph.nodes[key];if(!node)return;if(node.kind==='source')source(node.genome);else{add(methodThemes[node.method],1.5);for(const m of node.stack??[])add(methodThemes[m],1);if(node.method==='effects')add(effectThemes[node.effect],2);sym(node.symmetry);visit(node.a);visit(node.b)}};visit(root??g.graph.root)}else source(g);
  if(!themes.size)add('geometry');return [...themes].sort(([a],[b])=>a.localeCompare(b));

@@ -36,7 +36,7 @@ const feedback=()=>Object.values(state.votes).filter(f=>isProgram(f.g));
 // bounded in memory; export re-evaluates the same deterministic program.
 let serial=0;const queue=[],cache=new Map(),slots=[];
 function finish(slot,error,result){const task=slot.task;slot.task=null;if(task){clearTimeout(task.timer);error?task.reject(error):task.resolve(result)}pump()}
-function setupSlot(){const slot={worker:new Worker('./render-worker.js?v=native-1',{type:'module'}),task:null};slot.worker.onmessage=({data})=>{if(data.job!==slot.task?.job)return;if(data.progress){slot.task.onProgress?.(data.progress);return}if(data.error)finish(slot,new Error(data.error));else finish(slot,null,data)};slot.worker.onerror=e=>{e.preventDefault();slot.dead=true;slot.worker.terminate();finish(slot,new Error(e.message||'The rendering worker failed.'))};return slot}
+function setupSlot(){const slot={worker:new Worker('./render-worker.js?v=structures-1',{type:'module'}),task:null};slot.worker.onmessage=({data})=>{if(data.job!==slot.task?.job)return;if(data.progress){slot.task.onProgress?.(data.progress);return}if(data.error)finish(slot,new Error(data.error));else finish(slot,null,data)};slot.worker.onerror=e=>{e.preventDefault();slot.dead=true;slot.worker.terminate();finish(slot,new Error(e.message||'The rendering worker failed.'))};return slot}
 try{slots.push(setupSlot(),setupSlot())}catch(error){toast(`Could not start renderer: ${error.message}`)}
 function pump(){if(slots.length&&!slots.some(s=>!s.dead)){while(queue.length)queue.shift().reject(new Error('Renderer unavailable. Reload to restart.'));return}for(const slot of slots){if(slot.dead||slot.task||!queue.length)continue;const task=queue.shift();slot.task=task;task.timer=setTimeout(()=>{slot.dead=true;slot.worker.terminate();finish(slot,new Error('Rendering timed out. Reload to restart the renderer.'))},task.nativeResolution?600000:120000);slot.worker.postMessage({job:task.job,g:task.g,size:task.size,groups:task.groups,rejected:task.rejected,model:task.model,nativeResolution:task.nativeResolution})}}
 // Worker simulations are synchronous: terminate active workers to interrupt them.
@@ -88,7 +88,8 @@ $('#retry-naming').onclick=()=>{names.retry();queueTitles();$('#settings-dialog'
 
 
 function regenerateTitle(g,canvas){
- const key=id(g);if(busy){toast('Wait for the collection to finish rendering.');return;}if(!canvas){toast('Wait for the artwork to finish rendering.');return;}
+ // Explicit naming only needs this artwork's pixels; folder previews may still be rendering.
+ const key=id(g);if(!canvas){toast('Wait for the artwork to finish rendering.');return;}
  if(manualTitles.has(key)){toast('This title is already queued.');return;}
  if(names.unavailable)names.retry();manualTitles.add(key);
  names.enqueue({key,image:canvas.toDataURL('image/png'),prompts:{...titlePrompts}});
