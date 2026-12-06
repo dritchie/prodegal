@@ -1,0 +1,27 @@
+// Textures are scoped to one synchronous field/shading transaction. Never put
+// them in CPU caches: a fallback, cancellation, or worker replacement owns none.
+import {gpuRun} from './gpu.js?v=gpu-3';
+import {gpuLeaf,gpuOperator} from './gpu-fields.js?v=gpu-3';
+import {gpuShape} from './gpu-shapes.js?v=gpu-3';
+import {gpuShade} from './gpu-rendering.js?v=gpu-3';
+const operators=new Set(['mix','multiply','difference','warp','fold','terrace','advect']);
+const reduce=`uniform sampler2D inputMap;uniform float first;void main(){ivec2 q=ivec2(gl_FragCoord.xy)*2,n=textureSize(inputMap,0);vec2 range=vec2(3.402823e38,-3.402823e38);for(int y=0;y<2;y++)for(int x=0;x<2;x++){ivec2 p=q+ivec2(x,y);if(any(greaterThanEqual(p,n)))continue;vec2 v=texelFetch(inputMap,p,0).rg;if(first>.5)v=vec2(v.r);range=vec2(min(range.x,v.x),max(range.y,v.y));}result=vec4(range,0,0);}`;
+const normalize=`uniform sampler2D inputMap,rangeMap;void main(){vec2 r=texelFetch(rangeMap,ivec2(0),0).rg;float d=r.y-r.x,v=texelFetch(inputMap,ivec2(gl_FragCoord.xy),0).r;result=vec4(d<1e-8?.5:(v-r.x)/d,0,0,0);}`;
+function normalized(gpu,input){let level=input,first=true;do{const next=gpu.texture(Math.ceil(level.n/2));gpu.draw(reduce,next,{inputMap:level},{first:first?1:0});if(!first)gpu.free(level);level=next;first=false;}while(level.n>1);const out=gpu.texture(input.n);gpu.draw(normalize,out,{inputMap:input,rangeMap:level});gpu.free(level);gpu.free(input);return out;}
+function textureField(gpu,node,ctx,cpuField,getFlow){
+ // A reference count for each structurally identical subtree releases fields
+ // after their final consumer, while shared children are evaluated only once.
+ const cache=new Map(),uses=new Map();
+ function count(n){const key=JSON.stringify(n);uses.set(key,(uses.get(key)??0)+1);if(uses.get(key)>1)return;if(n.a&&operators.has(n.op)){count(n.a);if(n.b)count(n.b);}}
+ count(node);
+ function consume(n){const k=JSON.stringify(n);uses.set(k,uses.get(k)-1);if(!uses.get(k)){gpu.free(cache.get(k));cache.delete(k);}}
+ function visit(n){const key=JSON.stringify(n);if(cache.has(key))return cache.get(key);let out;
+  if(ctx.cache.has(key))out=gpu.upload(ctx.cache.get(key),ctx.n);
+  else if(n.a&&operators.has(n.op)){const a=visit(n.a),b=n.b?visit(n.b):null;out=gpuOperator(n,ctx.n,a,b,n.op==='advect'?getFlow(n.flow,ctx):null,ctx.nativeResolution,true);if(!out)throw new Error('Resident operator unavailable');out=normalized(gpu,out);consume(n.a);if(n.b)consume(n.b);}
+  else{out=gpuLeaf(n,ctx.n,true)??gpuShape(n,ctx.n,true);if(out)out=normalized(gpu,out);else out=gpu.upload(cpuField(n,{...ctx,residentDisabled:true}),ctx.n);}
+  cache.set(key,out);return out;
+ }
+ return visit(node);
+}
+export function residentField(node,ctx,cpuField,getFlow){if(ctx.residentDisabled||ctx.n<192)return null;return gpuRun('residentField',gpu=>gpu.read(textureField(gpu,node,ctx,cpuField,getFlow),1));}
+export function residentShade(node,ctx,n,layer,palette,first,nativeResolution,needField,cpuField,getFlow){if(ctx.residentDisabled||ctx.n<192||n<192||['filaments','stipple'].includes(layer.treatment))return null;return gpuRun('residentShade',gpu=>{const t=textureField(gpu,node,ctx,cpuField,getFlow),shaded=gpuShade(t,ctx.n,n,layer,palette,first,nativeResolution);if(!shaded)throw new Error('Resident shading unavailable');return {...shaded,field:needField?gpu.read(t,1):null};});}

@@ -1,7 +1,7 @@
 // Deterministic, bounded geometry and simulations. Coordinates are normalized;
 // retained segments can be rasterized again for native-resolution exports.
-import {rng} from './legacy-engine.js';
-import {sample,normalize} from './simulation.js?v=gpu-1';
+import {rng} from './legacy-engine.js?v=gpu-3';
+import {sample,normalize} from './simulation.js?v=gpu-3';
 export const STRUCTURES=['growth','branches','fracture','flame','tiles','deposition','gabor','physarum'];
 const tau=Math.PI*2,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const segment=(a,b,age=0,region=0,width=.002)=>({a:[...a],b:[...b],age,region,width});
@@ -10,8 +10,12 @@ export function geometry(node,guide=()=>.5,velocity=()=>[0,0]){
  if(node.op==='growth'){
   let pts=Array.from({length:32},(_,i)=>{const t=i/32*tau;return [.5+Math.cos(t)*(.23+(r()-.5)*.035),.5+Math.sin(t)*(.23+(r()-.5)*.035)]});
   for(let t=0;t<180;t++){
+   // Repulsion has finite support. Visit only nearby buckets, in original
+   // point order, so arithmetic and seeded geometry remain unchanged.
+   const buckets=new Map();for(let j=0;j<pts.length;j++){const p=pts[j],key=Math.floor(p[0]/.025)+','+Math.floor(p[1]/.025);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(j);}
+   const neighbors=p=>{const x=Math.floor(p[0]/.025),y=Math.floor(p[1]/.025),ids=[];for(let yy=y-1;yy<=y+1;yy++)for(let xx=x-1;xx<=x+1;xx++)ids.push(...(buckets.get(xx+','+yy)??[]));return ids.sort((a,b)=>a-b);};
    const next=pts.map((p,i)=>{const prev=pts[(i+pts.length-1)%pts.length],after=pts[(i+1)%pts.length];let dx=0,dy=0;for(const q of [prev,after]){const d=Math.hypot(p[0]-q[0],p[1]-q[1])||1,rest=.025+detail*.015+guide(...p)*.012;dx+=(p[0]-q[0])/d*(rest-d)*.3;dy+=(p[1]-q[1])/d*(rest-d)*.3;}
-    for(let j=0;j<pts.length;j++){if(j===i||j===(i+1)%pts.length||j===(i+pts.length-1)%pts.length)continue;const q=pts[j],x=p[0]-q[0],y=p[1]-q[1],d=Math.hypot(x,y);if(d>0&&d<.025){dx+=x/d*(.025-d)*.15;dy+=y/d*(.025-d)*.15}}
+    for(const j of neighbors(p)){if(j===i||j===(i+1)%pts.length||j===(i+pts.length-1)%pts.length)continue;const q=pts[j],x=p[0]-q[0],y=p[1]-q[1],d=Math.hypot(x,y);if(d>0&&d<.025){dx+=x/d*(.025-d)*.15;dy+=y/d*(.025-d)*.15}}
     const v=velocity(...p),g=guide(...p);return [clamp(p[0]+dx+v[0]*.001+(p[0]-.5)*.001*g,.07,.93),clamp(p[1]+dy+v[1]*.001+(p[1]-.5)*.001*g,.07,.93)];});
    pts=[];for(let i=0;i<next.length;i++){const p=next[i],q=next[(i+1)%next.length];pts.push(p);if(pts.length+next.length-i<420&&Math.hypot(p[0]-q[0],p[1]-q[1])>.012+scale*.01)pts.push([(p[0]+q[0])/2+(r()-.5)*.001,(p[1]+q[1])/2+(r()-.5)*.001]);}
    if(t===179||(bias>.5&&t%30===0))for(let i=0;i<pts.length;i++)segments.push(segment(pts[i],pts[(i+1)%pts.length],t/180,Math.floor(t/30),.001+detail*.002));

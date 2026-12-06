@@ -1,13 +1,20 @@
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 import json
+import argparse
+parser=argparse.ArgumentParser();parser.add_argument("--baseline");args=parser.parse_args()
 ROOT=Path(__file__).resolve().parents[2]
 class Handler(SimpleHTTPRequestHandler):
  def __init__(self,*args,**kwargs):super().__init__(*args,directory=str(ROOT),**kwargs)
+ def translate_path(self,path):
+  if args.baseline and path.startswith("/baseline/"):
+   root=Path(args.baseline).resolve();target=(root/path.split("?",1)[0][10:]).resolve()
+   if target.is_relative_to(root):return str(target)
+  return super().translate_path(path)
  def do_POST(self):
-  if self.path not in ['/benchmark-results','/benchmark-export-results']:self.send_error(404);return
+  if self.path not in ['/benchmark-results','/benchmark-export-results','/benchmark-resident-results']:self.send_error(404);return
   n=int(self.headers.get('Content-Length','0'))
   if n>2000000:self.send_error(413);return
-  data=json.loads(self.rfile.read(n));(ROOT/'benchmarks/gpu'/('export-results.json' if self.path=='/benchmark-export-results' else 'browser-results.json')).write_text(json.dumps(data,indent=2))
+  data=json.loads(self.rfile.read(n));(ROOT/'benchmarks/gpu'/('resident-results.json' if self.path=='/benchmark-resident-results' else 'export-results.json' if self.path=='/benchmark-export-results' else 'browser-results.json')).write_text(json.dumps(data,indent=2))
   self.send_response(200);self.end_headers();self.wfile.write(b'ok')
 ThreadingHTTPServer(('127.0.0.1',5174),Handler).serve_forever()

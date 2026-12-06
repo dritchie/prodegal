@@ -1,5 +1,5 @@
-import {gpuRun} from './gpu.js';
-import {rng} from './genetics.js';
+import {gpuRun} from './gpu.js?v=gpu-3';
+import {rng} from './genetics.js?v=gpu-3';
 const shader=`uniform sampler2D points;uniform float size,shape,pointCount,profile,scale,detail;uniform vec2 rotation;
 uniform vec4 w0a,w0b,w0c,w1a,w1b,w1c,w2a,w2b,w2c;
 float segment(vec2 p,vec2 a,vec2 b){vec2 d=b-a;float t=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*t);}
@@ -21,7 +21,7 @@ else if(shape==5.)d=min(box(p,vec2(.08,.28)),box(p,vec2(.28,.08)));else if(shape
 else{d=100.;bool inside=false;for(int i=0;i<40;i++){if(i>=int(pointCount))break;int j=(i+int(pointCount)-1)%int(pointCount);vec2 a=texelFetch(points,ivec2(i%8,i/8),0).rg,b=texelFetch(points,ivec2(j%8,j/8),0).rg;d=min(d,segment(p,a,b));if((a.y>p.y)!=(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)inside=!inside;}if(inside)d=-d;}
 v=profile==0.?1./(1.+exp(d*35.)):profile==1.?exp(-abs(d)*(35.+detail*50.)):.5+.5*sin(d*(2.+scale*12.)*5.);}
 result=vec4(v,0,0,0);}`;
-export function gpuShape(node,n){if(node.op!=='shapes'||n<384||(node.warps??[]).slice(0,3).some(w=>!['twist','bend','taper','pinch','ripple','wave'].includes(w.type)))return null;return gpuRun('shape',gpu=>{
+export function gpuShape(node,n,resident=false){if(node.op!=='shapes'||(!resident&&n<384)||(node.warps??[]).slice(0,3).some(w=>!['twist','bend','taper','pinch','ripple','wave'].includes(w.type)))return null;return gpuRun('shape',gpu=>{
  const r=rng(node.seed);r();const angle=r()*6.283,points=[];
  let shape=['circle','box','roundedBox','capsule','ring','cross','crescent'].indexOf(node.shape);if(shape<0)shape=node.shape?7:8;
  if(node.shape==='diamond')points.push([0,-.32],[.22,0],[0,.32],[-.22,0]);
@@ -30,5 +30,5 @@ export function gpuShape(node,n){if(node.op!=='shapes'||n<384||(node.warps??[]).
  const data=new Float32Array(8*8*4);points.forEach((p,i)=>{data[i*4]=p[0];data[i*4+1]=p[1];});
  const uniforms={size:n,shape,pointCount:points.length,profile:node.profile==='fill'?0:node.profile==='outline'?1:2,scale:node.scale,detail:node.detail,rotation:[Math.cos(angle),Math.sin(angle)]};
  for(let i=0;i<3;i++){const w=node.warps?.[i];uniforms[`w${i}a`]=w?[['twist','bend','taper','pinch','ripple','wave'].indexOf(w.type),Math.max(0,Math.min(1,w.amount??.5))*(w.reverse?-1:1),1+Math.max(0,Math.min(1,w.frequency??.5))*7,0]:[-1,0,0,0];uniforms[`w${i}b`]=w?[(w.phase??0)*Math.PI*2,(w.angle??0)*Math.PI*2,w.cx??0,w.cy??0]:[0,0,0,0];uniforms[`w${i}c`]=[0,0,0,0];}
- const pt=gpu.texture(8,data),out=gpu.texture(n);gpu.draw(shader,out,{points:pt},uniforms);return gpu.read(out,1);
+ const pt=gpu.texture(8,data),out=gpu.texture(n);gpu.draw(shader,out,{points:pt},uniforms);if(resident){gpu.free(pt);return out;}return gpu.read(out,1);
 });}

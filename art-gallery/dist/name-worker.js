@@ -1,4 +1,4 @@
-import {generateTitle} from './title-pipeline.js';
+import {generateTitle} from './title-pipeline.js?v=gpu-3';
 let model,processor,api,currentJob=null;const cancelled=new Set();
 const MODEL='onnx-community/Qwen3.5-4B-ONNX-OPT',REVISION='bb072268d0912bdc5cf4f41c8c6f53a03fd68624';
 self.onmessage=async({data})=>{

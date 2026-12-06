@@ -2,11 +2,11 @@
 
 From `art-gallery`, run `python3 benchmarks/gpu/serve.py`, open `http://127.0.0.1:5174/benchmarks/gpu/`, and click **Run CPU / GPU comparison**. Keep the tab visible: background browsers may throttle GPU completion. The server listens on loopback only and saves the displayed report to `browser-results.json`. It is a development helper, not a production API.
 
-CPU and accelerated workloads each run in their own fresh worker, sequentially. Actual OffscreenCanvas/WebGL2 and WebGPU execute; there are no mocked shaders. The app and benchmark share the rendering modules. The recorded run includes 62 cases: source reaction/fluid, procedural fields, all fourteen SDF shapes with chained analytic warps, three source artworks (initial and repeat renders), six layer treatments, five effects, eight symmetry modes, all thirteen hybrid operators, native 900px cross-advection, and a three-candidate coupled audit. Read the JSON for the exact case list/count. Small cases deliberately retained on CPU also appear to check fallback equivalence.
+CPU and accelerated workloads each run in their own fresh worker, sequentially. Actual OffscreenCanvas/WebGL2 and WebGPU execute; there are no mocked shaders. The app and benchmark share the rendering modules. The original run included 62 cases; the current suite adds 21 resident-field cases (83 total): source reaction/fluid, procedural fields, all fourteen SDF shapes with chained analytic warps, three source artworks (initial and repeat renders), six layer treatments, five effects, eight symmetry modes, all thirteen hybrid operators, native 900px cross-advection, and a three-candidate coupled audit. Read the JSON for the exact case list/count. Small cases deliberately retained on CPU also appear to check fallback equivalence.
 
 The workload records initialization/compilation wherever it occurs; later cases share the worker's device, pipelines, and simulation caches. Browser/driver shader caches can survive worker replacement or page reload. Therefore artwork rows are **not cold-browser startup measurements**. First use can be slower: the first SDF case cost 128 ms versus 50 ms on CPU because of shader compilation, while subsequent shape cases took 17–20 ms versus 45–195 ms on CPU. Timings are one run on this Mac's in-app browser, not cross-device guarantees or a 30 fps claim.
 
-Selected measured results:
+Selected measurements from the initial GPU implementation (before resident fields):
 
 | Work | CPU | Accelerated | Speedup |
 | --- | ---: | ---: | ---: |
@@ -31,3 +31,23 @@ References: [WebGPU compute](https://developer.apple.com/videos/play/wwdc2025/23
 ## Complex export check
 
 Open `/benchmarks/gpu/export.html` on the same development server and click **Compare complex export**. The saved three-layer fixture exercises reaction/fluid, growth, analytic shapes, field advection, directional blur, bloom, and alternating symmetry at native 1600px. `export-results.json` records a separate fresh-worker comparison, including initialization. CPU took 11.70 seconds; accelerated took 5.85 seconds. RMS pixel difference was 0.029 levels, with two of 10,240,000 channels differing by more than eight levels (maximum 64). Both backends reported no errors; displayed images were visually reviewed. A PNG downloaded from the actual app was verified as 1600×1600. That initial interactive export exhibited a much longer wall-clock delay, which did not reproduce in this isolated test; its cause remains unconfirmed. This benchmark excludes PNG encoding/download and concurrent title-model activity.
+
+## Resident fields and geometry reuse (second acceleration pass)
+
+Use `python3 benchmarks/gpu/serve.py --baseline /absolute/path/to/previous/art-gallery`, then open `/benchmarks/gpu/resident.html`. The baseline used here was Site commit `13c80f2262880041f283a0a5d9bf0dfbf2af4e9a`. Both versions run in fresh workers sequentially, with four renders per artwork; GPU initialization/compilation is included wherever it occurs. The temporary baseline was instrumented only with the same upload/readback counters. `resident-results.json` retains all samples. The table below uses the median of the final three renders, excluding the first; device, shader, simulation, and geometry caches are warm. Geometry is also reusable across the 900px and 1600px fixture renders. These are same-browser measurements, not cross-device guarantees.
+
+| Work | Previous GPU | Resident fields + geometry reuse | Speedup |
+| --- | ---: | ---: | ---: |
+| Preview 34 | 105.4 ms | 102.1 ms | 1.0× |
+| Preview 78 | 149.1 ms | 150.2 ms | 1.0× |
+| Geometry-heavy preview 10 | 995.8 ms | 96.3 ms | 10.3× |
+| Native 900px fixture | 1904.5 ms | 639.7 ms | 3.0× |
+| Native 1600px fixture | 5516.0 ms | 2121.6 ms | 2.6× |
+
+First renders also improved in this run: preview 10 took 1283 → 584 ms, native 900 took 1971 → 781 ms, and the 1600px fixture took 5671 → 2006 ms. Shader and device caches may already be warm, so these are first-worker-render measurements, not cold-browser startup guarantees. No title-model activity or PNG encoding/download is included.
+
+Across all twenty renders, readbacks fell from 168 to 116 and RGBA readback bytes from 2.93 GB to 1.42 GB (51% less); tracked bulk field/image upload bytes fell from 1.57 GB to 0.92 GB (41% less). The first renderer normalized every intermediate field in JavaScript. The new renderer performs reduction and normalization in textures, chains field operations, and shades directly from the final field. The first two preview fixtures were effectively unchanged in the final run; geometry reuse accounts for much of preview 10's gain. Differential growth's spatial neighbor lookup was separately measured at 137–152 ms versus 705–739 ms for three identical undriven geometries; driver-based fixtures also preserve the exact pre-change hashes.
+
+All five before/after artwork comparisons passed: maximum difference was one byte level, 900px was byte-identical, and 1600px RMS error was 0.00054 levels. The CPU/GPU regression suite separately checks 192/193/420px shared-subtree fields, all seven connected operators, constant-field normalization, and exactly one readback per resident field. Upload counters exclude small auxiliary textures constructed directly for sites, polygon vertices, and flow vectors. GPU operation timings inside a resident transaction overlap its total timing and mostly measure command submission; do not sum nested diagnostic times as independent GPU execution costs.
+
+Remaining opportunities: keep layer symmetry/masks/composition/postprocessing resident end-to-end; accelerate simulation-derived field resampling; optimize or move particle/geometry rasterization and flame accumulation; schedule artwork and the naming model to avoid GPU contention. A fully resident hybrid DAG also needs GPU implementations of its channel consumers, not merely texture caching.

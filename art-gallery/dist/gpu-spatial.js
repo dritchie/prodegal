@@ -1,4 +1,4 @@
-import {gpuRun} from './gpu.js';
+import {gpuRun} from './gpu.js?v=gpu-3';
 const mapping=`uniform float mode,copies,rows,angle;
 vec3 mapped(vec2 uv){float co=cos(angle),si=sin(angle);vec2 p=vec2(co*uv.x+si*uv.y,-si*uv.x+co*uv.y);float cell=0.;
 if(mode==0.||mode==2.){cell+=p.x<0.?1.:0.;p.x=abs(p.x)*2.-.5;}

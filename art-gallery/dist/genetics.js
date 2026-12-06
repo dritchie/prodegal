@@ -1,11 +1,11 @@
-import {STRUCTURES} from './structures.js';
-import {WARP_TYPES,WARP_LABELS} from './coordinate-warps.js';
-import {poeticName} from './names.js';
-import {SHAPES,randomSymmetry} from './spatial.js?v=gpu-1';
+import {STRUCTURES} from './structures.js?v=gpu-3';
+import {WARP_TYPES,WARP_LABELS} from './coordinate-warps.js?v=gpu-3';
+import {poeticName} from './names.js?v=gpu-3';
+import {SHAPES,randomSymmetry} from './spatial.js?v=gpu-3';
 // Bounded, typed genetic programs. Every field node produces a scalar texture;
 // vector fields are explicit inputs to advection and streamline renderers.
-export {rng, palettes} from './legacy-engine.js';
-import {rng,palettes} from './legacy-engine.js';
+export {rng, palettes} from './legacy-engine.js?v=gpu-3';
+import {rng,palettes} from './legacy-engine.js?v=gpu-3';
 export const SOURCES=['reaction','fluid','fbm','ridged','cells','waves','gyroid','shapes','julia',...STRUCTURES];
 export const OPERATORS=['mix','multiply','difference','warp','advect','fold','terrace','symmetry'];
 export const TREATMENTS=['pigment','contours','relief','ink','filaments','stipple','iridescent','glaze'];

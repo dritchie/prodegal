@@ -1,11 +1,11 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {grammarCandidates,semanticTemplates,validTitle} from './dist/name-grammar.js';
-import {reviewName} from './dist/name-review.js';
-import {NameService} from './dist/name-service.js';
-import {initTitles,titleFor,titleJobs,acceptTitle,pruneTitles} from './dist/title-state.js';
-import {makeGenome,rng} from './dist/genetics.js';import {id,makeHybrid} from './dist/hybrid-genome.js';
-import {namingCandidates,namingContext,legacyPoeticName} from './dist/names.js';
-import {packState,unpackState} from './dist/exploration.js';import {exportLibrary,importLibrary} from './dist/library.js';import {resetFeedback} from './dist/choices.js';
+import {grammarCandidates,semanticTemplates,validTitle} from './dist/name-grammar.js?v=gpu-3';
+import {reviewName} from './dist/name-review.js?v=gpu-3';
+import {NameService} from './dist/name-service.js?v=gpu-3';
+import {initTitles,titleFor,titleJobs,acceptTitle,pruneTitles} from './dist/title-state.js?v=gpu-3';
+import {makeGenome,rng} from './dist/genetics.js?v=gpu-3';import {id,makeHybrid} from './dist/hybrid-genome.js?v=gpu-3';
+import {namingCandidates,namingContext,legacyPoeticName} from './dist/names.js?v=gpu-3';
+import {packState,unpackState} from './dist/exploration.js?v=gpu-3';import {exportLibrary,importLibrary} from './dist/library.js?v=gpu-3';import {resetFeedback} from './dist/choices.js?v=gpu-3';
 const a=makeGenome(rng(4)),b=makeGenome(rng(9));
 const state=()=>({rounds:[[a,b]],votes:{},favorites:{[id(a)]:a},generation:1,collections:{folder:{name:'Special'}},favoriteFolders:{[id(a)]:'folder'}});
 test('every sampled template uses compatible typed nouns from both parents',()=>{for(let i=0;i<200;i++){

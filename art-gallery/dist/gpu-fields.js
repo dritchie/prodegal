@@ -1,5 +1,5 @@
-import {gpuRun} from './gpu.js';
-import {rng} from './genetics.js';
+import {gpuRun} from './gpu.js?v=gpu-3';
+import {rng} from './genetics.js?v=gpu-3';
 const leafShader=`uniform float mode,scale,phase,detail,bias,seedLow,seedHigh;uniform vec2 rotation;uniform sampler2D sites;
 uint seed(){return uint(seedLow)+uint(seedHigh)*65536u;}
 float hash(ivec2 p,uint s){uint h=uint(p.x)*374761393u+uint(p.y)*668265263u+s;h=(h^(h>>13u))*1274126177u;return float(h^(h>>16u))/4294967295.;}
@@ -13,10 +13,10 @@ else if(mode<4.5)v=.5+.2*(sin(p.x*scale)*cos(p.y*scale)+sin(p.y*scale)*cos(phase
 else{vec2 z=p*3.;int k=0;for(int j=0;j<55;j++){if(dot(z,z)>=64.)break;z=vec2(z.x*z.x-z.y*z.y-.8+detail*.5,2.*z.x*z.y+.1+bias*.45);k++;}v=float(k)/55.;}
 result=vec4(v,0,0,0);}`.replace('uniform float mode','uniform float outputSize;uniform float mode');
 const kinds=['fbm','ridged','cells','waves','gyroid','julia'];
-export function gpuLeaf(node,n){const mode=kinds.indexOf(node.op);if(mode<0||node.a||(n<384&&!['cells','julia'].includes(node.op)))return null;return gpuRun('field',gpu=>{
+export function gpuLeaf(node,n,resident=false){const mode=kinds.indexOf(node.op);if(mode<0||node.a||(!resident&&n<384&&!['cells','julia'].includes(node.op)))return null;return gpuRun('field',gpu=>{
  const r=rng(node.seed),phase=r()*6.283,angle=r()*6.283,sites=new Float32Array(8*8*4);
  for(let i=0;i<14+Math.floor(node.detail*24);i++){sites[i*4]=r();sites[i*4+1]=r();}
- const out=gpu.texture(n),points=gpu.texture(8,sites);gpu.draw(leafShader,out,{sites:points},{mode,outputSize:n,scale:2+node.scale*12,phase,detail:node.detail,bias:node.bias,rotation:[Math.cos(angle),Math.sin(angle)],seedLow:(node.seed>>>0)&65535,seedHigh:(node.seed>>>0)>>>16});return gpu.read(out,1);
+ const out=gpu.texture(n),points=gpu.texture(8,sites);gpu.draw(leafShader,out,{sites:points},{mode,outputSize:n,scale:2+node.scale*12,phase,detail:node.detail,bias:node.bias,rotation:[Math.cos(angle),Math.sin(angle)],seedLow:(node.seed>>>0)&65535,seedHigh:(node.seed>>>0)>>>16});if(resident){gpu.free(points);return out;}return gpu.read(out,1);
 });}
 const operatorShader=`uniform sampler2D a,b,flow;uniform float mode,amount,nativeScale;void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec2 p=vec2(q);float n=float(textureSize(a,0).x),av=at(a,q).r,bv=at(b,q).r,v=av;
 if(mode<.5)v=av*(1.-amount)+bv*amount;else if(mode<1.5)v=av*(.2+bv*1.4);else if(mode<2.5)v=abs(av-bv);
@@ -25,9 +25,9 @@ else if(mode<4.5){vec2 delta=p-n*.5;float sectors=3.+floor(amount*9.),angle=abs(
 else if(mode<5.5){float levels=3.+floor(amount*12.);v=floor(av*levels)/levels;}
 else {float sn=float(textureSize(flow,0).x);vec2 pos=p/n*sn;for(int k=0;k<12;k++)pos-=sampleGrid(flow,pos).rg*(.3+amount*2.);v=sampleGrid(a,pos/sn*n).r;}
 result=vec4(v,0,0,0);}`;
-export function gpuOperator(node,n,a,b,flow,nativeResolution){const mode=['mix','multiply','difference','warp','fold','terrace','advect'].indexOf(node.op);if(mode<0||!['warp','fold','advect'].includes(node.op)||(n<384&&node.op!=='advect'))return null;return gpuRun('fieldOperator',gpu=>{
+export function gpuOperator(node,n,a,b,flow,nativeResolution,resident=false){const mode=['mix','multiply','difference','warp','fold','terrace','advect'].indexOf(node.op);if(mode<0||(!resident&&(!['warp','fold','advect'].includes(node.op)||(n<384&&node.op!=='advect'))))return null;return gpuRun('fieldOperator',gpu=>{
  const ta=gpu.upload(a,n),tb=b?gpu.upload(b,n):ta,out=gpu.texture(n);let tf=ta;if(flow){const data=new Float32Array(flow.n*flow.n*4);for(let i=0;i<flow.u.length;i++){data[i*4]=flow.u[i];data[i*4+1]=flow.v[i];}tf=gpu.texture(flow.n,data);}
- gpu.draw(operatorShader,out,{a:ta,b:tb,flow:tf},{mode,amount:node.amount,nativeScale:nativeResolution?1:0});return gpu.read(out,1);
+ gpu.draw(operatorShader,out,{a:ta,b:tb,flow:tf},{mode,amount:node.amount,nativeScale:nativeResolution?1:0});if(resident){if(flow)gpu.free(tf);return out;}return gpu.read(out,1);
 });}
 const gaborShader=`uniform sampler2D driver,flow;uniform float size,scale,detail,bias,seedLow,seedHigh,hasDriver,hasFlow;
 float random(inout uint s){s+=0x6D2B79F5u;uint t=(s^(s>>15u))*(1u|s);t=(t+(t^(t>>7u))*(61u|t))^t;return float(t^(t>>14u))/4294967296.;}
