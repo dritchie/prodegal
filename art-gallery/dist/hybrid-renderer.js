@@ -1,15 +1,15 @@
-import {residentHybrid} from './gpu-graph.js?v=gpu-8c';
-import {gpuReactionResult} from './gpu-prepare.js?v=gpu-8c';
-import {gpuAdvect} from './gpu-hybrid.js?v=gpu-8c';
-import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=gpu-8c';
-import {thinFilm} from './materials.js?v=gpu-8c';
-import {pixelColors,preferenceScore} from './preferences.js?v=gpu-8c';
-import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=gpu-8c';
-import {renderPixels as renderSource,blur,postprocess} from './engine.js?v=gpu-8c';
-import {context,field,getFlow,fbm} from './fields.js?v=gpu-8c';
-import {reaction,sample,normalize} from './simulation.js?v=gpu-8c';
-import {rng,clamp,walk,palettes} from './genetics.js?v=gpu-8c';
-import {METHODS,validateProgram} from './hybrid-genome.js?v=gpu-8c';
+import {residentHybrid} from './gpu-graph.js?v=gpu-9b';
+import {gpuReactionResult} from './gpu-prepare.js?v=gpu-9b';
+import {gpuAdvect} from './gpu-hybrid.js?v=gpu-9b';
+import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=gpu-9b';
+import {thinFilm} from './materials.js?v=gpu-9b';
+import {pixelColors,preferenceScore} from './preferences.js?v=gpu-9b';
+import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=gpu-9b';
+import {renderPixels as renderSource,blur,postprocess} from './engine.js?v=gpu-9b';
+import {context,field,getFlow,fbm} from './fields.js?v=gpu-9b';
+import {reaction,sample,normalize} from './simulation.js?v=gpu-9b';
+import {rng,clamp,walk,palettes} from './genetics.js?v=gpu-9b';
+import {METHODS,validateProgram} from './hybrid-genome.js?v=gpu-9b';
 // Parent bundles retain color, geometry, coverage, velocity and chemistry.
 // Derived channels are computed lazily; the bounded LRU also shares unchanged
 // parent simulations between speculative offspring in the same worker.

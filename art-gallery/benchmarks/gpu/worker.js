@@ -1,22 +1,23 @@
-import {textureDeposition} from '../../dist/gpu-deposition.js?v=gpu-8c';
-import {sample} from '../../dist/simulation.js?v=gpu-8c';
-import {gpuRun} from '../../dist/gpu.js?v=gpu-8c';
-import {gpuGeometry} from '../../dist/gpu-raster.js?v=gpu-8c';
-import {geometry,rasterizeGeometry,simulateStructure} from '../../dist/structures.js?v=gpu-8c';
-import {configureGpu,gpuDiagnostics} from '../../dist/gpu.js?v=gpu-8c';
-import {prepareGpuSimulations,computeDiagnostics} from '../../dist/gpu-prepare.js?v=gpu-8c';
-import {field,context,getFlow} from '../../dist/fields.js?v=gpu-8c';
-import {renderPixels,postprocess} from '../../dist/engine.js?v=gpu-8c';
-import {makeGenome,rng} from '../../dist/genetics.js?v=gpu-8c';
-import {makeHybrid,METHODS} from '../../dist/hybrid-genome.js?v=gpu-8c';
-import {renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync} from '../../dist/hybrid-renderer.js?v=gpu-8c';
-import {textureVectors} from '../../dist/gpu-spatial.js?v=gpu-8c';
-import {mapSpace,transformVectors,transformImage} from '../../dist/spatial.js?v=gpu-8c';
-import {SHAPES} from '../../dist/spatial.js?v=gpu-8c';
+import {textureCoupled} from '../../dist/gpu-chemistry.js?v=gpu-9b';
+import {textureDeposition} from '../../dist/gpu-deposition.js?v=gpu-9b';
+import {sample,reaction} from '../../dist/simulation.js?v=gpu-9b';
+import {gpuRun} from '../../dist/gpu.js?v=gpu-9b';
+import {gpuGeometry} from '../../dist/gpu-raster.js?v=gpu-9b';
+import {geometry,rasterizeGeometry,simulateStructure} from '../../dist/structures.js?v=gpu-9b';
+import {configureGpu,gpuDiagnostics} from '../../dist/gpu.js?v=gpu-9b';
+import {prepareGpuSimulations,computeDiagnostics} from '../../dist/gpu-prepare.js?v=gpu-9b';
+import {field,context,getFlow} from '../../dist/fields.js?v=gpu-9b';
+import {renderPixels,postprocess} from '../../dist/engine.js?v=gpu-9b';
+import {makeGenome,rng} from '../../dist/genetics.js?v=gpu-9b';
+import {makeHybrid,METHODS} from '../../dist/hybrid-genome.js?v=gpu-9b';
+import {renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync} from '../../dist/hybrid-renderer.js?v=gpu-9b';
+import {textureVectors} from '../../dist/gpu-spatial.js?v=gpu-9b';
+import {mapSpace,transformVectors,transformImage} from '../../dist/spatial.js?v=gpu-9b';
+import {SHAPES} from '../../dist/spatial.js?v=gpu-9b';
 const simple=seed=>({version:2,seed,layers:[{field:{op:'waves',seed,scale:.3,detail:.4,bias:.5},mask:null,treatment:'relief',blend:'normal',opacity:1,palette:seed%8,frequency:.4,light:.3}],effects:[],lineage:{kind:'discovery',parents:[]}});
 self.onmessage=async({data})=>{try{
  configureGpu(data.gpu);const results=[];
- async function measure(kind,fn){self.postMessage({progress:kind});const start=performance.now(),result=await fn();results.push({kind,ms:performance.now()-start,...result});}
+ async function measure(kind,fn){if(data.focus&&!/chemistry|coupled/.test(kind))return;self.postMessage({progress:kind});const start=performance.now(),result=await fn();results.push({kind,ms:performance.now()-start,...result});}
  for(const kind of ['reaction','fluid'])await measure(kind,async()=>{const node=kind==='reaction'?{op:kind,seed:11,scale:.5,detail:.35,bias:.4}:{op:kind,seed:7,detail:.5,scale:.4,bias:.2};if(data.gpu)await prepareGpuSimulations([{version:2,layers:[{field:node}]}]);const ctx=context(96);field(node,ctx);const r=kind==='reaction'?[...ctx.simCache.values()][0]:getFlow(node,ctx);return {field:kind==='reaction'?r.field:r.dye,u:r.u};});
  for(const op of ['fbm','cells','waves','gyroid','julia','gabor'])await measure(op,()=>{const values=field({op,seed:72,scale:.5,detail:.6,bias:.7},context(192));return {field:values,u:values};});
  for(const shape of SHAPES)await measure('shape '+shape,()=>{const values=field({op:'shapes',shape,profile:'bands',seed:93,scale:.4,detail:.6,bias:.3,warps:[{type:'wave',amount:.2},{type:'twist',amount:.3}]},context(420));return {field:values,u:values};});
@@ -36,7 +37,7 @@ self.onmessage=async({data})=>{try{
  for(const mode of ['island','diagonal','clusters','void'])for(const blend of ['normal','screen','multiply','difference','softlight'])await measure(`layers ${mode} ${blend}`,()=>{const g=simple(22);g.composition={mode,x:.35,y:.6,radius:.3,softness:.1,strength:.8,angle:.7};g.layers[0].symmetry={mode:'mirrorX',variation:'alternate',paletteOffset:2,material:'ink'};g.layers[0].mask={op:'waves',seed:55,scale:.6,detail:.4,bias:.5};g.layers.push({...structuredClone(g.layers[0]),palette:4,blend,opacity:.6,treatment:'iridescent'});g.effects=[{op:'grain',amount:.6},{op:'bloom',amount:.4},{op:'vignette',amount:.3}];g.symmetry={mode:'rotate',count:5,variation:'alternate',paletteOffset:3,material:'glow'};const channels={},pixels=renderPixels(g,193,()=>{},channels,{nativeResolution:true});const combined=new Float32Array(193*193*2);combined.set(channels.height);combined.set(channels.coverage,193*193);return {field:pixels,u:combined};});
  for(const [kind,size] of [['waves',420],['tiles',900]])await measure(`pipeline one readback ${kind}`,()=>{const g=simple(71);g.layers[0].field={op:kind,seed:71,scale:.4,detail:.5,bias:.3};g.effects=[{op:'grain',amount:.2},{op:'bloom',amount:.3}];g.symmetry={mode:'mirrorXY'};const before=gpuDiagnostics(),pixels=renderPixels(g,size,()=>{},null,{nativeResolution:true}),after=gpuDiagnostics();if(data.gpu&&(after.readbacks-before.readbacks!==1||(after.calls.layerPipeline??0)-(before.calls.layerPipeline??0)!==1))throw new Error('Full pipeline must use one readback');return {field:pixels,u:pixels};});
  for(const [i,method] of Object.keys(METHODS).entries())await measure('hybrid '+method,async()=>{const g=makeHybrid(simple(201),simple(202),method,rng(300+i));const pixels=await (data.gpu?renderHybridAsync:renderHybrid)(g,method==='advect'?420:128);return {field:pixels,u:pixels};});
- for(const [i,method] of ['mask','material','advect','relief','multiscale','effects','iridescent'].entries())for(const native of [false,true])await measure(`resident hybrid ${method} ${native?'native':'preview'}`,async()=>{const g=makeHybrid(simple(201),simple(202),method,rng(300+i));const pixels=await (data.gpu?renderHybridAsync:renderHybrid)(g,420,()=>{},{nativeResolution:native});return {field:pixels,u:pixels};});
+ for(const [i,method] of ['mask','material','advect','relief','multiscale','effects','iridescent','coupled'].entries())for(const native of [false,true])await measure(`resident hybrid ${method} ${native?'native':'preview'}`,async()=>{const g=makeHybrid(simple(201),simple(202),method,rng(300+i));const pixels=await (data.gpu?renderHybridAsync:renderHybrid)(g,420,()=>{},{nativeResolution:native});return {field:pixels,u:pixels};});
  await measure('native 900',async()=>{const g=makeHybrid(simple(211),simple(212),'advect',rng(401));const pixels=await (data.gpu?renderHybridAsync:renderHybrid)(g,900,()=>{},{nativeResolution:true});return {field:pixels,u:pixels,pixels,size:900};});
 
  for(const op of ['reaction','fluid'])for(const size of [420,1600])await measure(`simulation expansion ${op} ${size}`,()=>{const values=field({op,seed:7,scale:.4,detail:.5,bias:.2},context(size));return {field:values,u:values};});
@@ -46,6 +47,15 @@ self.onmessage=async({data})=>{try{
  await measure('hybrid single final readback',async()=>{const g=makeHybrid(simple(1001),simple(1002),'advect',rng(1051));g.graph.nodes[g.graph.root].symmetry=null;const before=gpuDiagnostics(),pixels=await (data.gpu?renderHybridAsync:renderHybrid)(g,420,()=>{},{nativeResolution:true}),after=gpuDiagnostics();if(data.gpu&&(after.readbacks-before.readbacks!==1||(after.calls.residentHybrid??0)-(before.calls.residentHybrid??0)!==1))throw new Error('Resident hybrid should read back only final pixels');return {field:pixels,u:pixels};});
 
  await measure('hybrid preview cache ownership',async()=>{const g=makeHybrid(simple(1101),simple(1102),'material',rng(1151)),render=data.gpu?renderHybridAsync:renderHybrid,first=await render(g,420),expected=first.slice();first.fill(0);const before=gpuDiagnostics(),pixels=await render(g,420),after=gpuDiagnostics();if(pixels.some((v,i)=>v!==expected[i]))throw new Error('Preview cache shared caller-owned pixels');if(data.gpu&&after.readbacks!==before.readbacks)throw new Error('Cached preview rerendered');return {field:pixels,u:pixels};});
+ for(let regime=0;regime<6;regime++)for(const flat of [false,true])await measure(`resident chemistry ${regime} ${flat}`,()=>{
+  const n=96,seed=Float32Array.from({length:n*n},(_,i)=>flat?.5:(((i%n-24)**2+(Math.floor(i/n)-32)**2<100||(i%n-65)**2+(Math.floor(i/n)-60)**2<64)?1:0)),feed=Float32Array.from(seed,(x,i)=>flat?.5:.5+.45*Math.sin((i%n)/n*6.283)),node={seed:53,scale:.5,detail:(regime+.25)/6,bias:.5};
+  const result=data.gpu?gpuRun('chemistryValidation',gpu=>{const c=textureCoupled(gpu,node,gpu.upload(seed,n),gpu.upload(feed,n));return {field:gpu.read(c.field,1),u:gpu.read(c.u,1),v:gpu.read(c.v,1)};}):reaction(n,node,380,{seed,feed});if(!flat&&Math.max(...result.v)<.1)throw new Error('Active chemistry fixture decayed to a trivial field');const chemicals=new Float32Array(n*n*2);chemicals.set(result.u);chemicals.set(result.v,n*n);return {field:result.field,u:chemicals};
+ });
+ for(const [i,key] of ['height','edge','density','distance'].entries())for(const n of [420,900])await measure(`nested chemistry ${key} ${n}`,async()=>{
+  const first=makeHybrid(simple(1601),simple(1602),'material',rng(1651)),middle=makeHybrid(first,simple(1603),'coupled',rng(1661+i),{reverse:!!(i%2),stack:['coupled']}),g=makeHybrid(middle,first,'material',rng(1671+i));
+  g.graph.nodes[first.graph.root].materialChannel='height';g.graph.nodes[middle.graph.root].guideChannel=key;g.graph.nodes[middle.graph.root].symmetry={mode:'mirrorXY'};g.graph.nodes[g.graph.root].materialChannel=i%2?'chemA':'chemB';g.graph.nodes[g.graph.root].symmetry=null;
+  const before=gpuDiagnostics(),pixels=await (data.gpu?renderHybridAsync:renderHybrid)(g,n,()=>{},{nativeResolution:n===900}),after=gpuDiagnostics();if(data.gpu&&((after.calls.residentHybrid??0)-(before.calls.residentHybrid??0)!==1||after.readbacks-before.readbacks!==(key==='distance'?3:1)))throw new Error('Coupled chemistry has unnecessary readbacks');return {field:pixels,u:pixels};
+ });
  for(const seed of [1,91,65535])for(const motion of [0,1])await measure(`resident deposition ${seed} ${motion}`,()=>{
   const n=96,density=Float32Array.from({length:n*n},(_,i)=>.5+.5*Math.sin(i*.013)),u=Float32Array.from(density,x=>motion*(x-.5)*8),v=Float32Array.from(density,x=>motion*Math.cos(x*6)*4),node={op:'deposition',seed,detail:seed===1?0:1,bias:seed===91?0:1};
   const values=data.gpu?gpuRun('depositionValidation',gpu=>gpu.read(textureDeposition(gpu,node,gpu.upload(density,n),gpu.upload(u,n),gpu.upload(v,n)),1)):simulateStructure(node,(x,y)=>sample(density,n,x*n,y*n),(x,y)=>[sample(u,n,x*n,y*n),sample(v,n,x*n,y*n)]);return {field:values,u:values};
@@ -66,7 +76,7 @@ self.onmessage=async({data})=>{try{
   const before=gpuDiagnostics(),pixels=await (data.gpu?renderHybridAsync:renderHybrid)(g,420,()=>{},{nativeResolution:true}),after=gpuDiagnostics();
   if(data.gpu&&after.readbacks-before.readbacks!==(method==='deposit'?1:2))throw new Error('Structural graph read unnecessary parent channels');return {field:pixels,u:pixels};
  });
- await measure('hybrid unsupported mixed graph',async()=>{const first=makeHybrid(simple(1201),simple(1202),'material',rng(1251)),g=makeHybrid(first,simple(1203),'coupled',rng(1252));const before=gpuDiagnostics(),pixels=await (data.gpu?renderHybridAsync:renderHybrid)(g,420),after=gpuDiagnostics();if(data.gpu&&(after.calls.residentHybrid??0)!==(before.calls.residentHybrid??0))throw new Error('Unsupported graph entered resident path');return {field:pixels,u:pixels};});
+ await measure('hybrid coupled mixed graph',async()=>{const first=makeHybrid(simple(1201),simple(1202),'material',rng(1251)),g=makeHybrid(first,simple(1203),'coupled',rng(1252));const before=gpuDiagnostics(),pixels=await (data.gpu?renderHybridAsync:renderHybrid)(g,420),after=gpuDiagnostics();if(data.gpu&&(after.calls.residentHybrid??0)-(before.calls.residentHybrid??0)!==1)throw new Error('Coupled graph left resident path');return {field:pixels,u:pixels};});
 
  for(const [i,mode] of ['mirrorXY','rotate','dihedral'].entries())for(const n of [420,900])await measure(`nested vector advection ${mode} ${n}`,async()=>{const a=simple(1301),b=simple(1302),parent=makeHybrid(a,b,'multiscale',rng(1351+i)),g=makeHybrid(parent,a,'advect',rng(1361+i));parent.graph.nodes[parent.graph.root].symmetry={mode,count:6,angle:0};g.graph.nodes[parent.graph.root].symmetry={mode,count:6,angle:0};g.graph.nodes[g.graph.root].symmetry=null;const pixels=await (data.gpu?renderHybridAsync:renderHybrid)(g,n,()=>{},{nativeResolution:true});return {field:pixels,u:pixels};});
  await measure('audit coupled',async()=>{const groups=[Array.from({length:3},(_,i)=>makeHybrid(simple(221),simple(222),'coupled',rng(500+i)))];const selected=await (data.gpu?chooseAuditedAsync:chooseAudited)(groups);const metrics=Float32Array.from(selected.flatMap(g=>[g.audit.a,g.audit.b]));return {field:metrics,u:metrics,selected:selected.map(g=>g.graph.root)};});

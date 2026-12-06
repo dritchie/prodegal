@@ -1,6 +1,6 @@
-import {packState,unpackState} from './exploration.js?v=gpu-8c';
-import {validTitle,validBrief} from './title-pipeline.js?v=gpu-8c';
-import {id,isProgram,validateProgram} from './hybrid-genome.js?v=gpu-8c';
+import {packState,unpackState} from './exploration.js?v=gpu-9b';
+import {validTitle,validBrief} from './title-pipeline.js?v=gpu-9b';
+import {id,isProgram,validateProgram} from './hybrid-genome.js?v=gpu-9b';
 export function exportLibrary(state){return {format:'prodegal-library',version:1,exportedAt:new Date().toISOString(),library:packState({generation:1,rounds:[],votes:{},favorites:state.favorites,collections:state.collections??{},favoriteFolders:state.favoriteFolders??{},descriptors:{},titles:Object.fromEntries(Object.entries(state.titles??{}).filter(([key])=>Object.hasOwn(state.favorites,key)))})}}
 const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
 export function importLibrary(state,text){

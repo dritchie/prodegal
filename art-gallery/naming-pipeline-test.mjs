@@ -1,11 +1,11 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {grammarCandidates,semanticTemplates,validTitle} from './dist/name-grammar.js?v=gpu-8c';
-import {reviewName} from './dist/name-review.js?v=gpu-8c';
-import {NameService} from './dist/name-service.js?v=gpu-8c';
-import {initTitles,titleFor,titleJobs,acceptTitle,pruneTitles} from './dist/title-state.js?v=gpu-8c';
-import {makeGenome,rng} from './dist/genetics.js?v=gpu-8c';import {id,makeHybrid} from './dist/hybrid-genome.js?v=gpu-8c';
-import {namingCandidates,namingContext,legacyPoeticName} from './dist/names.js?v=gpu-8c';
-import {packState,unpackState} from './dist/exploration.js?v=gpu-8c';import {exportLibrary,importLibrary} from './dist/library.js?v=gpu-8c';import {resetFeedback} from './dist/choices.js?v=gpu-8c';
+import {grammarCandidates,semanticTemplates,validTitle} from './dist/name-grammar.js?v=gpu-9b';
+import {reviewName} from './dist/name-review.js?v=gpu-9b';
+import {NameService} from './dist/name-service.js?v=gpu-9b';
+import {initTitles,titleFor,titleJobs,acceptTitle,pruneTitles} from './dist/title-state.js?v=gpu-9b';
+import {makeGenome,rng} from './dist/genetics.js?v=gpu-9b';import {id,makeHybrid} from './dist/hybrid-genome.js?v=gpu-9b';
+import {namingCandidates,namingContext,legacyPoeticName} from './dist/names.js?v=gpu-9b';
+import {packState,unpackState} from './dist/exploration.js?v=gpu-9b';import {exportLibrary,importLibrary} from './dist/library.js?v=gpu-9b';import {resetFeedback} from './dist/choices.js?v=gpu-9b';
 const a=makeGenome(rng(4)),b=makeGenome(rng(9));
 const state=()=>({rounds:[[a,b]],votes:{},favorites:{[id(a)]:a},generation:1,collections:{folder:{name:'Special'}},favoriteFolders:{[id(a)]:'folder'}});
 test('every sampled template uses compatible typed nouns from both parents',()=>{for(let i=0;i<200;i++){
@@ -56,7 +56,7 @@ test('naming timeout is suspended while artwork has GPU priority',async()=>{
 });
 
 test('inference gate delays the next stage, resumes it, and wakes cancellation',async()=>{
- const {ArtworkPriority}=await import('./dist/artwork-priority.js?v=gpu-8c');const gate=new ArtworkPriority();let calls=0;
+ const {ArtworkPriority}=await import('./dist/artwork-priority.js?v=gpu-9b');const gate=new ArtworkPriority();let calls=0;
  gate.setPaused(true);const next=gate.wait().then(()=>calls++);await Promise.resolve();assert.equal(calls,0);gate.setPaused(false);await next;assert.equal(calls,1);
  gate.setPaused(true);let cancelled=false;const cancelledStage=gate.wait(()=>{if(cancelled)throw new Error('cancelled')});cancelled=true;gate.wake();await assert.rejects(cancelledStage,/cancelled/);
 });

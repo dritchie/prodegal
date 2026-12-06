@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {context,field,getFlow} from './dist/fields.js?v=preview-2';
 import {renderPixels} from './dist/engine.js?v=preview-2';
-import {evaluateGraph,evaluateRoot,renderHybrid,auditHybrid,chooseAudited} from './dist/hybrid-renderer.js?v=gpu-8c';
-import {makeHybrid} from './dist/hybrid-genome.js?v=gpu-8c';
-import {rng} from './dist/genetics.js?v=gpu-8c';
+import {evaluateGraph,evaluateRoot,renderHybrid,auditHybrid,chooseAudited} from './dist/hybrid-renderer.js?v=gpu-9b';
+import {makeHybrid} from './dist/hybrid-genome.js?v=gpu-9b';
+import {rng} from './dist/genetics.js?v=gpu-9b';
 const source=seed=>({version:2,seed,layers:[{field:{op:'reaction',seed,scale:.3,detail:.4,bias:.2},mask:null,treatment:'relief',blend:'normal',opacity:1,palette:2,frequency:.4,light:.3}],effects:[],lineage:{kind:'discovery',parents:[]}});
 test('simulation reuse crosses source render sizes without changing pixels or native fields',()=>{
  const g=source(8301),a={},b={};const first=renderPixels(g,64,()=>{},a);

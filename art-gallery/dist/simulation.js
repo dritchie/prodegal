@@ -1,4 +1,4 @@
-import {rng} from './legacy-engine.js?v=gpu-8c';
+import {rng} from './legacy-engine.js?v=gpu-9b';
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 export function sample(a,n,x,y){x=((x%n)+n)%n;y=((y%n)+n)%n;const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy;const j=iy*n,k=((iy+1)%n)*n;return (a[j+ix]*(1-fx)+a[j+(ix+1)%n]*fx)*(1-fy)+(a[k+ix]*(1-fx)+a[k+(ix+1)%n]*fx)*fy}
 export function normalize(a){let min=Infinity,max=-Infinity;for(const x of a){min=Math.min(min,x);max=Math.max(max,x)}const d=max-min;if(d<1e-8)return new Float32Array(a.length).fill(.5);const out=new Float32Array(a.length);for(let i=0;i<a.length;i++)out[i]=(a[i]-min)/d;return out}

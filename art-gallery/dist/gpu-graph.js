@@ -1,22 +1,23 @@
 // A render-scoped GPU graph. Only CPU consumers cross the texture boundary;
 // all targets are released on success, failure, or worker cancellation.
-import {gpuRun,gpuAvailable} from './gpu.js?v=gpu-8c';
-import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=gpu-8c';
-import {sample} from './simulation.js?v=gpu-8c';
-import {textureDeposition} from './gpu-deposition.js?v=gpu-8c';
-import {gpuGeometry} from './gpu-raster.js?v=gpu-8c';
-import {gpuLayers} from './gpu-layers.js?v=gpu-8c';
-import {normalized} from './gpu-resident.js?v=gpu-8c';
-import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=gpu-8c';
-import {textureBlur,gpuPostprocess} from './gpu-rendering.js?v=gpu-8c';
-import {context,field,getFlow,geometryModel,simulationField} from './fields.js?v=gpu-8c';
-import {transformVectors,mapSpace} from './spatial.js?v=gpu-8c';
-import {rng,walk,palettes} from './genetics.js?v=gpu-8c';
-import {validateProgram} from './hybrid-genome.js?v=gpu-8c';
+import {gpuRun,gpuAvailable} from './gpu.js?v=gpu-9b';
+import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=gpu-9b';
+import {sample} from './simulation.js?v=gpu-9b';
+import {textureCoupled} from './gpu-chemistry.js?v=gpu-9b';
+import {textureDeposition} from './gpu-deposition.js?v=gpu-9b';
+import {gpuGeometry} from './gpu-raster.js?v=gpu-9b';
+import {gpuLayers} from './gpu-layers.js?v=gpu-9b';
+import {normalized} from './gpu-resident.js?v=gpu-9b';
+import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=gpu-9b';
+import {textureBlur,gpuPostprocess} from './gpu-rendering.js?v=gpu-9b';
+import {context,field,getFlow,geometryModel,simulationField} from './fields.js?v=gpu-9b';
+import {transformVectors,mapSpace} from './spatial.js?v=gpu-9b';
+import {rng,walk,palettes} from './genetics.js?v=gpu-9b';
+import {validateProgram} from './hybrid-genome.js?v=gpu-9b';
 const colors=palettes.map(p=>p.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)));
 // These two sequential generators amplify float driver differences into topology
 // changes. Keep their complete reference graph until exact drivers are available.
-const supported=new Set(['mask','material','advect','relief','multiscale','effects','iridescent','grow','fracture','deposit','recursive']);
+const supported=new Set(['mask','material','advect','relief','multiscale','effects','iridescent','grow','fracture','deposit','recursive','coupled']);
 // Cache only finished preview bytes, never GPU handles or native exports.
 const previews=new Map();let previewBytes=0;
 const core=['color','height','density','coverage','u','v','chemA','chemB'];
@@ -68,6 +69,12 @@ function balanced(gpu,mask){
 function resultBundle(gpu,a,b,color,height=null,override={}){const out={n:a.n,nativeResolution:a.nativeResolution,structure:mergeStructures(a.structure,b.structure),derived:new Map(),color,height:height??average(gpu,a.height,b.height)};for(const k of ['density','coverage','u','v','chemA','chemB'])out[k]=average(gpu,a[k],b[k]);return Object.assign(out,override);}
 function compose(gpu,node,inputA,inputB,method,cpuChannel){const a=node.reverse?inputB:inputA,b=node.reverse?inputA:inputB,n=a.n,m=node.amount;let color,height=null,override={};
  if(method==='advect'){const result=draw(gpu,n,'vec2 pos=p;for(int i=0;i<14;i++)pos-=vec2(sampleGrid(u,pos).r,sampleGrid(v,pos).r)*size/96.*(.3+amount*1.3);result=vec4(clamp(sampleGrid(material,pos).rgb*.87+at(source,q).rgb*.13,0.,1.),sampleGrid(height,pos).r);',{u:a.u,v:a.v,material:b.color,source:a.color,height:b.height},{amount:m},false);color=result;height=draw(gpu,n,'result=vec4(at(source,q).a,0,0,0);',{source:result});}
+ else if(method==='coupled'){
+  const chemistry=textureCoupled(gpu,node,a.density,channel(gpu,b,node.guideChannel,cpuChannel)),growth=resize(gpu,chemistry.field,n);
+  override={density:growth,chemA:resize(gpu,chemistry.u,n),chemB:resize(gpu,chemistry.v,n)};
+  height=draw(gpu,n,'result=vec4(at(b,q).r*.5+at(growth,q).r*.5,0,0,0);',{b:b.height,growth});
+  color=draw(gpu,n,'float t=clamp(at(growth,q).r*1.4,0.,1.);result=vec4(clamp(at(b,q).rgb*(.35+t*.5)+at(a,q).rgb*(1.-t)*.55+pow(t,4.)*vec3(.12,.15,.18),0.,1.),0);',{a:a.color,b:b.color,growth},{},false);
+ }
  else if(['grow','fracture','deposit','recursive'].includes(method)){
   // Read only inputs actually sampled by the sequential structural algorithm.
   // Parent color, height, chemistry and intermediate composites stay resident.

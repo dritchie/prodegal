@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {toggleVote,toggleFavorite,resetFeedback,migrateChoices} from './dist/choices.js?v=gpu-8c';
-import {packState,unpackState} from './dist/exploration.js?v=gpu-8c';
-import {id} from './dist/hybrid-genome.js?v=gpu-8c';
+import {toggleVote,toggleFavorite,resetFeedback,migrateChoices} from './dist/choices.js?v=gpu-9b';
+import {packState,unpackState} from './dist/exploration.js?v=gpu-9b';
+import {id} from './dist/hybrid-genome.js?v=gpu-9b';
 const g={version:2,seed:432,layers:[],effects:[]};const fresh=()=>({favorites:{},votes:{},rounds:[[g]],generation:1,descriptors:{}});
 test('like, unlike and dislike do not add or remove favorites',()=>{const s=fresh();toggleVote(s,g,1);assert.deepEqual(s.favorites,{});toggleFavorite(s,g);toggleVote(s,g,1);assert.ok(s.favorites[id(g)]);assert.deepEqual(s.votes,{});toggleVote(s,g,-1);assert.ok(s.favorites[id(g)]);assert.equal(s.votes[id(g)].vote,-1)});
 test('favorite and removal never change generation feedback',()=>{const s=fresh();toggleFavorite(s,g);assert.deepEqual(s.votes,{});toggleVote(s,g,1);toggleFavorite(s,g);assert.deepEqual(s.favorites,{});assert.equal(s.votes[id(g)].vote,1)});

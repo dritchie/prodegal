@@ -1,9 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {DEFAULT_TITLE_PROMPTS,loadTitlePrompts,saveTitlePrompts,TITLE_SETTINGS_KEY,loadAutoTitles} from './dist/title-settings.js?v=gpu-8c';
-import {generateTitle,parseTitles,chooseTitle,validTitle} from './dist/title-pipeline.js?v=gpu-8c';
-import {initTitles,titleFor,titleJobs,acceptTitle,resetUnsavedTitles} from './dist/title-state.js?v=gpu-8c';
-import {makeGenome,rng} from './dist/genetics.js?v=gpu-8c';import {id} from './dist/hybrid-genome.js?v=gpu-8c';
-import {NameService} from './dist/name-service.js?v=gpu-8c';
+import {DEFAULT_TITLE_PROMPTS,loadTitlePrompts,saveTitlePrompts,TITLE_SETTINGS_KEY,loadAutoTitles} from './dist/title-settings.js?v=gpu-9b';
+import {generateTitle,parseTitles,chooseTitle,validTitle} from './dist/title-pipeline.js?v=gpu-9b';
+import {initTitles,titleFor,titleJobs,acceptTitle,resetUnsavedTitles} from './dist/title-state.js?v=gpu-9b';
+import {makeGenome,rng} from './dist/genetics.js?v=gpu-9b';import {id} from './dist/hybrid-genome.js?v=gpu-9b';
+import {NameService} from './dist/name-service.js?v=gpu-9b';
 const storage=()=>{const map=new Map();return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)}};
 test('custom prompts survive reload; empty/corrupt storage falls back without changing defaults',()=>{
  const s=storage(),p={...DEFAULT_TITLE_PROMPTS,associations:'Imagine spare, unexpected scenes.'};assert.deepEqual(loadTitlePrompts(s),DEFAULT_TITLE_PROMPTS);
@@ -41,7 +41,7 @@ test('settings cancellation cannot apply stale output and retry clears unavailab
 
 test('automatic naming preference persists without being reset by prompt edits',()=>{const s=storage();assert.equal(loadAutoTitles(s),true);saveTitlePrompts(s,DEFAULT_TITLE_PROMPTS,false);assert.equal(loadAutoTitles(s),false);saveTitlePrompts(s,DEFAULT_TITLE_PROMPTS);assert.equal(loadAutoTitles(s),false);saveTitlePrompts(s,DEFAULT_TITLE_PROMPTS,true);assert.equal(loadAutoTitles(s),true)});
 test('explicit regeneration replaces a favorite and preserves its new brief in backups',async()=>{
- const {exportLibrary,importLibrary}=await import('./dist/library.js?v=gpu-8c');const g=makeGenome(rng(42)),key=id(g),s={generation:1,rounds:[[g]],votes:{},favorites:{[key]:g},collections:{},favoriteFolders:{},titles:{[key]:{text:'Original',source:'saved',version:3}}};
+ const {exportLibrary,importLibrary}=await import('./dist/library.js?v=gpu-9b');const g=makeGenome(rng(42)),key=id(g),s={generation:1,rounds:[[g]],votes:{},favorites:{[key]:g},collections:{},favoriteFolders:{},titles:{[key]:{text:'Original',source:'saved',version:3}}};
  const brief={observation:'A fractured ring.',associations:'An unfinished promise.',candidates:['Open Promise'],prompts:{...DEFAULT_TITLE_PROMPTS}},record={text:'Open Promise',source:'qwen',brief};
  assert.equal(acceptTitle(s,key,record),false);assert.equal(acceptTitle(s,key,record,true),true);assert.equal(s.titles[key].source,'saved');assert.deepEqual(s.titles[key].brief,brief);
  const restored=importLibrary({...s,favorites:{},titles:{}},JSON.stringify(exportLibrary(s))).state;assert.deepEqual(restored.titles[key].brief,brief);
@@ -49,14 +49,14 @@ test('explicit regeneration replaces a favorite and preserves its new brief in b
 test('manual replacement ignores an active stale result and reuses the same worker',()=>{let created=0;const results=[],w={postMessage(){},terminate(){}};const n=new NameService({createWorker:()=>{created++;return w},onResult:(k,r)=>results.push(r.text)});n.replace([{key:'a'}]);n.enqueue({key:'a'});w.onmessage({data:{job:1,result:{text:'Old'}}});w.onmessage({data:{job:2,result:{text:'New'}}});assert.deepEqual(results,['New']);assert.equal(created,1);n.dispose()});
 
 test('four naming modes migrate the boolean setting and persist independently of prompt edits',async()=>{
- const {loadNamingMode}=await import('./dist/title-settings.js?v=gpu-8c');const s=storage();
+ const {loadNamingMode}=await import('./dist/title-settings.js?v=gpu-9b');const s=storage();
  assert.equal(loadNamingMode(s),'all');s.setItem(TITLE_SETTINGS_KEY,JSON.stringify({autoGenerate:false}));assert.equal(loadNamingMode(s),'none');
  s.setItem(TITLE_SETTINGS_KEY,JSON.stringify({autoGenerate:true}));assert.equal(loadNamingMode(s),'all');
  for(const mode of ['all','liked','favorite','none']){saveTitlePrompts(s,DEFAULT_TITLE_PROMPTS,mode);assert.equal(loadNamingMode(s),mode);saveTitlePrompts(s,DEFAULT_TITLE_PROMPTS);assert.equal(loadNamingMode(s),mode)}
  assert.throws(()=>saveTitlePrompts(s,DEFAULT_TITLE_PROMPTS,'invalid'));
 });
 test('Like and Favorite modes select independently and never rename on a second signal',async()=>{
- const {automaticTitleJobs}=await import('./dist/title-state.js?v=gpu-8c');const a=makeGenome(rng(81)),b=makeGenome(rng(82)),c=makeGenome(rng(83)),items=[a,b,c];
+ const {automaticTitleJobs}=await import('./dist/title-state.js?v=gpu-9b');const a=makeGenome(rng(81)),b=makeGenome(rng(82)),c=makeGenome(rng(83)),items=[a,b,c];
  const s={titles:{},favorites:{[id(b)]:b},votes:{[id(a)]:{g:a,vote:1},[id(c)]:{g:c,vote:-1}}};items.forEach(g=>titleFor(s,g));
  assert.equal(automaticTitleJobs(s,items,'none').length,0);assert.equal(automaticTitleJobs(s,items,'all').length,3);assert.deepEqual(automaticTitleJobs(s,items,'liked').map(j=>j.key),[id(a)]);
  assert.deepEqual(automaticTitleJobs(s,items,'favorite').map(j=>j.key),[id(b)]);
@@ -79,7 +79,7 @@ test('naming progress targets the active artwork and stale progress stays cleare
 
 test('manual regeneration works while unrelated thumbnails render, but waits for its own pixels',async()=>{
  const {readFile}=await import('node:fs/promises'),{runInNewContext}=await import('node:vm');
- const app=await readFile(new URL('./dist/app.js?v=gpu-8c',import.meta.url),'utf8');
+ const app=await readFile(new URL('./dist/app.js?v=gpu-9b',import.meta.url),'utf8');
  const handler=app.slice(app.indexOf('function regenerateTitle('),app.indexOf('\nfunction showNamingBrief('));
  const queued=[],messages=[],manualTitles=new Set(),g={key:'ready-artwork'};
  const sandbox={busy:true,id:g=>g.key,toast:message=>messages.push(message),manualTitles,titlePrompts:{titles:'Short titles'},names:{unavailable:false,enqueue:job=>queued.push(job)}};

@@ -1,4 +1,4 @@
-import {grammarCandidates} from './name-grammar.js?v=gpu-8c';
+import {grammarCandidates} from './name-grammar.js?v=gpu-9b';
 // Ingredient vocabulary and deterministic candidate generation. The old grammar
 // remains solely to preserve the displayed titles of existing saved favorites.
 const lexicon={
