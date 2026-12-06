@@ -1,11 +1,14 @@
-import {generateTitle} from './title-pipeline.js?v=gpu-3';
-let model,processor,api,currentJob=null;const cancelled=new Set();
+import {ArtworkPriority} from './artwork-priority.js?v=gpu-4e';
+import {generateTitle} from './title-pipeline.js?v=gpu-4e';
+let model,processor,api,currentJob=null;const cancelled=new Set();const priority=new ArtworkPriority();const waitForArtwork=check=>priority.wait(check);
 const MODEL='onnx-community/Qwen3.5-4B-ONNX-OPT',REVISION='bb072268d0912bdc5cf4f41c8c6f53a03fd68624';
 self.onmessage=async({data})=>{
- if(data.action==='cancel'){if(currentJob===data.job)cancelled.add(data.job);return;}
+ if(data.action==='pause'){priority.setPaused(data.paused);return;}
+ if(data.action==='cancel'){if(currentJob===data.job)cancelled.add(data.job);priority.wake();return;}
  currentJob=data.job;
  const send=value=>self.postMessage({job:data.job,...value}),check=()=>{if(cancelled.has(data.job))throw new DOMException('Naming cancelled.','AbortError');};
  try{
+  await waitForArtwork(check);
   if(!model){
    if(!navigator.gpu)throw new Error('WebGPU is unavailable. Use a browser with WebGPU support.');
    const adapter=await navigator.gpu.requestAdapter();if(!adapter?.features.has('shader-f16'))throw new Error('This GPU does not support the required WebGPU features.');
@@ -16,11 +19,11 @@ self.onmessage=async({data})=>{
   }
   check();
   const generate=async(prompt,{image,maxTokens})=>{
-   check();const picture=image?await(await api.RawImage.read(image)).resize(448,448):null;
+   await waitForArtwork(check);const picture=image?await(await api.RawImage.read(image)).resize(448,448):null;
    const messages=[{role:'user',content:[...(picture?[{type:'image'}]:[]),{type:'text',text:prompt}]}];
    const text=processor.apply_chat_template(messages,{add_generation_prompt:true,enable_thinking:false});
    const inputs=picture?await processor(text,picture):await processor(text);
-   const output=await model.generate({...inputs,max_new_tokens:maxTokens,do_sample:true,temperature:.8,top_p:.9,top_k:40,repetition_penalty:1.08});
+   await waitForArtwork(check);const output=await model.generate({...inputs,max_new_tokens:maxTokens,do_sample:true,temperature:.8,top_p:.9,top_k:40,repetition_penalty:1.08});
    try{return processor.batch_decode(output.slice(null,[inputs.input_ids.dims.at(-1),null]),{skip_special_tokens:true})[0];}
    finally{output.dispose?.();for(const value of Object.values(inputs))value?.dispose?.();}
   };

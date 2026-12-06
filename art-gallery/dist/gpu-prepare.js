@@ -1,7 +1,7 @@
-import {computeSimulation,computeDiagnostics} from './gpu-compute.js?v=gpu-3';
-import {reaction,fluidInitial,finishFluid,normalize} from './simulation.js?v=gpu-3';
-import {installSimulation,hasSimulation} from './fields.js?v=gpu-3';
-import {transformScalar,transformVectors} from './spatial.js?v=gpu-3';
+import {computeSimulation,computeDiagnostics} from './gpu-compute.js?v=gpu-4e';
+import {reaction,fluidInitial,finishFluid,normalize} from './simulation.js?v=gpu-4e';
+import {installSimulation,hasSimulation} from './fields.js?v=gpu-4e';
+import {transformScalar,transformVectors} from './spatial.js?v=gpu-4e';
 export {computeDiagnostics};
 export async function gpuReactionResult(n,node,steps=520,coupling=null){
  const len=n*n,{u,v}=reaction(n,node,0,coupling),initial=new Float32Array(len*4),feeds=new Float32Array(len*4);

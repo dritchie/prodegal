@@ -1,14 +1,14 @@
-import {gpuReactionResult} from './gpu-prepare.js?v=gpu-3';
-import {gpuAdvect} from './gpu-hybrid.js?v=gpu-3';
-import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=gpu-3';
-import {thinFilm} from './materials.js?v=gpu-3';
-import {pixelColors,preferenceScore} from './preferences.js?v=gpu-3';
-import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=gpu-3';
-import {renderPixels as renderSource,blur,postprocess} from './engine.js?v=gpu-3';
-import {context,field,getFlow,fbm} from './fields.js?v=gpu-3';
-import {reaction,sample,normalize} from './simulation.js?v=gpu-3';
-import {rng,clamp,walk,palettes} from './genetics.js?v=gpu-3';
-import {METHODS,validateProgram} from './hybrid-genome.js?v=gpu-3';
+import {gpuReactionResult} from './gpu-prepare.js?v=gpu-4e';
+import {gpuAdvect} from './gpu-hybrid.js?v=gpu-4e';
+import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=gpu-4e';
+import {thinFilm} from './materials.js?v=gpu-4e';
+import {pixelColors,preferenceScore} from './preferences.js?v=gpu-4e';
+import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=gpu-4e';
+import {renderPixels as renderSource,blur,postprocess} from './engine.js?v=gpu-4e';
+import {context,field,getFlow,fbm} from './fields.js?v=gpu-4e';
+import {reaction,sample,normalize} from './simulation.js?v=gpu-4e';
+import {rng,clamp,walk,palettes} from './genetics.js?v=gpu-4e';
+import {METHODS,validateProgram} from './hybrid-genome.js?v=gpu-4e';
 // Parent bundles retain color, geometry, coverage, velocity and chemistry.
 // Derived channels are computed lazily; the bounded LRU also shares unchanged
 // parent simulations between speculative offspring in the same worker.

@@ -1,11 +1,11 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {grammarCandidates,semanticTemplates,validTitle} from './dist/name-grammar.js?v=gpu-3';
-import {reviewName} from './dist/name-review.js?v=gpu-3';
-import {NameService} from './dist/name-service.js?v=gpu-3';
-import {initTitles,titleFor,titleJobs,acceptTitle,pruneTitles} from './dist/title-state.js?v=gpu-3';
-import {makeGenome,rng} from './dist/genetics.js?v=gpu-3';import {id,makeHybrid} from './dist/hybrid-genome.js?v=gpu-3';
-import {namingCandidates,namingContext,legacyPoeticName} from './dist/names.js?v=gpu-3';
-import {packState,unpackState} from './dist/exploration.js?v=gpu-3';import {exportLibrary,importLibrary} from './dist/library.js?v=gpu-3';import {resetFeedback} from './dist/choices.js?v=gpu-3';
+import {grammarCandidates,semanticTemplates,validTitle} from './dist/name-grammar.js?v=gpu-4e';
+import {reviewName} from './dist/name-review.js?v=gpu-4e';
+import {NameService} from './dist/name-service.js?v=gpu-4e';
+import {initTitles,titleFor,titleJobs,acceptTitle,pruneTitles} from './dist/title-state.js?v=gpu-4e';
+import {makeGenome,rng} from './dist/genetics.js?v=gpu-4e';import {id,makeHybrid} from './dist/hybrid-genome.js?v=gpu-4e';
+import {namingCandidates,namingContext,legacyPoeticName} from './dist/names.js?v=gpu-4e';
+import {packState,unpackState} from './dist/exploration.js?v=gpu-4e';import {exportLibrary,importLibrary} from './dist/library.js?v=gpu-4e';import {resetFeedback} from './dist/choices.js?v=gpu-4e';
 const a=makeGenome(rng(4)),b=makeGenome(rng(9));
 const state=()=>({rounds:[[a,b]],votes:{},favorites:{[id(a)]:a},generation:1,collections:{folder:{name:'Special'}},favoriteFolders:{[id(a)]:'folder'}});
 test('every sampled template uses compatible typed nouns from both parents',()=>{for(let i=0;i<200;i++){
@@ -37,4 +37,26 @@ test('worker failures and timeouts preserve pending titles and release the queue
  let terminated=0;const results=[],worker={postMessage(){},terminate(){terminated++}};
  const service=new NameService({createWorker:()=>worker,onResult:(...args)=>results.push(args),timeout:5});service.replace([{key:'a',candidates:['Study of Ink']},{key:'b',candidates:['Study of Light']}]);
  await new Promise(resolve=>setTimeout(resolve,20));assert.equal(results.length,0);assert.equal(service.queue.length,0);assert.equal(service.unavailable,true);assert.equal(terminated,1);service.dispose();
+});
+
+test('artwork priority pauses naming without losing queued jobs or reloading the model',()=>{
+ const results=[],worker={sent:[],postMessage(job){this.sent.push(job)},terminate(){}};
+ const service=new NameService({createWorker:()=>worker,onResult:(...r)=>results.push(r)});
+ service.setPaused(true);service.enqueueAutomatic({key:'a'});service.enqueueAutomatic({key:'b'});assert.equal(worker.sent.length,0);
+ service.setPaused(false);assert.equal(service.active.key,'a');service.setPaused(true);assert.deepEqual(worker.sent.at(-1),{action:'pause',paused:true});
+ worker.onmessage({data:{job:1,result:{text:'Finished stage'}}});assert.equal(results.length,1);assert.equal(service.active,null);assert.equal(service.queue.length,1);
+ service.setPaused(false);assert.equal(service.active.key,'b');assert.equal(service.worker,worker);assert.equal(worker.sent.filter(j=>!j.action).length,2);service.dispose();
+});
+
+test('naming timeout is suspended while artwork has GPU priority',async()=>{
+ const worker={postMessage(){},terminate(){}};
+ const service=new NameService({createWorker:()=>worker,onResult(){},timeout:15});
+ service.enqueueAutomatic({key:'a'});service.setPaused(true);await new Promise(r=>setTimeout(r,30));assert.equal(service.unavailable,false);assert.equal(service.active.key,'a');
+ service.setPaused(false);await new Promise(r=>setTimeout(r,30));assert.equal(service.unavailable,true);service.dispose();
+});
+
+test('inference gate delays the next stage, resumes it, and wakes cancellation',async()=>{
+ const {ArtworkPriority}=await import('./dist/artwork-priority.js?v=gpu-4e');const gate=new ArtworkPriority();let calls=0;
+ gate.setPaused(true);const next=gate.wait().then(()=>calls++);await Promise.resolve();assert.equal(calls,0);gate.setPaused(false);await next;assert.equal(calls,1);
+ gate.setPaused(true);let cancelled=false;const cancelledStage=gate.wait(()=>{if(cancelled)throw new Error('cancelled')});cancelled=true;gate.wake();await assert.rejects(cancelledStage,/cancelled/);
 });

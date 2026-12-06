@@ -1,5 +1,5 @@
-import {gpuRun} from './gpu.js?v=gpu-3';
-import {rng} from './genetics.js?v=gpu-3';
+import {gpuRun} from './gpu.js?v=gpu-4e';
+import {rng} from './genetics.js?v=gpu-4e';
 const leafShader=`uniform float mode,scale,phase,detail,bias,seedLow,seedHigh;uniform vec2 rotation;uniform sampler2D sites;
 uint seed(){return uint(seedLow)+uint(seedHigh)*65536u;}
 float hash(ivec2 p,uint s){uint h=uint(p.x)*374761393u+uint(p.y)*668265263u+s;h=(h^(h>>13u))*1274126177u;return float(h^(h>>16u))/4294967295.;}

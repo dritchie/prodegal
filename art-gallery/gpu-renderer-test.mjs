@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {configureGpu,gpuDiagnostics} from './dist/gpu.js?v=gpu-3';
-import {gpuShade,gpuPostprocess} from './dist/gpu-rendering.js?v=gpu-3';
-import {prepareGpuSimulations} from './dist/gpu-prepare.js?v=gpu-3';
-import {renderPixels} from './dist/engine.js?v=gpu-3';
-import {renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync,evaluateGraphAsync} from './dist/hybrid-renderer.js?v=gpu-3';
-import {makeHybrid} from './dist/hybrid-genome.js?v=gpu-3';
-import {rng} from './dist/genetics.js?v=gpu-3';
+import {configureGpu,gpuDiagnostics} from './dist/gpu.js?v=gpu-4e';
+import {gpuShade,gpuPostprocess} from './dist/gpu-rendering.js?v=gpu-4e';
+import {prepareGpuSimulations} from './dist/gpu-prepare.js?v=gpu-4e';
+import {renderPixels} from './dist/engine.js?v=gpu-4e';
+import {renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync,evaluateGraphAsync} from './dist/hybrid-renderer.js?v=gpu-4e';
+import {makeHybrid} from './dist/hybrid-genome.js?v=gpu-4e';
+import {rng} from './dist/genetics.js?v=gpu-4e';
 const source=seed=>({version:2,seed,layers:[{field:{op:'reaction',seed,scale:.2,detail:.4,bias:.3},mask:null,treatment:'relief',blend:'normal',opacity:1,palette:seed%8,frequency:.3,light:.4}],effects:[],lineage:{kind:'discovery',parents:[]}});
 test('no GPU platform leaves the CPU renderer intact',async()=>{
  configureGpu(true);
@@ -31,4 +31,14 @@ test('adapter rejection falls back once without breaking rendering',async()=>{
   for(let i=0;i<2;i++)assert.equal(await computeSimulation('reaction',8,new Float32Array(256),{steps:1}),null);
   assert.equal(calls,1);assert.match(computeDiagnostics().error,/Adapter denied/);
  }finally{if(previous===undefined)delete globalThis.navigator;else Object.defineProperty(globalThis,'navigator',previous);console.warn=warning;}
+});
+
+test('layer-pipeline initialization failure retries the full source on CPU',()=>{
+ const original=Object.getOwnPropertyDescriptor(globalThis,'OffscreenCanvas'),warn=console.warn;
+ const g={version:2,seed:71,layers:[{field:{op:'waves',seed:71,scale:.3,detail:.5,bias:.4},mask:{op:'cells',seed:42,scale:.3,detail:.2,bias:.5},palette:2,treatment:'relief',opacity:.7,blend:'normal',frequency:.4,light:.2}],effects:[{op:'grain',amount:.3},{op:'vignette',amount:.4}],composition:{mode:'void',x:.5,y:.5,radius:.3,softness:.1,strength:.8}};
+ configureGpu(false);const expected=renderPixels(g,193,()=>{},null,{nativeResolution:true});
+ try{Object.defineProperty(globalThis,'OffscreenCanvas',{configurable:true,value:class{constructor(){throw new Error('Canvas denied')}}});console.warn=()=>{};configureGpu(true);
+  assert.deepEqual(renderPixels(g,193,()=>{},null,{nativeResolution:true}),expected);assert.match(gpuDiagnostics().error,/Canvas denied/);
+  assert.deepEqual(renderPixels(g,193,()=>{},null,{nativeResolution:true}),expected);
+ }finally{configureGpu(false);console.warn=warn;if(original)Object.defineProperty(globalThis,'OffscreenCanvas',original);else delete globalThis.OffscreenCanvas;}
 });
