@@ -1,0 +1,175 @@
+{
+  "node": "v18.7.0",
+  "results": [
+    {
+      "label": "source 34 420",
+      "ms": 516
+    },
+    {
+      "label": "source 78 420",
+      "ms": 1882
+    },
+    {
+      "label": "source 10 420",
+      "ms": 3206
+    },
+    {
+      "label": "source 20 420",
+      "ms": 810
+    },
+    {
+      "label": "source 55 420",
+      "ms": 2477
+    },
+    {
+      "label": "source 100 420",
+      "ms": 813
+    },
+    {
+      "label": "mask audit (shared parent caches)",
+      "ms": 4015
+    },
+    {
+      "label": "mask preview 420",
+      "ms": 1903
+    },
+    {
+      "label": "mask preview warm 420",
+      "ms": 10
+    },
+    {
+      "label": "advect audit (shared parent caches)",
+      "ms": 120
+    },
+    {
+      "label": "advect preview 420",
+      "ms": 499
+    },
+    {
+      "label": "advect preview warm 420",
+      "ms": 13
+    },
+    {
+      "label": "coupled audit (shared parent caches)",
+      "ms": 499
+    },
+    {
+      "label": "coupled preview 420",
+      "ms": 369
+    },
+    {
+      "label": "coupled preview warm 420",
+      "ms": 9
+    },
+    {
+      "label": "grow audit (shared parent caches)",
+      "ms": 3540
+    },
+    {
+      "label": "grow preview 420",
+      "ms": 2656
+    },
+    {
+      "label": "grow preview warm 420",
+      "ms": 9
+    },
+    {
+      "label": "recursive audit (shared parent caches)",
+      "ms": 109
+    },
+    {
+      "label": "recursive preview 420",
+      "ms": 814
+    },
+    {
+      "label": "recursive preview warm 420",
+      "ms": 9
+    },
+    {
+      "label": "cold mask preview 64",
+      "ms": 3960
+    },
+    {
+      "label": "cold mask preview 420",
+      "ms": 3785
+    }
+  ],
+  "methodology": "Single sequential run of deterministic fixtures on arm64, Node 18.7.0 with CPU sampling enabled. Not browser end-to-end timings. Later operators reuse parent caches; cold size comparison uses identical genomes in isolated renderer module instances. Warm previews reuse completed bundles.",
+  "profileSelfTime": [
+    {
+      "function": "sample",
+      "file": "simulation.js",
+      "selfPercent": 19.1
+    },
+    {
+      "function": "reaction",
+      "file": "simulation.js",
+      "selfPercent": 14.0
+    },
+    {
+      "function": "",
+      "file": "structures.js",
+      "selfPercent": 13.2
+    },
+    {
+      "function": "renderPixels",
+      "file": "engine.js",
+      "selfPercent": 6.8
+    },
+    {
+      "function": "simulateStructure",
+      "file": "structures.js",
+      "selfPercent": 6.2
+    },
+    {
+      "function": "(garbage collector)",
+      "file": "",
+      "selfPercent": 5.1
+    },
+    {
+      "function": "project",
+      "file": "simulation.js",
+      "selfPercent": 3.9
+    },
+    {
+      "function": "normalize",
+      "file": "simulation.js",
+      "selfPercent": 3.8
+    },
+    {
+      "function": "field",
+      "file": "fields.js",
+      "selfPercent": 3.4
+    },
+    {
+      "function": "fluid",
+      "file": "simulation.js",
+      "selfPercent": 3.3
+    },
+    {
+      "function": "flame",
+      "file": "structures.js",
+      "selfPercent": 2.7
+    },
+    {
+      "function": "baseBundle",
+      "file": "hybrid-renderer.js",
+      "selfPercent": 2.2
+    },
+    {
+      "function": "resultBundle",
+      "file": "hybrid-renderer.js",
+      "selfPercent": 2.0
+    },
+    {
+      "function": "sense",
+      "file": "structures.js",
+      "selfPercent": 1.6
+    },
+    {
+      "function": "compose",
+      "file": "hybrid-renderer.js",
+      "selfPercent": 1.3
+    }
+  ]
+}

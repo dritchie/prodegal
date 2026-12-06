@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-06",
+  "node": "v18.7.0",
+  "methodology": "One sequential before/after run; each scenario starts in a fresh Node process on arm64. CPU timings, not browser end-to-end latency. Same deterministic parent genomes and seeds. Native hash is a 256px fixture; native 900/1600 paths are covered by the test suite.",
+  "before": [
+    {
+      "scenario": "cold-64",
+      "ms": 4564,
+      "sha256": "00f32fc8d9789ad4faa21eeb4ed5e7d0f69acc267d1d869fe8a324cbc9fd4563"
+    },
+    {
+      "scenario": "cold-420",
+      "ms": 4594,
+      "sha256": "931049f9f6964fe0b8a7412ded84d5075460fdc8506018c6e907ab275a6990d5"
+    },
+    {
+      "scenario": "audit",
+      "ms": 16429,
+      "sha256": "fb720fc33dcbff6a8efdb0c01764a65b2b1d80cf5aa75d418cc2e69cd590bc15"
+    },
+    {
+      "scenario": "native",
+      "ms": 2429,
+      "sha256": "05eaa755c3c24cf3a0effc7ecf44b471e6ffaf6df033cfe28fc9ec387c8f63ec"
+    }
+  ],
+  "after": [
+    {
+      "scenario": "cold-64",
+      "ms": 2073,
+      "sha256": "012786bf3b93a105f5534d871d7411e7c63bc5e5a1d5be8be59c3d42f7574027"
+    },
+    {
+      "scenario": "cold-420",
+      "ms": 2940,
+      "sha256": "c4d600666b1698e9534de5d7539f2f45f463a69a3839b51a08b93f73963ed192"
+    },
+    {
+      "scenario": "audit",
+      "ms": 10653,
+      "sha256": "051ac9b04ce22daf77fe483c5e5ea8f0433c1a27e28230c521c930d707764031"
+    },
+    {
+      "scenario": "native",
+      "ms": 2470,
+      "sha256": "05eaa755c3c24cf3a0effc7ecf44b471e6ffaf6df033cfe28fc9ec387c8f63ec"
+    }
+  ]
+}
