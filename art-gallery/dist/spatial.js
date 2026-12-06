@@ -1,4 +1,4 @@
-import {gpuTransformScalar,gpuTransformImage} from './gpu-spatial.js?v=gpu-7c';
+import {gpuTransformScalar,gpuTransformImage} from './gpu-spatial.js?v=gpu-8c';
 // Coordinate-domain replication. All mappings return canonical coordinates and
 // the inverse coordinate Jacobian for transporting vectors to each copy.
 export const SYMMETRIES=['mirrorX','mirrorY','mirrorXY','rotate','dihedral'];

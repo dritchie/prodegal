@@ -1,16 +1,18 @@
-import {gpuRun} from '../../dist/gpu.js?v=gpu-7c';
-import {gpuGeometry} from '../../dist/gpu-raster.js?v=gpu-7c';
-import {geometry,rasterizeGeometry} from '../../dist/structures.js?v=gpu-7c';
-import {configureGpu,gpuDiagnostics} from '../../dist/gpu.js?v=gpu-7c';
-import {prepareGpuSimulations,computeDiagnostics} from '../../dist/gpu-prepare.js?v=gpu-7c';
-import {field,context,getFlow} from '../../dist/fields.js?v=gpu-7c';
-import {renderPixels,postprocess} from '../../dist/engine.js?v=gpu-7c';
-import {makeGenome,rng} from '../../dist/genetics.js?v=gpu-7c';
-import {makeHybrid,METHODS} from '../../dist/hybrid-genome.js?v=gpu-7c';
-import {renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync} from '../../dist/hybrid-renderer.js?v=gpu-7c';
-import {textureVectors} from '../../dist/gpu-spatial.js?v=gpu-7c';
-import {mapSpace,transformVectors,transformImage} from '../../dist/spatial.js?v=gpu-7c';
-import {SHAPES} from '../../dist/spatial.js?v=gpu-7c';
+import {textureDeposition} from '../../dist/gpu-deposition.js?v=gpu-8c';
+import {sample} from '../../dist/simulation.js?v=gpu-8c';
+import {gpuRun} from '../../dist/gpu.js?v=gpu-8c';
+import {gpuGeometry} from '../../dist/gpu-raster.js?v=gpu-8c';
+import {geometry,rasterizeGeometry,simulateStructure} from '../../dist/structures.js?v=gpu-8c';
+import {configureGpu,gpuDiagnostics} from '../../dist/gpu.js?v=gpu-8c';
+import {prepareGpuSimulations,computeDiagnostics} from '../../dist/gpu-prepare.js?v=gpu-8c';
+import {field,context,getFlow} from '../../dist/fields.js?v=gpu-8c';
+import {renderPixels,postprocess} from '../../dist/engine.js?v=gpu-8c';
+import {makeGenome,rng} from '../../dist/genetics.js?v=gpu-8c';
+import {makeHybrid,METHODS} from '../../dist/hybrid-genome.js?v=gpu-8c';
+import {renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync} from '../../dist/hybrid-renderer.js?v=gpu-8c';
+import {textureVectors} from '../../dist/gpu-spatial.js?v=gpu-8c';
+import {mapSpace,transformVectors,transformImage} from '../../dist/spatial.js?v=gpu-8c';
+import {SHAPES} from '../../dist/spatial.js?v=gpu-8c';
 const simple=seed=>({version:2,seed,layers:[{field:{op:'waves',seed,scale:.3,detail:.4,bias:.5},mask:null,treatment:'relief',blend:'normal',opacity:1,palette:seed%8,frequency:.4,light:.3}],effects:[],lineage:{kind:'discovery',parents:[]}});
 self.onmessage=async({data})=>{try{
  configureGpu(data.gpu);const results=[];
@@ -44,6 +46,26 @@ self.onmessage=async({data})=>{try{
  await measure('hybrid single final readback',async()=>{const g=makeHybrid(simple(1001),simple(1002),'advect',rng(1051));g.graph.nodes[g.graph.root].symmetry=null;const before=gpuDiagnostics(),pixels=await (data.gpu?renderHybridAsync:renderHybrid)(g,420,()=>{},{nativeResolution:true}),after=gpuDiagnostics();if(data.gpu&&(after.readbacks-before.readbacks!==1||(after.calls.residentHybrid??0)-(before.calls.residentHybrid??0)!==1))throw new Error('Resident hybrid should read back only final pixels');return {field:pixels,u:pixels};});
 
  await measure('hybrid preview cache ownership',async()=>{const g=makeHybrid(simple(1101),simple(1102),'material',rng(1151)),render=data.gpu?renderHybridAsync:renderHybrid,first=await render(g,420),expected=first.slice();first.fill(0);const before=gpuDiagnostics(),pixels=await render(g,420),after=gpuDiagnostics();if(pixels.some((v,i)=>v!==expected[i]))throw new Error('Preview cache shared caller-owned pixels');if(data.gpu&&after.readbacks!==before.readbacks)throw new Error('Cached preview rerendered');return {field:pixels,u:pixels};});
+ for(const seed of [1,91,65535])for(const motion of [0,1])await measure(`resident deposition ${seed} ${motion}`,()=>{
+  const n=96,density=Float32Array.from({length:n*n},(_,i)=>.5+.5*Math.sin(i*.013)),u=Float32Array.from(density,x=>motion*(x-.5)*8),v=Float32Array.from(density,x=>motion*Math.cos(x*6)*4),node={op:'deposition',seed,detail:seed===1?0:1,bias:seed===91?0:1};
+  const values=data.gpu?gpuRun('depositionValidation',gpu=>gpu.read(textureDeposition(gpu,node,gpu.upload(density,n),gpu.upload(u,n),gpu.upload(v,n)),1)):simulateStructure(node,(x,y)=>sample(density,n,x*n,y*n),(x,y)=>[sample(u,n,x*n,y*n),sample(v,n,x*n,y*n)]);return {field:values,u:values};
+ });
+ for(const [i,[method,structure]] of [['grow','growth'],['grow','branches'],['grow','tiles'],['grow','physarum'],['fracture',null],['deposit',null],['recursive',null]].entries())for(const n of [420,900])await measure(`mixed structural ${structure??method} ${n}`,async()=>{
+  const first=makeHybrid(simple(1401),simple(1402),'material',rng(1451)),middle=makeHybrid(first,simple(1403),method,rng(1460+i),{reverse:i%2===1}),g=makeHybrid(middle,first,'iridescent',rng(1471+i));
+  const node=g.graph.nodes[middle.graph.root];node.symmetry=null;if(structure)node.structure=structure;node.stack=['multiscale'];if(method==='fracture')node.variant=1;
+  const before=gpuDiagnostics(),pixels=await (data.gpu?renderHybridAsync:renderHybrid)(g,n,()=>{},{nativeResolution:n===900}),after=gpuDiagnostics();
+  if(data.gpu&&(after.calls.residentHybrid??0)-(before.calls.residentHybrid??0)!==(['growth','physarum'].includes(structure)?0:1))throw new Error('Mixed structural graph used the wrong path');
+  // Existing accelerated source kernels already perturb these chaotic models.
+  // Verify fallback against the unchanged evaluator with the same backend;
+  // baseline/current GPU image comparisons cover these graphs separately.
+  if(['growth','physarum'].includes(structure)){const expected=renderHybrid(g,n,()=>{},{nativeResolution:n===900});if(pixels.some((v,i)=>v!==expected[i]))throw new Error('Sensitive structure changed fallback output');const equal=new Float32Array([1]);return {field:equal,u:equal};}
+  return {field:pixels,u:pixels};
+ });
+ for(const [i,method] of ['fracture','deposit','recursive'].entries())await measure('structural selective readback '+method,async()=>{
+  const g=makeHybrid(simple(1501),simple(1502),method,rng(1551+i));g.graph.nodes[g.graph.root].symmetry=null;g.graph.nodes[g.graph.root].variant=0;
+  const before=gpuDiagnostics(),pixels=await (data.gpu?renderHybridAsync:renderHybrid)(g,420,()=>{},{nativeResolution:true}),after=gpuDiagnostics();
+  if(data.gpu&&after.readbacks-before.readbacks!==(method==='deposit'?1:2))throw new Error('Structural graph read unnecessary parent channels');return {field:pixels,u:pixels};
+ });
  await measure('hybrid unsupported mixed graph',async()=>{const first=makeHybrid(simple(1201),simple(1202),'material',rng(1251)),g=makeHybrid(first,simple(1203),'coupled',rng(1252));const before=gpuDiagnostics(),pixels=await (data.gpu?renderHybridAsync:renderHybrid)(g,420),after=gpuDiagnostics();if(data.gpu&&(after.calls.residentHybrid??0)!==(before.calls.residentHybrid??0))throw new Error('Unsupported graph entered resident path');return {field:pixels,u:pixels};});
 
  for(const [i,mode] of ['mirrorXY','rotate','dihedral'].entries())for(const n of [420,900])await measure(`nested vector advection ${mode} ${n}`,async()=>{const a=simple(1301),b=simple(1302),parent=makeHybrid(a,b,'multiscale',rng(1351+i)),g=makeHybrid(parent,a,'advect',rng(1361+i));parent.graph.nodes[parent.graph.root].symmetry={mode,count:6,angle:0};g.graph.nodes[parent.graph.root].symmetry={mode,count:6,angle:0};g.graph.nodes[g.graph.root].symmetry=null;const pixels=await (data.gpu?renderHybridAsync:renderHybrid)(g,n,()=>{},{nativeResolution:true});return {field:pixels,u:pixels};});

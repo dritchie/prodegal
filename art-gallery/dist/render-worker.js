@@ -1,7 +1,7 @@
-import {renderPixels} from './engine.js?v=gpu-7c';
-import {renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync,visualDescriptor} from './hybrid-renderer.js?v=gpu-7c';
-import {configureGpu,gpuDiagnostics} from './gpu.js?v=gpu-7c';
-import {prepareGpuSimulations,computeDiagnostics} from './gpu-prepare.js?v=gpu-7c';
+import {renderPixels} from './engine.js?v=gpu-8c';
+import {renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync,visualDescriptor} from './hybrid-renderer.js?v=gpu-8c';
+import {configureGpu,gpuDiagnostics} from './gpu.js?v=gpu-8c';
+import {prepareGpuSimulations,computeDiagnostics} from './gpu-prepare.js?v=gpu-8c';
 // One app task per worker. Navigation still cancels by terminating the worker,
 // including pending GPU preparation; no stale completion reaches the gallery.
 self.onmessage=async({data})=>{

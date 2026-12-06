@@ -1,9 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {SHAPES,SYMMETRIES,sdf,mapSpace,transformVectors,transformImage} from './dist/spatial.js?v=gpu-7c';
-import {renderPixels} from './dist/engine.js?v=gpu-7c';import {field,context} from './dist/fields.js?v=gpu-7c';
-import {rng} from './dist/genetics.js?v=gpu-7c';import {id,makeHybrid} from './dist/hybrid-genome.js?v=gpu-7c';
-import {trainPreferences,preferenceScore,parentWeights,weightedPick,pixelColors} from './dist/preferences.js?v=gpu-7c';
-import {speculativePlan,packState,unpackState} from './dist/exploration.js?v=gpu-7c';import {toggleVote,resetFeedback} from './dist/choices.js?v=gpu-7c';
+import {SHAPES,SYMMETRIES,sdf,mapSpace,transformVectors,transformImage} from './dist/spatial.js?v=gpu-8c';
+import {renderPixels} from './dist/engine.js?v=gpu-8c';import {field,context} from './dist/fields.js?v=gpu-8c';
+import {rng} from './dist/genetics.js?v=gpu-8c';import {id,makeHybrid} from './dist/hybrid-genome.js?v=gpu-8c';
+import {trainPreferences,preferenceScore,parentWeights,weightedPick,pixelColors} from './dist/preferences.js?v=gpu-8c';
+import {speculativePlan,packState,unpackState} from './dist/exploration.js?v=gpu-8c';import {toggleVote,resetFeedback} from './dist/choices.js?v=gpu-8c';
 const source=(seed=1)=>({version:2,seed,layers:[{field:{op:'waves',seed:2,scale:.4,detail:.5,bias:.2},treatment:'pigment',blend:'normal',opacity:1,palette:0,frequency:.3,light:.2}],effects:[],lineage:{kind:'discovery',parents:[]}});
 test('all SDFs have finite distances, distinct shapes and meaningful interiors',()=>{const signatures=new Set();for(const shape of SHAPES){let inside=0;const values=[];for(let y=-.4;y<=.4;y+=.04)for(let x=-.4;x<=.4;x+=.04){const d=sdf(shape,x,y);assert.ok(Number.isFinite(d),shape);if(d<0)inside++;values.push(d.toFixed(4))}assert.ok(inside>3,shape);signatures.add(values.join(','))}assert.equal(signatures.size,SHAPES.length);assert.ok(Math.abs(sdf('circle',.34,0)-.1)<1e-9)});
 test('coordinate repeats, reflections and rotations expose stable copy parity',()=>{for(const mode of SYMMETRIES){const p=mapSpace(.13,-.17,{mode,count:4,rows:4});for(const k of ['u','v','a','b','c','d'])assert.ok(Number.isFinite(p[k]),mode)}const a=mapSpace(-.38,.1,{mode:'tile',count:4,rows:4}),b=mapSpace(-.13,.1,{mode:'tile',count:4,rows:4});assert.ok(Math.abs(a.u-b.u)<1e-9);assert.notEqual(a.parity,b.parity);const c=mapSpace(.2,.1,{mode:'rotate',count:4}),d=mapSpace(-.1,.2,{mode:'rotate',count:4});assert.ok(Math.abs(c.u-d.u)<1e-9&&Math.abs(c.v-d.v)<1e-9)});
