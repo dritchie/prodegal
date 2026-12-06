@@ -1,15 +1,15 @@
-import {residentHybrid} from './gpu-graph.js?v=gpu-5c';
-import {gpuReactionResult} from './gpu-prepare.js?v=gpu-5c';
-import {gpuAdvect} from './gpu-hybrid.js?v=gpu-5c';
-import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=gpu-5c';
-import {thinFilm} from './materials.js?v=gpu-5c';
-import {pixelColors,preferenceScore} from './preferences.js?v=gpu-5c';
-import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=gpu-5c';
-import {renderPixels as renderSource,blur,postprocess} from './engine.js?v=gpu-5c';
-import {context,field,getFlow,fbm} from './fields.js?v=gpu-5c';
-import {reaction,sample,normalize} from './simulation.js?v=gpu-5c';
-import {rng,clamp,walk,palettes} from './genetics.js?v=gpu-5c';
-import {METHODS,validateProgram} from './hybrid-genome.js?v=gpu-5c';
+import {residentHybrid} from './gpu-graph.js?v=gpu-6d';
+import {gpuReactionResult} from './gpu-prepare.js?v=gpu-6d';
+import {gpuAdvect} from './gpu-hybrid.js?v=gpu-6d';
+import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=gpu-6d';
+import {thinFilm} from './materials.js?v=gpu-6d';
+import {pixelColors,preferenceScore} from './preferences.js?v=gpu-6d';
+import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=gpu-6d';
+import {renderPixels as renderSource,blur,postprocess} from './engine.js?v=gpu-6d';
+import {context,field,getFlow,fbm} from './fields.js?v=gpu-6d';
+import {reaction,sample,normalize} from './simulation.js?v=gpu-6d';
+import {rng,clamp,walk,palettes} from './genetics.js?v=gpu-6d';
+import {METHODS,validateProgram} from './hybrid-genome.js?v=gpu-6d';
 // Parent bundles retain color, geometry, coverage, velocity and chemistry.
 // Derived channels are computed lazily; the bounded LRU also shares unchanged
 // parent simulations between speculative offspring in the same worker.
@@ -27,7 +27,12 @@ const array=n=>new Float32Array(n*n);
 const constant=(n,v)=>new Float32Array(n*n).fill(v);
 const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
 function grad(a,n){const x=array(n),y=array(n);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=j*n+i;x[k]=(a[j*n+(i+1)%n]-a[j*n+(i+n-1)%n])*.5;y[k]=(a[((j+1)%n)*n+i]-a[((j+n-1)%n)*n+i])*.5}return {x,y}}
-function distanceTransform(a,n){const d=new Float32Array(n*n).fill(n);for(let i=0;i<d.length;i++)if(a[i]>.55)d[i]=0;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x;if(x)d[i]=Math.min(d[i],d[i-1]+1);if(y)d[i]=Math.min(d[i],d[i-n]+1);if(x&&y)d[i]=Math.min(d[i],d[i-n-1]+1.414)}for(let y=n-1;y>=0;y--)for(let x=n-1;x>=0;x--){const i=y*n+x;if(x<n-1)d[i]=Math.min(d[i],d[i+1]+1);if(y<n-1)d[i]=Math.min(d[i],d[i+n]+1);if(x<n-1&&y<n-1)d[i]=Math.min(d[i],d[i+n+1]+1.414)}return Float32Array.from(d,v=>clamp(v/(n*.13)))}
+// Preserve the reference chamfer sweep, storing each minimum once and
+// normalizing in place instead of allocating through a callback.
+function distanceTransform(a,n){const d=new Float32Array(n*n);for(let i=0;i<d.length;i++)d[i]=a[i]>.55?0:n;
+for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x;let v=d[i];if(x&&d[i-1]+1<v)v=d[i-1]+1;if(y&&d[i-n]+1<v)v=d[i-n]+1;if(x&&y&&d[i-n-1]+1.414<v)v=d[i-n-1]+1.414;d[i]=v;}
+for(let y=n-1;y>=0;y--)for(let x=n-1;x>=0;x--){const i=y*n+x;let v=d[i];if(x<n-1&&d[i+1]+1<v)v=d[i+1]+1;if(y<n-1&&d[i+n]+1<v)v=d[i+n]+1;if(x<n-1&&y<n-1&&d[i+n+1]+1.414<v)v=d[i+n+1]+1.414;d[i]=v;}
+const scale=n*.13;for(let i=0;i<d.length;i++)d[i]=Math.max(0,Math.min(1,d[i]/scale));return d;}
 export function channel(b,key){if(b[key])return b[key];if(['age','region','thickness','tangent'].includes(key)){return b[key]=b.structure?rasterizeGeometry(b.structure,b.n,key==='tangent'?'orientation':key):new Float32Array(b.n*b.n);}const n=b.n;if(key==='luminance'){const a=array(n);for(let i=0;i<a.length;i++)a[i]=b.color[i*3]*.2126+b.color[i*3+1]*.7152+b.color[i*3+2]*.0722;return b[key]=a}if(key==='distance')return b[key]=distanceTransform(b.density,n);if(key==='speed')return b[key]=normalize(Float32Array.from(b.u,(v,i)=>Math.hypot(v,b.v[i])));if(key==='vorticity'){const dx=grad(b.v,n).x,dy=grad(b.u,n).y;return b[key]=normalize(Float32Array.from(dx,(v,i)=>v-dy[i]))}if(key==='orientation')return b[key]=Float32Array.from(b.u,(v,i)=>(Math.atan2(b.v[i],v)+Math.PI)/(2*Math.PI));const g=grad(key==='edge'?channel(b,'luminance'):b.height,n);if(key==='edge')return b[key]=normalize(Float32Array.from(g.x,(v,i)=>Math.hypot(v,g.y[i])));if(key==='normalX'||key==='normalY'){return b[key]=Float32Array.from(g[key==='normalX'?'x':'y'],(v,i)=>.5+v*10*(b.nativeResolution?n/512:1)/Math.sqrt(1+100*(b.nativeResolution?n/512:1)**2*(g.x[i]**2+g.y[i]**2))*.5)}throw new Error(`Unknown channel ${key}`)}
 function scalarResize(a,from,to){const out=array(to);for(let y=0;y<to;y++)for(let x=0;x<to;x++)out[y*to+x]=sample(a,from,x/to*from,y/to*from);return out}
 function rgbSample(rgb,n,x,y,c){x=((x%n)+n)%n;y=((y%n)+n)%n;const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy;const at=(xx,yy)=>rgb[(yy*n+xx)*3+c];return (at(ix,iy)*(1-fx)+at((ix+1)%n,iy)*fx)*(1-fy)+(at(ix,(iy+1)%n)*(1-fx)+at((ix+1)%n,(iy+1)%n)*fx)*fy}

@@ -2,7 +2,7 @@
 
 From `art-gallery`, run `python3 benchmarks/gpu/serve.py`, open `http://127.0.0.1:5174/benchmarks/gpu/`, and click **Run CPU / GPU comparison**. Keep the tab visible: background browsers may throttle GPU completion. The server listens on loopback only and saves the displayed report to `browser-results.json`. It is a development helper, not a production API.
 
-CPU and accelerated workloads each run in their own fresh worker, sequentially. Actual OffscreenCanvas/WebGL2 and WebGPU execute; there are no mocked shaders. The app and benchmark share the rendering modules. The original run included 62 cases; the resident-field pass added 21 cases; the current suite has 192 total cases including layer, raster, channel, and readback checks: source reaction/fluid, procedural fields, all fourteen SDF shapes with chained analytic warps, three source artworks (initial and repeat renders), six layer treatments, five effects, eight symmetry modes, all thirteen hybrid operators, native 900px cross-advection, and a three-candidate coupled audit. Read the JSON for the exact case list/count. Small cases deliberately retained on CPU also appear to check fallback equivalence.
+CPU and accelerated workloads each run in their own fresh worker, sequentially. Actual OffscreenCanvas/WebGL2 and WebGPU execute; there are no mocked shaders. The app and benchmark share the rendering modules. The original run included 62 cases; the resident-field pass added 21 cases; the current suite has 219 total cases including layer, raster, channel, and readback checks: source reaction/fluid, procedural fields, all fourteen SDF shapes with chained analytic warps, three source artworks (initial and repeat renders), six layer treatments, five effects, eight symmetry modes, all thirteen hybrid operators, native 900px cross-advection, and a three-candidate coupled audit. Read the JSON for the exact case list/count. Small cases deliberately retained on CPU also appear to check fallback equivalence.
 
 The workload records initialization/compilation wherever it occurs; later cases share the worker's device, pipelines, and simulation caches. Browser/driver shader caches can survive worker replacement or page reload. Therefore artwork rows are **not cold-browser startup measurements**. First use can be slower: the first SDF case cost 128 ms versus 50 ms on CPU because of shader compilation, while subsequent shape cases took 17–20 ms versus 45–195 ms on CPU. Timings are one run on this Mac's in-app browser, not cross-device guarantees or a 30 fps claim.
 
@@ -83,7 +83,7 @@ Final app smoke check: all twelve cards rendered, native detail completed while 
 
 ## Simulation expansion and resident hybrid DAGs (fourth pass)
 
-The current `resident.html` comparison uses Site commit `81c65c46bc84392f1c2a4f375861338009f4ba4a` as the baseline (`gpu-4e` modules). Mount that app with `--baseline`. `resident-results.json` records 23 cases, four renders each. The following are medians of the last three renders in fresh, sequential workers on this Mac. Native results are recomputed each time; they do not use the finished-preview cache.
+The fourth-pass `resident.html` comparison used Site commit `81c65c46bc84392f1c2a4f375861338009f4ba4a` as the baseline (`gpu-4e` modules). Mount that app with `--baseline`. `hybrid-resident-results.json` retains those 23 cases, four renders each. The following are medians of the last three renders in fresh, sequential workers on this Mac. Native results are recomputed each time; they do not use the finished-preview cache.
 
 | Work | Previous GPU | Current GPU | Speedup |
 | --- | ---: | ---: | ---: |
@@ -101,3 +101,23 @@ First 420px hybrid renders in the measured worker improved from 100–437 ms to 
 All 23 previous/current comparisons passed; the complex source fixtures were byte-identical. Across the entire workload, counted readbacks decreased from 328 to 139, readback bytes from 2.85 GB to 0.70 GB (75% less), and tracked uploads from 1.24 GB to 0.12 GB (90% less). Cached repeats account for some of this reduction. Scalar uploads now count four bytes per texel; these counters describe API transfers, not hardware memory traffic.
 
 The 192-case CPU/GPU suite adds all seven resident hybrid methods in preview/native modes; eleven mask expressions; simulation expansion at 420/1600px; thirteen auxiliary channels; reversed, stacked, shared-parent DAGs; a single-final-readback assertion; preview-cache ownership; and fallback for a mixed graph containing an unsupported operator. The same error thresholds remain in force. Distance transforms, structural channel rasterization, and vector symmetry remain explicit CPU boundaries. Coupled/guided/structural hybrid graphs still use the previous evaluator; their existing accelerated kernels remain active. No simulation resolution, iteration count, or artwork formula was reduced.
+
+
+## Vector symmetry, compact readbacks, and exact CPU distance (fifth pass)
+
+The current baseline is Site commit `7fc3a5fb3cfd15fd4e0573bd1d8d7c0ebd87e187` (`gpu-5c`). Mount its app with `--baseline` and run `resident.html`. The 23 cases in `resident-results.json` use four renders each in sequential workers; the table shows the median of the final three, with shader/driver caches potentially warm. Native outputs are recomputed rather than cached. These measurements exclude PNG encoding and competing naming inference.
+
+| Native 900px work | Previous GPU | Current GPU | Speedup |
+| --- | ---: | ---: | ---: |
+| Mask hybrid | 329.4 ms | 56.2 ms | 5.9× |
+| Relief hybrid | 130.9 ms | 45.4 ms | 2.9× |
+| Spatial-effects hybrid | 152.6 ms | 57.5 ms | 2.7× |
+| Thin-film hybrid | 138.3 ms | 32.3 ms | 4.3× |
+| Stipple source | 42.7 ms | 19.3 ms | 2.2× |
+| Filament source | 71.9 ms | 41.2 ms | 1.7× |
+
+Source fixtures and already-resident material/advection/multiscale hybrids are largely unchanged; the 1600px source measured 126.2 → 129.0 ms. All 23 previous/current final images were byte-identical in this run. Readbacks fell from 139 to 119, bytes read from 702 MB to 263 MB (62.5% less), and tracked uploads from 118 MB to 66 MB. The savings come from removing full-field vector symmetry transfers and compacting scalar reads; particle paths benefit because they sample scalar fields on CPU.
+
+The 219-case browser suite adds all eight vector symmetry modes at odd/even sizes, exact scalar packing at sizes 1/17/192/193/420, and six nested advection cases driven by symmetric parent vectors at 420/900px. `vectors.html` separately exercises 192 seam cases across eight modes, counts 3/4/6/8, angles 0/0.3, and sizes 17/193/420. Its report is saved to `vector-results.json`. CPU seam maps correct discontinuous side/sector choices; the vectors themselves stay on GPU. Float thresholds are unchanged, and the seam test fails at RMS ≥ 0.005.
+
+The distance transform retains the original chamfer metric and two sweeps. An isolated Node comparison measured the 900px band fixture at roughly 100–130 ms before and 7–8 ms after; 1600px fixtures improved from roughly 340–420 ms to 21–24 ms. All 30 checked combinations of empty/full/point/bands/noise at sizes 1/2/17/420/900/1600 were bit-identical; five fixed pre-change hashes are retained in the test suite. This optimization reduces CPU work without changing the metric to an approximate GPU distance algorithm.

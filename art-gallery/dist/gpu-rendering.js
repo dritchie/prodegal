@@ -1,5 +1,5 @@
-import {rng} from './genetics.js?v=gpu-5c';
-import {gpuRun} from './gpu.js?v=gpu-5c';
+import {rng} from './genetics.js?v=gpu-6d';
+import {gpuRun} from './gpu.js?v=gpu-6d';
 const shade=`uniform sampler2D field;uniform vec3 c0,c1,c2,c3,c4;uniform float size,frequency,lightAngle,treatment,firstLayer,nativeScale;
 vec3 color(float v){float t=clamp(v,0.,1.)*3.999;int i=int(floor(t));vec3 a=i==0?c0:i==1?c1:i==2?c2:c3,b=i==0?c1:i==1?c2:i==2?c3:c4;return mix(a,b,fract(t));}
 void main(){vec2 xy=floor(gl_FragCoord.xy),p=xy/size*float(textureSize(field,0).x);float fn=float(textureSize(field,0).x),v=sampleGrid(field,p).r,a=1.,freq=3.+frequency*24.;vec3 col=color(v);

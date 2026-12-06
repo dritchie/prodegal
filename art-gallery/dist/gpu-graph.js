@@ -1,14 +1,14 @@
 // A render-scoped GPU graph. Only CPU consumers cross the texture boundary;
 // all targets are released on success, failure, or worker cancellation.
-import {gpuRun,gpuAvailable} from './gpu.js?v=gpu-5c';
-import {gpuLayers} from './gpu-layers.js?v=gpu-5c';
-import {normalized} from './gpu-resident.js?v=gpu-5c';
-import {textureSymmetry} from './gpu-spatial.js?v=gpu-5c';
-import {textureBlur,gpuPostprocess} from './gpu-rendering.js?v=gpu-5c';
-import {context,field,getFlow,geometryModel,simulationField} from './fields.js?v=gpu-5c';
-import {transformVectors} from './spatial.js?v=gpu-5c';
-import {rng,walk,palettes} from './genetics.js?v=gpu-5c';
-import {validateProgram} from './hybrid-genome.js?v=gpu-5c';
+import {gpuRun,gpuAvailable} from './gpu.js?v=gpu-6d';
+import {gpuLayers} from './gpu-layers.js?v=gpu-6d';
+import {normalized} from './gpu-resident.js?v=gpu-6d';
+import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=gpu-6d';
+import {textureBlur,gpuPostprocess} from './gpu-rendering.js?v=gpu-6d';
+import {context,field,getFlow,geometryModel,simulationField} from './fields.js?v=gpu-6d';
+import {transformVectors,mapSpace} from './spatial.js?v=gpu-6d';
+import {rng,walk,palettes} from './genetics.js?v=gpu-6d';
+import {validateProgram} from './hybrid-genome.js?v=gpu-6d';
 const colors=palettes.map(p=>p.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)));
 const supported=new Set(['mask','material','advect','relief','multiscale','effects','iridescent']);
 // Cache only finished preview bytes, never GPU handles or native exports.
@@ -71,9 +71,7 @@ function compose(gpu,node,inputA,inputB,method,cpuChannel){const a=node.reverse?
  return resultBundle(gpu,a,b,color,height,override);
 }
 function symmetrical(gpu,b,s){if(!s)return b;const out={...b,derived:new Map(),structure:undefined,color:textureSymmetry(gpu,b.color,s,colors[(s.paletteOffset??1)%colors.length])};for(const k of ['height','density','coverage','chemA','chemB'])out[k]=textureSymmetry(gpu,b[k],s);
- // Vector Jacobians must match the CPU reference; this uncommon boundary is
- // explicit until a vector symmetry shader is available.
- const v=transformVectors(gpu.read(b.u,1),gpu.read(b.v,1),b.n,s);out.u=gpu.upload(v.u,b.n);out.v=gpu.upload(v.v,b.n);return out;
+ Object.assign(out,textureVectors(gpu,b.u,b.v,s,mapSpace));return out;
 }
 function retained(bundles){const keep=new Set();for(const b of bundles){for(const k of core)if(b[k])keep.add(b[k]);for(const t of b.derived.values())keep.add(t);}return keep;}
 export function residentHybrid(g,size,onProgress,options,cpuChannel){

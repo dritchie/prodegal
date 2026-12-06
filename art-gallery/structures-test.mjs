@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {STRUCTURES,geometry,rasterizeGeometry} from './dist/structures.js?v=gpu-5c';
-import {field,context} from './dist/fields.js?v=gpu-5c';
-import {leaf,rng,makeGenome,mutate,walk} from './dist/genetics.js?v=gpu-5c';
-import {preferenceFeatures} from './dist/preferences.js?v=gpu-5c';
-import {thinFilm,compositionMask} from './dist/materials.js?v=gpu-5c';
+import {STRUCTURES,geometry,rasterizeGeometry} from './dist/structures.js?v=gpu-6d';
+import {field,context} from './dist/fields.js?v=gpu-6d';
+import {leaf,rng,makeGenome,mutate,walk} from './dist/genetics.js?v=gpu-6d';
+import {preferenceFeatures} from './dist/preferences.js?v=gpu-6d';
+import {thinFilm,compositionMask} from './dist/materials.js?v=gpu-6d';
 const spec=op=>({op,seed:1234,scale:.5,detail:.6,bias:.4});
 test('all new sources are deterministic, finite, nonconstant, and respond to drivers',()=>{
  for(const op of STRUCTURES){const a=field(spec(op),context(64)),b=field(spec(op),context(64));assert.deepEqual(a,b,op);assert.ok(a.every(Number.isFinite),op);assert.ok(Math.max(...a)-Math.min(...a)>.1,op);

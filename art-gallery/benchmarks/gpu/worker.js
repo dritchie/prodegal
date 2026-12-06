@@ -1,15 +1,16 @@
-import {gpuRun} from '../../dist/gpu.js?v=gpu-5c';
-import {gpuGeometry} from '../../dist/gpu-raster.js?v=gpu-5c';
-import {geometry,rasterizeGeometry} from '../../dist/structures.js?v=gpu-5c';
-import {configureGpu,gpuDiagnostics} from '../../dist/gpu.js?v=gpu-5c';
-import {prepareGpuSimulations,computeDiagnostics} from '../../dist/gpu-prepare.js?v=gpu-5c';
-import {field,context,getFlow} from '../../dist/fields.js?v=gpu-5c';
-import {renderPixels,postprocess} from '../../dist/engine.js?v=gpu-5c';
-import {makeGenome,rng} from '../../dist/genetics.js?v=gpu-5c';
-import {makeHybrid,METHODS} from '../../dist/hybrid-genome.js?v=gpu-5c';
-import {renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync} from '../../dist/hybrid-renderer.js?v=gpu-5c';
-import {transformImage} from '../../dist/spatial.js?v=gpu-5c';
-import {SHAPES} from '../../dist/spatial.js?v=gpu-5c';
+import {gpuRun} from '../../dist/gpu.js?v=gpu-6d';
+import {gpuGeometry} from '../../dist/gpu-raster.js?v=gpu-6d';
+import {geometry,rasterizeGeometry} from '../../dist/structures.js?v=gpu-6d';
+import {configureGpu,gpuDiagnostics} from '../../dist/gpu.js?v=gpu-6d';
+import {prepareGpuSimulations,computeDiagnostics} from '../../dist/gpu-prepare.js?v=gpu-6d';
+import {field,context,getFlow} from '../../dist/fields.js?v=gpu-6d';
+import {renderPixels,postprocess} from '../../dist/engine.js?v=gpu-6d';
+import {makeGenome,rng} from '../../dist/genetics.js?v=gpu-6d';
+import {makeHybrid,METHODS} from '../../dist/hybrid-genome.js?v=gpu-6d';
+import {renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync} from '../../dist/hybrid-renderer.js?v=gpu-6d';
+import {textureVectors} from '../../dist/gpu-spatial.js?v=gpu-6d';
+import {mapSpace,transformVectors,transformImage} from '../../dist/spatial.js?v=gpu-6d';
+import {SHAPES} from '../../dist/spatial.js?v=gpu-6d';
 const simple=seed=>({version:2,seed,layers:[{field:{op:'waves',seed,scale:.3,detail:.4,bias:.5},mask:null,treatment:'relief',blend:'normal',opacity:1,palette:seed%8,frequency:.4,light:.3}],effects:[],lineage:{kind:'discovery',parents:[]}});
 self.onmessage=async({data})=>{try{
  configureGpu(data.gpu);const results=[];
@@ -21,6 +22,9 @@ self.onmessage=async({data})=>{try{
  for(const size of [192,193,420])for(const op of ['mix','multiply','difference','warp','fold','terrace','advect'])await measure(`resident ${op} ${size}`,()=>{const node={op,amount:.4,a:shared,b:shared,flow:{op:'fluid',seed:7,detail:.5,scale:.4,bias:.2}},ctx=context(size);ctx.nativeResolution=true;const before=gpuDiagnostics(),values=field(node,ctx),after=gpuDiagnostics();if(data.gpu&&after.readbacks-before.readbacks!==1)throw new Error('Resident field should read back once');return {field:values,u:values};});
  for(const seed of [34,78,10])for(const warm of [false,true])await measure(`source ${seed}${warm?' warm':''}`,async()=>{const g=makeGenome(rng(seed));if(data.gpu)await prepareGpuSimulations([g]);const pixels=renderPixels(g,420);return {field:pixels,u:pixels,pixels,size:420};});
  for(const treatment of ['wash','contours','ink','relief','iridescent','glaze'])await measure('treatment '+treatment,()=>{const g=simple(100);g.layers[0].treatment=treatment;const pixels=renderPixels(g,192);return {field:pixels,u:pixels};});
+
+ for(const size of [193,420])for(const mode of ['mirrorX','mirrorY','mirrorXY','tile','brick','glide','rotate','dihedral'])await measure(`vectors ${mode} ${size}`,()=>{const u=Float32Array.from({length:size*size},(_,i)=>Math.sin(i%size*.03)+Math.cos(Math.floor(i/size)*.02)),v=Float32Array.from(u,(x,i)=>Math.sin(x+i*.001)),symmetry={mode,count:5,rows:3,angle:.3};const vectors=data.gpu?gpuRun('vectorValidation',gpu=>{const out=textureVectors(gpu,gpu.upload(u,size),gpu.upload(v,size),symmetry,mapSpace);return {u:gpu.read(out.u,1),v:gpu.read(out.v,1)};}):transformVectors(u,v,size,symmetry);return {field:vectors.u,u:vectors.v};});
+ for(const size of [1,17,192,193,420])await measure('packed scalar readback '+size,()=>{const input=Float32Array.from({length:size*size},(_,i)=>Math.sin(i)*4);const output=data.gpu?gpuRun('scalarReadbackValidation',gpu=>gpu.read(gpu.upload(input,size),1)):input;if(output.some((v,i)=>v!==input[i]))throw new Error('Scalar packing changed values');return {field:output,u:output};});
  const n=192,rgb=Float32Array.from({length:n*n*3},(_,i)=>(Math.sin(i*.02)+1)*.5);
  for(const op of ['bloom','soften','directional','chromatic','vignette'])await measure('effect '+op,()=>{const values=postprocess(rgb,n,[{op,amount:.6,angle:.3}],12);return {field:values,u:values};});
  for(const mode of ['mirrorX','mirrorY','mirrorXY','tile','brick','glide','rotate','dihedral'])await measure('symmetry '+mode,()=>{const values=transformImage(rgb,null,n,{mode,count:5,rows:3,angle:.3,variation:'alternate',contrast:1.2,material:'ink'},rgb).rgb;return {field:values,u:values};});
@@ -41,6 +45,8 @@ self.onmessage=async({data})=>{try{
 
  await measure('hybrid preview cache ownership',async()=>{const g=makeHybrid(simple(1101),simple(1102),'material',rng(1151)),render=data.gpu?renderHybridAsync:renderHybrid,first=await render(g,420),expected=first.slice();first.fill(0);const before=gpuDiagnostics(),pixels=await render(g,420),after=gpuDiagnostics();if(pixels.some((v,i)=>v!==expected[i]))throw new Error('Preview cache shared caller-owned pixels');if(data.gpu&&after.readbacks!==before.readbacks)throw new Error('Cached preview rerendered');return {field:pixels,u:pixels};});
  await measure('hybrid unsupported mixed graph',async()=>{const first=makeHybrid(simple(1201),simple(1202),'material',rng(1251)),g=makeHybrid(first,simple(1203),'coupled',rng(1252));const before=gpuDiagnostics(),pixels=await (data.gpu?renderHybridAsync:renderHybrid)(g,420),after=gpuDiagnostics();if(data.gpu&&(after.calls.residentHybrid??0)!==(before.calls.residentHybrid??0))throw new Error('Unsupported graph entered resident path');return {field:pixels,u:pixels};});
+
+ for(const [i,mode] of ['mirrorXY','rotate','dihedral'].entries())for(const n of [420,900])await measure(`nested vector advection ${mode} ${n}`,async()=>{const a=simple(1301),b=simple(1302),parent=makeHybrid(a,b,'multiscale',rng(1351+i)),g=makeHybrid(parent,a,'advect',rng(1361+i));parent.graph.nodes[parent.graph.root].symmetry={mode,count:6,angle:0};g.graph.nodes[parent.graph.root].symmetry={mode,count:6,angle:0};g.graph.nodes[g.graph.root].symmetry=null;const pixels=await (data.gpu?renderHybridAsync:renderHybrid)(g,n,()=>{},{nativeResolution:true});return {field:pixels,u:pixels};});
  await measure('audit coupled',async()=>{const groups=[Array.from({length:3},(_,i)=>makeHybrid(simple(221),simple(222),'coupled',rng(500+i)))];const selected=await (data.gpu?chooseAuditedAsync:chooseAudited)(groups);const metrics=Float32Array.from(selected.flatMap(g=>[g.audit.a,g.audit.b]));return {field:metrics,u:metrics,selected:selected.map(g=>g.graph.root)};});
  self.postMessage({results,diagnostics:gpuDiagnostics(),compute:computeDiagnostics()});
-}catch(error){self.postMessage({error:error.stack});}};
+}catch(error){self.postMessage({error:error.stack+JSON.stringify(gpuDiagnostics())});}};

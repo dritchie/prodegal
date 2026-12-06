@@ -1,11 +1,11 @@
-import {gpuLayers} from './gpu-layers.js?v=gpu-5c';
-import {gpuShade,gpuBlur,gpuPostprocess} from './gpu-rendering.js?v=gpu-5c';
-import {thinFilm,pigmentGlaze,compositionMask} from './materials.js?v=gpu-5c';
-import {transformImage,transformScalar,recolor} from './spatial.js?v=gpu-5c';
-import {palettes,rng,clamp} from './genetics.js?v=gpu-5c';
-import {context,field,getFlow,shadeField,geometryModel,simulationField} from './fields.js?v=gpu-5c';
-import {sample} from './simulation.js?v=gpu-5c';
-export * from './genetics.js?v=gpu-5c';
+import {gpuLayers} from './gpu-layers.js?v=gpu-6d';
+import {gpuShade,gpuBlur,gpuPostprocess} from './gpu-rendering.js?v=gpu-6d';
+import {thinFilm,pigmentGlaze,compositionMask} from './materials.js?v=gpu-6d';
+import {transformImage,transformScalar,recolor} from './spatial.js?v=gpu-6d';
+import {palettes,rng,clamp} from './genetics.js?v=gpu-6d';
+import {context,field,getFlow,shadeField,geometryModel,simulationField} from './fields.js?v=gpu-6d';
+import {sample} from './simulation.js?v=gpu-6d';
+export * from './genetics.js?v=gpu-6d';
 const colors=palettes.map(p=>p.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)));
 function color(p,t){t=clamp(t)*3.999;const i=Math.floor(t),f=t-i;return p[i].map((v,c)=>v*(1-f)+p[i+1][c]*f)}
 function mix(a,b,mode){switch(mode){case'screen':return 1-(1-a)*(1-b);case'multiply':return a*b;case'difference':return Math.abs(a-b);case'softlight':return (1-2*b)*a*a+2*b*a;default:return b}}

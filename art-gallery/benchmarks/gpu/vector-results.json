@@ -1,0 +1,18 @@
+{
+  "cases": 192,
+  "failures": [],
+  "diagnostics": {
+    "backend": "webgl2",
+    "calls": {
+      "vectorCheck": 192
+    },
+    "milliseconds": {
+      "vectorCheck": 795.5000009536743
+    },
+    "error": null,
+    "uploads": 768,
+    "readbacks": 384,
+    "uploadBytes": 135212608,
+    "readbackBytes": 109752320
+  }
+}
