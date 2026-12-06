@@ -1,10 +1,10 @@
-import {sample} from './simulation.js?v=gpu-9b';
-import {rasterStamps} from './gpu-raster.js?v=gpu-9b';
+import {sample} from './simulation.js?v=resolution-1';
+import {rasterStamps} from './gpu-raster.js?v=resolution-1';
 function color(p,t){t=Math.max(0,Math.min(1,t))*3.999;const i=Math.floor(t),f=t-i;return p[i].map((v,c)=>v*(1-f)+p[i+1][c]*f);}
 export function particleLayer(gpu,f,fn,n,l,p,random,flow,options){
- const values=gpu.read(f,1),stamps=[];
- const stamp=(x,y,col,weight,radius)=>stamps.push(x,y,Math.max(.65,radius),weight,col[0],col[1],col[2],0);
+ const values=options.particleValues??gpu.read(f,1),stamps=[];fn=options.particleValues?192:fn;
+ const stamp=(x,y,col,weight,radius)=>stamps.push(x,y,Math.max(.65*n/420,radius),weight,col[0],col[1],col[2],0);
  if(l.treatment==='stipple')for(let k=0;k<17000;k++){const x=random()*n,y=random()*n,v=sample(values,fn,x/n*fn,y/n*fn);if(random()>v)continue;stamp(x,y,color(p,v),.9,(.5+random()*1.3)*n/420);}
- else for(let k=0;k<1100;k++){let x=random()*n,y=random()*n;const col=color(p,sample(values,fn,x/n*fn,y/n*fn));for(let step=0;step<85;step++){const u=sample(flow.u,flow.n,x/n*flow.n,y/n*flow.n),v=sample(flow.v,flow.n,x/n*flow.n,y/n*flow.n),fv=sample(values,fn,x/n*fn,y/n*fn),reference=options.referenceSize??420,speed=(options.nativeResolution||options.scaleStrokes)?(.9+reference/420)*n/reference:.9+n/420,xx=x+(u+Math.cos(fv*6.283)*.25)*speed,yy=y+(v+Math.sin(fv*6.283)*.25)*speed,distance=Math.hypot(xx-x,yy-y),parts=Math.max(1,Math.ceil(distance));for(let s=0;s<parts;s++)stamp(x+(xx-x)*s/parts,y+(yy-y)*s/parts,col,.25,n/420*.85);x=xx;y=yy;if(x<0||x>=n||y<0||y>=n)break;}}
+ else for(let k=0;k<1100;k++){let x=random()*n,y=random()*n;const col=color(p,sample(values,fn,x/n*fn,y/n*fn));for(let step=0;step<85;step++){const u=sample(flow.u,flow.n,x/n*flow.n,y/n*flow.n),v=sample(flow.v,flow.n,x/n*flow.n,y/n*flow.n),fv=sample(values,fn,x/n*fn,y/n*fn),reference=options.referenceSize??420,speed=(.9+reference/420)*n/reference,xx=x+(u+Math.cos(fv*6.283)*.25)*speed,yy=y+(v+Math.sin(fv*6.283)*.25)*speed,distance=Math.hypot(xx-x,yy-y),parts=Math.max(1,Math.ceil(distance*420/n));for(let s=0;s<parts;s++)stamp(x+(xx-x)*s/parts,y+(yy-y)*s/parts,col,.25,n/420*.85);x=xx;y=yy;if(x<0||x>=n||y<0||y>=n)break;}}
  return rasterStamps(stamps,n,false,true);
 }

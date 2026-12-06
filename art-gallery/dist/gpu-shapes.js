@@ -1,5 +1,5 @@
-import {gpuRun} from './gpu.js?v=gpu-9b';
-import {rng} from './genetics.js?v=gpu-9b';
+import {gpuRun} from './gpu.js?v=resolution-1';
+import {rng} from './genetics.js?v=resolution-1';
 const shader=`uniform sampler2D points;uniform float size,shape,pointCount,profile,scale,detail;uniform vec2 rotation;
 uniform vec4 w0a,w0b,w0c,w1a,w1b,w1c,w2a,w2b,w2c;
 float segment(vec2 p,vec2 a,vec2 b){vec2 d=b-a;float t=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*t);}

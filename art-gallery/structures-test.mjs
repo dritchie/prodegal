@@ -1,11 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {STRUCTURES,geometry,rasterizeGeometry,simulateStructure,flame} from './dist/structures.js?v=gpu-9b';
-import {field,context} from './dist/fields.js?v=gpu-9b';
-import {leaf,rng,makeGenome,mutate,walk} from './dist/genetics.js?v=gpu-9b';
-import {preferenceFeatures} from './dist/preferences.js?v=gpu-9b';
-import {thinFilm,compositionMask} from './dist/materials.js?v=gpu-9b';
+import {STRUCTURES,geometry,rasterizeGeometry,simulateStructure,flame} from './dist/structures.js?v=resolution-1';
+import {field,context} from './dist/fields.js?v=resolution-1';
+import {leaf,rng,makeGenome,mutate,walk} from './dist/genetics.js?v=resolution-1';
+import {preferenceFeatures} from './dist/preferences.js?v=resolution-1';
+import {thinFilm,compositionMask} from './dist/materials.js?v=resolution-1';
 const spec=op=>({op,seed:1234,scale:.5,detail:.6,bias:.4});
+test('fracture region boundaries follow native geometry across preview and export sizes',()=>{
+ const model={kind:'fracture',segments:[{a:[0,0],b:[1,1],width:.002,age:0,region:0}]};
+ const preview=rasterizeGeometry(model,96,'region');
+ for(const n of [900,1600]){
+  const regions=rasterizeGeometry(model,n,'region');
+  assert.equal(regions.length,n*n);
+  // Crack width is fixed in artwork coordinates, independent of pixel size.
+  const y=Math.floor(n/2),x=y+Math.ceil(n*.012);
+  assert.ok(regions[y*n+x]>0);
+  assert.equal(regions[y*n+y],0);
+  assert.equal(regions[Math.floor(n*.25)*n+Math.floor(n*.75)],preview[24*96+72],'fragment identity is stable');
+  assert.notEqual(regions[Math.floor(n*.25)*n+Math.floor(n*.75)],regions[Math.floor(n*.75)*n+Math.floor(n*.25)]);
+ }
+ assert.deepEqual(rasterizeGeometry(model,96,'region'),preview,'export cannot contaminate the preview');
+});
 test('all new sources are deterministic, finite, nonconstant, and respond to drivers',()=>{
  for(const op of STRUCTURES){const a=field(spec(op),context(64)),b=field(spec(op),context(64));assert.deepEqual(a,b,op);assert.ok(a.every(Number.isFinite),op);assert.ok(Math.max(...a)-Math.min(...a)>.1,op);
  const driven={...spec(op),driver:{op:'waves',seed:7,scale:.8,detail:.6,bias:.3}};
@@ -33,4 +48,17 @@ test('optimized structures preserve reference geometry and Float32 fields',async
  const {createHash}=await import('node:crypto'),{readFile}=await import('node:fs/promises'),fixtures=JSON.parse(await readFile(new URL('./benchmarks/gpu/structure-reference.json',import.meta.url),'utf8'));
  const guide=(x,y)=>.5+.2*Math.sin(x*10)*Math.cos(y*9),velocity=(x,y)=>[Math.sin(y*5),Math.cos(x*7)],hash=x=>createHash('sha256').update(x).digest('hex');
  for(const fixture of fixtures){const node={op:fixture.op,seed:123,scale:.5,detail:.6,bias:.7},out=['physarum','deposition'].includes(node.op)?simulateStructure(node,guide,velocity):node.op==='flame'?flame(node,420,guide):geometry(node,guide,velocity);assert.equal(hash(out.segments?JSON.stringify(out):new Uint8Array(out.buffer)),fixture.hash,node.op);if(out.segments)assert.equal(hash(new Uint8Array(rasterizeGeometry(out,420).buffer)),fixture.rasterHash,node.op+' raster');}
+});
+
+
+test('fracture density keeps its preview stroke width and edge profile at export sizes',()=>{
+ for(const width of [.001,.008,.02]){
+  const model={kind:'fracture',segments:[{a:[.125,.5],b:[.875,.5],width,age:.7,region:1}]};let reference;
+  for(const n of [192,420,900,1600]){
+   const values=rasterizeGeometry(model,n);let integral=0;
+   for(let y=0;y<n;y++)integral+=values[y*n+Math.floor(n/2)]/n;
+   if(n===192)reference=integral;
+   else assert.ok(Math.abs(integral-reference)<.001,`${width} width changed at ${n}px: ${integral} vs ${reference}`);
+  }
+ }
 });

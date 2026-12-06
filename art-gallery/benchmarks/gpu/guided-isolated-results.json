@@ -1,0 +1,83 @@
+{
+  "baselineVersion": "gpu-9b",
+  "currentVersion": "gpu-10b",
+  "before": {
+    "backend": "webgl2",
+    "calls": {
+      "field": 6,
+      "shade": 3,
+      "postprocess": 3,
+      "layerPipeline": 3,
+      "residentField": 3,
+      "blur": 2,
+      "imageSymmetry": 2,
+      "symmetry": 10
+    },
+    "milliseconds": {
+      "field": 4.499999046325684,
+      "shade": 2.8000001907348633,
+      "postprocess": 0.10000038146972656,
+      "layerPipeline": 39.5,
+      "residentField": 6.299999237060547,
+      "blur": 25.399999618530273,
+      "imageSymmetry": 29.799999237060547,
+      "symmetry": 28.999999046325684
+    },
+    "error": null,
+    "uploads": 14,
+    "readbacks": 23,
+    "uploadBytes": 18345600,
+    "readbackBytes": 23021568
+  },
+  "after": {
+    "backend": "webgl2",
+    "calls": {
+      "field": 6,
+      "shade": 3,
+      "postprocess": 3,
+      "layerPipeline": 3,
+      "residentField": 3,
+      "blur": 2,
+      "imageSymmetry": 2,
+      "symmetry": 10,
+      "guidedRaster": 1
+    },
+    "milliseconds": {
+      "field": 5.30000114440918,
+      "shade": 2.700000762939453,
+      "postprocess": 0.09999942779541016,
+      "layerPipeline": 41.30000019073486,
+      "residentField": 6.299999237060547,
+      "blur": 25.399999618530273,
+      "imageSymmetry": 29.300000190734863,
+      "symmetry": 29.699999809265137,
+      "guidedRaster": 36.39999961853027
+    },
+    "error": null,
+    "uploads": 16,
+    "readbacks": 25,
+    "uploadBytes": 23990400,
+    "readbackBytes": 26549568
+  },
+  "results": [
+    {
+      "name": "nested guided edge 420",
+      "beforeMs": [
+        478.80000019073486,
+        1.3000001907348633,
+        1.3000001907348633,
+        1.1000003814697266
+      ],
+      "afterMs": [
+        478.5,
+        1.3000001907348633,
+        1.1000003814697266,
+        1.0999994277954102
+      ],
+      "rms": 0.0074345214266647594,
+      "max": 1,
+      "fractionAbove8": 0
+    }
+  ],
+  "passed": true
+}

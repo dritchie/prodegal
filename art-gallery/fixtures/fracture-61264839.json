@@ -1,0 +1,119 @@
+{
+  "version": 2,
+  "seed": 61264839,
+  "layers": [
+    {
+      "symmetry": {
+        "mode": "rotate",
+        "count": 8,
+        "rows": 5,
+        "angle": 0,
+        "variation": "alternate",
+        "paletteOffset": 3,
+        "contrast": 1.006312558282069,
+        "material": "invert"
+      },
+      "field": {
+        "op": "terrace",
+        "amount": 0.482536473660617,
+        "a": {
+          "op": "advect",
+          "amount": 0.6004198864514728,
+          "a": {
+            "op": "shapes",
+            "shape": "hexagon",
+            "profile": "bands",
+            "seed": 1805140555,
+            "scale": 0.7473072967540328,
+            "detail": 0.11907417889738381,
+            "bias": 0.6897842787194792,
+            "warps": [
+              {
+                "type": "taper",
+                "amount": 0.7920758191510779,
+                "frequency": 0.02097239843388976,
+                "phase": 0.575702612113007,
+                "angle": 0.3469993335887265,
+                "cx": -0.07201275254169877,
+                "cy": -0.055716875881890116,
+                "seed": 1627558780,
+                "reverse": false
+              }
+            ]
+          },
+          "flow": {
+            "op": "fluid",
+            "seed": 1843385683,
+            "scale": 0.40466185558510337,
+            "detail": 0.026139873159577554,
+            "bias": 0.5526884339743136
+          }
+        }
+      },
+      "mask": {
+        "op": "cells",
+        "seed": 344521801,
+        "scale": 0.49483983860791164,
+        "detail": 0.9716143315389129,
+        "bias": 0.6311324983507304
+      },
+      "flow": {
+        "op": "fluid",
+        "seed": 855430411,
+        "scale": 0.4743153112137088,
+        "detail": 0.9156243139331263,
+        "bias": 0.615979794428031
+      },
+      "treatment": "pigment",
+      "blend": "normal",
+      "opacity": 1,
+      "palette": 2,
+      "frequency": 0.8177029996332612,
+      "light": 0.08932052142913549
+    },
+    {
+      "field": {
+        "op": "terrace",
+        "amount": 0.46715370595971106,
+        "a": {
+          "op": "fracture",
+          "seed": 1381336689,
+          "scale": 0.37828368207666596,
+          "detail": 0.6753862932049487,
+          "bias": 0.6031728446723824,
+          "channel": "region"
+        }
+      },
+      "mask": null,
+      "flow": {
+        "op": "fluid",
+        "seed": 868183048,
+        "scale": 0.6655622865939876,
+        "detail": 0.020598984694530587,
+        "bias": 0.6151258795539613
+      },
+      "treatment": "relief",
+      "blend": "screen",
+      "opacity": 0.7502811519476196,
+      "palette": 0,
+      "frequency": 0.8123910514704522,
+      "light": 0.49279246481787653
+    }
+  ],
+  "effects": [
+    {
+      "op": "directional",
+      "amount": 0.3447437735933506,
+      "angle": 0.7160282682464971
+    },
+    {
+      "op": "soften",
+      "amount": 0.7824586828902722,
+      "angle": 0.12442645427580501
+    }
+  ],
+  "lineage": {
+    "kind": "discovery",
+    "parents": []
+  }
+}

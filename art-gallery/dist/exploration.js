@@ -1,6 +1,6 @@
-import {trainPreferences,parentWeights,choosePreferred,weightedPick,featureScore} from './preferences.js?v=gpu-9b';
-import {rng,pick,nextBatch,makeGenome,mutate,similarity} from './genetics.js?v=gpu-9b';
-import {id,isProgram,METHODS,makeHybrid,mutateHybrid,compactGraph} from './hybrid-genome.js?v=gpu-9b';
+import {trainPreferences,parentWeights,choosePreferred,weightedPick,featureScore} from './preferences.js?v=resolution-1';
+import {rng,pick,nextBatch,makeGenome,mutate,similarity} from './genetics.js?v=resolution-1';
+import {id,isProgram,METHODS,makeHybrid,mutateHybrid,compactGraph} from './hybrid-genome.js?v=resolution-1';
 function distance(a,b,descriptors){const aa=descriptors[id(a)],bb=descriptors[id(b)];const visual=aa&&bb?Math.min(1,Math.hypot((aa[0]-bb[0])*2,(aa[1]-bb[1])*5,(aa[2]-bb[2])*2)):0;const structural=a.version===2&&b.version===2?1-similarity(a,b):.35;return .7*visual+.3*structural}
 function weighted(r,items,weights){let target=r()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<items.length;i++){target-=weights[i];if(target<=0)return items[i]}return items.at(-1)}
 export function speculativePlan(feedback,descriptors={},round=1,r=Math.random){const likes=feedback.filter(f=>f.vote===1&&isProgram(f.g)).map(f=>f.g);const model=trainPreferences(feedback,descriptors),recent=parentWeights(feedback),recency=g=>recent.get(feedback.find(f=>f.vote>0&&id(f.g)===id(g)))??.12;if(!likes.length){const pool=Array.from({length:60},()=>makeGenome(r)),others=[];while(others.length<12){const g=choosePreferred(pool,model,r);others.push(g);pool.splice(pool.indexOf(g),1)}return {groups:[],others}};

@@ -1,13 +1,13 @@
 import test from 'node:test';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
-import {configureGpu,gpuDiagnostics} from './dist/gpu.js?v=gpu-9b';
-import {gpuShade,gpuPostprocess} from './dist/gpu-rendering.js?v=gpu-9b';
-import {prepareGpuSimulations} from './dist/gpu-prepare.js?v=gpu-9b';
-import {renderPixels} from './dist/engine.js?v=gpu-9b';
-import {channel,renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync,evaluateGraphAsync} from './dist/hybrid-renderer.js?v=gpu-9b';
-import {makeHybrid} from './dist/hybrid-genome.js?v=gpu-9b';
-import {rng} from './dist/genetics.js?v=gpu-9b';
+import {configureGpu,gpuDiagnostics} from './dist/gpu.js?v=resolution-1';
+import {gpuShade,gpuPostprocess} from './dist/gpu-rendering.js?v=resolution-1';
+import {prepareGpuSimulations} from './dist/gpu-prepare.js?v=resolution-1';
+import {renderPixels} from './dist/engine.js?v=resolution-1';
+import {channel,renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync,evaluateGraphAsync} from './dist/hybrid-renderer.js?v=resolution-1';
+import {makeHybrid} from './dist/hybrid-genome.js?v=resolution-1';
+import {rng} from './dist/genetics.js?v=resolution-1';
 const source=seed=>({version:2,seed,layers:[{field:{op:'reaction',seed,scale:.2,detail:.4,bias:.3},mask:null,treatment:'relief',blend:'normal',opacity:1,palette:seed%8,frequency:.3,light:.4}],effects:[],lineage:{kind:'discovery',parents:[]}});
 test('no GPU platform leaves the CPU renderer intact',async()=>{
  configureGpu(true);
@@ -48,4 +48,13 @@ test('layer-pipeline initialization failure retries the full source on CPU',()=>
 test('distance transforms retain pre-optimization Float32 results',()=>{
  const fixtures=[[17,'empty','2d78cde1fd3762c5812190d0c0dc072579f9f2fbead44144cdd2148cf35aadf3'],[17,'full','6bed6ecd7fb8a2ef5778c39309a072b28fd839f212be56b3537c590866129ce7'],[193,'point','e225c343f7557338bb6857a988a4c6e144597a67f460d50fcf92527fc83ce855'],[420,'bands','b837858ee86e66d93bb203e6642b73bf33df2cf74ef492fb81467044b87ecab8'],[900,'noise','399e2df65273694d8ad54bd07936ab011dcc0e127dc3b5ce462efed64129ad1e']];
  for(const [n,mode,hash] of fixtures){const density=Float32Array.from({length:n*n},(_,i)=>mode==='empty'?0:mode==='full'?1:mode==='point'?(i===Math.floor(n*n/2)?1:0):mode==='bands'?Math.sin(i%n*.02)*Math.cos(Math.floor(i/n)*.02)*.5+.5:Math.sin(i*123.45)*.5+.5),out=channel({n,density},'distance');assert.equal(createHash('sha256').update(new Uint8Array(out.buffer)).digest('hex'),hash,`${n} ${mode}`);}
+});
+
+test('packed guided sampling preserves seeded reference trajectories',async()=>{
+ const {guidedPositions}=await import('./dist/gpu-guided.js?v=resolution-1'),{sample}=await import('./dist/simulation.js?v=resolution-1');
+ for(const [n,native,variant] of [[37,false,0],[37,true,1],[193,false,1],[193,true,0]]){
+  const density=Float32Array.from({length:n*n},(_,i)=>.5+.45*Math.sin(i*.07)),channels=Array.from({length:4},(_,c)=>Float32Array.from(density,(v,i)=>Math.sin(i*.03+c)*.03)),packed=new Float32Array(n*n*4),node={seed:51,variant,amount:.65};for(let i=0;i<n*n;i++)for(let c=0;c<4;c++)packed[i*4+c]=channels[c][i];
+  const expected=[],r=rng(node.seed);for(let k=0;k<1200;k++){let x=r()*n,y=r()*n;if(r()>sample(density,n,x,y)*.8+.2)continue;for(let t=0;t<70;t++){const [gx,gy,u,v]=channels.map(a=>sample(a,n,x,y));let vx=(variant%2?-gx:-gy)*28+u*(1-node.amount),vy=(variant%2?-gy:gx)*28+v*(1-node.amount),speed=Math.hypot(vx,vy)||1;vx/=speed;vy/=speed;expected.push(x,y,0,0);x+=vx*n/420*1.3;y+=vy*n/420*1.3;if(x<0||y<0||x>=n||y>=n)break;}}
+  assert.deepEqual(guidedPositions(node,n,native,density,packed),new Float32Array(expected));
+ }
 });

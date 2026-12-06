@@ -1,5 +1,5 @@
-import {gpuRun} from './gpu.js?v=gpu-9b';
-import {rng} from './genetics.js?v=gpu-9b';
+import {gpuRun} from './gpu.js?v=resolution-1';
+import {rng} from './genetics.js?v=resolution-1';
 const leafShader=`uniform float mode,scale,phase,detail,bias,seedLow,seedHigh;uniform vec2 rotation;uniform sampler2D sites;
 uint seed(){return uint(seedLow)+uint(seedHigh)*65536u;}
 float hash(ivec2 p,uint s){uint h=uint(p.x)*374761393u+uint(p.y)*668265263u+s;h=(h^(h>>13u))*1274126177u;return float(h^(h>>16u))/4294967295.;}
@@ -20,7 +20,7 @@ export function gpuLeaf(node,n,resident=false){const mode=kinds.indexOf(node.op)
 });}
 const operatorShader=`uniform sampler2D a,b,flow;uniform float mode,amount,nativeScale;void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec2 p=vec2(q);float n=float(textureSize(a,0).x),av=at(a,q).r,bv=at(b,q).r,v=av;
 if(mode<.5)v=av*(1.-amount)+bv*amount;else if(mode<1.5)v=av*(.2+bv*1.4);else if(mode<2.5)v=abs(av-bv);
-else if(mode<3.5){int k=(q.y*int(n)+q.x+int(n)*7+13)%(int(n)*int(n));float by=nativeScale>.5?sampleGrid(b,p+vec2(13.,7.)*n/192.).r:at(b,ivec2(k%int(n),k/int(n))).r;v=sampleGrid(a,p+(vec2(bv,by)-.5)*n*amount*.65).r;}
+else if(mode<3.5){int k=(q.y*int(n)+q.x+int(n)*7+13)%(int(n)*int(n));float by=sampleGrid(b,p+vec2(13.,7.)*n/192.).r;v=sampleGrid(a,p+(vec2(bv,by)-.5)*n*amount*.65).r;}
 else if(mode<4.5){vec2 delta=p-n*.5;float sectors=3.+floor(amount*9.),angle=abs(mod((dot(delta,delta)==0.?0.:atan(delta.y,delta.x))+6.28318530718,6.28318530718/sectors)-3.14159265359/sectors);v=sampleGrid(a,vec2(n*.5)+vec2(cos(angle),sin(angle))*length(delta)).r;}
 else if(mode<5.5){float levels=3.+floor(amount*12.);v=floor(av*levels)/levels;}
 else {float sn=float(textureSize(flow,0).x);vec2 pos=p/n*sn;for(int k=0;k<12;k++)pos-=sampleGrid(flow,pos).rg*(.3+amount*2.);v=sampleGrid(a,pos/sn*n).r;}

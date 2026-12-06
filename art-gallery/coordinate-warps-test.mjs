@@ -1,8 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {sdf} from './dist/spatial.js?v=gpu-9b';import {normalize} from './dist/simulation.js?v=gpu-9b';
-import {coordinateMapper,WARP_TYPES} from './dist/coordinate-warps.js?v=gpu-9b';
-import {field,context,fbm} from './dist/fields.js?v=gpu-9b';import {makeGenome,mutate,rng,programNodes,describe} from './dist/genetics.js?v=gpu-9b';
-import {preferenceFeatures} from './dist/preferences.js?v=gpu-9b';import {packState,unpackState} from './dist/exploration.js?v=gpu-9b';
+import {sdf} from './dist/spatial.js?v=resolution-1';import {normalize} from './dist/simulation.js?v=resolution-1';
+import {coordinateMapper,WARP_TYPES} from './dist/coordinate-warps.js?v=resolution-1';
+import {field,context,fbm} from './dist/fields.js?v=resolution-1';import {makeGenome,mutate,rng,programNodes,describe} from './dist/genetics.js?v=resolution-1';
+import {preferenceFeatures} from './dist/preferences.js?v=resolution-1';import {packState,unpackState} from './dist/exploration.js?v=resolution-1';
 const shape={op:'shapes',shape:'box',profile:'outline',seed:7,scale:.4,detail:.5,bias:.5};
 const deps={noise:fbm,scalar:()=>((x,y)=>.5+.3*Math.sin(x*13+y*7)),velocity:()=>()=>[.01,-.02]};
 test('all inverse maps are finite and zero-strength is identity; fluid backtrace has correct units and direction',()=>{

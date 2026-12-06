@@ -1,7 +1,7 @@
 // Deterministic, bounded geometry and simulations. Coordinates are normalized;
 // retained segments can be rasterized again for native-resolution exports.
-import {rng} from './legacy-engine.js?v=gpu-9b';
-import {sample,normalize} from './simulation.js?v=gpu-9b';
+import {rng} from './legacy-engine.js?v=resolution-1';
+import {sample,normalize} from './simulation.js?v=resolution-1';
 export const STRUCTURES=['growth','branches','fracture','flame','tiles','deposition','gabor','physarum'];
 const tau=Math.PI*2,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const segment=(a,b,age=0,region=0,width=.002)=>({a:[...a],b:[...b],age,region,width});
@@ -39,9 +39,15 @@ export function geometry(node,guide=()=>.5,velocity=()=>[0,0]){
  }
  return {segments,kind:node.op};
 }
+// Fracture strokes are designed on the preview field. Preserve that footprint
+// (including its minimum radius and edge ramp) when rasterizing more pixels.
+export function geometryRasterSpec(model,s,n){
+ const reference=s.referenceResolution??model.referenceResolution??192,edgeScale=n/reference;
+ return {radius:Math.max(1,s.width*reference)*edgeScale,edgeScale,steps:Math.max(1,Math.ceil(Math.hypot(s.b[0]-s.a[0],s.b[1]-s.a[1])*reference*1.5))};
+}
 export function rasterizeGeometry(model,n,channel='density'){
- if(model.kind==='fracture'&&channel==='region'){model.regions??=fragmentRegions(model);return Float32Array.from({length:n*n},(_,i)=>sample(model.regions,96,(i%n)/n*96,Math.floor(i/n)/n*96));}
- const out=new Float32Array(n*n),weight=new Float32Array(n*n);for(const s of model.segments){const dx=s.b[0]-s.a[0],dy=s.b[1]-s.a[1],rad=Math.max(1,s.width*n),steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)*n*1.5));for(let j=0;j<=steps;j++){const x=(s.a[0]+dx*j/steps)*n,y=(s.a[1]+dy*j/steps)*n;for(let yy=Math.max(0,Math.floor(y-rad));yy<=Math.min(n-1,Math.ceil(y+rad));yy++)for(let xx=Math.max(0,Math.floor(x-rad));xx<=Math.min(n-1,Math.ceil(x+rad));xx++){const i=yy*n+xx;if(weight[i]===1)continue;const w=clamp(rad+.5-Math.hypot(xx-x,yy-y));if(w<=weight[i])continue;weight[i]=w;out[i]=channel==='age'?s.age*w:channel==='region'?((s.region*.61803398875)%1)*w:channel==='thickness'?clamp(s.width*100)*w:channel==='orientation'?(Math.atan2(dy,dx)/tau+.5)*w:w;}}}return out;
+ if(model.kind==='fracture'&&channel==='region')return rasterizeRegions(model,n);
+ const out=new Float32Array(n*n),weight=new Float32Array(n*n);for(const s of model.segments){const dx=s.b[0]-s.a[0],dy=s.b[1]-s.a[1],{radius:rad,edgeScale,steps}=geometryRasterSpec(model,s,n);for(let j=0;j<=steps;j++){const x=(s.a[0]+dx*j/steps)*n,y=(s.a[1]+dy*j/steps)*n;for(let yy=Math.max(0,Math.floor(y-rad-edgeScale*.5));yy<=Math.min(n-1,Math.ceil(y+rad+edgeScale*.5));yy++)for(let xx=Math.max(0,Math.floor(x-rad-edgeScale*.5));xx<=Math.min(n-1,Math.ceil(x+rad+edgeScale*.5));xx++){const i=yy*n+xx;if(weight[i]===1)continue;const w=clamp((rad+edgeScale*.5-Math.hypot(xx-x,yy-y))/edgeScale);if(w<=weight[i])continue;weight[i]=w;out[i]=channel==='age'?s.age*w:channel==='region'?((s.region*.61803398875)%1)*w:channel==='thickness'?clamp(s.width*100)*w:channel==='orientation'?(Math.atan2(dy,dx)/tau+.5)*w:w;}}}return out;
 }
 export function simulateStructure(node,guide=()=>.5,velocity=()=>[0,0],n=96){
  const r=rng(node.seed),len=n*n;let a=new Float32Array(len);const detail=node.detail??.5,bias=node.bias??.5;
@@ -68,6 +74,33 @@ export function gabor(u,v,node,guide=()=>.5,velocity=()=>[0,0]){
  return .5+sum*.25;
 }
 
-// Connected components of the space between cracks, kept at a bounded grid.
-// Fragment identity can drive per-piece materials independently of crack age.
+// Region identity is part of the artwork, not the output pixel grid. Freeze the
+// preview's partition and extend its labels through the crack interiors. Those
+// label seams remain covered by the continuously rasterized crack geometry.
+const regionReferenceSize=192,regionModels=new WeakMap();
+function regionModel(model){
+ if(regionModels.has(model))return regionModels.get(model);
+ const n=regionReferenceSize,labels=fragmentRegions(model,n),queue=new Int32Array(n*n);let head=0,tail=0;
+ for(let i=0;i<labels.length;i++)if(labels[i])queue[tail++]=i;
+ while(head<tail){const i=queue[head++],x=i%n,y=Math.floor(i/n);for(const j of [x?i-1:-1,x<n-1?i+1:-1,y?i-n:-1,y<n-1?i+n:-1])if(j>=0&&!labels[j]){labels[j]=labels[i];queue[tail++]=j;}}
+ const value={labels};regionModels.set(model,value);return value;
+}
+function rasterizeRegions(model,n){
+ const {labels}=regionModel(model),reference=regionReferenceSize,out=new Float32Array(n*n),coverage=new Float32Array(n*n);
+ // Match the preview's minimum crack footprint in normalized coordinates.
+ // Evaluate distances to retained line segments at the destination resolution;
+ // a fixed world-space edge transition also keeps relief lighting consistent.
+ for(const s of model.segments){
+  const ax=s.a[0]*n,ay=s.a[1]*n,bx=s.b[0]*n,by=s.b[1]*n,dx=bx-ax,dy=by-ay,len2=dx*dx+dy*dy;
+  const radius=(Math.max(1/reference,s.width)+.35/reference)*n,edge=n/reference,reach=radius+edge*.5;
+  for(let y=Math.max(0,Math.ceil(Math.min(ay,by)-reach));y<=Math.min(n-1,Math.floor(Math.max(ay,by)+reach));y++)for(let x=Math.max(0,Math.ceil(Math.min(ax,bx)-reach));x<=Math.min(n-1,Math.floor(Math.max(ax,bx)+reach));x++){
+   const t=len2?clamp(((x-ax)*dx+(y-ay)*dy)/len2):0,d=Math.hypot(x-ax-t*dx,y-ay-t*dy),v=clamp((radius-d)/edge+.5),i=y*n+x;
+   coverage[i]=Math.max(coverage[i],v*v*(3-2*v));
+  }
+ }
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,rx=Math.min(reference-1,Math.round(x/n*reference)),ry=Math.min(reference-1,Math.round(y/n*reference));out[i]=labels[ry*reference+rx]*(1-coverage[i]);}
+ return out;
+}
+
+// Canonical connected components used to assign stable fragment materials.
 export function fragmentRegions(model,n=96){const cracks=rasterizeGeometry(model,n),ids=new Int32Array(n*n).fill(-1),queue=new Int32Array(n*n);let region=0;for(let i=0;i<ids.length;i++){if(ids[i]>=0||cracks[i]>.15)continue;let head=0,tail=1;queue[0]=i;ids[i]=region;while(head<tail){const k=queue[head++],x=k%n,y=Math.floor(k/n);for(const j of [x? k-1:-1,x<n-1?k+1:-1,y?k-n:-1,y<n-1?k+n:-1])if(j>=0&&ids[j]<0&&cracks[j]<=.15){ids[j]=region;queue[tail++]=j;}}region++;}return Float32Array.from(ids,v=>v<0?0:((v+1)*.61803398875)%1);}

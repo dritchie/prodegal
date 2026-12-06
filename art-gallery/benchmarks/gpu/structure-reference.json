@@ -4,28 +4,36 @@
     "ms": 158.83666706085205,
     "rasterMs": 43.19837474822998,
     "hash": "355e4eaf4c66323e126f0590917590d3400c8d0981ff62511eaa67ed3b9125e4",
-    "rasterHash": "16d2f7dae22a1f685722edc33c6dbcee5b18fa43eea99afbbd073597b4bf8b8e"
+    "rasterHash": "10282057a435322aeaf89fd9a31de6039e88e9cffea914a4e199fed81c8a4c4c",
+    "previousRasterHash": "16d2f7dae22a1f685722edc33c6dbcee5b18fa43eea99afbbd073597b4bf8b8e",
+    "rasterNote": "All geometry now retains canonical stroke width, edge softness and stamp spacing. Seeded geometry is unchanged."
   },
   {
     "op": "branches",
     "ms": 24.292292594909668,
     "rasterMs": 8.619667053222656,
     "hash": "df65102931510c1f49df2402c774a46ce577a3479a63493872948b41897eae59",
-    "rasterHash": "9c4a58c9244f5e6a883aaa35ed606bb82f7f9d32ed2e6f6fe1115aa8781af6c1"
+    "rasterHash": "48b70ab6f4a2e62f9d7d9bc571c6f5dfd013b4477eed637f9f56a6d6a945abc0",
+    "previousRasterHash": "9c4a58c9244f5e6a883aaa35ed606bb82f7f9d32ed2e6f6fe1115aa8781af6c1",
+    "rasterNote": "All geometry now retains canonical stroke width, edge softness and stamp spacing. Seeded geometry is unchanged."
   },
   {
     "op": "fracture",
     "ms": 1.0022907257080078,
     "rasterMs": 7.511124610900879,
     "hash": "77b9d5f728b976d83bf6a46c33b7281542477a9107af56328afc81fd81131cc6",
-    "rasterHash": "2a8c767dff5f21477b2cc1a01b51372e1b3df5974b80a7ed46c2ccaee262db5d"
+    "rasterHash": "0855f8cbb55a971acc7b34e104db7e443e213f97ac0bedc6e835575e61bf66cb",
+    "previousRasterHash": "2a8c767dff5f21477b2cc1a01b51372e1b3df5974b80a7ed46c2ccaee262db5d",
+    "rasterNote": "Fracture width and edge profile now retain the canonical 192px footprint at every output size; geometry is unchanged."
   },
   {
     "op": "tiles",
     "ms": 1.2528753280639648,
     "rasterMs": 16.7276668548584,
     "hash": "82104d2425cf91b187681147ec166ce366eb89883ea41ab5ec5a1c26b01bf597",
-    "rasterHash": "3740a11d754b51a4076fb88248708f96af87da84b15032cc9b8ae212b1056cab"
+    "rasterHash": "996dacce5df707220951d3bb2cd4647bbddd44daca161c84b16aab9ccfb80b18",
+    "previousRasterHash": "3740a11d754b51a4076fb88248708f96af87da84b15032cc9b8ae212b1056cab",
+    "rasterNote": "All geometry now retains canonical stroke width, edge softness and stamp spacing. Seeded geometry is unchanged."
   },
   {
     "op": "physarum",

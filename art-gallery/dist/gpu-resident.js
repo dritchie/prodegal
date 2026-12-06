@@ -1,14 +1,16 @@
-import {gpuGeometry} from './gpu-raster.js?v=gpu-9b';
+import {gpuGeometry} from './gpu-raster.js?v=resolution-1';
 // Textures are scoped to one synchronous field/shading transaction. Never put
 // them in CPU caches: a fallback, cancellation, or worker replacement owns none.
-import {gpuRun} from './gpu.js?v=gpu-9b';
-import {gpuLeaf,gpuOperator} from './gpu-fields.js?v=gpu-9b';
-import {gpuShape} from './gpu-shapes.js?v=gpu-9b';
-import {gpuShade} from './gpu-rendering.js?v=gpu-9b';
+import {gpuRun} from './gpu.js?v=resolution-1';
+import {gpuLeaf,gpuOperator} from './gpu-fields.js?v=resolution-1';
+import {gpuShape} from './gpu-shapes.js?v=resolution-1';
+import {gpuShade} from './gpu-rendering.js?v=resolution-1';
 const operators=new Set(['mix','multiply','difference','warp','fold','terrace','advect']);
 const reduce=`uniform sampler2D inputMap;uniform float first;void main(){ivec2 q=ivec2(gl_FragCoord.xy)*2,n=textureSize(inputMap,0);vec2 range=vec2(3.402823e38,-3.402823e38);for(int y=0;y<2;y++)for(int x=0;x<2;x++){ivec2 p=q+ivec2(x,y);if(any(greaterThanEqual(p,n)))continue;vec2 v=texelFetch(inputMap,p,0).rg;if(first>.5)v=vec2(v.r);range=vec2(min(range.x,v.x),max(range.y,v.y));}result=vec4(range,0,0);}`;
-const normalize=`uniform sampler2D inputMap,rangeMap;void main(){vec2 r=texelFetch(rangeMap,ivec2(0),0).rg;float d=r.y-r.x,v=texelFetch(inputMap,ivec2(gl_FragCoord.xy),0).r;result=vec4(d<1e-8?.5:(v-r.x)/d,0,0,0);}`;
-export function normalized(gpu,input){let level=input,first=true;do{const next=gpu.texture(Math.ceil(level.n/2));gpu.draw(reduce,next,{inputMap:level},{first:first?1:0});if(!first)gpu.free(level);level=next;first=false;}while(level.n>1);const out=gpu.scalar(input.n);gpu.draw(normalize,out,{inputMap:input,rangeMap:level});gpu.free(level);gpu.free(input);return out;}
+const normalize=`uniform sampler2D inputMap,rangeMap;void main(){vec2 r=texelFetch(rangeMap,ivec2(0),0).rg;float d=r.y-r.x,v=texelFetch(inputMap,ivec2(gl_FragCoord.xy),0).r;result=vec4(d<1e-8?.5:clamp((v-r.x)/d,0.,1.),0,0,0);}`;
+export function normalized(gpu,input,reference=192){let level=input,first=true;
+ if(input.n>reference){level=gpu.scalar(reference);gpu.draw('uniform sampler2D source;uniform float size;void main(){result=sampleGrid(source,floor(gl_FragCoord.xy)/size*float(textureSize(source,0).x));}',level,{source:input},{size:reference});}
+ const sampled=level!==input?level:null;do{const next=gpu.texture(Math.ceil(level.n/2));gpu.draw(reduce,next,{inputMap:level},{first:first?1:0});if(!first)gpu.free(level);level=next;first=false;}while(level.n>1);if(sampled)gpu.free(sampled);const out=gpu.scalar(input.n);gpu.draw(normalize,out,{inputMap:input,rangeMap:level});gpu.free(level);gpu.free(input);return out;}
 export function textureField(gpu,node,ctx,cpuField,getFlow,geometryModel=null,simulationField=null){
  // A reference count for each structurally identical subtree releases fields
  // after their final consumer, while shared children are evaluated only once.

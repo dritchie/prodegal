@@ -10,7 +10,9 @@ void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.0
 export const sampling=`
 ivec2 wrap(ivec2 p,ivec2 n){return (p%n+n)%n;}
 vec4 at(sampler2D a,ivec2 p){return texelFetch(a,wrap(p,textureSize(a,0)),0);}
+vec4 sampleClamped(sampler2D a,vec2 p);
 vec4 sampleGrid(sampler2D a,vec2 p){vec2 f=fract(p);ivec2 q=ivec2(floor(p));return mix(mix(at(a,q),at(a,q+ivec2(1,0)),f.x),mix(at(a,q+ivec2(0,1)),at(a,q+ivec2(1,1)),f.x),f.y);}
+vec4 sampleClamped(sampler2D a,vec2 p){return sampleGrid(a,clamp(p,vec2(0),vec2(textureSize(a,0))-1.));}
 `;
 class Compute {
  constructor(){
@@ -43,7 +45,7 @@ class Compute {
   gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,options.depth??null);
   if(!out.checked){if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw new Error('GPU framebuffer incomplete');out.checked=true;}
   if(options.depth){gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);}else gl.disable(gl.DEPTH_TEST);
-  if(options.blend){gl.enable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);gl.blendFuncSeparate(gl.ONE,options.blend==='add'?gl.ONE:gl.ZERO,gl.ONE,gl.ONE);}else gl.disable(gl.BLEND);
+  if(options.blend){gl.enable(gl.BLEND);gl.blendEquation(options.blend==='max'?gl.MAX:gl.FUNC_ADD);if(options.blend==='over')gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);else gl.blendFuncSeparate(gl.ONE,options.blend==='add'||options.blend==='max'?gl.ONE:gl.ZERO,gl.ONE,gl.ONE);}else gl.disable(gl.BLEND);
   if(options.clear){gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|(options.depth?gl.DEPTH_BUFFER_BIT:0));}
   gl.viewport(0,0,out.n,out.n);
   const location=name=>{if(!p.uniforms.has(name))p.uniforms.set(name,gl.getUniformLocation(p.p,name));return p.uniforms.get(name);};

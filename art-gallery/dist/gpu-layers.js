@@ -1,11 +1,12 @@
-import {rng} from './genetics.js?v=gpu-9b';
-import {particleLayer} from './gpu-particles.js?v=gpu-9b';
-import {gpuRun} from './gpu.js?v=gpu-9b';
-import {textureField} from './gpu-resident.js?v=gpu-9b';
-import {gpuShade,gpuPostprocess} from './gpu-rendering.js?v=gpu-9b';
-import {textureSymmetry} from './gpu-spatial.js?v=gpu-9b';
+import {context} from './fields.js?v=resolution-1';
+import {rng} from './genetics.js?v=resolution-1';
+import {particleLayer} from './gpu-particles.js?v=resolution-1';
+import {gpuRun} from './gpu.js?v=resolution-1';
+import {textureField} from './gpu-resident.js?v=resolution-1';
+import {gpuShade,gpuPostprocess} from './gpu-rendering.js?v=resolution-1';
+import {textureSymmetry} from './gpu-spatial.js?v=resolution-1';
 const composite=`uniform sampler2D previous,layer,maskMap;uniform float size,opacity,hasMask,blendMode,compositionMode;uniform vec4 composition;uniform vec2 compositionExtra;
-void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec2 uv=vec2(q)/size;vec4 a=at(previous,q),b=at(layer,q);float m=hasMask>.5?.12+.88*sampleGrid(maskMap,uv*float(textureSize(maskMap,0).x)).r:1.;
+void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec2 uv=vec2(q)/size;vec4 a=at(previous,q),b=at(layer,q);float m=hasMask>.5?.12+.88*sampleClamped(maskMap,uv*float(textureSize(maskMap,0).x)).r:1.;
 if(compositionMode>=0.){vec2 delta=uv-composition.xy;float d=length(delta);if(compositionMode==1.)d=abs(dot(delta,vec2(cos(compositionExtra.x),sin(compositionExtra.x))));if(compositionMode==2.)d=min(d,min(length(uv-(1.-composition.xy))*.8,length(uv-.5)*1.4));float c=1./(1.+exp((d-composition.z)/composition.w));if(compositionMode==3.)c=1.-c;m*=1.-compositionExtra.y+compositionExtra.y*c;}
 float alpha=b.a*opacity*m;vec3 mixed=b.rgb;if(blendMode==1.)mixed=1.-(1.-a.rgb)*(1.-b.rgb);else if(blendMode==2.)mixed=a.rgb*b.rgb;else if(blendMode==3.)mixed=abs(a.rgb-b.rgb);else if(blendMode==4.)mixed=(1.-2.*b.rgb)*a.rgb*a.rgb+2.*b.rgb*a.rgb;result=vec4(a.rgb*(1.-alpha)+mixed*alpha,1.-(1.-a.a)*(1.-alpha));}`;
 const heightAdd=`uniform sampler2D previous,field;uniform float opacity;void main(){ivec2 q=ivec2(gl_FragCoord.xy);result=vec4(at(previous,q).r+at(field,q).r*opacity,0,0,0);}`;
@@ -20,7 +21,7 @@ export function gpuLayers(g,n,onProgress,channels,options,ctx,field,getFlow,colo
   for(let i=0;i<g.layers.length;i++){
    const l=g.layers[i];onProgress(`Rendering layer ${i+1} of ${g.layers.length}`);
    const f=textureField(gpu,l.field,ctx,field,getFlow,geometryModel,simulationField),mask=l.mask?textureSymmetry(gpu,textureField(gpu,l.mask,ctx,field,getFlow,geometryModel,simulationField),l.symmetry):null;
-   const raw=['filaments','stipple'].includes(l.treatment)?particleLayer(gpu,f,ctx.n,n,l,colors[l.palette],random,l.treatment==='filaments'?getFlow(l.flow,ctx):null,options):gpuShade(f,ctx.n,n,l,colors[l.palette],i===0,options.nativeResolution,true);
+   const raw=['filaments','stipple'].includes(l.treatment)?particleLayer(gpu,f,ctx.n,n,l,colors[l.palette],random,l.treatment==='filaments'?getFlow(l.flow,ctx):null,{...options,particleValues:field(l.field,context(192))}):gpuShade(f,ctx.n,n,l,colors[l.palette],i===0,options.nativeResolution,true);
    if(!raw)throw new Error('Resident layer unavailable');
    const layer=textureSymmetry(gpu,raw,l.symmetry,colors[(l.palette+(l.symmetry?.paletteOffset??1))%colors.length]);
    const out=gpu.texture(n),c=g.composition;
