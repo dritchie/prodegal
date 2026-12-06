@@ -1,10 +1,12 @@
+import {gpuReactionResult} from './gpu-prepare.js';
+import {gpuAdvect} from './gpu-hybrid.js';
 import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js';
 import {thinFilm} from './materials.js';
 import {pixelColors,preferenceScore} from './preferences.js';
-import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js';
-import {renderPixels as renderSource,blur,postprocess} from './engine.js?v=preview-2';
-import {context,field,getFlow,fbm} from './fields.js?v=preview-2';
-import {reaction,sample,normalize} from './simulation.js';
+import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=gpu-1';
+import {renderPixels as renderSource,blur,postprocess} from './engine.js?v=gpu-1';
+import {context,field,getFlow,fbm} from './fields.js?v=gpu-1';
+import {reaction,sample,normalize} from './simulation.js?v=gpu-1';
 import {rng,clamp,walk,palettes} from './genetics.js';
 import {METHODS,validateProgram} from './hybrid-genome.js';
 // Parent bundles retain color, geometry, coverage, velocity and chemistry.
@@ -47,14 +49,14 @@ function resultBundle(a,b,color,height=null){const n=a.n,out={n,nativeResolution
 function scalarBlur(a,n,r){const rgb=new Float32Array(a.length*3);for(let i=0;i<a.length;i++)rgb[i*3]=rgb[i*3+1]=rgb[i*3+2]=a[i];const soft=blur(rgb,n,r);return Float32Array.from(a,(_,i)=>soft[i*3])}
 function drawStroke(color,density,n,x,y,col,alpha,width){const rad=Math.max(.7,width);for(let yy=Math.max(0,Math.floor(y-rad));yy<=Math.min(n-1,Math.ceil(y+rad));yy++)for(let xx=Math.max(0,Math.floor(x-rad));xx<=Math.min(n-1,Math.ceil(x+rad));xx++){const weight=clamp(1-Math.hypot(xx-x,yy-y)/rad)*alpha,i=yy*n+xx;density[i]=Math.max(density[i],weight);for(let c=0;c<3;c++)color[i*3+c]=color[i*3+c]*(1-weight)+col[c]*weight}}
 function balancedMask(values){let lo=Infinity,hi=-Infinity;for(const v of values){lo=Math.min(lo,v);hi=Math.max(hi,v)}if(hi-lo<1e-6)return Float32Array.from(values,()=>.5);const histogram=new Uint32Array(256),cdf=new Float32Array(256);for(const v of values)histogram[Math.floor(clamp(v)*255)]++;let cumulative=0;for(let i=0;i<256;i++){cdf[i]=(cumulative+histogram[i]*.5)/values.length;cumulative+=histogram[i]}return Float32Array.from(values,v=>cdf[Math.floor(clamp(v)*255)])}
-export function compose(node,inputA,inputB,method=node.method){let a=node.reverse?inputB:inputA,b=node.reverse?inputA:inputB;const n=a.n,len=n*n,m=node.amount,color=new Float32Array(len*3),r=rng(node.seed),mask=normalize(maskField(node.mask,a,b));let height=null,density=null,chemistry=null;
+export function compose(node,inputA,inputB,method=node.method,preparedChemistry=null){let a=node.reverse?inputB:inputA,b=node.reverse?inputA:inputB;const n=a.n,len=n*n,m=node.amount,color=new Float32Array(len*3),r=rng(node.seed),mask=normalize(maskField(node.mask,a,b));let height=null,density=null,chemistry=null;
 if(method==='mask'){const spatial=balancedMask(mask);for(let i=0;i<len;i++){let alpha=clamp((spatial[i]-.5)*(2+node.detail*8)+.5,.03,.97);if(node.variant===1)alpha=clamp(alpha+.25*(channel(a,'edge')[i]-channel(b,'edge')[i]));if(node.variant===2)alpha=.5+.47*Math.sin(spatial[i]*(3+node.detail*15)*Math.PI);for(let c=0;c<3;c++)color[i*3+c]=a.color[i*3+c]*alpha+b.color[i*3+c]*(1-alpha)}height=Float32Array.from(a.height,(v,i)=>v*mask[i]+b.height[i]*(1-mask[i]))}
 else if(method==='material'){const geometry=normalize(Float32Array.from(channel(a,node.materialChannel),(v,i)=>v*.25+a.density[i]*.75)),broad=blur(b.color,n,n*.015);for(let i=0;i<len;i++){const v=geometry[i],light=.16+1.15*Math.pow(v,.5+node.detail*1.7);for(let c=0;c<3;c++){const material=b.color[i*3+c]*(.4+m*.5)+broad[i*3+c]*(.6-m*.5);color[i*3+c]=material*light+a.color[i*3+c]*.12*(1-m)}}height=Float32Array.from(a.height,(v,i)=>v*.8+b.height[i]*.2);density=a.density.slice()}
 else if(method==='guided'){for(let i=0;i<color.length;i++)color[i]=b.color[i]*(.18+node.detail*.2)+a.color[i]*.12;density=array(n);const guide=grad(channel(b,node.guideChannel),n);for(let k=0;k<1200;k++){let x=r()*n,y=r()*n;const prob=sample(a.density,n,x,y);if(r()>prob*.8+.2)continue;for(let t=0;t<70;t++){const gx=sample(guide.x,n,x,y),gy=sample(guide.y,n,x,y),au=sample(a.u,n,x,y),av=sample(a.v,n,x,y);let vx=(node.variant%2?-gx:-gy)*28*(a.nativeResolution?n/512:1)+au*(1-m),vy=(node.variant%2?-gy:gx)*28*(a.nativeResolution?n/512:1)+av*(1-m),speed=Math.hypot(vx,vy)||1;vx/=speed;vy/=speed;const col=[0,1,2].map(c=>clamp(rgbSample(b.color,n,x,y,c)*1.25+rgbSample(a.color,n,x,y,c)*.25+.08));drawStroke(color,density,n,x,y,col,.35,n/420*(.8+node.detail));x+=vx*n/420*1.3;y+=vy*n/420*1.3;if(x<0||y<0||x>=n||y>=n)break}}}
-else if(method==='advect'){height=array(n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){let xx=x,yy=y;for(let t=0;t<14;t++){const u=sample(a.u,n,xx,yy),v=sample(a.v,n,xx,yy),factor=n/96*(.3+m*1.3);xx-=u*factor;yy-=v*factor}const i=y*n+x;for(let c=0;c<3;c++)color[i*3+c]=rgbSample(b.color,n,xx,yy,c)*.87+a.color[i*3+c]*.13;height[i]=sample(b.height,n,xx,yy)}}
+else if(method==='advect'){const accelerated=gpuAdvect(a,b,m);if(accelerated){color.set(accelerated.color);height=accelerated.height;}else{height=array(n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){let xx=x,yy=y;for(let t=0;t<14;t++){const u=sample(a.u,n,xx,yy),v=sample(a.v,n,xx,yy),factor=n/96*(.3+m*1.3);xx-=u*factor;yy-=v*factor}const i=y*n+x;for(let c=0;c<3;c++)color[i*3+c]=rgbSample(b.color,n,xx,yy,c)*.87+a.color[i*3+c]*.13;height[i]=sample(b.height,n,xx,yy)}}}
 else if(method==='relief'){const relief=channel(a,node.variant%2?'distance':'density'),sign=node.variant<2?1:-1;height=Float32Array.from(b.height,(v,i)=>v+sign*(relief[i]-.5)*m*.65);const normal=grad(height,n),angle=node.detail*6.283;for(let i=0;i<len;i++){const dx=normal.x[i]*n*.13,dy=normal.y[i]*n*.13,light=clamp((dx*Math.cos(angle)+dy*Math.sin(angle)+.8)/Math.sqrt(1+dx*dx+dy*dy));for(let c=0;c<3;c++)color[i*3+c]=(b.color[i*3+c]*.88+a.color[i*3+c]*.12)*(.25+light*1.1)+Math.pow(light,14)*.3}}
 else if(method==='multiscale'){const radius=n*(.004+node.detail*.025),lowA=blur(a.color,n,radius),lowB=blur(b.color,n,radius*1.5);for(let i=0;i<color.length;i++){const detail=a.color[i]-lowA[i];color[i]=lowB[i]*(.45+m*.2)+b.color[i]*.25+detail*(.8+m*1.3)+a.color[i]*.12}const lowH=scalarBlur(a.height,n,radius);height=Float32Array.from(b.height,(v,i)=>v+(a.height[i]-lowH[i])*m)}
-else if(method==='coupled'){const sn=96,seed=scalarResize(a.density,n,sn),feed=scalarResize(channel(b,node.guideChannel),n,sn);chemistry=reaction(sn,{seed:node.seed,scale:.5,detail:node.detail,bias:.5},380,{seed,feed});const growth=scalarResize(chemistry.field,sn,n);height=Float32Array.from(b.height,(v,i)=>v*.5+growth[i]*.5);density=growth;for(let i=0;i<len;i++){const t=clamp(growth[i]*1.4);for(let c=0;c<3;c++)color[i*3+c]=b.color[i*3+c]*(.35+t*.5)+a.color[i*3+c]*(1-t)*.55+Math.pow(t,4)*(.12+c*.03)}}
+else if(method==='coupled'){const sn=96,seed=scalarResize(a.density,n,sn),feed=scalarResize(channel(b,node.guideChannel),n,sn);chemistry=preparedChemistry??reaction(sn,{seed:node.seed,scale:.5,detail:node.detail,bias:.5},380,{seed,feed});const growth=scalarResize(chemistry.field,sn,n);height=Float32Array.from(b.height,(v,i)=>v*.5+growth[i]*.5);density=growth;for(let i=0;i<len;i++){const t=clamp(growth[i]*1.4);for(let c=0;c<3;c++)color[i*3+c]=b.color[i*3+c]*(.35+t*.5)+a.color[i*3+c]*(1-t)*.55+Math.pow(t,4)*(.12+c*.03)}}
 else if(method==='effects'){const affected=postprocess(b.color,n,[{op:node.effect,amount:.55+m*.4,angle:node.detail}],node.seed);const orientation=channel(a,'orientation');for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,t=clamp(mask[i]*1.5);for(let c=0;c<3;c++){let fx=affected[i*3+c];if(node.variant%2){const angle=orientation[i]*6.283,dx=Math.cos(angle)*n*m*.025,dy=Math.sin(angle)*n*m*.025;fx=(fx+rgbSample(affected,n,x+dx,y+dy,c)+rgbSample(affected,n,x-dx,y-dy,c))/3}color[i*3+c]=b.color[i*3+c]*(1-t)+fx*t+a.color[i*3+c]*.18*t}}}
 else if(['grow','fracture','deposit','recursive'].includes(method)){
  const guide=(u,v)=>sample(a.density,n,u*n,v*n),velocity=(u,v)=>[sample(b.u,n,u*n,v*n),sample(b.v,n,u*n,v*n)],spec={op:method==='fracture'?'fracture':method==='deposit'?'deposition':method==='recursive'?'flame':node.structure??'branches',seed:node.seed,detail:node.detail,bias:m,scale:m};let pattern,model;
@@ -80,9 +82,49 @@ function evaluateNativeGraph(g,n,onProgress){
 export function evaluateRoot(g,n=96,neutral=null){const root=g.graph.nodes[g.graph.root];const a=evaluateGraph({...g,graph:{...g.graph,root:root.a}},n),b=evaluateGraph({...g,graph:{...g.graph,root:root.b}},n);const aa=neutral==='a'?neutralize(a):a,bb=neutral==='b'?neutralize(b):b;let out=compose(root,aa,bb);for(const method of root.stack)out=compose({...root,reverse:false},out,bb,method);return symmetrizeBundle(out,root.symmetry)}
 function rms(a,b){let sum=0;for(let i=0;i<a.length;i++)sum+=(a[i]-b[i])**2;return Math.sqrt(sum/a.length)}
 // Scoring can supply its ordinary root render; the two ablations still run independently.
-export function auditHybrid(g,out=evaluateRoot(g,96)){const noA=evaluateRoot(g,96,'a'),noB=evaluateRoot(g,96,'b');const a=rms(out.color,noA.color),b=rms(out.color,noB.color);return {a,b,minimum:Math.min(a,b),balanced:Math.min(a,b)/(Math.max(a,b)||1),threshold:.02,passed:a>=.02&&b>=.02&&Math.min(a,b)/(Math.max(a,b)||1)>=.08,kind:'parent-structure ablation',resolution:96}}
-export function chooseAudited(groups,onProgress=()=>{},rejected=[],model=null){return groups.map((group,index)=>{let best=null,score=-Infinity;for(const g of group){const output=evaluateRoot(g,96),audit=auditHybrid(g,output),candidate=output.color,pixels=new Uint8ClampedArray(96*96*4);for(let i=0;i<96*96;i++){for(let c=0;c<3;c++)pixels[i*4+c]=candidate[i*3+c]*255;pixels[i*4+3]=255}const descriptor=visualDescriptor(pixels,96);let penalty=0;for(const other of rejected){const distance=Math.hypot((descriptor[0]-other[0])*2,(descriptor[1]-other[1])*5,(descriptor[2]-other[2])*2);penalty=Math.max(penalty,Math.exp(-distance*8))}const s=(audit.passed?1:0)+audit.minimum+.015*audit.balanced-.04*penalty+(model?.examples? .04*Math.tanh(preferenceScore(model,g,descriptor)):0);if(s>score){score=s;best={...g,audit}}}onProgress(`Checking both parents: ${index+1} / ${groups.length}`);return best})}
+export function auditHybrid(g,out=evaluateRoot(g,96)){const noA=evaluateRoot(g,96,'a'),noB=evaluateRoot(g,96,'b');return auditResult(out,noA,noB);}
+function auditResult(out,noA,noB){const a=rms(out.color,noA.color),b=rms(out.color,noB.color);return {a,b,minimum:Math.min(a,b),balanced:Math.min(a,b)/(Math.max(a,b)||1),threshold:.02,passed:a>=.02&&b>=.02&&Math.min(a,b)/(Math.max(a,b)||1)>=.08,kind:'parent-structure ablation',resolution:96}}
+function candidateScore(g,audit,candidate,rejected,model){
+ const pixels=new Uint8ClampedArray(96*96*4);for(let i=0;i<96*96;i++){for(let c=0;c<3;c++)pixels[i*4+c]=candidate[i*3+c]*255;pixels[i*4+3]=255;}
+ const descriptor=visualDescriptor(pixels,96);let penalty=0;
+ for(const other of rejected){const distance=Math.hypot((descriptor[0]-other[0])*2,(descriptor[1]-other[1])*5,(descriptor[2]-other[2])*2);penalty=Math.max(penalty,Math.exp(-distance*8));}
+ return (audit.passed?1:0)+audit.minimum+.015*audit.balanced-.04*penalty+(model?.examples? .04*Math.tanh(preferenceScore(model,g,descriptor)):0);
+}
+export function chooseAudited(groups,onProgress=()=>{},rejected=[],model=null){return groups.map((group,index)=>{let best=null,score=-Infinity;for(const g of group){const output=evaluateRoot(g,96),audit=auditHybrid(g,output),s=candidateScore(g,audit,output.color,rejected,model);if(s>score){score=s;best={...g,audit};}}onProgress(`Checking both parents: ${index+1} / ${groups.length}`);return best;});}
 // Keep parent rasters at least 192px for audit antialiasing; graph work follows the requested preview size.
 // referencePreview retains a 512px graph/source path for engineering comparisons.
 export function renderHybrid(g,size=420,onProgress=()=>{},options={}){const n=options.nativeResolution?size:options.referencePreview?512:Math.min(size,512),bundle=evaluateGraph(g,n,onProgress,options),out=new Uint8ClampedArray(size*size*4);for(let y=0;y<size;y++)for(let x=0;x<size;x++){const i=(y*size+x)*4;for(let c=0;c<3;c++)out[i+c]=clamp(options.nativeResolution?bundle.color[(y*n+x)*3+c]:rgbSample(bundle.color,n,x/size*n,y/size*n,c))*255;out[i+3]=255}return out}
 export function visualDescriptor(pixels,n){let lum=0,edge=0,saturation=0;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=(y*n+x)*4,r=pixels[i]/255,g=pixels[i+1]/255,b=pixels[i+2]/255;lum+=(r+g+b)/3;saturation+=Math.max(r,g,b)-Math.min(r,g,b);if(x)edge+=Math.abs(pixels[i]-pixels[i-4])/255;if(y)edge+=Math.abs(pixels[i]-pixels[i-n*4])/255}return [lum/(n*n),edge/(n*n),saturation/(n*n),pixelColors(pixels)]}
+
+// Asynchronous graph execution lets coupled chemistry stay on WebGPU too,
+// including both parent ablations. Other operators keep the same implementation.
+async function composeAsync(node,a,b,method=node.method){
+ let chemistry=null;
+ if(method==='coupled'){
+  const aa=node.reverse?b:a,bb=node.reverse?a:b,n=aa.n;
+  chemistry=await gpuReactionResult(96,{seed:node.seed,scale:.5,detail:node.detail,bias:.5},380,{seed:scalarResize(aa.density,n,96),feed:scalarResize(channel(bb,node.guideChannel),n,96)});
+ }
+ return compose(node,a,b,method,chemistry);
+}
+async function combineAsync(node,a,b){let result=await composeAsync(node,a,b);for(const method of node.stack)result=await composeAsync({...node,reverse:false},result,b,method);return symmetrizeBundle(result,node.symmetry);}
+export async function evaluateGraphAsync(g,n=420,onProgress=()=>{},options={}){
+ validateProgram(g);const graph=g.graph,local=new Map(),uses=new Map(),seen=new Set(),native=!!options.nativeResolution;
+ function count(key){if(seen.has(key))return;seen.add(key);const node=graph.nodes[key];if(node.kind!=='source')for(const parent of [node.a,node.b]){uses.set(parent,(uses.get(parent)??0)+1);count(parent);}}count(graph.root);
+ async function visit(key){
+  const sourceSize=options.referencePreview?512:Math.max(192,n),cacheKey=`${key}:${n}:${sourceSize}`;
+  const hit=native?local.get(key):cached(bundleCache,cacheKey);if(hit)return hit;
+  const node=graph.nodes[key];let result;
+  if(node.kind==='source'){onProgress(`Rendering parent at ${n} × ${n}`);result=baseBundle(node.genome,n,native,sourceSize);}
+  else{const a=await visit(node.a),b=await visit(node.b);onProgress(`Combining: ${METHODS[node.method]}`);result=await combineAsync(node,a,b);if(native)for(const parent of [node.a,node.b]){uses.set(parent,uses.get(parent)-1);if(!uses.get(parent))local.delete(parent);}}
+  if(native)local.set(key,result);else remember(cacheKey,result);return result;
+ }
+ return visit(graph.root);
+}
+async function evaluateRootAsync(g,neutral=null){const root=g.graph.nodes[g.graph.root],a=await evaluateGraphAsync({...g,graph:{...g.graph,root:root.a}},96),b=await evaluateGraphAsync({...g,graph:{...g.graph,root:root.b}},96);return combineAsync(root,neutral==='a'?neutralize(a):a,neutral==='b'?neutralize(b):b);}
+export async function chooseAuditedAsync(groups,onProgress=()=>{},rejected=[],model=null){
+ const selected=[];for(const [index,group] of groups.entries()){let best=null,score=-Infinity;for(const g of group){const out=await evaluateRootAsync(g),noA=await evaluateRootAsync(g,'a'),noB=await evaluateRootAsync(g,'b'),audit=auditResult(out,noA,noB),s=candidateScore(g,audit,out.color,rejected,model);if(s>score){score=s;best={...g,audit};}}selected.push(best);onProgress(`Checking both parents: ${index+1} / ${groups.length}`);}return selected;
+}
+export async function renderHybridAsync(g,size=420,onProgress=()=>{},options={}){
+ const n=options.nativeResolution?size:options.referencePreview?512:Math.min(size,512),bundle=await evaluateGraphAsync(g,n,onProgress,options),out=new Uint8ClampedArray(size*size*4);
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){const i=(y*size+x)*4;for(let c=0;c<3;c++)out[i+c]=clamp(n===size?bundle.color[(y*n+x)*3+c]:rgbSample(bundle.color,n,x/size*n,y/size*n,c))*255;out[i+3]=255;}return out;
+}

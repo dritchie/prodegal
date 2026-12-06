@@ -1,3 +1,17 @@
-import {renderPixels} from './engine.js?v=preview-2';
-import {renderHybrid,chooseAudited,visualDescriptor} from './hybrid-renderer.js?v=preview-2';
-self.onmessage=({data})=>{const {job,g,size,groups,rejected,model,nativeResolution=false}=data;const progress=message=>self.postMessage({job,progress:message});try{if(groups){self.postMessage({job,genomes:chooseAudited(groups,progress,rejected,model)});return}const pixels=g.version===3?renderHybrid(g,size,progress,{nativeResolution}):renderPixels(g,size,progress,null,{nativeResolution});self.postMessage({job,pixels,size,descriptor:visualDescriptor(pixels,size)},[pixels.buffer])}catch(error){self.postMessage({job,error:error.message??String(error)})}};
+import {renderPixels} from './engine.js?v=gpu-1';
+import {renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync,visualDescriptor} from './hybrid-renderer.js?v=gpu-1';
+import {configureGpu,gpuDiagnostics} from './gpu.js';
+import {prepareGpuSimulations,computeDiagnostics} from './gpu-prepare.js';
+// One app task per worker. Navigation still cancels by terminating the worker,
+// including pending GPU preparation; no stale completion reaches the gallery.
+self.onmessage=async({data})=>{
+ const {job,g,size,groups,rejected,model,nativeResolution=false,renderer='auto'}=data;
+ const progress=message=>self.postMessage({job,progress:message});
+ try{
+  configureGpu(renderer!=='cpu');
+  if(renderer!=='cpu')await prepareGpuSimulations(groups?groups.flat():[g],progress);
+  if(groups){self.postMessage({job,genomes:await (renderer==='cpu'?chooseAudited:chooseAuditedAsync)(groups,progress,rejected,model),backend:{render:gpuDiagnostics(),simulation:computeDiagnostics()}});return;}
+  const pixels=g.version===3?await (renderer==='cpu'?renderHybrid:renderHybridAsync)(g,size,progress,{nativeResolution}):renderPixels(g,size,progress,null,{nativeResolution});
+  self.postMessage({job,pixels,size,descriptor:visualDescriptor(pixels,size),backend:{render:gpuDiagnostics(),simulation:computeDiagnostics()}},[pixels.buffer]);
+ }catch(error){self.postMessage({job,error:error.message??String(error)});}
+};

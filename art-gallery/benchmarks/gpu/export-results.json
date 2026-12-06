@@ -1,0 +1,87 @@
+{
+  "cpuMs": 11695.5,
+  "gpuMs": 5845.700000762939,
+  "cpuStages": [
+    {
+      "message": "Rendering layer 1 of 3",
+      "elapsed": 0.39999961853027344
+    },
+    {
+      "message": "Rendering layer 2 of 3",
+      "elapsed": 2633.1000003814697
+    },
+    {
+      "message": "Rendering layer 3 of 3",
+      "elapsed": 6121.5
+    },
+    {
+      "message": "Applying image-wide effects",
+      "elapsed": 10146.89999961853
+    }
+  ],
+  "gpuStages": [
+    {
+      "message": "Simulating reaction\u2013diffusion on GPU",
+      "elapsed": 0.20000076293945312
+    },
+    {
+      "message": "Simulating fluid on GPU",
+      "elapsed": 15
+    },
+    {
+      "message": "Simulating reaction\u2013diffusion on GPU",
+      "elapsed": 51.30000019073486
+    },
+    {
+      "message": "Simulating fluid on GPU",
+      "elapsed": 58.5
+    },
+    {
+      "message": "Rendering layer 1 of 3",
+      "elapsed": 82.30000019073486
+    },
+    {
+      "message": "Rendering layer 2 of 3",
+      "elapsed": 2152.1000003814697
+    },
+    {
+      "message": "Rendering layer 3 of 3",
+      "elapsed": 3584.800000190735
+    },
+    {
+      "message": "Applying image-wide effects",
+      "elapsed": 5479.800000190735
+    }
+  ],
+  "diagnostics": {
+    "backend": "webgl2",
+    "calls": {
+      "field": 4,
+      "shape": 2,
+      "shade": 3,
+      "fieldOperator": 2,
+      "postprocess": 1,
+      "imageSymmetry": 1
+    },
+    "milliseconds": {
+      "field": 404.4000005722046,
+      "shape": 202.39999866485596,
+      "shade": 448.6999988555908,
+      "fieldOperator": 250.30000019073486,
+      "postprocess": 161.5,
+      "imageSymmetry": 153
+    },
+    "error": null
+  },
+  "compute": {
+    "backend": "webgpu",
+    "reaction": 2,
+    "fluid": 2,
+    "error": null
+  },
+  "error": {
+    "rms": 0.028969946712066975,
+    "max": 64,
+    "fractionAbove8": 1.953125e-07
+  }
+}

@@ -17,6 +17,7 @@ state.descriptors??={};initCollections(state);initTitles(state);let selectedFold
 let current=state.rounds.length-1,view='explore',historyFilter='all',busy=false,selected=null,detailToken=0,galleryToken=0;
 const displayName=g=>titleFor(state,g);
 let titlePrompts;try{titlePrompts=loadTitlePrompts(localStorage)}catch{titlePrompts={...DEFAULT_TITLE_PROMPTS}}
+let renderer='auto';try{if(localStorage.getItem('prodegal-renderer-v1')==='cpu')renderer='cpu';}catch{}
 let namingMode='all';try{namingMode=loadNamingMode(localStorage)}catch{}
 const manualTitles=new Set();let briefArtwork=null;
 const names=new NameService({getRecent:()=>Object.values(state.titles).filter(r=>r.source!=='pending').slice(-40).map(r=>r.text),onStatus:(message,key)=>{if(names.unavailable)manualTitles.clear();for(const card of document.querySelectorAll('#gallery .card')){const status=card.querySelector('.name-status');if(status)status.textContent=card.dataset.artId===key?message:'';}},onResult:(key,record)=>{
@@ -36,10 +37,10 @@ const feedback=()=>Object.values(state.votes).filter(f=>isProgram(f.g));
 // bounded in memory; export re-evaluates the same deterministic program.
 let serial=0;const queue=[],cache=new Map(),slots=[];
 function finish(slot,error,result){const task=slot.task;slot.task=null;if(task){clearTimeout(task.timer);error?task.reject(error):task.resolve(result)}pump()}
-function setupSlot(){const slot={worker:new Worker('./render-worker.js?v=preview-2',{type:'module'}),task:null};slot.worker.onmessage=({data})=>{if(data.job!==slot.task?.job)return;if(data.progress){slot.task.onProgress?.(data.progress);return}if(data.error)finish(slot,new Error(data.error));else finish(slot,null,data)};slot.worker.onerror=e=>{e.preventDefault();slot.dead=true;slot.worker.terminate();finish(slot,new Error(e.message||'The rendering worker failed.'))};return slot}
+function setupSlot(){const slot={worker:new Worker('./render-worker.js?v=gpu-1',{type:'module'}),task:null};slot.worker.onmessage=({data})=>{if(data.job!==slot.task?.job)return;if(data.progress){slot.task.onProgress?.(data.progress);return}if(data.error)finish(slot,new Error(data.error));else finish(slot,null,data)};slot.worker.onerror=e=>{e.preventDefault();slot.dead=true;slot.worker.terminate();finish(slot,new Error(e.message||'The rendering worker failed.'))};return slot}
 try{slots.push(setupSlot(),setupSlot())}catch(error){toast(`Could not start renderer: ${error.message}`)}
-function pump(){if(slots.length&&!slots.some(s=>!s.dead)){while(queue.length)queue.shift().reject(new Error('Renderer unavailable. Reload to restart.'));return}for(const slot of slots){if(slot.dead||slot.task||!queue.length)continue;const task=queue.shift();slot.task=task;task.timer=setTimeout(()=>{slot.dead=true;slot.worker.terminate();finish(slot,new Error('Rendering timed out. Reload to restart the renderer.'))},task.nativeResolution?600000:120000);slot.worker.postMessage({job:task.job,g:task.g,size:task.size,groups:task.groups,rejected:task.rejected,model:task.model,nativeResolution:task.nativeResolution})}}
-// Worker simulations are synchronous: terminate active workers to interrupt them.
+function pump(){if(slots.length&&!slots.some(s=>!s.dead)){while(queue.length)queue.shift().reject(new Error('Renderer unavailable. Reload to restart.'));return}for(const slot of slots){if(slot.dead||slot.task||!queue.length)continue;const task=queue.shift();slot.task=task;task.timer=setTimeout(()=>{slot.dead=true;slot.worker.terminate();finish(slot,new Error('Rendering timed out. Reload to restart the renderer.'))},task.nativeResolution?600000:120000);slot.worker.postMessage({job:task.job,g:task.g,size:task.size,groups:task.groups,rejected:task.rejected,model:task.model,nativeResolution:task.nativeResolution,renderer})}}
+// Terminate active workers to interrupt CPU work and outstanding GPU jobs.
 // Completed thumbnails remain cached; pending entries must be removed before reuse.
 function cancelRendering(){
   names.cancel();manualTitles.clear();
@@ -77,12 +78,12 @@ function queueTitles(items=visibleItems()){
  for(const job of jobs)names.enqueueAutomatic(job);
 }
 function fillTitleSettings(prompts){for(const key of Object.keys(DEFAULT_TITLE_PROMPTS))$('#prompt-'+key).value=prompts[key];}
-$('#settings').onclick=()=>{fillTitleSettings(titlePrompts);$('#auto-titles').value=namingMode;$('#settings-message').textContent='';$('#settings-dialog').showModal();};
+$('#settings').onclick=()=>{fillTitleSettings(titlePrompts);$('#auto-titles').value=namingMode;$('#renderer').value=renderer;$('#settings-message').textContent='';$('#settings-dialog').showModal();};
 $('#reset-prompts').onclick=()=>{fillTitleSettings(DEFAULT_TITLE_PROMPTS);$('#settings-message').textContent='Defaults restored in this form. Save to apply them.';};
 $('#title-settings-form').onsubmit=e=>{
  e.preventDefault();const proposed=Object.fromEntries(Object.keys(DEFAULT_TITLE_PROMPTS).map(key=>[key,$('#prompt-'+key).value]));
- try{const saved=saveTitlePrompts(localStorage,proposed,$('#auto-titles').value);names.cancel();manualTitles.clear();titlePrompts=saved;namingMode=$('#auto-titles').value;save();if(namingMode==='none')names.dispose();else if(names.unavailable)names.retry();queueTitles();$('#settings-dialog').close();toast('Title settings saved in this browser.');}
- catch(error){$('#settings-message').textContent=`Could not save prompts. ${error.message}`;}
+ try{const nextRenderer=$('#renderer').value,rendererChanged=nextRenderer!==renderer;const saved=saveTitlePrompts(localStorage,proposed,$('#auto-titles').value);localStorage.setItem('prodegal-renderer-v1',nextRenderer);names.cancel();manualTitles.clear();titlePrompts=saved;namingMode=$('#auto-titles').value;save();if(namingMode==='none')names.dispose();else if(names.unavailable)names.retry();queueTitles();$('#settings-dialog').close();if(rendererChanged){renderer=nextRenderer;cancelRendering();cache.clear();for(let i=0;i<slots.length;i++){slots[i].worker.terminate();slots[i]=setupSlot();}detailToken++;if($('#detail').open)$('#detail').close();showGallery();}toast('Settings saved in this browser.');}
+ catch(error){$('#settings-message').textContent=`Could not save settings. ${error.message}`;}
 };
 $('#retry-naming').onclick=()=>{names.retry();queueTitles();$('#settings-dialog').close();};
 

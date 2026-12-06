@@ -1,3 +1,4 @@
+import {gpuTransformScalar,gpuTransformImage} from './gpu-spatial.js';
 // Coordinate-domain replication. All mappings return canonical coordinates and
 // the inverse coordinate Jacobian for transporting vectors to each copy.
 export const SYMMETRIES=['mirrorX','mirrorY','mirrorXY','rotate','dihedral'];
@@ -26,7 +27,7 @@ export function mapSpace(u,v,s){
 }
 // Clamped bilinear sampling avoids wrapping opposite edges at mirror seams.
 export function readGrid(src,n,u,v,channels=1,c=0){const x=clamp((u+.5)*n-.5,0,n-1),y=clamp((v+.5)*n-.5,0,n-1),ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,at=(xx,yy)=>src[(yy*n+xx)*channels+c];return (at(ix,iy)*(1-fx)+at(Math.min(n-1,ix+1),iy)*fx)*(1-fy)+(at(ix,Math.min(n-1,iy+1))*(1-fx)+at(Math.min(n-1,ix+1),Math.min(n-1,iy+1))*fx)*fy}
-export function transformScalar(src,n,s){if(!s)return src;const out=new Float32Array(src.length);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const p=mapSpace((x+.5)/n-.5,(y+.5)/n-.5,s);out[y*n+x]=readGrid(src,n,p.u,p.v)}return out}
+export function transformScalar(src,n,s){if(!s)return src;const accelerated=gpuTransformScalar(src,n,s);if(accelerated)return accelerated;const out=new Float32Array(src.length);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const p=mapSpace((x+.5)/n-.5,(y+.5)/n-.5,s);out[y*n+x]=readGrid(src,n,p.u,p.v)}return out}
 export function transformVectors(u,v,n,s){if(!s)return {u,v};const uu=new Float32Array(u.length),vv=new Float32Array(v.length);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const p=mapSpace((x+.5)/n-.5,(y+.5)/n-.5,s),i=y*n+x,ux=readGrid(u,n,p.u,p.v),vy=readGrid(v,n,p.u,p.v);uu[i]=p.a*ux+p.b*vy;vv[i]=p.c*ux+p.d*vy}return {u:uu,v:vv}}
 function segment(x,y,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,t=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy),0,1);return Math.hypot(x-ax-t*dx,y-ay-t*dy)}
 function polygon(x,y,points){let inside=false,d=Infinity;for(let i=0,j=points.length-1;i<points.length;j=i++){const [ax,ay]=points[i],[bx,by]=points[j];d=Math.min(d,segment(x,y,ax,ay,bx,by));if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)inside=!inside}return inside?-d:d}
@@ -49,7 +50,7 @@ export function sdf(shape,x,y,detail=.5){
 }
 // Apply after rendering so geometry, lighting and stochastic particle traces
 // all share the same symmetry. Optional second material is selected by copy ID.
-export function transformImage(rgb,alpha,n,s,alternate=null){if(!s)return {rgb,alpha};const out=new Float32Array(rgb.length),coverage=alpha?new Float32Array(alpha.length):null;
+export function transformImage(rgb,alpha,n,s,alternate=null){if(!s)return {rgb,alpha};const accelerated=gpuTransformImage(rgb,alpha,n,s,alternate);if(accelerated)return accelerated;const out=new Float32Array(rgb.length),coverage=alpha?new Float32Array(alpha.length):null;
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const p=mapSpace((x+.5)/n-.5,(y+.5)/n-.5,s),i=y*n+x,odd=s.variation==='alternate'&&p.parity,source=odd&&alternate?alternate:rgb;let col=[0,1,2].map(c=>readGrid(source,n,p.u,p.v,3,c));
   if(odd){const contrast=s.contrast??1;col=col.map(v=>clamp((v-.5)*contrast+.5,0,1));if(s.material==='invert')col=col.map(v=>1-v);if(s.material==='ink')col=col.map(v=>Math.floor(v*5)/4);if(s.material==='glow')col=col.map(v=>Math.sqrt(Math.max(0,v)));}
   for(let c=0;c<3;c++)out[i*3+c]=col[c];if(coverage)coverage[i]=readGrid(alpha,n,p.u,p.v);

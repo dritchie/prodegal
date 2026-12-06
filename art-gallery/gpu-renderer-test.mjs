@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {configureGpu,gpuDiagnostics} from './dist/gpu.js';
+import {gpuShade,gpuPostprocess} from './dist/gpu-rendering.js';
+import {prepareGpuSimulations} from './dist/gpu-prepare.js';
+import {renderPixels} from './dist/engine.js?v=gpu-1';
+import {renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync,evaluateGraphAsync} from './dist/hybrid-renderer.js';
+import {makeHybrid} from './dist/hybrid-genome.js';
+import {rng} from './dist/genetics.js';
+const source=seed=>({version:2,seed,layers:[{field:{op:'reaction',seed,scale:.2,detail:.4,bias:.3},mask:null,treatment:'relief',blend:'normal',opacity:1,palette:seed%8,frequency:.3,light:.4}],effects:[],lineage:{kind:'discovery',parents:[]}});
+test('no GPU platform leaves the CPU renderer intact',async()=>{
+ configureGpu(true);
+ assert.equal(gpuShade(new Float32Array(16),4,4,{treatment:'wash'},[],true,false),null);
+ assert.equal(gpuPostprocess(new Float32Array(48),4,[]),null);
+ const g=source(6001),before=renderPixels(g,32);await prepareGpuSimulations([g]);assert.deepEqual(renderPixels(g,32),before);
+ assert.equal(gpuDiagnostics().backend,'cpu');configureGpu(false);
+});
+test('async hybrid path preserves CPU fallback pixels, stacking, reversal, and shared native parents',async()=>{
+ const a=source(6101),b=source(6102),g=makeHybrid(a,b,'coupled',rng(6103),{reverse:true,stack:['relief']}),nested=makeHybrid(g,a,'mask',rng(6104));
+ for(const nativeResolution of [false,true])assert.deepEqual(await renderHybridAsync(nested,64,()=>{},{nativeResolution}),renderHybrid(nested,64,()=>{},{nativeResolution}));
+ const cycle=structuredClone(g);cycle.graph.nodes[cycle.graph.root].a=cycle.graph.root;await assert.rejects(evaluateGraphAsync(cycle,32),/Cyclic/);
+});
+test('async candidate scoring preserves ablations, selection, and progress under CPU fallback',async()=>{
+ const a=source(6201),b=source(6202),groups=[Array.from({length:3},(_,i)=>makeHybrid(a,b,'coupled',rng(6210+i)))],progress=[];
+ const expected=chooseAudited(groups),actual=await chooseAuditedAsync(groups,m=>progress.push(m));assert.deepEqual(actual,expected);assert.equal(progress.length,1);assert.ok(actual[0].audit.a>0&&actual[0].audit.b>0);
+});
+test('adapter rejection falls back once without breaking rendering',async()=>{
+ const previous=Object.getOwnPropertyDescriptor(globalThis,'navigator'),warning=console.warn;let calls=0;
+ try{Object.defineProperty(globalThis,'navigator',{configurable:true,value:{gpu:{requestAdapter:async()=>{calls++;throw new Error('Adapter denied');}}}});console.warn=()=>{};
+  const {computeSimulation,computeDiagnostics}=await import('./dist/gpu-compute.js?unavailable-test');
+  for(let i=0;i<2;i++)assert.equal(await computeSimulation('reaction',8,new Float32Array(256),{steps:1}),null);
+  assert.equal(calls,1);assert.match(computeDiagnostics().error,/Adapter denied/);
+ }finally{if(previous===undefined)delete globalThis.navigator;else Object.defineProperty(globalThis,'navigator',previous);console.warn=warning;}
+});
