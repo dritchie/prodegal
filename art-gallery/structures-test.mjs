@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {STRUCTURES,geometry,rasterizeGeometry} from './dist/structures.js?v=gpu-6d';
-import {field,context} from './dist/fields.js?v=gpu-6d';
-import {leaf,rng,makeGenome,mutate,walk} from './dist/genetics.js?v=gpu-6d';
-import {preferenceFeatures} from './dist/preferences.js?v=gpu-6d';
-import {thinFilm,compositionMask} from './dist/materials.js?v=gpu-6d';
+import {STRUCTURES,geometry,rasterizeGeometry,simulateStructure,flame} from './dist/structures.js?v=gpu-7c';
+import {field,context} from './dist/fields.js?v=gpu-7c';
+import {leaf,rng,makeGenome,mutate,walk} from './dist/genetics.js?v=gpu-7c';
+import {preferenceFeatures} from './dist/preferences.js?v=gpu-7c';
+import {thinFilm,compositionMask} from './dist/materials.js?v=gpu-7c';
 const spec=op=>({op,seed:1234,scale:.5,detail:.6,bias:.4});
 test('all new sources are deterministic, finite, nonconstant, and respond to drivers',()=>{
  for(const op of STRUCTURES){const a=field(spec(op),context(64)),b=field(spec(op),context(64));assert.deepEqual(a,b,op);assert.ok(a.every(Number.isFinite),op);assert.ok(Math.max(...a)-Math.min(...a)>.1,op);
@@ -26,4 +26,11 @@ test('geometry reuse spans raster sizes and isolates changed drivers',()=>{
  const node={...spec('growth'),seed:9876},a=context(48),b=context(72),c=context(48);field(node,a);field(node,b);
  const first=[...a.structures.values()][0];assert.equal([...b.structures.values()][0],first);
  field({...node,driver:spec('waves')},c);assert.notEqual([...c.structures.values()][0],first);
+});
+
+
+test('optimized structures preserve reference geometry and Float32 fields',async()=>{
+ const {createHash}=await import('node:crypto'),{readFile}=await import('node:fs/promises'),fixtures=JSON.parse(await readFile(new URL('./benchmarks/gpu/structure-reference.json',import.meta.url),'utf8'));
+ const guide=(x,y)=>.5+.2*Math.sin(x*10)*Math.cos(y*9),velocity=(x,y)=>[Math.sin(y*5),Math.cos(x*7)],hash=x=>createHash('sha256').update(x).digest('hex');
+ for(const fixture of fixtures){const node={op:fixture.op,seed:123,scale:.5,detail:.6,bias:.7},out=['physarum','deposition'].includes(node.op)?simulateStructure(node,guide,velocity):node.op==='flame'?flame(node,420,guide):geometry(node,guide,velocity);assert.equal(hash(out.segments?JSON.stringify(out):new Uint8Array(out.buffer)),fixture.hash,node.op);if(out.segments)assert.equal(hash(new Uint8Array(rasterizeGeometry(out,420).buffer)),fixture.rasterHash,node.op+' raster');}
 });

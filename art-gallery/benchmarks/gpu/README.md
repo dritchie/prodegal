@@ -105,7 +105,7 @@ The 192-case CPU/GPU suite adds all seven resident hybrid methods in preview/nat
 
 ## Vector symmetry, compact readbacks, and exact CPU distance (fifth pass)
 
-The current baseline is Site commit `7fc3a5fb3cfd15fd4e0573bd1d8d7c0ebd87e187` (`gpu-5c`). Mount its app with `--baseline` and run `resident.html`. The 23 cases in `resident-results.json` use four renders each in sequential workers; the table shows the median of the final three, with shader/driver caches potentially warm. Native outputs are recomputed rather than cached. These measurements exclude PNG encoding and competing naming inference.
+The fifth-pass baseline was Site commit `7fc3a5fb3cfd15fd4e0573bd1d8d7c0ebd87e187` (`gpu-5c`). Mount its app with `--baseline` and run `resident.html`. The 23 cases retained in `vector-resident-results.json` use four renders each in sequential workers; the table shows the median of the final three, with shader/driver caches potentially warm. Native outputs are recomputed rather than cached. These measurements exclude PNG encoding and competing naming inference.
 
 | Native 900px work | Previous GPU | Current GPU | Speedup |
 | --- | ---: | ---: | ---: |
@@ -121,3 +121,27 @@ Source fixtures and already-resident material/advection/multiscale hybrids are l
 The 219-case browser suite adds all eight vector symmetry modes at odd/even sizes, exact scalar packing at sizes 1/17/192/193/420, and six nested advection cases driven by symmetric parent vectors at 420/900px. `vectors.html` separately exercises 192 seam cases across eight modes, counts 3/4/6/8, angles 0/0.3, and sizes 17/193/420. Its report is saved to `vector-results.json`. CPU seam maps correct discontinuous side/sector choices; the vectors themselves stay on GPU. Float thresholds are unchanged, and the seam test fails at RMS ≥ 0.005.
 
 The distance transform retains the original chamfer metric and two sweeps. An isolated Node comparison measured the 900px band fixture at roughly 100–130 ms before and 7–8 ms after; 1600px fixtures improved from roughly 340–420 ms to 21–24 ms. All 30 checked combinations of empty/full/point/bands/noise at sizes 1/2/17/420/900/1600 were bit-identical; five fixed pre-change hashes are retained in the test suite. This optimization reduces CPU work without changing the metric to an approximate GPU distance algorithm.
+
+
+## Structural generators and fallback hybrids (sixth pass)
+
+The current baseline is Site commit `35d96ddbef1005c7a21762b33d6c66f3b7eb2a68` (`gpu-6d`). Mount that app with `--baseline` and run `resident.html`. The current `resident-results.json` has 39 fixtures, including guided strokes, coupled chemistry, growth/branches/Physarum, fractures, deposition, and recursive flame hybrids at 420/900px. Four renders per fixture run in sequential workers. The table uses the median of the last three native renders; they recompute rather than reuse a finished-preview cache.
+
+| Native 900px hybrid | Previous | Optimized | Speedup |
+| --- | ---: | ---: | ---: |
+| Guided strokes | 1432.5 ms | 399.6 ms | 3.6× |
+| Coupled chemistry | 1729.2 ms | 380.9 ms | 4.5× |
+| Differential growth | 1543.4 ms | 375.5 ms | 4.1× |
+| Branches | 1327.6 ms | 317.2 ms | 4.2× |
+| Physarum | 1617.5 ms | 367.4 ms | 4.4× |
+| Fracture | 1572.0 ms | 576.2 ms | 2.7× |
+| Deposition | 1710.1 ms | 557.9 ms | 3.1× |
+| Recursive flame | 2668.4 ms | 983.1 ms | 2.7× |
+
+The first measured 420px render of each structural hybrid improved from 112–398 ms to 35–264 ms. Parent, device, and shader caches can already be warm, including shared parents across hybrid fixtures; these are not cold-browser startup timings. Exact repeated previews remain around 2.5 ms because the previous graph cache already avoids recomputation. Ordinary source previews also improved: 85.2 → 59.6 ms for preview78 and 36.3 → 28.6 ms for preview10. This pass primarily optimizes CPU work; existing WebGPU/WebGL stages remain enabled.
+
+All 39 before/after images were byte-identical in this run, and all 219 CPU/GPU accuracy comparisons passed without changing tolerances. Readback count stayed at 347 while bytes fell from 1.64 GB to 1.01 GB (38% less), primarily by returning parent coverage as one scalar instead of RGBA. The benchmark excludes PNG encoding and competing naming inference; results are from this Mac, not cross-device guarantees.
+
+`node benchmarks/structures-comparison.mjs /absolute/path/to/art-gallery` measures individual generators/rasterization and emits output hashes. A representative isolated run reduced Physarum from 181 ms to 68 ms, flame generation from 305 ms to 127 ms, and branching from 24 ms to 11 ms. `structure-reference.json` pins pre-optimization geometry/field and raster hashes for seven generators under scalar and velocity drivers; the Node suite verifies them. Growth neighborhoods preserve ascending point order, rasterization preserves first-winner ties, Physarum preserves sequential agent updates, and flame preserves its exact random orbit and sample count.
+
+Remaining large costs include ordered guided strokes, native flame iteration, fracture/structural rasterization, and pigment transport. They have not been relabeled as GPU implementations. Further parallelization must preserve the existing sequential model or explicitly introduce a different rendering mode.

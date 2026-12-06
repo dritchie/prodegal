@@ -1,9 +1,9 @@
-import {rng} from './genetics.js?v=gpu-6d';
-import {particleLayer} from './gpu-particles.js?v=gpu-6d';
-import {gpuRun} from './gpu.js?v=gpu-6d';
-import {textureField} from './gpu-resident.js?v=gpu-6d';
-import {gpuShade,gpuPostprocess} from './gpu-rendering.js?v=gpu-6d';
-import {textureSymmetry} from './gpu-spatial.js?v=gpu-6d';
+import {rng} from './genetics.js?v=gpu-7c';
+import {particleLayer} from './gpu-particles.js?v=gpu-7c';
+import {gpuRun} from './gpu.js?v=gpu-7c';
+import {textureField} from './gpu-resident.js?v=gpu-7c';
+import {gpuShade,gpuPostprocess} from './gpu-rendering.js?v=gpu-7c';
+import {textureSymmetry} from './gpu-spatial.js?v=gpu-7c';
 const composite=`uniform sampler2D previous,layer,maskMap;uniform float size,opacity,hasMask,blendMode,compositionMode;uniform vec4 composition;uniform vec2 compositionExtra;
 void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec2 uv=vec2(q)/size;vec4 a=at(previous,q),b=at(layer,q);float m=hasMask>.5?.12+.88*sampleGrid(maskMap,uv*float(textureSize(maskMap,0).x)).r:1.;
 if(compositionMode>=0.){vec2 delta=uv-composition.xy;float d=length(delta);if(compositionMode==1.)d=abs(dot(delta,vec2(cos(compositionExtra.x),sin(compositionExtra.x))));if(compositionMode==2.)d=min(d,min(length(uv-(1.-composition.xy))*.8,length(uv-.5)*1.4));float c=1./(1.+exp((d-composition.z)/composition.w));if(compositionMode==3.)c=1.-c;m*=1.-compositionExtra.y+compositionExtra.y*c;}
@@ -31,13 +31,13 @@ export function gpuLayers(g,n,onProgress,channels,options,ctx,field,getFlow,colo
   onProgress('Applying image-wide effects');
   // Coverage is a geometric channel: image effects must not blur or recolor it.
   let coverage;
-  if(resident){coverage=gpu.scalar(n);gpu.draw('uniform sampler2D source;void main(){result=vec4(at(source,ivec2(gl_FragCoord.xy)).a,0,0,0);}',coverage,{source:image});coverage=textureSymmetry(gpu,coverage,g.symmetry);}
-  else coverage=channels?gpu.read(textureSymmetry(gpu,image,g.symmetry)):null;
+  if(resident||channels){coverage=gpu.scalar(n);gpu.draw('uniform sampler2D source;void main(){result=vec4(at(source,ivec2(gl_FragCoord.xy)).a,0,0,0);}',coverage,{source:image});coverage=textureSymmetry(gpu,coverage,g.symmetry);if(!resident)coverage=gpu.read(coverage,1);}
+
   const post=gpuPostprocess(image,n,g.effects,true,g.seed);if(!post)throw new Error('Resident effects unavailable');
   const final=textureSymmetry(gpu,post,g.symmetry,colors[(g.symmetry?.paletteOffset??1)%colors.length]);
   if(resident){const color=gpu.texture(n,null,true);gpu.draw('uniform sampler2D source;void main(){result=vec4(clamp(at(source,ivec2(gl_FragCoord.xy)).rgb,0.,1.),1.);}',color,{source:final});const h=gpu.scalar(ctx.n);gpu.draw(divide,h,{source:height},{total:total||1});releaseExcept(gpu,[color,h,coverage],external);return {color,height:h,coverage,context:ctx};}
   const out=gpu.readBytes(final);
-  if(channels){channels.context=ctx;channels.coverage=Float32Array.from({length:n*n},(_,i)=>coverage[i*4+3]);if(height){const h=gpu.texture(n);gpu.draw(divide,h,{source:height},{total:total||1});channels.height=gpu.read(textureSymmetry(gpu,h,g.symmetry),1);}}
+  if(channels){channels.context=ctx;channels.coverage=coverage;if(height){const h=gpu.texture(n);gpu.draw(divide,h,{source:height},{total:total||1});channels.height=gpu.read(textureSymmetry(gpu,h,g.symmetry),1);}}
   return out;
  });
 }

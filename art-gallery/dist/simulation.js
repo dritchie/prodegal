@@ -1,7 +1,7 @@
-import {rng} from './legacy-engine.js?v=gpu-6d';
+import {rng} from './legacy-engine.js?v=gpu-7c';
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 export function sample(a,n,x,y){x=((x%n)+n)%n;y=((y%n)+n)%n;const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy;const j=iy*n,k=((iy+1)%n)*n;return (a[j+ix]*(1-fx)+a[j+(ix+1)%n]*fx)*(1-fy)+(a[k+ix]*(1-fx)+a[k+(ix+1)%n]*fx)*fy}
-export function normalize(a){let min=Infinity,max=-Infinity;for(const x of a){min=Math.min(min,x);max=Math.max(max,x)}const d=max-min;if(d<1e-8)return new Float32Array(a.length).fill(.5);return Float32Array.from(a,x=>(x-min)/d)}
+export function normalize(a){let min=Infinity,max=-Infinity;for(const x of a){min=Math.min(min,x);max=Math.max(max,x)}const d=max-min;if(d<1e-8)return new Float32Array(a.length).fill(.5);const out=new Float32Array(a.length);for(let i=0;i<a.length;i++)out[i]=(a[i]-min)/d;return out}
 // Gray–Scott, periodic boundaries, explicit Euler dt=1. The 9-point
 // Laplacian has weights .2 (axial), .05 (diagonal), -1 (center).
 export function reaction(n,node,steps=520,coupling=null){let u=new Float32Array(n*n).fill(1),v=new Float32Array(n*n),un=new Float32Array(n*n),vn=new Float32Array(n*n);const r=rng(node.seed);const regimes=[[.0367,.0649],[.026,.055],[.042,.061],[.022,.051],[.03,.062],[.0545,.062]];const [feed,kill]=regimes[Math.min(5,Math.floor(node.detail*6))];for(let s=0;s<25+node.scale*60;s++){const cx=r()*n,cy=r()*n,rad=1.5+r()*3;for(let y=Math.max(0,Math.floor(cy-rad));y<Math.min(n,cy+rad);y++)for(let x=Math.max(0,Math.floor(cx-rad));x<Math.min(n,cx+rad);x++)if((x-cx)**2+(y-cy)**2<rad*rad){u[y*n+x]=.5+r()*.1;v[y*n+x]=.2+r()*.15}}

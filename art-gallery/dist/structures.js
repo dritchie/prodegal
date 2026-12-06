@@ -1,7 +1,7 @@
 // Deterministic, bounded geometry and simulations. Coordinates are normalized;
 // retained segments can be rasterized again for native-resolution exports.
-import {rng} from './legacy-engine.js?v=gpu-6d';
-import {sample,normalize} from './simulation.js?v=gpu-6d';
+import {rng} from './legacy-engine.js?v=gpu-7c';
+import {sample,normalize} from './simulation.js?v=gpu-7c';
 export const STRUCTURES=['growth','branches','fracture','flame','tiles','deposition','gabor','physarum'];
 const tau=Math.PI*2,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const segment=(a,b,age=0,region=0,width=.002)=>({a:[...a],b:[...b],age,region,width});
@@ -12,10 +12,11 @@ export function geometry(node,guide=()=>.5,velocity=()=>[0,0]){
   for(let t=0;t<180;t++){
    // Repulsion has finite support. Visit only nearby buckets, in original
    // point order, so arithmetic and seeded geometry remain unchanged.
-   const buckets=new Map();for(let j=0;j<pts.length;j++){const p=pts[j],key=Math.floor(p[0]/.025)+','+Math.floor(p[1]/.025);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(j);}
-   const neighbors=p=>{const x=Math.floor(p[0]/.025),y=Math.floor(p[1]/.025),ids=[];for(let yy=y-1;yy<=y+1;yy++)for(let xx=x-1;xx<=x+1;xx++)ids.push(...(buckets.get(xx+','+yy)??[]));return ids.sort((a,b)=>a-b);};
+   const buckets=new Map();for(let j=0;j<pts.length;j++){const p=pts[j],key=Math.floor(p[0]/.025)+64*Math.floor(p[1]/.025);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(j);}
+   // Growth points stay within [0,1]; stride 64 keeps these 0.025-wide buckets distinct.
+   const nearby=new Map();const neighbors=p=>{const x=Math.floor(p[0]/.025),y=Math.floor(p[1]/.025),key=x+64*y;if(nearby.has(key))return nearby.get(key);const ids=[];for(let yy=y-1;yy<=y+1;yy++)for(let xx=x-1;xx<=x+1;xx++)ids.push(...(buckets.get(xx+64*yy)??[]));ids.sort((a,b)=>a-b);nearby.set(key,ids);return ids;};
    const next=pts.map((p,i)=>{const prev=pts[(i+pts.length-1)%pts.length],after=pts[(i+1)%pts.length];let dx=0,dy=0;for(const q of [prev,after]){const d=Math.hypot(p[0]-q[0],p[1]-q[1])||1,rest=.025+detail*.015+guide(...p)*.012;dx+=(p[0]-q[0])/d*(rest-d)*.3;dy+=(p[1]-q[1])/d*(rest-d)*.3;}
-    for(const j of neighbors(p)){if(j===i||j===(i+1)%pts.length||j===(i+pts.length-1)%pts.length)continue;const q=pts[j],x=p[0]-q[0],y=p[1]-q[1],d=Math.hypot(x,y);if(d>0&&d<.025){dx+=x/d*(.025-d)*.15;dy+=y/d*(.025-d)*.15}}
+    for(const j of neighbors(p)){if(j===i||j===(i+1)%pts.length||j===(i+pts.length-1)%pts.length)continue;const q=pts[j],x=p[0]-q[0],y=p[1]-q[1];if(Math.abs(x)>=.025||Math.abs(y)>=.025)continue;const d=Math.hypot(x,y);if(d>0&&d<.025){dx+=x/d*(.025-d)*.15;dy+=y/d*(.025-d)*.15}}
     const v=velocity(...p),g=guide(...p);return [clamp(p[0]+dx+v[0]*.001+(p[0]-.5)*.001*g,.07,.93),clamp(p[1]+dy+v[1]*.001+(p[1]-.5)*.001*g,.07,.93)];});
    pts=[];for(let i=0;i<next.length;i++){const p=next[i],q=next[(i+1)%next.length];pts.push(p);if(pts.length+next.length-i<420&&Math.hypot(p[0]-q[0],p[1]-q[1])>.012+scale*.01)pts.push([(p[0]+q[0])/2+(r()-.5)*.001,(p[1]+q[1])/2+(r()-.5)*.001]);}
    if(t===179||(bias>.5&&t%30===0))for(let i=0;i<pts.length;i++)segments.push(segment(pts[i],pts[(i+1)%pts.length],t/180,Math.floor(t/30),.001+detail*.002));
@@ -23,7 +24,7 @@ export function geometry(node,guide=()=>.5,velocity=()=>[0,0]){
  }else if(node.op==='branches'){
   let targets=Array.from({length:260},()=>[r(),r()]).filter(p=>r()<.15+.85*guide(...p));const points=[[.5,.85]],parents=[-1];
   for(let t=0;t<100&&points.length<650&&targets.length;t++){
-   const forces=new Map();targets=targets.filter(p=>{let best=-1,dist=.28;for(let i=0;i<points.length;i++){const d=Math.hypot(p[0]-points[i][0],p[1]-points[i][1]);if(d<dist){dist=d;best=i}}if(dist<.025)return false;if(best>=0){const f=forces.get(best)??[0,0];f[0]+=(p[0]-points[best][0])/dist;f[1]+=(p[1]-points[best][1])/dist;forces.set(best,f)}return true});
+   const forces=new Map();targets=targets.filter(p=>{let best=-1,dist=.28;for(let i=0;i<points.length;i++){const dx=p[0]-points[i][0],dy=p[1]-points[i][1];if(Math.abs(dx)>=dist||Math.abs(dy)>=dist)continue;const d=Math.hypot(dx,dy);if(d<dist){dist=d;best=i}}if(dist<.025)return false;if(best>=0){const f=forces.get(best)??[0,0];f[0]+=(p[0]-points[best][0])/dist;f[1]+=(p[1]-points[best][1])/dist;forces.set(best,f)}return true});
    if(!forces.size)break;for(const [i,f] of forces){if(points.length>=650)break;const p=points[i],v=velocity(...p);f[0]+=v[0]*bias;f[1]+=v[1]*bias-.1;const d=Math.hypot(...f)||1,q=[clamp(p[0]+f[0]/d*.018),clamp(p[1]+f[1]/d*.018)];parents.push(i);points.push(q);}
   }
   const mass=points.map(()=>1);for(let i=points.length-1;i>0;i--)mass[parents[i]]+=mass[i];for(let i=1;i<points.length;i++)segments.push(segment(points[parents[i]],points[i],i/points.length,i,.001+Math.sqrt(mass[i])*.0007));
@@ -40,24 +41,26 @@ export function geometry(node,guide=()=>.5,velocity=()=>[0,0]){
 }
 export function rasterizeGeometry(model,n,channel='density'){
  if(model.kind==='fracture'&&channel==='region'){model.regions??=fragmentRegions(model);return Float32Array.from({length:n*n},(_,i)=>sample(model.regions,96,(i%n)/n*96,Math.floor(i/n)/n*96));}
- const out=new Float32Array(n*n),weight=new Float32Array(n*n);for(const s of model.segments){const dx=s.b[0]-s.a[0],dy=s.b[1]-s.a[1],rad=Math.max(1,s.width*n),steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)*n*1.5));for(let j=0;j<=steps;j++){const x=(s.a[0]+dx*j/steps)*n,y=(s.a[1]+dy*j/steps)*n;for(let yy=Math.max(0,Math.floor(y-rad));yy<=Math.min(n-1,Math.ceil(y+rad));yy++)for(let xx=Math.max(0,Math.floor(x-rad));xx<=Math.min(n-1,Math.ceil(x+rad));xx++){const w=clamp(rad+.5-Math.hypot(xx-x,yy-y));const i=yy*n+xx;if(w<=weight[i])continue;weight[i]=w;out[i]=channel==='age'?s.age*w:channel==='region'?((s.region*.61803398875)%1)*w:channel==='thickness'?clamp(s.width*100)*w:channel==='orientation'?(Math.atan2(dy,dx)/tau+.5)*w:w;}}}return out;
+ const out=new Float32Array(n*n),weight=new Float32Array(n*n);for(const s of model.segments){const dx=s.b[0]-s.a[0],dy=s.b[1]-s.a[1],rad=Math.max(1,s.width*n),steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)*n*1.5));for(let j=0;j<=steps;j++){const x=(s.a[0]+dx*j/steps)*n,y=(s.a[1]+dy*j/steps)*n;for(let yy=Math.max(0,Math.floor(y-rad));yy<=Math.min(n-1,Math.ceil(y+rad));yy++)for(let xx=Math.max(0,Math.floor(x-rad));xx<=Math.min(n-1,Math.ceil(x+rad));xx++){const i=yy*n+xx;if(weight[i]===1)continue;const w=clamp(rad+.5-Math.hypot(xx-x,yy-y));if(w<=weight[i])continue;weight[i]=w;out[i]=channel==='age'?s.age*w:channel==='region'?((s.region*.61803398875)%1)*w:channel==='thickness'?clamp(s.width*100)*w:channel==='orientation'?(Math.atan2(dy,dx)/tau+.5)*w:w;}}}return out;
 }
 export function simulateStructure(node,guide=()=>.5,velocity=()=>[0,0],n=96){
  const r=rng(node.seed),len=n*n;let a=new Float32Array(len);const detail=node.detail??.5,bias=node.bias??.5;
  if(node.op==='physarum'){
   const agents=Array.from({length:700},()=>[r()*n,r()*n,r()*tau]);
-  for(let t=0;t<150;t++){for(const p of agents){const sense=angle=>sample(a,n,p[0]+Math.cos(angle)*4,p[1]+Math.sin(angle)*4)+guide((p[0]+Math.cos(angle)*4)/n,(p[1]+Math.sin(angle)*4)/n)*.3;const l=sense(p[2]-.6),c=sense(p[2]),rr=sense(p[2]+.6);p[2]+=c>=l&&c>=rr?(r()-.5)*.1:l>rr?-.35:.35;const v=velocity(p[0]/n,p[1]/n);p[0]=(p[0]+Math.cos(p[2])+v[0]*.2+n)%n;p[1]=(p[1]+Math.sin(p[2])+v[1]*.2+n)%n;a[Math.floor(p[1])*n+Math.floor(p[0])]+=.3;}
-   const b=new Float32Array(len);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x;b[i]=(a[i]*4+sample(a,n,x-1,y)+sample(a,n,x+1,y)+sample(a,n,x,y-1)+sample(a,n,x,y+1))/8*.97}a=b;}
+  for(let t=0;t<150;t++){for(const p of agents){const sense=angle=>{const x=p[0]+Math.cos(angle)*4,y=p[1]+Math.sin(angle)*4;return sample(a,n,x,y)+guide(x/n,y/n)*.3;};const l=sense(p[2]-.6),c=sense(p[2]),rr=sense(p[2]+.6);p[2]+=c>=l&&c>=rr?(r()-.5)*.1:l>rr?-.35:.35;const v=velocity(p[0]/n,p[1]/n);p[0]=(p[0]+Math.cos(p[2])+v[0]*.2+n)%n;p[1]=(p[1]+Math.sin(p[2])+v[1]*.2+n)%n;a[Math.floor(p[1])*n+Math.floor(p[0])]+=.3;}
+   const b=new Float32Array(len);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x;b[i]=(a[i]*4+a[y*n+(x+n-1)%n]+a[y*n+(x+1)%n]+a[((y+n-1)%n)*n+x]+a[((y+1)%n)*n+x])/8*.97}a=b;}
  }else{
   const drops=Array.from({length:8},()=>[r(),r(),.025+r()*.09]),substrate=Float32Array.from({length:len},()=>r());let wet=Float32Array.from({length:len},(_,i)=>{const x=(i%n)/n,y=Math.floor(i/n)/n;let pool=0;for(const [u,v,s]of drops)pool+=Math.exp(-((x-u)**2+(y-v)**2)/s);return clamp(pool)*guide(x,y);}),pig=Float32Array.from(wet,(v,i)=>v*(.5+substrate[i]));
-  for(let t=0;t<80;t++){const next=new Float32Array(len),water=new Float32Array(len);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,v=velocity(x/n,y/n),xx=x-v[0]*.3,yy=y-v[1]*.3,avg=(sample(wet,n,xx-1,yy)+sample(wet,n,xx+1,yy)+sample(wet,n,xx,yy-1)+sample(wet,n,xx,yy+1))/4;const absorb=.008+substrate[i]*.025*(.3+detail),edge=Math.abs(wet[i]-avg),deposit=clamp(absorb+edge*bias,.002,.35);water[i]=Math.max(0,(sample(wet,n,xx,yy)*.7+avg*.3)*(1-absorb));const mobile=sample(pig,n,xx,yy)*.65+(sample(pig,n,xx-1,yy)+sample(pig,n,xx+1,yy)+sample(pig,n,xx,yy-1)+sample(pig,n,xx,yy+1))*.0875;next[i]=mobile*(1-deposit);a[i]+=mobile*deposit;}wet=water;pig=next;}for(let i=0;i<len;i++)a[i]+=pig[i];
+  // Drivers are frozen fields: preserve double precision while sampling each cell once.
+  const velocities=new Float64Array(len*2);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const v=velocity(x/n,y/n),i=(y*n+x)*2;velocities[i]=v[0];velocities[i+1]=v[1];}
+  for(let t=0;t<80;t++){const next=new Float32Array(len),water=new Float32Array(len);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,xx=x-velocities[i*2]*.3,yy=y-velocities[i*2+1]*.3,avg=(sample(wet,n,xx-1,yy)+sample(wet,n,xx+1,yy)+sample(wet,n,xx,yy-1)+sample(wet,n,xx,yy+1))/4;const absorb=.008+substrate[i]*.025*(.3+detail),edge=Math.abs(wet[i]-avg),deposit=clamp(absorb+edge*bias,.002,.35);water[i]=Math.max(0,(sample(wet,n,xx,yy)*.7+avg*.3)*(1-absorb));const mobile=sample(pig,n,xx,yy)*.65+(sample(pig,n,xx-1,yy)+sample(pig,n,xx+1,yy)+sample(pig,n,xx,yy-1)+sample(pig,n,xx,yy+1))*.0875;next[i]=mobile*(1-deposit);a[i]+=mobile*deposit;}wet=water;pig=next;}for(let i=0;i<len;i++)a[i]+=pig[i];
  }
  return normalize(a);
 }
 export function flame(node,n,guide=()=>.5){
- const r=rng(node.seed),out=new Float32Array(n*n),transforms=node.transforms??Array.from({length:3+Math.floor(node.detail*3)},()=>({angle:r()*tau,scale:.3+r()*.45,x:(r()-.5)*1.2,y:(r()-.5)*1.2,variation:Math.floor(r()*4)}));let x=0,y=0;
- for(let i=0;i<n*n*12+50;i++){const t=transforms[Math.floor(r()*transforms.length)],u=t.scale*(x*Math.cos(t.angle)-y*Math.sin(t.angle))+t.x,v=t.scale*(x*Math.sin(t.angle)+y*Math.cos(t.angle))+t.y,d=u*u+v*v+.1;switch(t.variation){case 0:x=u;y=v;break;case 1:x=Math.sin(u*2);y=Math.sin(v*2);break;case 2:x=u*Math.sin(d)-v*Math.cos(d);y=u*Math.cos(d)+v*Math.sin(d);break;default:x=u/d*.6;y=v/d*.6;}const xx=Math.floor((x/3+.5)*n),yy=Math.floor((y/3+.5)*n);if(i>50&&xx>=0&&yy>=0&&xx<n&&yy<n)out[yy*n+xx]+=.1+guide(xx/n,yy/n);}
- return normalize(Float32Array.from(out,v=>Math.log1p(v)));
+ const r=rng(node.seed),out=new Float32Array(n*n),transforms=node.transforms??Array.from({length:3+Math.floor(node.detail*3)},()=>({angle:r()*tau,scale:.3+r()*.45,x:(r()-.5)*1.2,y:(r()-.5)*1.2,variation:Math.floor(r()*4)}));const prepared=transforms.map(t=>({...t,co:Math.cos(t.angle),si:Math.sin(t.angle)})),guideCache=new Float64Array(n*n).fill(NaN);let x=0,y=0;
+ for(let i=0;i<n*n*12+50;i++){const t=prepared[Math.floor(r()*prepared.length)],u=t.scale*(x*t.co-y*t.si)+t.x,v=t.scale*(x*t.si+y*t.co)+t.y,d=u*u+v*v+.1;switch(t.variation){case 0:x=u;y=v;break;case 1:x=Math.sin(u*2);y=Math.sin(v*2);break;case 2:x=u*Math.sin(d)-v*Math.cos(d);y=u*Math.cos(d)+v*Math.sin(d);break;default:x=u/d*.6;y=v/d*.6;}const xx=Math.floor((x/3+.5)*n),yy=Math.floor((y/3+.5)*n);if(i>50&&xx>=0&&yy>=0&&xx<n&&yy<n){const k=yy*n+xx;if(Number.isNaN(guideCache[k]))guideCache[k]=guide(xx/n,yy/n);out[k]+=.1+guideCache[k];}}
+ for(let i=0;i<out.length;i++)out[i]=Math.log1p(out[i]);return normalize(out);
 }
 export function gabor(u,v,node,guide=()=>.5,velocity=()=>[0,0]){
  const f=6+node.scale*35,cx=Math.floor(u*f),cy=Math.floor(v*f),flow=velocity(u,v),angle=node.bias*tau+Math.atan2(flow[1],flow[0])*.7+guide(u,v)*2;let sum=0;

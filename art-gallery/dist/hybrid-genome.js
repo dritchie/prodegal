@@ -1,6 +1,6 @@
-import {poeticName} from './names.js?v=gpu-6d';
-import {randomSymmetry} from './spatial.js?v=gpu-6d';
-import {rng,pick,clamp,id as oldId,makeGenome,mutate,name as oldName,ingredients as oldIngredients} from './genetics.js?v=gpu-6d';
+import {poeticName} from './names.js?v=gpu-7c';
+import {randomSymmetry} from './spatial.js?v=gpu-7c';
+import {rng,pick,clamp,id as oldId,makeGenome,mutate,name as oldName,ingredients as oldIngredients} from './genetics.js?v=gpu-7c';
 export const METHODS={mask:'Spatial masks',material:'Geometry × material',guided:'Field-guided filaments',advect:'Cross-advection',relief:'Engraved / raised relief',multiscale:'Multiscale synthesis',coupled:'Coupled growth',effects:'Spatial effects',grow:'Guided structural growth',fracture:'Fracture and expose',deposit:'Pigment on substrate',recursive:'Recursive transformation',iridescent:'Thin-film material'};
 export const CHANNELS=['height','density','coverage','edge','distance','speed','vorticity','chemA','chemB','luminance','normalX','normalY','orientation','age','region','thickness','tangent'];
 export const id=g=>g.version===3?g.graph.root:oldId(g);

@@ -130,7 +130,7 @@ Hybrid previews now evaluate the graph at the requested size, up to 512 pixels (
 
 Candidate scoring reuses the ordinary audit render instead of composing it a fourth time. Each worker retains up to 32 immutable simulation results, keyed by the full simulation parameters and relevant grid/mode, and six parent field contexts. Source color and graph caches refresh recency on reads. Parent fields, flow, and chemistry reuse the source rendering context instead of starting another simulation pass. These caches are worker-local and are released with the worker.
 
-Native detail/export rendering remains at 900/1600 pixels with transient graph bundles. It can reuse resolution-independent simulations, but native scalar fields and export images never enter the preview caches. Engineering callers can request `{referencePreview:true}` from `renderHybrid` to use the 512-pixel graph/source resolution for comparison. This is a CPU optimization; no artwork WebGPU renderer is introduced.
+Native detail/export rendering remains at 900/1600 pixels with transient graph bundles. It can reuse resolution-independent simulations, but native scalar fields and export images never enter the preview caches. Engineering callers can request `{referencePreview:true}` from `renderHybrid` to use the 512-pixel graph/source resolution for comparison. This initial preview pass was CPU-only; the later GPU stages are described below.
 
 `render-performance-test.mjs` checks cross-resolution simulation reuse, parameter isolation, bounded eviction, symmetric flow stability, requested preview graph resolution, reference/native cache isolation, and audit metadata. `benchmarks/rendering-comparison.mjs` runs each timing scenario in a fresh process; pass a second app checkout path to compare versions sequentially.
 
@@ -183,3 +183,14 @@ Resident hybrid vector symmetry now transforms velocity samples and their invers
 Scalar reads pack four consecutive field values into RGBA before the portable RGBA/FLOAT readback. This transfers approximately four bytes per scalar instead of sixteen, handles odd sizes with padding, and returns a contiguous Float32 view without a JavaScript unpacking loop. Transfer counters include the actual padded bytes. Scalar values are preserved exactly.
 
 The existing two-pass chamfer distance transform remains on CPU. It now stores each minimum once and normalizes the result in place, avoiding repeated array stores, a second output allocation, and callback-based conversion. Pre-change Float32 hashes pin empty/full fields, an isolated point, bands, and noise. No Euclidean or jump-flood approximation replaces the artwork's original distance metric.
+
+
+## Structural generation and fallback hybrid loops
+
+CPU structural generators retain their seeded update order and frozen drivers. Differential growth uses numeric buckets and reuses each bucket's sorted neighborhood within a timestep; axis bounds reject impossible repulsion neighbors before calculating their distance. Branching uses the same exact bounds to avoid unnecessary nearest-point distance calculations. CPU rasterization skips pixels whose winning coverage is already saturated at one, preserving first-winner ties.
+
+Physarum retains sequential sensing/deposition by all 700 agents and all 150 timesteps. Its diffusion pass reads integer periodic neighbors directly, and sensing reuses computed coordinates. Pigment deposition samples its immutable velocity driver once per grid cell, retaining double precision. Flame generation keeps the same orbit, transform selection, burn-in, and sample count; static transform trigonometry and repeated pixel-guide samples are reused. These are CPU optimizations, not changes to the underlying models or resolution.
+
+Fallback hybrid composition evaluates masks only for spatial-mask and spatial-effect operators. Dense channel construction and normalization use indexed Float32 writes rather than iterator-based conversions. Parent coverage is extracted to a scalar GPU target before readback, avoiding unused RGB transfer and CPU extraction. This helps the graph paths containing guided strokes, coupled chemistry, growth, fractures, deposition, and recursive structures, while preserving their existing accelerated kernels.
+
+Structural regression fixtures pin pre-change geometry and field hashes for growth, branches, fractures, tiles, Physarum, deposition, and flame output. `benchmarks/structures-comparison.mjs` reproduces the isolated CPU measurements; `benchmarks/gpu/resident.html` also measures all remaining hybrid families at 420/900px. These optimizations assume guide and velocity callbacks are frozen mathematical fields, as supplied by the renderer.

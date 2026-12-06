@@ -1,0 +1,51 @@
+[
+  {
+    "op": "growth",
+    "ms": 158.83666706085205,
+    "rasterMs": 43.19837474822998,
+    "hash": "355e4eaf4c66323e126f0590917590d3400c8d0981ff62511eaa67ed3b9125e4",
+    "rasterHash": "16d2f7dae22a1f685722edc33c6dbcee5b18fa43eea99afbbd073597b4bf8b8e"
+  },
+  {
+    "op": "branches",
+    "ms": 24.292292594909668,
+    "rasterMs": 8.619667053222656,
+    "hash": "df65102931510c1f49df2402c774a46ce577a3479a63493872948b41897eae59",
+    "rasterHash": "9c4a58c9244f5e6a883aaa35ed606bb82f7f9d32ed2e6f6fe1115aa8781af6c1"
+  },
+  {
+    "op": "fracture",
+    "ms": 1.0022907257080078,
+    "rasterMs": 7.511124610900879,
+    "hash": "77b9d5f728b976d83bf6a46c33b7281542477a9107af56328afc81fd81131cc6",
+    "rasterHash": "2a8c767dff5f21477b2cc1a01b51372e1b3df5974b80a7ed46c2ccaee262db5d"
+  },
+  {
+    "op": "tiles",
+    "ms": 1.2528753280639648,
+    "rasterMs": 16.7276668548584,
+    "hash": "82104d2425cf91b187681147ec166ce366eb89883ea41ab5ec5a1c26b01bf597",
+    "rasterHash": "3740a11d754b51a4076fb88248708f96af87da84b15032cc9b8ae212b1056cab"
+  },
+  {
+    "op": "physarum",
+    "ms": 181.0431251525879,
+    "rasterMs": null,
+    "hash": "5d563ecb1a1e1cd79dd7655cdd355512e33e11a04c6b78509236448959e5408e",
+    "rasterHash": null
+  },
+  {
+    "op": "deposition",
+    "ms": 256.0689172744751,
+    "rasterMs": null,
+    "hash": "a2011d14f6bbed61596a5f434b564c2824ecc06f8260b9d786b9027fa3e654c8",
+    "rasterHash": null
+  },
+  {
+    "op": "flame",
+    "ms": 305.07533264160156,
+    "rasterMs": null,
+    "hash": "5ed6510f9a9c53a449a3a62141dbde5f23ebebefa5f1d4052a058d3553880c8a",
+    "rasterHash": null
+  }
+]

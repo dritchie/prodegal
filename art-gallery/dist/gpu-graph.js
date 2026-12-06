@@ -1,14 +1,14 @@
 // A render-scoped GPU graph. Only CPU consumers cross the texture boundary;
 // all targets are released on success, failure, or worker cancellation.
-import {gpuRun,gpuAvailable} from './gpu.js?v=gpu-6d';
-import {gpuLayers} from './gpu-layers.js?v=gpu-6d';
-import {normalized} from './gpu-resident.js?v=gpu-6d';
-import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=gpu-6d';
-import {textureBlur,gpuPostprocess} from './gpu-rendering.js?v=gpu-6d';
-import {context,field,getFlow,geometryModel,simulationField} from './fields.js?v=gpu-6d';
-import {transformVectors,mapSpace} from './spatial.js?v=gpu-6d';
-import {rng,walk,palettes} from './genetics.js?v=gpu-6d';
-import {validateProgram} from './hybrid-genome.js?v=gpu-6d';
+import {gpuRun,gpuAvailable} from './gpu.js?v=gpu-7c';
+import {gpuLayers} from './gpu-layers.js?v=gpu-7c';
+import {normalized} from './gpu-resident.js?v=gpu-7c';
+import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=gpu-7c';
+import {textureBlur,gpuPostprocess} from './gpu-rendering.js?v=gpu-7c';
+import {context,field,getFlow,geometryModel,simulationField} from './fields.js?v=gpu-7c';
+import {transformVectors,mapSpace} from './spatial.js?v=gpu-7c';
+import {rng,walk,palettes} from './genetics.js?v=gpu-7c';
+import {validateProgram} from './hybrid-genome.js?v=gpu-7c';
 const colors=palettes.map(p=>p.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)));
 const supported=new Set(['mask','material','advect','relief','multiscale','effects','iridescent']);
 // Cache only finished preview bytes, never GPU handles or native exports.
