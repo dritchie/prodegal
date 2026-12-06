@@ -2,7 +2,7 @@
 
 From `art-gallery`, run `python3 benchmarks/gpu/serve.py`, open `http://127.0.0.1:5174/benchmarks/gpu/`, and click **Run CPU / GPU comparison**. Keep the tab visible: background browsers may throttle GPU completion. The server listens on loopback only and saves the displayed report to `browser-results.json`. It is a development helper, not a production API.
 
-CPU and accelerated workloads each run in their own fresh worker, sequentially. Actual OffscreenCanvas/WebGL2 and WebGPU execute; there are no mocked shaders. The app and benchmark share the rendering modules. The original run included 62 cases; the resident-field pass added 21 cases; the current suite has 145 total cases including layer, raster, channel, and readback checks: source reaction/fluid, procedural fields, all fourteen SDF shapes with chained analytic warps, three source artworks (initial and repeat renders), six layer treatments, five effects, eight symmetry modes, all thirteen hybrid operators, native 900px cross-advection, and a three-candidate coupled audit. Read the JSON for the exact case list/count. Small cases deliberately retained on CPU also appear to check fallback equivalence.
+CPU and accelerated workloads each run in their own fresh worker, sequentially. Actual OffscreenCanvas/WebGL2 and WebGPU execute; there are no mocked shaders. The app and benchmark share the rendering modules. The original run included 62 cases; the resident-field pass added 21 cases; the current suite has 192 total cases including layer, raster, channel, and readback checks: source reaction/fluid, procedural fields, all fourteen SDF shapes with chained analytic warps, three source artworks (initial and repeat renders), six layer treatments, five effects, eight symmetry modes, all thirteen hybrid operators, native 900px cross-advection, and a three-candidate coupled audit. Read the JSON for the exact case list/count. Small cases deliberately retained on CPU also appear to check fallback equivalence.
 
 The workload records initialization/compilation wherever it occurs; later cases share the worker's device, pipelines, and simulation caches. Browser/driver shader caches can survive worker replacement or page reload. Therefore artwork rows are **not cold-browser startup measurements**. First use can be slower: the first SDF case cost 128 ms versus 50 ms on CPU because of shader compilation, while subsequent shape cases took 17–20 ms versus 45–195 ms on CPU. Timings are one run on this Mac's in-app browser, not cross-device guarantees or a 30 fps claim.
 
@@ -24,7 +24,7 @@ Repeated source 10 improved less (1133 → 976 ms), and small CPU-dominated hybr
 
 The report must show both `webgl2` and `webgpu`, no backend error, and `passed: true`. Current tolerances are float-field RMS < 0.005, byte-image RMS < 2 levels, fewer than 1% of values differing by >0.01 (float) or >8 levels (byte), and identical winning candidate IDs for the audit fixture. These are engineering checks, not a guarantee of identical artwork for all genomes. Reaction RMS was 7.5e-6; fluid dye RMS 4.4e-7. Source image RMS was 0.016–0.090 levels. Native advection RMS was 1.009 levels, with 0.025% of channels differing by more than 8 levels and an isolated maximum of 208; long advection amplifies tiny field differences. Images are displayed for visual review.
 
-GPU coverage: source/coupled reaction and fluid simulation; expensive field kernels; large analytic SDF evaluation; material shading; symmetry; blur/postprocessing; hybrid cross-advection. Remaining CPU work: geometry generation/rasterization, Physarum/deposition, flames, strokes, most hybrid masks/composition, normalization, and transfers. A future fully GPU-resident graph could avoid many of the current upload/readback boundaries, but requires changing channel storage and consumers throughout the renderer.
+Initial implementation coverage: source/coupled reaction and fluid simulation; expensive field kernels; large analytic SDF evaluation; material shading; symmetry; blur/postprocessing; hybrid cross-advection. Remaining CPU work: geometry generation/rasterization, Physarum/deposition, flames, strokes, most hybrid masks/composition, normalization, and transfers. A future fully GPU-resident graph could avoid many of the current upload/readback boundaries, but requires changing channel storage and consumers throughout the renderer.
 
 References: [WebGPU compute](https://developer.apple.com/videos/play/wwdc2025/236/), [OffscreenCanvas](https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas), [floating-point WebGL2 targets](https://developer.mozilla.org/en-US/docs/Web/API/EXT_color_buffer_float).
 
@@ -54,7 +54,7 @@ Remaining opportunities: keep layer symmetry/masks/composition/postprocessing re
 
 ## Resident layer pipeline, rasterization, and naming priority (third pass)
 
-The same `resident.html` benchmark now compares against Site commit `ffa6d19e21573c39917430ad59e39bfbc8b47e53` (the deployed resident-field renderer). Mount that commit's `art-gallery` with `--baseline`. `resident-results.json` contains four renders per case; the table uses the median of the last three. Both versions execute sequentially in fresh workers; shader/driver caches and later simulation/geometry caches can be warm. These are browser measurements on this Mac, not cold-start or cross-device guarantees.
+The third-pass `resident.html` benchmark compared against Site commit `ffa6d19e21573c39917430ad59e39bfbc8b47e53` (the deployed resident-field renderer). Mount that commit's `art-gallery` with `--baseline`. `layer-resident-results.json` retains that run with four renders per case; the table uses the median of the last three. Both versions execute sequentially in fresh workers; shader/driver caches and later simulation/geometry caches can be warm. These are browser measurements on this Mac, not cold-start or cross-device guarantees.
 
 | Work | Previous resident fields | Resident layers | Speedup |
 | --- | ---: | ---: | ---: |
@@ -79,3 +79,25 @@ The 145-case regression suite includes 20 geometry/channel checks, 16 native ras
 Naming priority is covered by service and cooperative-gate tests: artwork work blocks queued inference, a paused active title retains its queue/model, cancellation wakes a blocked stage, and timeouts do not run while paused. The current submitted inference stage may finish; subsequent stages wait until rendering is idle. These are scheduling behavior checks, not measured real-model contention speedups.
 
 Final app smoke check: all twelve cards rendered, native detail completed while Qwen was loading, title generation subsequently completed, and Download PNG produced a verified 1600×1600 image. No browser renderer warnings/errors were observed. This validates coexistence and completion; it is not an isolated measurement of inference contention.
+
+
+## Simulation expansion and resident hybrid DAGs (fourth pass)
+
+The current `resident.html` comparison uses Site commit `81c65c46bc84392f1c2a4f375861338009f4ba4a` as the baseline (`gpu-4e` modules). Mount that app with `--baseline`. `resident-results.json` records 23 cases, four renders each. The following are medians of the last three renders in fresh, sequential workers on this Mac. Native results are recomputed each time; they do not use the finished-preview cache.
+
+| Work | Previous GPU | Current GPU | Speedup |
+| --- | ---: | ---: | ---: |
+| Complex source, native 900px | 101.8 ms | 34.9 ms | 2.9× |
+| Complex source, native 1600px | 343.3 ms | 111.6 ms | 3.1× |
+| Material hybrid, native 900px | 1465.5 ms | 26.9 ms | 54.5× |
+| Advection hybrid, native 900px | 1474.7 ms | 25.5 ms | 57.8× |
+| Multiscale hybrid, native 900px | 1788.2 ms | 29.5 ms | 60.6× |
+| Mask hybrid, native 900px | 2008.1 ms | 325.2 ms | 6.2× |
+
+Hybrid fixtures use two simple wave parents. The mask fixture includes an exact CPU distance transform and vector symmetry, explaining its remaining cost. Relief/effects/iridescence fixtures also include CPU boundaries and take 131–139 ms at 900px. The three ordinary source previews are mostly unchanged (17–87 ms); this pass primarily improves native simulation-field expansion and supported hybrid composition.
+
+First 420px hybrid renders in the measured worker improved from 100–437 ms to 12–195 ms. Exact repeats now copy a cached finished image in under 1 ms, versus 2.6–2.8 ms for the previous cached CPU bundle conversion. Those repeat timings do not represent newly generated artwork. First-use shader compilation is included wherever it occurs, but browser/driver shader caches can already be warm. This is not a cold-browser startup or general 30 fps guarantee, and excludes PNG encoding and competing title inference.
+
+All 23 previous/current comparisons passed; the complex source fixtures were byte-identical. Across the entire workload, counted readbacks decreased from 328 to 139, readback bytes from 2.85 GB to 0.70 GB (75% less), and tracked uploads from 1.24 GB to 0.12 GB (90% less). Cached repeats account for some of this reduction. Scalar uploads now count four bytes per texel; these counters describe API transfers, not hardware memory traffic.
+
+The 192-case CPU/GPU suite adds all seven resident hybrid methods in preview/native modes; eleven mask expressions; simulation expansion at 420/1600px; thirteen auxiliary channels; reversed, stacked, shared-parent DAGs; a single-final-readback assertion; preview-cache ownership; and fallback for a mixed graph containing an unsupported operator. The same error thresholds remain in force. Distance transforms, structural channel rasterization, and vector symmetry remain explicit CPU boundaries. Coupled/guided/structural hybrid graphs still use the previous evaluator; their existing accelerated kernels remain active. No simulation resolution, iteration count, or artwork formula was reduced.

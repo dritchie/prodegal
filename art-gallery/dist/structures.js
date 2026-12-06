@@ -1,7 +1,7 @@
 // Deterministic, bounded geometry and simulations. Coordinates are normalized;
 // retained segments can be rasterized again for native-resolution exports.
-import {rng} from './legacy-engine.js?v=gpu-4e';
-import {sample,normalize} from './simulation.js?v=gpu-4e';
+import {rng} from './legacy-engine.js?v=gpu-5c';
+import {sample,normalize} from './simulation.js?v=gpu-5c';
 export const STRUCTURES=['growth','branches','fracture','flame','tiles','deposition','gabor','physarum'];
 const tau=Math.PI*2,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const segment=(a,b,age=0,region=0,width=.002)=>({a:[...a],b:[...b],age,region,width});

@@ -1,14 +1,15 @@
-import {gpuReactionResult} from './gpu-prepare.js?v=gpu-4e';
-import {gpuAdvect} from './gpu-hybrid.js?v=gpu-4e';
-import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=gpu-4e';
-import {thinFilm} from './materials.js?v=gpu-4e';
-import {pixelColors,preferenceScore} from './preferences.js?v=gpu-4e';
-import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=gpu-4e';
-import {renderPixels as renderSource,blur,postprocess} from './engine.js?v=gpu-4e';
-import {context,field,getFlow,fbm} from './fields.js?v=gpu-4e';
-import {reaction,sample,normalize} from './simulation.js?v=gpu-4e';
-import {rng,clamp,walk,palettes} from './genetics.js?v=gpu-4e';
-import {METHODS,validateProgram} from './hybrid-genome.js?v=gpu-4e';
+import {residentHybrid} from './gpu-graph.js?v=gpu-5c';
+import {gpuReactionResult} from './gpu-prepare.js?v=gpu-5c';
+import {gpuAdvect} from './gpu-hybrid.js?v=gpu-5c';
+import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=gpu-5c';
+import {thinFilm} from './materials.js?v=gpu-5c';
+import {pixelColors,preferenceScore} from './preferences.js?v=gpu-5c';
+import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=gpu-5c';
+import {renderPixels as renderSource,blur,postprocess} from './engine.js?v=gpu-5c';
+import {context,field,getFlow,fbm} from './fields.js?v=gpu-5c';
+import {reaction,sample,normalize} from './simulation.js?v=gpu-5c';
+import {rng,clamp,walk,palettes} from './genetics.js?v=gpu-5c';
+import {METHODS,validateProgram} from './hybrid-genome.js?v=gpu-5c';
 // Parent bundles retain color, geometry, coverage, velocity and chemistry.
 // Derived channels are computed lazily; the bounded LRU also shares unchanged
 // parent simulations between speculative offspring in the same worker.
@@ -125,6 +126,7 @@ export async function chooseAuditedAsync(groups,onProgress=()=>{},rejected=[],mo
  const selected=[];for(const [index,group] of groups.entries()){let best=null,score=-Infinity;for(const g of group){const out=await evaluateRootAsync(g),noA=await evaluateRootAsync(g,'a'),noB=await evaluateRootAsync(g,'b'),audit=auditResult(out,noA,noB),s=candidateScore(g,audit,out.color,rejected,model);if(s>score){score=s;best={...g,audit};}}selected.push(best);onProgress(`Checking both parents: ${index+1} / ${groups.length}`);}return selected;
 }
 export async function renderHybridAsync(g,size=420,onProgress=()=>{},options={}){
+ const accelerated=residentHybrid(g,size,onProgress,options,channel);if(accelerated)return accelerated;
  const n=options.nativeResolution?size:options.referencePreview?512:Math.min(size,512),bundle=await evaluateGraphAsync(g,n,onProgress,options),out=new Uint8ClampedArray(size*size*4);
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){const i=(y*size+x)*4;for(let c=0;c<3;c++)out[i+c]=clamp(n===size?bundle.color[(y*n+x)*3+c]:rgbSample(bundle.color,n,x/size*n,y/size*n,c))*255;out[i+3]=255;}return out;
 }

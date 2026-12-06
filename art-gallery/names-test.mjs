@@ -1,9 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {makeGenome,rng,name as sourceName} from './dist/genetics.js?v=gpu-4e';
-import {makeHybrid,name,id} from './dist/hybrid-genome.js?v=gpu-4e';
-import {namingThemes,poeticName} from './dist/names.js?v=gpu-4e';
-import {packState,unpackState} from './dist/exploration.js?v=gpu-4e';
-import {exportLibrary,importLibrary} from './dist/library.js?v=gpu-4e';
+import {makeGenome,rng,name as sourceName} from './dist/genetics.js?v=gpu-5c';
+import {makeHybrid,name,id} from './dist/hybrid-genome.js?v=gpu-5c';
+import {namingThemes,poeticName} from './dist/names.js?v=gpu-5c';
+import {packState,unpackState} from './dist/exploration.js?v=gpu-5c';
+import {exportLibrary,importLibrary} from './dist/library.js?v=gpu-5c';
 const a=makeGenome(rng(32)),b=makeGenome(rng(77)),h=makeHybrid(a,b,'relief',rng(48));
 test('titles are stable through serialization, library restore and audit changes',()=>{const state={rounds:[[a,h]],favorites:{[id(h)]:h},votes:{},generation:1,descriptors:{},collections:{},favoriteFolders:{}};const before=JSON.stringify(state),title=name(h);assert.equal(name(unpackState(packState(state)).rounds[0][1]),title);assert.equal(name(importLibrary({...state,favorites:{}},JSON.stringify(exportLibrary(state))).state.favorites[id(h)]),title);assert.equal(name({...h,audit:{passed:true}}),title);assert.equal(JSON.stringify(state),before);assert.equal(sourceName(a),name(a))});
 test('vocabulary reflects shapes, simulations, effects, symmetry and color',()=>{const g={version:2,seed:4,symmetry:{mode:'dihedral'},layers:[{field:{op:'shapes',shape:'star'},treatment:'filaments',flow:{op:'fluid'},palette:4}],effects:[{op:'bloom',amount:1}]};const themes=namingThemes(g);for(const theme of ['star','water','lines','blue','glow','radial'])assert.ok(themes.includes(theme),theme);const changed=structuredClone(g);changed.layers[0].field={op:'reaction'};changed.effects=[{op:'grain'}];assert.notEqual(poeticName(g),poeticName(changed))});

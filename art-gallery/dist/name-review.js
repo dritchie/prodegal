@@ -1,4 +1,4 @@
-import {validTitle} from './name-grammar.js?v=gpu-4e';
+import {validTitle} from './name-grammar.js?v=gpu-5c';
 export const NAMING_VERSION=2;
 // Calibrated on the development cases, then checked on separate held-out cases.
 // This is a language-likelihood heuristic, not a proof of semantic meaning.

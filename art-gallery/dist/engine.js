@@ -1,11 +1,11 @@
-import {gpuLayers} from './gpu-layers.js?v=gpu-4e';
-import {gpuShade,gpuBlur,gpuPostprocess} from './gpu-rendering.js?v=gpu-4e';
-import {thinFilm,pigmentGlaze,compositionMask} from './materials.js?v=gpu-4e';
-import {transformImage,transformScalar,recolor} from './spatial.js?v=gpu-4e';
-import {palettes,rng,clamp} from './genetics.js?v=gpu-4e';
-import {context,field,getFlow,shadeField,geometryModel} from './fields.js?v=gpu-4e';
-import {sample} from './simulation.js?v=gpu-4e';
-export * from './genetics.js?v=gpu-4e';
+import {gpuLayers} from './gpu-layers.js?v=gpu-5c';
+import {gpuShade,gpuBlur,gpuPostprocess} from './gpu-rendering.js?v=gpu-5c';
+import {thinFilm,pigmentGlaze,compositionMask} from './materials.js?v=gpu-5c';
+import {transformImage,transformScalar,recolor} from './spatial.js?v=gpu-5c';
+import {palettes,rng,clamp} from './genetics.js?v=gpu-5c';
+import {context,field,getFlow,shadeField,geometryModel,simulationField} from './fields.js?v=gpu-5c';
+import {sample} from './simulation.js?v=gpu-5c';
+export * from './genetics.js?v=gpu-5c';
 const colors=palettes.map(p=>p.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)));
 function color(p,t){t=clamp(t)*3.999;const i=Math.floor(t),f=t-i;return p[i].map((v,c)=>v*(1-f)+p[i+1][c]*f)}
 function mix(a,b,mode){switch(mode){case'screen':return 1-(1-a)*(1-b);case'multiply':return a*b;case'difference':return Math.abs(a-b);case'softlight':return (1-2*b)*a*a+2*b*a;default:return b}}
@@ -28,5 +28,5 @@ onProgress('Applying image-wide effects');const post=postprocess(rgb,n,g.effects
 
 export function renderPixels(g,size=420,onProgress=()=>{},channels=null,options={}){
  const ctx=options.context??context(options.nativeResolution?size:192);ctx.nativeResolution=!!options.nativeResolution;
- return gpuLayers(g,size,onProgress,channels,options,ctx,field,getFlow,colors,geometryModel)??renderPixelsCPU(g,size,onProgress,channels,{...options,context:ctx});
+ return gpuLayers(g,size,onProgress,channels,options,ctx,field,getFlow,colors,geometryModel,simulationField)??renderPixelsCPU(g,size,onProgress,channels,{...options,context:ctx});
 }

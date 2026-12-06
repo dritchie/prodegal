@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {configureGpu,gpuDiagnostics} from './dist/gpu.js?v=gpu-4e';
-import {gpuShade,gpuPostprocess} from './dist/gpu-rendering.js?v=gpu-4e';
-import {prepareGpuSimulations} from './dist/gpu-prepare.js?v=gpu-4e';
-import {renderPixels} from './dist/engine.js?v=gpu-4e';
-import {renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync,evaluateGraphAsync} from './dist/hybrid-renderer.js?v=gpu-4e';
-import {makeHybrid} from './dist/hybrid-genome.js?v=gpu-4e';
-import {rng} from './dist/genetics.js?v=gpu-4e';
+import {configureGpu,gpuDiagnostics} from './dist/gpu.js?v=gpu-5c';
+import {gpuShade,gpuPostprocess} from './dist/gpu-rendering.js?v=gpu-5c';
+import {prepareGpuSimulations} from './dist/gpu-prepare.js?v=gpu-5c';
+import {renderPixels} from './dist/engine.js?v=gpu-5c';
+import {renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync,evaluateGraphAsync} from './dist/hybrid-renderer.js?v=gpu-5c';
+import {makeHybrid} from './dist/hybrid-genome.js?v=gpu-5c';
+import {rng} from './dist/genetics.js?v=gpu-5c';
 const source=seed=>({version:2,seed,layers:[{field:{op:'reaction',seed,scale:.2,detail:.4,bias:.3},mask:null,treatment:'relief',blend:'normal',opacity:1,palette:seed%8,frequency:.3,light:.4}],effects:[],lineage:{kind:'discovery',parents:[]}});
 test('no GPU platform leaves the CPU renderer intact',async()=>{
  configureGpu(true);
