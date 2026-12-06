@@ -1,6 +1,6 @@
 // Coordinate-domain replication. All mappings return canonical coordinates and
 // the inverse coordinate Jacobian for transporting vectors to each copy.
-export const SYMMETRIES=['mirrorX','mirrorY','mirrorXY','tile','brick','glide','rotate','dihedral'];
+export const SYMMETRIES=['mirrorX','mirrorY','mirrorXY','rotate','dihedral'];
 export const SHAPES=['circle','box','roundedBox','triangle','pentagon','hexagon','octagon','star','capsule','ring','cross','diamond','crescent','heart'];
 const mod=(x,n)=>((x%n)+n)%n;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -11,6 +11,7 @@ export function mapSpace(u,v,s){
  const count=clamp(Math.round(s.count??4),2,12),rows=clamp(Math.round(s.rows??count),2,12);
  if(s.mode==='mirrorX'||s.mode==='mirrorXY'){a=x<0?-.5:.5;cell+=x<0?1:0;x=Math.abs(x)*2-.5}
  if(s.mode==='mirrorY'||s.mode==='mirrorXY'){d=y<0?-.5:.5;cell+=y<0?1:0;y=Math.abs(y)*2-.5}
+ // Legacy repetition modes remain renderable for saved artwork.
  if(['tile','brick','glide'].includes(s.mode)){
   const row=Math.floor((y+.5)*rows),shift=s.mode==='brick'?mod(row,2)*.5:0,col=Math.floor((x+.5)*count+shift);
   x=mod((x+.5)*count+shift,1)-.5;y=mod((y+.5)*rows,1)-.5;cell=col+row;a=1/count;d=1/rows;
