@@ -1,3 +1,4 @@
+import {rgbColors} from './color-harmony.js';
 import {textureImagePipeline,textureComponent,textureResize,pipelineSupported} from './gpu-pipeline.js?v=composable-fast-1';
 import {context} from './fields.js?v=composable-fast-1';
 import {rng} from './genetics.js?v=composable-fast-1';
@@ -22,7 +23,7 @@ export function gpuLayers(g,n,onProgress,channels,options,ctx,field,getFlow,colo
   for(let i=0;i<g.layers.length;i++){
    const l=g.layers[i];onProgress(`Rendering layer ${i+1} of ${g.layers.length}`);
    const f=textureField(gpu,l.field,ctx,field,getFlow,geometryModel,simulationField),mask=l.mask?textureSymmetry(gpu,textureField(gpu,l.mask,ctx,field,getFlow,geometryModel,simulationField),l.symmetry):null;
-   let raw=['filaments','stipple'].includes(l.treatment)?particleLayer(gpu,f,ctx.n,n,l,colors[l.palette],random,l.treatment==='filaments'?getFlow(l.flow,ctx):null,{...options,particleValues:field(l.field,context(192))}):gpuShade(f,ctx.n,n,l,colors[l.palette],i===0,options.nativeResolution,true);
+   let raw=['filaments','stipple'].includes(l.treatment)?particleLayer(gpu,f,ctx.n,n,l,(l.colors?rgbColors(l.colors):colors[l.palette]),random,l.treatment==='filaments'?getFlow(l.flow,ctx):null,{...options,particleValues:field(l.field,context(192))}):gpuShade(f,ctx.n,n,l,(l.colors?rgbColors(l.colors):colors[l.palette]),i===0,options.nativeResolution,true);
    if(!raw)throw new Error('Resident layer unavailable');
    let layerField=f;if(l.pipeline?.length){const staged=textureImagePipeline(gpu,{n,color:raw,height:textureResize(gpu,f,n),coverage:textureComponent(gpu,raw,'a')},l.pipeline,g.renderSeed??g.seed,ctx);const joined=gpu.texture(n);gpu.draw('uniform sampler2D color,coverage;void main(){ivec2 q=ivec2(gl_FragCoord.xy);result=vec4(at(color,q).rgb,at(coverage,q).r);}',joined,{color:staged.color,coverage:staged.coverage});raw=joined;layerField=textureResize(gpu,staged.height,ctx.n);}
    const layer=textureSymmetry(gpu,raw,l.symmetry,step=>colors[(l.palette+(step.paletteOffset??1))%colors.length]);

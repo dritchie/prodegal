@@ -1,3 +1,4 @@
+import {rgbColors} from './color-harmony.js';
 import {textureSpatial,textureSpatialVectors} from './gpu-spatial-transforms.js?v=composable-fast-1';
 import {isStructured} from './spatial-transforms.js?v=composable-fast-1';
 import {gpuRun} from './gpu.js?v=composable-fast-1';
@@ -22,7 +23,7 @@ export function gpuTransformImage(rgb,alpha,n,s,alternate){if(!s||n<192)return n
 });}
 
 const recolorShader=`uniform sampler2D source;uniform vec3 c0,c1,c2,c3,c4;void main(){vec4 v=at(source,ivec2(gl_FragCoord.xy));float t=clamp(dot(v.rgb,vec3(.2126,.7152,.0722))*4.,0.,3.999);int i=int(floor(t));vec3 a=i==0?c0:i==1?c1:i==2?c2:c3,b=i==0?c1:i==1?c2:i==2?c3:c4;result=vec4(mix(a,b,fract(t)),v.a);}`;
-export function textureSymmetry(gpu,source,s,palette=null){if(!s)return source;if(s.mode==='sequence'){let out=source;for(const step of s.steps){const next=textureSymmetry(gpu,out,step,palette);if(out!==source&&out!==next)gpu.free(out);out=next;}return out;}if(isStructured(s))return textureSpatial(gpu,source,s);if(typeof palette==='function')palette=palette(s);const n=source.n,out=source.scalar&&!palette?gpu.scalar(n):gpu.texture(n);let other=source;
+export function textureSymmetry(gpu,source,s,palette=null){if(!s)return source;if(s.mode==='sequence'){let out=source;for(const step of s.steps){const next=textureSymmetry(gpu,out,step,palette);if(out!==source&&out!==next)gpu.free(out);out=next;}return out;}if(isStructured(s))return textureSpatial(gpu,source,s);if(typeof palette==='function')palette=palette(s);if(s.colors&&palette)palette=rgbColors(s.colors);const n=source.n,out=source.scalar&&!palette?gpu.scalar(n):gpu.texture(n);let other=source;
  if(palette&&s.variation==='alternate'){other=gpu.texture(n);gpu.draw(recolorShader,other,{source},{c0:palette[0],c1:palette[1],c2:palette[2],c3:palette[3],c4:palette[4]});}
  gpu.draw(palette?imageShader:scalarShader,out,{source,alternate:other},{...uniforms(s,n),useAlternate:palette&&s.variation==='alternate'?1:0,contrast:s.contrast??1,material:['none','invert','ink','glow'].indexOf(s.material??'none')});if(other!==source)gpu.free(other);return out;
 }

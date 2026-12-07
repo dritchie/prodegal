@@ -9,14 +9,14 @@ test('native source fields match output resolution and simulations stay at 96',(
 });
 test('hybrid preview parents use display-resolution fields without contaminating caches',()=>{
  const a=source(11),b=source(12),g=makeHybrid(a,b,'mask',rng(3)),root=g.graph.nodes[g.graph.root],parent={...g,graph:{...g.graph,root:root.a}},n=256;
- const preview=evaluateGraph(parent,n).color.slice(),native=evaluateGraph(parent,n,()=>{},{nativeResolution:true}),direct=renderPixels(a,n,()=>{},null,{nativeResolution:true,referenceSize:420});
+ const preview=evaluateGraph(parent,n).color.slice(),native=evaluateGraph(parent,n,()=>{},{nativeResolution:true}),direct=renderPixels(g.graph.nodes[root.a].genome,n,()=>{},null,{nativeResolution:true,referenceSize:420});
  for(let i=0;i<n*n;i++)for(let c=0;c<3;c++)assert.ok(Math.abs(native.color[i*3+c]-direct[i*4+c]/255)<1e-7);
  assert.deepEqual(native.color,preview);assert.deepEqual(evaluateGraph(parent,n).color,preview);
  const output=renderHybrid(g,n,()=>{},{nativeResolution:true});assert.equal(output.length,n*n*4);assert.equal(renderHybrid(g,n).length,output.length);assert.deepEqual(output,renderHybrid(g,n,()=>{},{nativeResolution:true}));
 });
 test('detail and export resolutions traverse a shared-parent hybrid graph natively',()=>{
  const a=source(21),b=source(22),first=makeHybrid(a,b,'mask',rng(7)),g=makeHybrid(first,a,'relief',rng(8));
- for(const n of [900,1600]){const events=[],pixels=renderHybrid(g,n,m=>events.push(m),{nativeResolution:true});assert.equal(pixels.length,n*n*4);assert.ok(events.some(m=>m.includes(`${n} × ${n}`)));assert.equal(events.filter(m=>m.startsWith('Rendering parent')).length,2);assert.ok(new Set(pixels).size>30);}
+ for(const n of [900,1600]){const events=[],pixels=renderHybrid(g,n,m=>events.push(m),{nativeResolution:true});assert.equal(pixels.length,n*n*4);assert.ok(events.some(m=>m.includes(`${n} × ${n}`)));assert.equal(events.filter(m=>m.startsWith('Rendering parent')).length,3);assert.ok(new Set(pixels).size>30);}
 });
 
 test('every hybrid operator supports native-resolution bundles',()=>{for(const method of Object.keys(METHODS)){const g=makeHybrid(source(51),source(52),method,rng(63)),bundle=evaluateGraph(g,96,()=>{},{nativeResolution:true});assert.equal(bundle.n,96);assert.ok(bundle.nativeResolution);assert.ok(bundle.color.every(Number.isFinite),method);assert.ok(bundle.height.every(Number.isFinite),method);}});

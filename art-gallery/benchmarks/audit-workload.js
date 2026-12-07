@@ -5,7 +5,7 @@ export function auditGroups({makeHybrid,rng}){
  let a=first,b=makeHybrid(source(1811),source(1812),'material',rng(1852));
  for(let i=0;i<2;i++){a=makeHybrid(a,source(1820+i),'material',rng(1860+i));b=makeHybrid(b,source(1830+i),'iridescent',rng(1870+i));}
  const nested=['material','iridescent','effects'].map((method,i)=>makeHybrid(a,b,method,rng(2000+i)));
- const edited=nested.map(g=>structuredClone(g));edited[1].graph.nodes[a.graph.root].amount=.13;edited[2].graph.nodes[b.graph.root].detail=.91;
+ const edited=nested.map(g=>structuredClone(g));edited[1].graph.nodes[edited[1].graph.nodes[edited[1].graph.root].a].amount=.13;edited[2].graph.nodes[edited[2].graph.nodes[edited[2].graph.root].b].detail=.91;
  const stacked=['material','mask','relief'].map((method,i)=>{const g=makeHybrid(first,source(1840),method,rng(2100+i)),root=g.graph.nodes[g.graph.root];root.reverse=!!(i%2);root.stack=['effects'];root.symmetry={mode:'mirrorXY'};root.amount=[.001,.02,.7][i];return g;});
  const coupled=Array.from({length:3},(_,i)=>makeHybrid(first,source(1841),'coupled',rng(2200+i)));
  return [{name:'guided',group:guided},{name:'nested parents',group:nested},{name:'same-ID edits',group:edited},{name:'stacks and weak contributions',group:stacked},{name:'coupled chemistry',group:coupled},{name:'ties',group:[nested[0],structuredClone(nested[0])]}];
