@@ -1,5 +1,5 @@
 self.onmessage=async({data})=>{try{
- const base=data.baseline?'/baseline/dist/':'../../dist/',version=data.baseline?'?v=integrated-1':'?v=integrated-1';
+ const base=data.baseline?'/baseline/dist/':'../../dist/',version=data.baseline?'?v=rejection-1':'?v=rejection-1';
  const {configureGpu,gpuDiagnostics}=await import(base+'gpu.js'+version),{renderPixels}=await import(base+'engine.js'+version),{prepareGpuSimulations}=await import(base+'gpu-prepare.js'+version),{makeGenome,rng}=await import(base+'genetics.js'+version);configureGpu(true);const {makeHybrid}=await import(base+'hybrid-genome.js'+version),{renderHybridAsync}=await import(base+'hybrid-renderer.js'+version);
  const particle=treatment=>({version:2,seed:99,layers:[{field:{op:'waves',seed:99,scale:.3,detail:.4,bias:.5},flow:{op:'fluid',seed:11,scale:.3,detail:.4,bias:.5},mask:null,treatment,blend:'normal',opacity:1,palette:3,frequency:.4,light:.3}],effects:[],lineage:{kind:'discovery',parents:[]}});
  const fixture=await(await fetch('./export-fixture.json')).json(),results=[];

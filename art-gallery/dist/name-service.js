@@ -1,6 +1,6 @@
 // Serial, cancellable naming queue. No UI action waits for GPU inference.
 export class NameService {
- constructor({createWorker=()=>new Worker('./name-worker.js?v=integrated-1',{type:'module'}),onResult,onStatus=()=>{},getRecent=()=>[],timeout=600000}){Object.assign(this,{createWorker,onResult,onStatus,getRecent,timeout});this.queue=[];this.serial=0;this.epoch=0;this.worker=null;this.active=null;this.unavailable=false;this.paused=false;}
+ constructor({createWorker=()=>new Worker('./name-worker.js?v=rejection-1',{type:'module'}),onResult,onStatus=()=>{},getRecent=()=>[],timeout=600000}){Object.assign(this,{createWorker,onResult,onStatus,getRecent,timeout});this.queue=[];this.serial=0;this.epoch=0;this.worker=null;this.active=null;this.unavailable=false;this.paused=false;}
  enqueueAutomatic(job){if(this.active?.key===job.key&&this.active.epoch===this.epoch||this.queue.some(j=>j.key===job.key))return;this.queue.push({...job,epoch:this.epoch});this.pump();}
  enqueue(job){if(this.active?.key===job.key){const queued=this.queue;this.cancel();this.queue=queued.map(j=>({...j,epoch:this.epoch}));}this.queue=this.queue.filter(j=>j.key!==job.key);this.queue.unshift({...job,epoch:this.epoch});this.pump();}
  replace(jobs){this.cancel();this.queue=jobs.map(job=>({...job,epoch:this.epoch}));this.pump();}

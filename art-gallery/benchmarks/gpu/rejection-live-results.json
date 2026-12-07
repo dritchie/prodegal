@@ -1,0 +1,647 @@
+{
+  "trials": [
+    {
+      "before": {
+        "firstPreviewMs": 209.10000038146973,
+        "totalMs": 944,
+        "auditsMs": 837.8000001907349,
+        "firstSelectionMs": 115.5,
+        "keys": [
+          "v3-2140032388",
+          "v3-960411226",
+          "v3-2068108635",
+          "v3-2026239631",
+          "v3-1432279390",
+          "v3-717132602",
+          "v3-1019855863",
+          "v3-369948541",
+          "v2-905387126",
+          "v2-1023967480",
+          "v2-2116473809",
+          "v2-1518870541"
+        ],
+        "audits": [
+          {
+            "a": 0.21324837123913798,
+            "b": 0.2297569006912455,
+            "minimum": 0.21324837123913798,
+            "balanced": 0.9281478405983018,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.21036247238590117,
+            "b": 0.1983415541762509,
+            "minimum": 0.1983415541762509,
+            "balanced": 0.9428561659629177,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.15219744360432164,
+            "b": 0.19535354019805062,
+            "minimum": 0.15219744360432164,
+            "balanced": 0.7790872049210008,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.3003533987170318,
+            "b": 0.35879434866953464,
+            "minimum": 0.3003533987170318,
+            "balanced": 0.8371185327494399,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.1470821813444373,
+            "b": 0.307195929506781,
+            "minimum": 0.1470821813444373,
+            "balanced": 0.4787894865032404,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.2067416255164287,
+            "b": 0.12708855917497733,
+            "minimum": 0.12708855917497733,
+            "balanced": 0.6147216790886567,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.05330692080388729,
+            "b": 0.21019715078442858,
+            "minimum": 0.05330692080388729,
+            "balanced": 0.2536043928519143,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.31249381345986793,
+            "b": 0.05728676190998003,
+            "minimum": 0.05728676190998003,
+            "balanced": 0.18332126730994336,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "after": {
+        "firstPreviewMs": 183.89999961853027,
+        "totalMs": 853,
+        "auditsMs": 733.8000001907349,
+        "firstSelectionMs": 100.30000019073486,
+        "keys": [
+          "v3-2140032388",
+          "v3-960411226",
+          "v3-2068108635",
+          "v3-2026239631",
+          "v3-1432279390",
+          "v3-717132602",
+          "v3-1019855863",
+          "v3-369948541",
+          "v2-905387126",
+          "v2-1023967480",
+          "v2-2116473809",
+          "v2-1518870541"
+        ],
+        "audits": [
+          {
+            "a": 0.21324837123913798,
+            "b": 0.2297569006912455,
+            "minimum": 0.21324837123913798,
+            "balanced": 0.9281478405983018,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.21036247238590117,
+            "b": 0.1983415541762509,
+            "minimum": 0.1983415541762509,
+            "balanced": 0.9428561659629177,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.15219744360432164,
+            "b": 0.19535354019805062,
+            "minimum": 0.15219744360432164,
+            "balanced": 0.7790872049210008,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.3003533987170318,
+            "b": 0.35879434866953464,
+            "minimum": 0.3003533987170318,
+            "balanced": 0.8371185327494399,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.1470821813444373,
+            "b": 0.307195929506781,
+            "minimum": 0.1470821813444373,
+            "balanced": 0.4787894865032404,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.2067416255164287,
+            "b": 0.12708855917497733,
+            "minimum": 0.12708855917497733,
+            "balanced": 0.6147216790886567,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.05330692080388729,
+            "b": 0.21019715078442858,
+            "minimum": 0.05330692080388729,
+            "balanced": 0.2536043928519143,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.31249381345986793,
+            "b": 0.05728676190998003,
+            "minimum": 0.05728676190998003,
+            "balanced": 0.18332126730994336,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "before": {
+        "firstPreviewMs": 180.80000019073486,
+        "totalMs": 931.5999994277954,
+        "auditsMs": 816.3999996185303,
+        "firstSelectionMs": 107.39999961853027,
+        "keys": [
+          "v3-2140032388",
+          "v3-960411226",
+          "v3-2068108635",
+          "v3-2026239631",
+          "v3-1432279390",
+          "v3-717132602",
+          "v3-1019855863",
+          "v3-369948541",
+          "v2-905387126",
+          "v2-1023967480",
+          "v2-2116473809",
+          "v2-1518870541"
+        ],
+        "audits": [
+          {
+            "a": 0.21324837123913798,
+            "b": 0.2297569006912455,
+            "minimum": 0.21324837123913798,
+            "balanced": 0.9281478405983018,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.21036247238590117,
+            "b": 0.1983415541762509,
+            "minimum": 0.1983415541762509,
+            "balanced": 0.9428561659629177,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.15219744360432164,
+            "b": 0.19535354019805062,
+            "minimum": 0.15219744360432164,
+            "balanced": 0.7790872049210008,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.3003533987170318,
+            "b": 0.35879434866953464,
+            "minimum": 0.3003533987170318,
+            "balanced": 0.8371185327494399,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.1470821813444373,
+            "b": 0.307195929506781,
+            "minimum": 0.1470821813444373,
+            "balanced": 0.4787894865032404,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.2067416255164287,
+            "b": 0.12708855917497733,
+            "minimum": 0.12708855917497733,
+            "balanced": 0.6147216790886567,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.05330692080388729,
+            "b": 0.21019715078442858,
+            "minimum": 0.05330692080388729,
+            "balanced": 0.2536043928519143,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.31249381345986793,
+            "b": 0.05728676190998003,
+            "minimum": 0.05728676190998003,
+            "balanced": 0.18332126730994336,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "after": {
+        "firstPreviewMs": 190.80000019073486,
+        "totalMs": 903.9000005722046,
+        "auditsMs": 787.1000003814697,
+        "firstSelectionMs": 102.60000038146973,
+        "keys": [
+          "v3-2140032388",
+          "v3-960411226",
+          "v3-2068108635",
+          "v3-2026239631",
+          "v3-1432279390",
+          "v3-717132602",
+          "v3-1019855863",
+          "v3-369948541",
+          "v2-905387126",
+          "v2-1023967480",
+          "v2-2116473809",
+          "v2-1518870541"
+        ],
+        "audits": [
+          {
+            "a": 0.21324837123913798,
+            "b": 0.2297569006912455,
+            "minimum": 0.21324837123913798,
+            "balanced": 0.9281478405983018,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.21036247238590117,
+            "b": 0.1983415541762509,
+            "minimum": 0.1983415541762509,
+            "balanced": 0.9428561659629177,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.15219744360432164,
+            "b": 0.19535354019805062,
+            "minimum": 0.15219744360432164,
+            "balanced": 0.7790872049210008,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.3003533987170318,
+            "b": 0.35879434866953464,
+            "minimum": 0.3003533987170318,
+            "balanced": 0.8371185327494399,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.1470821813444373,
+            "b": 0.307195929506781,
+            "minimum": 0.1470821813444373,
+            "balanced": 0.4787894865032404,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.2067416255164287,
+            "b": 0.12708855917497733,
+            "minimum": 0.12708855917497733,
+            "balanced": 0.6147216790886567,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.05330692080388729,
+            "b": 0.21019715078442858,
+            "minimum": 0.05330692080388729,
+            "balanced": 0.2536043928519143,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.31249381345986793,
+            "b": 0.05728676190998003,
+            "minimum": 0.05728676190998003,
+            "balanced": 0.18332126730994336,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    {
+      "before": {
+        "firstPreviewMs": 192.60000038146973,
+        "totalMs": 949.7000007629395,
+        "auditsMs": 838.9000005722046,
+        "firstSelectionMs": 106.70000076293945,
+        "keys": [
+          "v3-2140032388",
+          "v3-960411226",
+          "v3-2068108635",
+          "v3-2026239631",
+          "v3-1432279390",
+          "v3-717132602",
+          "v3-1019855863",
+          "v3-369948541",
+          "v2-905387126",
+          "v2-1023967480",
+          "v2-2116473809",
+          "v2-1518870541"
+        ],
+        "audits": [
+          {
+            "a": 0.21324837123913798,
+            "b": 0.2297569006912455,
+            "minimum": 0.21324837123913798,
+            "balanced": 0.9281478405983018,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.21036247238590117,
+            "b": 0.1983415541762509,
+            "minimum": 0.1983415541762509,
+            "balanced": 0.9428561659629177,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.15219744360432164,
+            "b": 0.19535354019805062,
+            "minimum": 0.15219744360432164,
+            "balanced": 0.7790872049210008,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.3003533987170318,
+            "b": 0.35879434866953464,
+            "minimum": 0.3003533987170318,
+            "balanced": 0.8371185327494399,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.1470821813444373,
+            "b": 0.307195929506781,
+            "minimum": 0.1470821813444373,
+            "balanced": 0.4787894865032404,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.2067416255164287,
+            "b": 0.12708855917497733,
+            "minimum": 0.12708855917497733,
+            "balanced": 0.6147216790886567,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.05330692080388729,
+            "b": 0.21019715078442858,
+            "minimum": 0.05330692080388729,
+            "balanced": 0.2536043928519143,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.31249381345986793,
+            "b": 0.05728676190998003,
+            "minimum": 0.05728676190998003,
+            "balanced": 0.18332126730994336,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "after": {
+        "firstPreviewMs": 180.10000038146973,
+        "totalMs": 856.6000003814697,
+        "auditsMs": 743.3000001907349,
+        "firstSelectionMs": 101,
+        "keys": [
+          "v3-2140032388",
+          "v3-960411226",
+          "v3-2068108635",
+          "v3-2026239631",
+          "v3-1432279390",
+          "v3-717132602",
+          "v3-1019855863",
+          "v3-369948541",
+          "v2-905387126",
+          "v2-1023967480",
+          "v2-2116473809",
+          "v2-1518870541"
+        ],
+        "audits": [
+          {
+            "a": 0.21324837123913798,
+            "b": 0.2297569006912455,
+            "minimum": 0.21324837123913798,
+            "balanced": 0.9281478405983018,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.21036247238590117,
+            "b": 0.1983415541762509,
+            "minimum": 0.1983415541762509,
+            "balanced": 0.9428561659629177,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.15219744360432164,
+            "b": 0.19535354019805062,
+            "minimum": 0.15219744360432164,
+            "balanced": 0.7790872049210008,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.3003533987170318,
+            "b": 0.35879434866953464,
+            "minimum": 0.3003533987170318,
+            "balanced": 0.8371185327494399,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.1470821813444373,
+            "b": 0.307195929506781,
+            "minimum": 0.1470821813444373,
+            "balanced": 0.4787894865032404,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.2067416255164287,
+            "b": 0.12708855917497733,
+            "minimum": 0.12708855917497733,
+            "balanced": 0.6147216790886567,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.05330692080388729,
+            "b": 0.21019715078442858,
+            "minimum": 0.05330692080388729,
+            "balanced": 0.2536043928519143,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          {
+            "a": 0.31249381345986793,
+            "b": 0.05728676190998003,
+            "minimum": 0.05728676190998003,
+            "balanced": 0.18332126730994336,
+            "threshold": 0.02,
+            "passed": true,
+            "kind": "parent-structure ablation",
+            "resolution": 96
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    }
+  ],
+  "passed": true
+}

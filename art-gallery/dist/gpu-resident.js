@@ -1,10 +1,10 @@
-import {gpuGeometry} from './gpu-raster.js?v=integrated-1';
+import {gpuGeometry} from './gpu-raster.js?v=rejection-1';
 // Textures are scoped to one synchronous field/shading transaction. Never put
 // them in CPU caches: a fallback, cancellation, or worker replacement owns none.
-import {gpuRun} from './gpu.js?v=integrated-1';
-import {gpuLeaf,gpuOperator} from './gpu-fields.js?v=integrated-1';
-import {gpuShape} from './gpu-shapes.js?v=integrated-1';
-import {gpuShade} from './gpu-rendering.js?v=integrated-1';
+import {gpuRun} from './gpu.js?v=rejection-1';
+import {gpuLeaf,gpuOperator} from './gpu-fields.js?v=rejection-1';
+import {gpuShape} from './gpu-shapes.js?v=rejection-1';
+import {gpuShade} from './gpu-rendering.js?v=rejection-1';
 const operators=new Set(['mix','multiply','difference','warp','fold','terrace','advect']);
 const reduce=`uniform sampler2D inputMap;uniform float first;void main(){ivec2 q=ivec2(gl_FragCoord.xy)*2,n=textureSize(inputMap,0);vec2 range=vec2(3.402823e38,-3.402823e38);for(int y=0;y<2;y++)for(int x=0;x<2;x++){ivec2 p=q+ivec2(x,y);if(any(greaterThanEqual(p,n)))continue;vec2 v=texelFetch(inputMap,p,0).rg;if(first>.5)v=vec2(v.r);range=vec2(min(range.x,v.x),max(range.y,v.y));}result=vec4(range,0,0);}`;
 const normalize=`uniform sampler2D inputMap,rangeMap;void main(){vec2 r=texelFetch(rangeMap,ivec2(0),0).rg;float d=r.y-r.x,v=texelFetch(inputMap,ivec2(gl_FragCoord.xy),0).r;result=vec4(d<1e-8?.5:clamp((v-r.x)/d,0.,1.),0,0,0);}`;

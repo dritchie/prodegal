@@ -4,6 +4,6 @@
   "type": "module",
   "scripts": {
     "start": "python3 -m http.server 5173 --directory dist",
-    "test": "node --test progressive-generation-test.mjs preview-quality-test.mjs audit-preparation-test.mjs flame-test.mjs test.mjs hybrid-test.mjs choices-test.mjs exploration-test.mjs collections-test.mjs library-test.mjs spatial-preferences-test.mjs names-test.mjs naming-pipeline-test.mjs qwen-titles-test.mjs coordinate-warps-test.mjs native-resolution-test.mjs structures-test.mjs render-performance-test.mjs gpu-renderer-test.mjs resolution-audit-test.mjs"
+    "test": "node --test audit-rejection-test.mjs progressive-generation-test.mjs preview-quality-test.mjs audit-preparation-test.mjs flame-test.mjs test.mjs hybrid-test.mjs choices-test.mjs exploration-test.mjs collections-test.mjs library-test.mjs spatial-preferences-test.mjs names-test.mjs naming-pipeline-test.mjs qwen-titles-test.mjs coordinate-warps-test.mjs native-resolution-test.mjs structures-test.mjs render-performance-test.mjs gpu-renderer-test.mjs resolution-audit-test.mjs"
   }
 }

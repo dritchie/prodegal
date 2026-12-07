@@ -1,19 +1,20 @@
-import {mixedGraphBoundaries} from './gpu-plan.js?v=integrated-1';
-import {gpuAvailable} from './gpu.js?v=integrated-1';
-import {gradient as grad,normalizeGrid} from './resolution.js?v=integrated-1';
-import {gpuGuided,guidedPositions} from './gpu-guided.js?v=integrated-1';
-import {residentHybrid} from './gpu-graph.js?v=integrated-1';
-import {gpuReactionResult} from './gpu-prepare.js?v=integrated-1';
-import {gpuAdvect} from './gpu-hybrid.js?v=integrated-1';
-import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=integrated-1';
-import {thinFilm} from './materials.js?v=integrated-1';
-import {pixelColors,preferenceScore} from './preferences.js?v=integrated-1';
-import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=integrated-1';
-import {renderPixels as renderSource,blur,postprocess} from './engine.js?v=integrated-1';
-import {context,field,getFlow,fbm} from './fields.js?v=integrated-1';
-import {reaction,sample} from './simulation.js?v=integrated-1';
-import {rng,clamp,walk,palettes} from './genetics.js?v=integrated-1';
-import {METHODS,validateProgram} from './hybrid-genome.js?v=integrated-1';
+import {auditMetrics,auditScore,auditScoreUpperBound} from './audit-scoring.js?v=rejection-1';
+import {mixedGraphBoundaries} from './gpu-plan.js?v=rejection-1';
+import {gpuAvailable} from './gpu.js?v=rejection-1';
+import {gradient as grad,normalizeGrid} from './resolution.js?v=rejection-1';
+import {gpuGuided,guidedPositions} from './gpu-guided.js?v=rejection-1';
+import {residentHybrid} from './gpu-graph.js?v=rejection-1';
+import {gpuReactionResult} from './gpu-prepare.js?v=rejection-1';
+import {gpuAdvect} from './gpu-hybrid.js?v=rejection-1';
+import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=rejection-1';
+import {thinFilm} from './materials.js?v=rejection-1';
+import {pixelColors,preferenceScore} from './preferences.js?v=rejection-1';
+import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=rejection-1';
+import {renderPixels as renderSource,blur,postprocess} from './engine.js?v=rejection-1';
+import {context,field,getFlow,fbm} from './fields.js?v=rejection-1';
+import {reaction,sample} from './simulation.js?v=rejection-1';
+import {rng,clamp,walk,palettes} from './genetics.js?v=rejection-1';
+import {METHODS,validateProgram} from './hybrid-genome.js?v=rejection-1';
 // Parent bundles retain color, geometry, coverage, velocity and chemistry.
 // Derived channels are computed lazily; the bounded LRU also shares unchanged
 // parent simulations between speculative offspring in the same worker.
@@ -105,12 +106,12 @@ export function evaluateRoot(g,n=96,neutral=null){const root=g.graph.nodes[g.gra
 function rms(a,b){let sum=0;for(let i=0;i<a.length;i++)sum+=(a[i]-b[i])**2;return Math.sqrt(sum/a.length)}
 // Scoring can supply its ordinary root render; the two ablations still run independently.
 export function auditHybrid(g,out=evaluateRoot(g,96)){const noA=evaluateRoot(g,96,'a'),noB=evaluateRoot(g,96,'b');return auditResult(out,noA,noB);}
-function auditResult(out,noA,noB){const a=rms(out.color,noA.color),b=rms(out.color,noB.color);return {a,b,minimum:Math.min(a,b),balanced:Math.min(a,b)/(Math.max(a,b)||1),threshold:.02,passed:a>=.02&&b>=.02&&Math.min(a,b)/(Math.max(a,b)||1)>=.08,kind:'parent-structure ablation',resolution:96}}
-function candidateScore(g,audit,candidate,rejected,model){
+function auditResult(out,noA,noB){return auditMetrics(rms(out.color,noA.color),rms(out.color,noB.color));}
+function candidateScoreTerms(g,candidate,rejected,model){
  const pixels=new Uint8ClampedArray(96*96*4);for(let i=0;i<96*96;i++){for(let c=0;c<3;c++)pixels[i*4+c]=candidate[i*3+c]*255;pixels[i*4+3]=255;}
  const descriptor=visualDescriptor(pixels,96);let penalty=0;
  for(const other of rejected){const distance=Math.hypot((descriptor[0]-other[0])*2,(descriptor[1]-other[1])*5,(descriptor[2]-other[2])*2);penalty=Math.max(penalty,Math.exp(-distance*8));}
- return (audit.passed?1:0)+audit.minimum+.015*audit.balanced-.04*penalty+(model?.examples? .04*Math.tanh(preferenceScore(model,g,descriptor)):0);
+ return {penalty,preference:model?.examples? .04*Math.tanh(preferenceScore(model,g,descriptor)):0};
 }
 // A group owns its prepared parents and neutralizations. Content keys protect
 // edited same-ID graphs; the small local LRU bounds unusually large groups.
@@ -120,7 +121,16 @@ function auditParent(g,id,keys,state){const key=keys.get(id),hit=cached(state.pa
 function retainAuditParent(state,key,value){state.parents.set(key,value);while(state.parents.size>12)state.parents.delete(state.parents.keys().next().value);return value;}
 function auditNeutral(state,parent){let value=state.neutral.get(parent);if(!value){value=neutralize(parent);state.neutral.set(parent,value);}return value;}
 function combineAudit(root,a,b){let out=compose(root,a,b);for(const method of root.stack)out=compose({...root,reverse:false},out,b,method);return symmetrizeBundle(out,root.symmetry);}
-export function chooseAudited(groups,onProgress=()=>{},rejected=[],model=null,onSelected=()=>{}){return groups.map((group,index)=>{const state=auditPreparation();let best=null,score=-Infinity;for(const g of group){const {root,keys}=auditPlan(g),a=auditParent(g,root.a,keys,state),b=auditParent(g,root.b,keys,state),output=combineAudit(root,a,b),noA=combineAudit(root,auditNeutral(state,a),b),noB=combineAudit(root,a,auditNeutral(state,b)),audit=auditResult(output,noA,noB),s=candidateScore(g,audit,output.color,rejected,model);if(s>score){score=s;best={...g,audit};}}onSelected(best,index,groups.length);onProgress(`Checking both parents: ${index+1} / ${groups.length}`);return best;});}
+export function chooseAudited(groups,onProgress=()=>{},rejected=[],model=null,onSelected=()=>{},options={}){return groups.map((group,index)=>{const state=auditPreparation();let best=null,score=-Infinity;for(const g of group){
+ const {root,keys}=auditPlan(g),a=auditParent(g,root.a,keys,state),b=auditParent(g,root.b,keys,state),out=combineAudit(root,a,b),noA=combineAudit(root,auditNeutral(state,a),b),contribution=rms(out.color,noA.color),terms=candidateScoreTerms(g,out.color,rejected,model);
+ if(skipSecondAudit(contribution,terms,score,options))continue;
+ const noB=combineAudit(root,a,auditNeutral(state,b)),audit=auditMetrics(contribution,rms(out.color,noB.color)),s=auditScore(audit,terms);if(s>score){score=s;best={...g,audit};}
+ }onSelected(best,index,groups.length);onProgress(`Checking both parents: ${index+1} / ${groups.length}`);return best;});}
+function skipSecondAudit(contribution,terms,bestScore,options){
+ const skip=options.earlyReject!==false&&Number.isFinite(bestScore)&&auditScoreUpperBound(contribution,terms)<=bestScore;
+ if(options.stats){options.stats.candidates=(options.stats.candidates??0)+1;const key=skip?'secondAblationsSkipped':'fullAudits';options.stats[key]=(options.stats[key]??0)+1;}
+ return skip;
+}
 // Keep parent rasters at least 192px for audit antialiasing; graph work follows the requested preview size.
 // referencePreview retains a 512px graph/source path for engineering comparisons.
 export function renderHybrid(g,size=420,onProgress=()=>{},options={}){const n=options.nativeResolution?size:options.referencePreview?512:Math.min(size,512),bundle=evaluateGraph(g,n,onProgress,options),out=new Uint8ClampedArray(size*size*4);for(let y=0;y<size;y++)for(let x=0;x<size;x++){const i=(y*size+x)*4;for(let c=0;c<3;c++)out[i+c]=clamp(options.nativeResolution?bundle.color[(y*n+x)*3+c]:rgbSample(bundle.color,n,x/size*n,y/size*n,c))*255;out[i+3]=255}return out}
@@ -151,8 +161,12 @@ export async function evaluateGraphAsync(g,n=420,onProgress=()=>{},options={}){
  return visit(graph.root);
 }
 async function auditParentAsync(g,id,keys,state){const key=keys.get(id),hit=cached(state.parents,key);if(hit)return hit;const value=await evaluateGraphAsync({...g,graph:{...g.graph,root:id}},96);return retainAuditParent(state,key,value);}
-export async function chooseAuditedAsync(groups,onProgress=()=>{},rejected=[],model=null,onSelected=()=>{}){
- const selected=[];for(const [index,group] of groups.entries()){const state=auditPreparation();let best=null,score=-Infinity;for(const g of group){const {root,keys}=auditPlan(g),a=await auditParentAsync(g,root.a,keys,state),b=await auditParentAsync(g,root.b,keys,state),out=await combineAsync(root,a,b),noA=await combineAsync(root,auditNeutral(state,a),b),noB=await combineAsync(root,a,auditNeutral(state,b)),audit=auditResult(out,noA,noB),s=candidateScore(g,audit,out.color,rejected,model);if(s>score){score=s;best={...g,audit};}}selected.push(best);onSelected(best,index,groups.length);onProgress(`Checking both parents: ${index+1} / ${groups.length}`);}return selected;
+export async function chooseAuditedAsync(groups,onProgress=()=>{},rejected=[],model=null,onSelected=()=>{},options={}){
+ const selected=[];for(const [index,group] of groups.entries()){const state=auditPreparation();let best=null,score=-Infinity;for(const g of group){
+ const {root,keys}=auditPlan(g),a=await auditParentAsync(g,root.a,keys,state),b=await auditParentAsync(g,root.b,keys,state),out=await combineAsync(root,a,b),noA=await combineAsync(root,auditNeutral(state,a),b),contribution=rms(out.color,noA.color),terms=candidateScoreTerms(g,out.color,rejected,model);
+ if(skipSecondAudit(contribution,terms,score,options))continue;
+ const noB=await combineAsync(root,a,auditNeutral(state,b)),audit=auditMetrics(contribution,rms(out.color,noB.color)),s=auditScore(audit,terms);if(s>score){score=s;best={...g,audit};}
+ }selected.push(best);onSelected(best,index,groups.length);onProgress(`Checking both parents: ${index+1} / ${groups.length}`);}return selected;
 }
 export async function renderHybridAsync(g,size=420,onProgress=()=>{},options={}){
  const accelerated=residentHybrid(g,size,onProgress,options,channel);if(accelerated)return accelerated;

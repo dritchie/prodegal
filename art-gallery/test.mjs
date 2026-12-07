@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeGenome,rng,nextBatch,mutate,crossover,signature,programNodes,preference,id} from './dist/genetics.js?v=integrated-1';
-import {reaction,fluid,project,divergence} from './dist/simulation.js?v=integrated-1';
-import {renderPixels,postprocess} from './dist/engine.js?v=integrated-1';
+import {makeGenome,rng,nextBatch,mutate,crossover,signature,programNodes,preference,id} from './dist/genetics.js?v=rejection-1';
+import {reaction,fluid,project,divergence} from './dist/simulation.js?v=rejection-1';
+import {renderPixels,postprocess} from './dist/engine.js?v=rejection-1';
 const energy=a=>a.reduce((s,x)=>s+x*x,0)/a.length;
 const variance=a=>{const mean=a.reduce((s,x)=>s+x,0)/a.length;return a.reduce((s,x)=>s+(x-mean)**2,0)/a.length};
 test('pressure projection reduces divergence by more than 95%',()=>{const n=32,r=rng(9),u=Float32Array.from({length:n*n},()=>r()-.5),v=Float32Array.from({length:n*n},()=>r()-.5);const before=energy(divergence(u,v,n));project(u,v,n,180);assert.ok(energy(divergence(u,v,n))<before*.0025)});

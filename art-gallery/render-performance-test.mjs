@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {context,field,getFlow} from './dist/fields.js?v=integrated-1';
-import {renderPixels} from './dist/engine.js?v=integrated-1';
-import {evaluateGraph,evaluateRoot,renderHybrid,auditHybrid,chooseAudited} from './dist/hybrid-renderer.js?v=integrated-1';
-import {makeHybrid} from './dist/hybrid-genome.js?v=integrated-1';
-import {rng} from './dist/genetics.js?v=integrated-1';
+import {context,field,getFlow} from './dist/fields.js?v=rejection-1';
+import {renderPixels} from './dist/engine.js?v=rejection-1';
+import {evaluateGraph,evaluateRoot,renderHybrid,auditHybrid,chooseAudited} from './dist/hybrid-renderer.js?v=rejection-1';
+import {makeHybrid} from './dist/hybrid-genome.js?v=rejection-1';
+import {rng} from './dist/genetics.js?v=rejection-1';
 const source=seed=>({version:2,seed,layers:[{field:{op:'reaction',seed,scale:.3,detail:.4,bias:.2},mask:null,treatment:'relief',blend:'normal',opacity:1,palette:2,frequency:.4,light:.3}],effects:[],lineage:{kind:'discovery',parents:[]}});
 test('simulation reuse crosses source render sizes without changing pixels or native fields',()=>{
  const g=source(8301),a={},b={};const first=renderPixels(g,64,()=>{},a);
