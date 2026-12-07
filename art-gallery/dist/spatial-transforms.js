@@ -97,15 +97,17 @@ function pyramid(src,n,channels){
 function sample(level,u,v,c,channels,boundary){const {n,data}=level;const coord=k=>boundary==='repeat'?mod(k,n):boundary==='transparent'?k:((k=mod(k,n*2))<n?k:2*n-1-k);const x=(u+.5)*n-.5,y=(v+.5)*n-.5,ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy;const at=(a,b)=>{a=coord(a);b=coord(b);return a<0||b<0||a>=n||b>=n?0:data[(b*n+a)*channels+c];};return (at(ix,iy)*(1-fx)+at(ix+1,iy)*fx)*(1-fy)+(at(ix,iy+1)*(1-fx)+at(ix+1,iy+1)*fx)*fy;}
 // Mip filtering bounds work per pixel even arbitrarily close to an inversion
 // pole. Invalid points use the source mean (or zero for transparent boundaries).
-export function resampleSpatial(src,n,s,channels=1){
- const map=spatialMap(s),levels=pyramid(src,n,channels),out=new Float32Array(src.length),boundary=s.boundary??(s.mode==='logPolar'?'repeat':'mirror'),last=levels.at(-1),step=.25/n;
- for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-  const u=(x+.5)/n-.5,v=(y+.5)/n-.5,p=map(u,v),i=(y*n+x)*channels;
-  if(!p){for(let c=0;c<channels;c++)out[i+c]=s.mode==='hyperbolic'||boundary==='transparent'?0:last.data[c];continue;}
-  const px=map(u+step,v),py=map(u,v+step),foot=px&&py?Math.max(Math.hypot(px[0]-p[0],px[1]-p[1]),Math.hypot(py[0]-p[0],py[1]-p[1]))/step:2**levels.length;
-  const lod=clamp(Math.log2(Math.max(1,foot)),0,levels.length-1),lo=Math.floor(lod),hi=Math.min(lo+1,levels.length-1),f=lod-lo;
-  for(let c=0;c<channels;c++)out[i+c]=sample(levels[lo],...p,c,channels,boundary)*(1-f)+sample(levels[hi],...p,c,channels,boundary)*f;
- }return out;
+// A render-local lookup preserves double-precision mapping/LOD calculations and
+// shares them across every bundle channel. It owns no source image or mip data.
+export function prepareSpatial(n,s,mapOverride=null){
+ const map=mapOverride??spatialMap(s),coords=new Float64Array(n*n*3),valid=new Uint8Array(n*n),step=.25/n;let levels=1;for(let size=n;size>1;size=Math.max(1,Math.floor(size/2)))levels++;
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,u=(x+.5)/n-.5,v=(y+.5)/n-.5,p=map(u,v);if(!p)continue;valid[i]=1;coords[i*3]=p[0];coords[i*3+1]=p[1];const px=map(u+step,v),py=map(u,v+step),foot=px&&py?Math.max(Math.hypot(px[0]-p[0],px[1]-p[1]),Math.hypot(py[0]-p[0],py[1]-p[1]))/step:2**levels;coords[i*3+2]=clamp(Math.log2(Math.max(1,foot)),0,levels-1);}
+ return {n,s,coords,valid};
+}
+export function resampleSpatial(src,n,s,channels=1,mapOverride=null,prepared=null){
+ const plan=prepared??prepareSpatial(n,s,mapOverride),levels=pyramid(src,n,channels),out=new Float32Array(src.length),boundary=s.boundary??(s.mode==='logPolar'?'repeat':'mirror'),last=levels.at(-1);
+ for(let j=0;j<n*n;j++){const i=j*channels;if(!plan.valid[j]){for(let c=0;c<channels;c++)out[i+c]=s.mode==='hyperbolic'||boundary==='transparent'?0:last.data[c];continue;}const u=plan.coords[j*3],v=plan.coords[j*3+1],lod=plan.coords[j*3+2],lo=Math.floor(lod),hi=Math.min(lo+1,levels.length-1),f=lod-lo;for(let c=0;c<channels;c++)out[i+c]=sample(levels[lo],u,v,c,channels,boundary)*(1-f)+sample(levels[hi],u,v,c,channels,boundary)*f;}
+ return out;
 }
 export function vectorMap(s){const raw=spatialMap(s),boundary=s.boundary??(s.mode==='logPolar'?'repeat':'mirror');return (u,v)=>{const p=raw(u,v);if(!p)return null;if(boundary==='transparent')return p.some(x=>Math.abs(x)>.5)?null:p;return p.map(x=>{if(boundary==='repeat')return mod(x+.5)-.5;const t=mod(x+.5,2);return t<1?t-.5:1.5-t;});};}
 export function spatialJacobian(s){const map=spatialMap(s,true),boundary=s.boundary??(s.mode==='logPolar'?'repeat':'mirror');return (u,v)=>{const p=map(u,v),zero={u:0,v:0,a:0,b:0,c:0,d:0,valid:false};if(!p||boundary==='transparent'&&p.some(x=>Math.abs(x)>.5))return zero;let j=p.j,projection=p.projection??[1,0,0,1];if(boundary==='mirror'){const signs=p.map(x=>mod(x+.5,2)<1?1:-1);j=mm([signs[0],0,0,signs[1]],j);const tangent=p.map(x=>Math.abs(x+.5-Math.round(x+.5))<2e-6?0:1);projection=mm([tangent[0],0,0,tangent[1]],projection);}const det=j[0]*j[3]-j[1]*j[2];if(!Number.isFinite(det)||Math.abs(det)<1e-10)return {...zero,u:p[0],v:p[1]};const inverse=mm([j[3]/det,-j[1]/det,-j[2]/det,j[0]/det],projection);return {u:p[0],v:p[1],a:inverse[0],b:inverse[1],c:inverse[2],d:inverse[3],valid:true};};}

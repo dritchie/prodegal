@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {renderPixels} from './dist/engine.js?v=spatial-gpu-6';import {renderHybrid,evaluateGraph} from './dist/hybrid-renderer.js?v=spatial-gpu-6';import {makeHybrid,METHODS} from './dist/hybrid-genome.js?v=spatial-gpu-6';import {rng} from './dist/genetics.js?v=spatial-gpu-6';import {field,context} from './dist/fields.js?v=spatial-gpu-6';
+import {renderPixels} from './dist/engine.js?v=composable-fast-1';import {renderHybrid,evaluateGraph} from './dist/hybrid-renderer.js?v=composable-fast-1';import {makeHybrid,METHODS} from './dist/hybrid-genome.js?v=composable-fast-1';import {rng} from './dist/genetics.js?v=composable-fast-1';import {field,context} from './dist/fields.js?v=composable-fast-1';
 const source=seed=>({version:2,seed,layers:[{field:{op:'shapes',shape:'star',profile:'bands',seed,scale:.9,detail:.6,bias:.3,warps:[{type:'wave',amount:.25,frequency:.7}]},mask:null,treatment:'contours',blend:'normal',opacity:1,palette:2,frequency:.8,light:.3}],effects:[],lineage:{kind:'discovery',parents:[]}});
 test('native source fields match output resolution and simulations stay at 96',()=>{
  const g=source(1);g.layers[0].field={op:'mix',amount:.3,a:g.layers[0].field,b:{op:'reaction',seed:9,scale:.2,detail:.4,bias:.3}};

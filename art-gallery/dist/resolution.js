@@ -1,6 +1,7 @@
-import {withCpuRendering} from './gpu.js?v=spatial-gpu-6';
+import {expressionKey} from './composition-schema.js?v=composable-fast-1';
+import {withCpuRendering} from './gpu.js?v=composable-fast-1';
 // Artistic reference units. Destination pixels only control raster sampling.
-import {sample} from './simulation.js?v=spatial-gpu-6';
+import {sample} from './simulation.js?v=composable-fast-1';
 export const FIELD_REFERENCE=192,ART_REFERENCE=420;
 export function resizeScalar(a,from,to){if(from===to)return a;const out=new Float32Array(to*to);for(let y=0;y<to;y++)for(let x=0;x<to;x++)out[y*to+x]=sample(a,from,x/to*from,y/to*from);return out;}
 export function gridRange(a,n,reference=FIELD_REFERENCE){
@@ -16,8 +17,8 @@ export function normalizeGrid(a,n,reference=FIELD_REFERENCE,bounds=gridRange(a,n
 // downsample of the destination raster. Cache only ranges, not reference images.
 const terraceRanges=new Map();
 export function terraceRange(node,ctx,evaluate){
- const key=JSON.stringify(node);if(terraceRanges.has(key)){const range=terraceRanges.get(key);terraceRanges.delete(key);terraceRanges.set(key,range);return range;}
- const reference={n:ART_REFERENCE,simN:ctx.simN??96,cache:new Map(),simCache:new Map(),structures:new Map(),referenceTerraces:true,terraceRanges:new Map()};
+ const key=expressionKey(node,ctx);if(terraceRanges.has(key)){const range=terraceRanges.get(key);terraceRanges.delete(key);terraceRanges.set(key,range);return range;}
+ const reference={...ctx,n:ART_REFERENCE,simN:ctx.simN??96,cache:new Map(),simCache:new Map(),structures:new Map(),referenceTerraces:true,terraceRanges:new Map()};
  withCpuRendering(()=>evaluate(node,reference));
  for(const [k,value] of reference.terraceRanges){terraceRanges.delete(k);terraceRanges.set(k,value);}
  const range=reference.terraceRanges.get(key);while(terraceRanges.size>64)terraceRanges.delete(terraceRanges.keys().next().value);return range;

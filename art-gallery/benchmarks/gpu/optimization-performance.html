@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>Renderer speed comparison</title><h1>Renderer speed comparison</h1><pre id="status">Running</pre><script type="module">
+import * as now from '../../dist/hybrid-renderer.js?v=composable-fast-1';
+import * as old from '/baseline/dist/hybrid-renderer.js?v=composable-1';
+import * as eg from '../../dist/engine.js?v=composable-fast-1';
+import * as oe from '/baseline/dist/engine.js?v=composable-1';
+import {configureGpu,gpuDiagnostics} from '../../dist/gpu.js?v=composable-fast-1';
+import {configureGpu as oldGpu} from '/baseline/dist/gpu.js?v=composable-1';
+import {makeHybrid} from '../../dist/hybrid-genome.js?v=composable-fast-1';
+import {rng} from '../../dist/genetics.js?v=composable-fast-1';
+const leaf=seed=>({op:'waves',seed,scale:.25,detail:.6,bias:.4});
+const source=seed=>({version:2,seed,layers:[{field:leaf(seed),treatment:'contours',palette:seed%5,opacity:1,blend:'normal',frequency:.4,light:.3}],effects:[],lineage:{kind:'discovery',parents:[]}});
+const n=Number(new URLSearchParams(location.search).get('size'))||420,cases=[];
+let g=source(3);g.layers[0].pipeline=[{op:'glaze'},{op:'relief',amount:.4}];cases.push({name:'Layer material pipeline',g});
+g=source(3);g.layers[0].field={op:'deform',a:leaf(3),warps:[{type:'curl',amount:.4,driver:leaf(7)}]};cases.push({name:'Curl-deformed scalar field',g});
+for(const type of ['bend','curl']){g=makeHybrid(source(3),source(7),'mask',rng(22));const root=g.graph.nodes[g.graph.root];root.mask={op:'channel',parent:'a',channel:'height'};root.pipeline=[{op:'deform',warps:[{type,amount:.4,driver:leaf(7)}]},{op:'glaze'}];cases.push({name:'Hybrid '+type+' and glaze',g});}
+g=makeHybrid(source(3),source(7),'mask',rng(22));g.graph.nodes[g.graph.root].mask={op:'field',field:{op:'terrace',a:{op:'multiply',a:leaf(7),b:{op:'channel',parent:'a',channel:'height'},amount:.4},amount:.5}};delete g.graph.nodes[g.graph.root].pipeline;cases.push({name:'Shared scalar mask',g});
+const results=[];configureGpu(true);oldGpu(true);
+try{for(const {name,g} of cases){const render=which=>g.version===3?(which==='old'?old:now).renderHybridAsync(g,n,()=>{},{nativeResolution:true,gpuCache:false}):(which==='old'?oe:eg).renderPixels(g,n,()=>{},null,{nativeResolution:true});document.querySelector('#status').textContent='Warming '+name;await new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();c.port2.close();r();};c.port2.postMessage(0);});await render('old');await render('new');const times={old:[],new:[]};let pixels={};for(let i=0;i<3;i++)for(const which of (i%2?['new','old']:['old','new'])){document.querySelector('#status').textContent='Timing '+name+' '+which+' '+i;await new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();c.port2.close();r();};c.port2.postMessage(0);});const t=performance.now();pixels[which]=await render(which);times[which].push(performance.now()-t);}const median=a=>a.sort((a,b)=>a-b)[1],before=median(times.old),after=median(times.new),rms=Math.sqrt(pixels.old.reduce((s,v,i)=>s+(v-pixels.new[i])**2,0)/pixels.old.length);results.push({name,before,after,speedup:before/after,rms});}document.querySelector('#status').textContent=JSON.stringify({size:n,results,diagnostics:gpuDiagnostics()},null,2);}catch(e){document.querySelector('#status').textContent=JSON.stringify({error:e.stack,results,diagnostics:gpuDiagnostics()},null,2);}
+</script>

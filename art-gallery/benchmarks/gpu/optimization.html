@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>Renderer optimization checks</title><h1>Renderer optimization checks</h1><pre id="status">Running</pre><script type="module">
+import {configureGpu,gpuRun,gpuDiagnostics} from '../../dist/gpu.js?v=composable-fast-1';
+import {textureImagePipeline} from '../../dist/gpu-pipeline.js?v=composable-fast-1';
+import {applyImagePipeline} from '../../dist/engine.js?v=composable-fast-1';
+import {renderHybridAsync} from '../../dist/hybrid-renderer.js?v=composable-fast-1';
+import {makeHybrid} from '../../dist/hybrid-genome.js?v=composable-fast-1';
+import {rng} from '../../dist/genetics.js?v=composable-fast-1';
+import {WARP_TYPES} from '../../dist/coordinate-warps.js?v=composable-fast-1';
+const results=[],n=65,len=n*n,b={n,color:new Float32Array(len*3),height:new Float32Array(len),u:new Float32Array(len),v:new Float32Array(len)};
+for(let i=0;i<len;i++){const x=i%n/n,y=Math.floor(i/n)/n;b.height[i]=.5+.4*Math.sin(x*10)*Math.cos(y*10);b.u[i]=.1*Math.sin(x*5);b.v[i]=.1*Math.cos(y*5);for(let c=0;c<3;c++)b.color[i*3+c]=.5+.4*Math.sin(x*8+y*5+c);}
+const leaf={op:'waves',seed:3,scale:.2,detail:.5,bias:.5};
+const cases=WARP_TYPES.map(type=>({name:type,stages:[{op:'deform',warps:[{type,amount:.35,driver:leaf,flow:{op:'curl',field:leaf,amount:.5}}]}]}));
+for(const boundary of ['mirror','transparent'])cases.push({name:boundary,stages:[{op:'deform',boundary,warps:[{type:'bend',amount:.8},{type:'taper',amount:.4}]}]});
+for(const op of ['glaze','relief','iridescent','soften','bloom','directional','chromatic','grain','vignette'])cases.push({name:op,stages:[{op,amount:.5,angle:.4,mask:{op:'channel',parent:'self',channel:'edge'}}]});
+for(const channel of ['normalX','normalY','speed','orientation','vorticity'])cases.push({name:channel,stages:[{op:'glaze',mask:{op:'channel',parent:'self',channel}}]});
+configureGpu(true);
+try{for(const {name,stages} of cases){document.querySelector('#status').textContent='Checking '+name;await new Promise(r=>setTimeout(r,0));configureGpu(false);const cpu=applyImagePipeline(b,stages);configureGpu(true);const output=gpuRun('pipelineCheck',gpu=>{const input={n};for(const k of ['color','height','u','v'])input[k]=gpu.upload(b[k],n,k==='color'?3:1);const out=textureImagePipeline(gpu,input,stages);return Object.fromEntries(['color','height','u','v'].map(k=>[k,gpu.read(out[k],k==='color'?3:1)]));});if(!output)throw new Error(JSON.stringify(gpuDiagnostics()));const errors={};for(const k of Object.keys(output)){let sum=0,max=0;for(let i=0;i<output[k].length;i++){const d=Math.abs(output[k][i]-cpu[k][i]);sum+=d*d;max=Math.max(max,d);}errors[k]={rms:Math.sqrt(sum/output[k].length),max};}results.push({name,errors});}const source=seed=>({version:2,seed,layers:[{field:{...leaf,seed},treatment:'contours',palette:seed%5,opacity:1,blend:'normal',frequency:.4,light:.3}],effects:[],lineage:{kind:'discovery',parents:[]}}),g=makeHybrid(source(3),source(7),'mask',rng(22));g.graph.nodes[g.graph.root].pipeline=[{op:'deform',warps:[{type:'bend',amount:.4}]},{op:'glaze'}];await renderHybridAsync(g,193);g.graph.nodes[g.graph.root].amount=.65;const cached=await renderHybridAsync(g,193),uncached=await renderHybridAsync(g,193,()=>{},{gpuCache:false}),cachePassed=cached.every((v,i)=>v===uncached[i])&&gpuDiagnostics().parentCache.hits>0;document.querySelector('#status').textContent=JSON.stringify({cachePassed,passed:cachePassed&&results.length===26&&results.every(r=>Object.values(r.errors).every(e=>e.rms<(r.name==='curl'?.001:.0001)))&&!gpuDiagnostics().error,results,diagnostics:gpuDiagnostics()},null,2);}catch(error){document.querySelector('#status').textContent=JSON.stringify({error:error.stack,results,diagnostics:gpuDiagnostics()},null,2);}
+</script>

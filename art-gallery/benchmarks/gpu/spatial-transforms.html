@@ -2,14 +2,14 @@
 <style>body{font:14px system-ui;background:#191b20;color:#eee;margin:24px}#images{display:grid;grid-template-columns:repeat(4,220px);gap:16px}canvas{width:220px;height:220px}figure{margin:0}pre{white-space:pre-wrap}</style>
 <h1>Structured spatial transforms</h1><nav><a href="?size=193">193px</a> · <a href="?size=900">900px export</a></nav><pre id="status">Running…</pre><div id="images"></div>
 <script type="module">
-import {configureGpu,gpuRun,gpuDiagnostics} from '../../dist/gpu.js?v=spatial-gpu-6';
-import {textureSymmetry,textureVectors} from '../../dist/gpu-spatial.js?v=spatial-gpu-6';
-import {transformScalar,transformVectors,transformImage,recolor,mapSpace} from '../../dist/spatial.js?v=spatial-gpu-6';
-import {SPATIAL_LABELS} from '../../dist/spatial-transforms.js?v=spatial-gpu-6';
-import {renderPixels} from '../../dist/engine.js?v=spatial-gpu-6';
-import {renderHybridAsync} from '../../dist/hybrid-renderer.js?v=spatial-gpu-6';
-import {makeHybrid} from '../../dist/hybrid-genome.js?v=spatial-gpu-6';
-import {rng,palettes} from '../../dist/genetics.js?v=spatial-gpu-6';
+import {configureGpu,gpuRun,gpuDiagnostics} from '../../dist/gpu.js?v=composable-fast-1';
+import {textureSymmetry,textureVectors} from '../../dist/gpu-spatial.js?v=composable-fast-1';
+import {transformScalar,transformVectors,transformImage,recolor,mapSpace} from '../../dist/spatial.js?v=composable-fast-1';
+import {SPATIAL_LABELS} from '../../dist/spatial-transforms.js?v=composable-fast-1';
+import {renderPixels} from '../../dist/engine.js?v=composable-fast-1';
+import {renderHybridAsync} from '../../dist/hybrid-renderer.js?v=composable-fast-1';
+import {makeHybrid} from '../../dist/hybrid-genome.js?v=composable-fast-1';
+import {rng,palettes} from '../../dist/genetics.js?v=composable-fast-1';
 const specs=[{mode:'kelvin',cx:.2,cy:-.12,radius:.3},{mode:'mobius',strength:.6,direction:.7},{mode:'mobius',variant:'plane',strength:.4,direction:.8,cx:.1,angle:.3},{mode:'logPolar',ratio:2.4,spiral:.35,sectors:3},{mode:'wallpaper',group:'p4g',frequency:3},{mode:'wallpaper',group:'p3m1',frequency:3},{mode:'wallpaper',group:'p6m',frequency:3},...['disk','halfPlane','strip'].map(view=>({mode:'hyperbolic',view})),{mode:'joukowski',radius:.25,direction:'forward'},{mode:'joukowski',radius:.18,direction:'inverse'},{mode:'sequence',steps:[{mode:'mobius',strength:.5,direction:1.2},{mode:'mirrorX',variation:'alternate',paletteOffset:3,material:'ink',contrast:1.1}]}];
 const g={version:2,seed:9,layers:[{field:{op:'waves',seed:5,scale:.05,detail:.3,bias:.3},treatment:'pigment',palette:1,opacity:1,blend:'normal',frequency:.5,light:.3}],effects:[]};
 const rms=(a,b)=>Math.sqrt(a.reduce((s,v,i)=>s+(v-b[i])**2,0)/a.length);

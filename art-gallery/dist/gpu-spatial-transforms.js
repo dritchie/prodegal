@@ -1,4 +1,4 @@
-import {SPATIAL_TRANSFORMS} from './spatial-transforms.js?v=spatial-gpu-6';
+import {SPATIAL_TRANSFORMS} from './spatial-transforms.js?v=composable-fast-1';
 // All maps, footprint filtering, and vector transport stay in GPU textures.
 // A manually reduced pyramid supports R32F without float-linear extensions.
 const mapping=`
@@ -60,3 +60,6 @@ export function textureSpatial(gpu,source,s,vectors=false){
  const out=source.scalar?gpu.scalar(source.n):gpu.texture(source.n),textures=Object.fromEntries(levels.map((t,i)=>['level'+i,t]));gpu.draw(shader(levels.length,vectors),out,textures,uniforms(s,source.n));for(const t of levels.slice(1))gpu.free(t);return out;
 }
 export function textureSpatialVectors(gpu,u,v,s){const packed=gpu.texture(u.n);gpu.draw('uniform sampler2D u,v;void main(){ivec2 q=ivec2(gl_FragCoord.xy);result=vec4(texelFetch(u,q,0).r,texelFetch(v,q,0).r,0,0);}',packed,{u,v});const result=textureSpatial(gpu,packed,s,true),outU=gpu.scalar(u.n),outV=gpu.scalar(u.n);for(const [out,c] of [[outU,'r'],[outV,'g']])gpu.draw(`uniform sampler2D source;void main(){result=vec4(texelFetch(source,ivec2(gl_FragCoord.xy),0).${c},0,0,0);}`,out,{source:result});gpu.free(packed);gpu.free(result);return {u:outU,v:outV};}
+
+export const spatialSampling=mapping.slice(mapping.indexOf('vec4 boundaryAt'));
+export function texturePyramid(gpu,source){const levels=[source];while(levels.at(-1).n>1){const prev=levels.at(-1),n=Math.max(1,Math.floor(prev.n/2)),out=source.scalar?gpu.scalar(n):gpu.texture(n);gpu.draw(downsample,out,{source:prev},{outputSize:n});levels.push(out);}return levels;}

@@ -1,9 +1,9 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {auditMetrics,auditScore,auditScoreUpperBound} from './dist/audit-scoring.js';
-import {chooseAudited,chooseAuditedAsync} from './dist/hybrid-renderer.js?v=spatial-gpu-6';
-import {makeHybrid,METHODS} from './dist/hybrid-genome.js?v=spatial-gpu-6';
-import {rng} from './dist/genetics.js?v=spatial-gpu-6';
-import {trainPreferences} from './dist/preferences.js?v=spatial-gpu-6';
+import {chooseAudited,chooseAuditedAsync} from './dist/hybrid-renderer.js?v=composable-fast-1';
+import {makeHybrid,METHODS} from './dist/hybrid-genome.js?v=composable-fast-1';
+import {rng} from './dist/genetics.js?v=composable-fast-1';
+import {trainPreferences} from './dist/preferences.js?v=composable-fast-1';
 import {auditGroups} from './benchmarks/audit-workload.js';
 test('optimistic score bounds every second contribution with original arithmetic',()=>{
  const values=[0,Number.MIN_VALUE,.001,.019999999999999997,.02,.020000000000000004,.08,.25,.5,1,10];const r=rng(93);for(let i=0;i<100;i++)values.push(r());

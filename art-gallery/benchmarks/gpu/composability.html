@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><title>Composable artwork checks</title>
+<style>body{font:16px system-ui;background:#191b20;color:#eee;margin:24px}#images{display:grid;grid-template-columns:repeat(3,240px);gap:20px}canvas{width:240px;height:240px}figure{margin:0}pre{white-space:pre-wrap}</style>
+<h1>Composable artwork operations</h1><pre id="status">Running…</pre><div id="images"></div>
+<script type="module">
+import {configureGpu,gpuDiagnostics} from '../../dist/gpu.js?v=composable-fast-1';
+import {renderPixels} from '../../dist/engine.js?v=composable-fast-1';
+import {renderHybridAsync} from '../../dist/hybrid-renderer.js?v=composable-fast-1';
+import {makeHybrid,withImageStages} from '../../dist/hybrid-genome.js?v=composable-fast-1';
+import {rng} from '../../dist/genetics.js?v=composable-fast-1';
+const leaf=seed=>({op:'waves',seed,scale:.25,detail:.6,bias:.4});
+const shape={op:'shapes',shape:'circle',profile:'fill',seed:3,scale:.8,detail:.4,bias:.4};
+const source=seed=>({version:2,seed,layers:[{field:leaf(seed),treatment:'contours',palette:seed%5,opacity:1,blend:'normal',frequency:.4,light:.3}],effects:[],lineage:{kind:'discovery',parents:[]}});
+const specs=[];const add=(name,change)=>{const g=source(5);change(g);specs.push({name,g});};
+add('Deformed mixed field',g=>g.layers[0].field={op:'deform',warps:[{type:'bend',amount:.7},{type:'twist',amount:.4}],a:{op:'mix',a:leaf(6),b:leaf(4),amount:.5}});
+add('Glazed stipples',g=>{g.layers[0].treatment='stipple';g.layers[0].pipeline=[{op:'glaze',amount:.9},{op:'bloom',amount:.4,angle:.2}];});
+add('Iridescent contours',g=>g.layers[0].pipeline=[{op:'iridescent'},{op:'relief',light:.3,amount:.6}]);
+add('Curl-driven filaments',g=>{g.layers[0].treatment='filaments';g.layers[0].flow={op:'curl',field:leaf(9),amount:.8};});
+add('Explicit chemical inputs',g=>{g.layers[0].field={op:'reaction',seed:5,scale:.4,detail:.4,bias:.4,seedField:shape,feedField:leaf(6)};g.layers[0].treatment='pigment';});
+add('Warped layer and source',g=>{g.layers[0].pipeline=[{op:'deform',warps:[{type:'wave',amount:.5}]}];g.pipeline=[{op:'soften',amount:.5},{op:'deform',warps:[{type:'taper',amount:.7}]}];});
+const h=makeHybrid(source(3),source(7),'mask',rng(22));h.graph.nodes[h.graph.root].mask={op:'field',field:{op:'terrace',amount:.3,a:{op:'multiply',amount:.5,a:{op:'transform',symmetry:{mode:'mobius',strength:.3},a:shape},b:{op:'channel',parent:'b',channel:'height'}}}};delete h.graph.nodes[h.graph.root].pipeline;specs.push({name:'Shared scalar hybrid mask',g:h});
+specs.push({name:'Unary hybrid deformation and glaze',g:withImageStages(h,[{op:'deform',warps:[{type:'bend',amount:.6}]},{op:'glaze',mask:{op:'channel',parent:'self',channel:'edge'}}],rng(23))});
+add('Saved hybrid drives new field',g=>g.layers[0].field={op:'deform',warps:[{type:'twist',amount:.5}],a:{op:'artworkChannel',artwork:h,channel:'height'}});
+add('Vector transform and advection',g=>g.layers[0].field={op:'advect',amount:.5,a:leaf(7),flow:{op:'vectorTransform',symmetry:{mode:'mirrorX'},a:{op:'gradient',field:shape,amount:.7}}});
+const results=[];const n=Number(new URLSearchParams(location.search).get('size'))||193;
+try{for(const {name,g} of specs){document.querySelector('#status').textContent='Checking '+name;await new Promise(r=>setTimeout(r,0));const render=()=>g.version===3?renderHybridAsync(g,n,()=>{},{nativeResolution:true,gpuCache:false}):renderPixels(g,n,()=>{},null,{nativeResolution:true});configureGpu(false);const cpu=await render();configureGpu(true);const gpu=await render();const rms=Math.sqrt(cpu.reduce((s,v,i)=>s+(v-gpu[i])**2,0)/cpu.length);results.push({name,rms,passed:rms<2});const figure=document.createElement('figure'),canvas=document.createElement('canvas');canvas.width=canvas.height=n;canvas.getContext('2d').putImageData(new ImageData(gpu,n,n),0,0);const label=document.createElement('figcaption');label.textContent=name;figure.append(canvas,label);document.querySelector('#images').append(figure);}
+const report={passed:results.every(r=>r.passed)&&!gpuDiagnostics().error,size:n,results,diagnostics:gpuDiagnostics()};window.composabilityReport=report;document.querySelector('#status').textContent=JSON.stringify(report,null,2);
+}catch(error){window.composabilityReport={passed:false,error:error.stack,results,diagnostics:gpuDiagnostics()};document.querySelector('#status').textContent=JSON.stringify(window.composabilityReport,null,2);}
+</script>

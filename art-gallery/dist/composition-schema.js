@@ -1,0 +1,31 @@
+// Additive schema checks. Old v2/v3 recipes retain their existing interpretation.
+const stages=new Set(['deform','transform','glaze','relief','iridescent','bloom','soften','directional','chromatic','grain','vignette']);
+const warps=new Set(['twist','bend','taper','pinch','ripple','wave','noise','displace','curl','flow']);
+const vectors=new Set(['fluid','gradient','curl','vector','vectorMix','vectorTransform','vectorChannel']);
+const channels=new Set(['height','density','coverage','edge','distance','speed','vorticity','chemA','chemB','luminance','normalX','normalY','orientation','age','region','thickness','tangent']);
+export function validateComposition(program){
+ let count=0;const active=new Set();
+ const need=(test,message)=>{if(!test)throw new Error('Invalid composition: '+message);};
+ function visit(value,depth=0,artworkDepth=0){
+  if(!value||typeof value!=='object')return;
+  need(!active.has(value),'cyclic input');need(++count<=8192&&depth<=64&&artworkDepth<=8,'input budget exceeded');active.add(value);
+  if(value.pipeline){need(Array.isArray(value.pipeline)&&value.pipeline.length<=8,'at most eight image stages');for(const s of value.pipeline){need(s&&stages.has(s.op),'unknown image stage');if(s.op==='transform')need(s.symmetry,'missing transform');if(s.op==='deform')need(s.warps?.length,'missing deformation');}}
+  if(value.warps){need(Array.isArray(value.warps)&&value.warps.length<=3,'at most three coordinate maps');for(const w of value.warps){need(warps.has(w.type),'unknown coordinate map');if(['displace','curl'].includes(w.type))need(w.driver,'missing warp driver');if(w.type==='flow')need(w.flow&&vectors.has(w.flow.op),'invalid warp velocity');}}
+  if(value.flow)need(vectors.has(value.flow.op),'invalid velocity input');
+  if(['gradient','curl'].includes(value.op))need(value.field,'missing scalar vector driver');
+  if(value.op==='vector')need(value.x&&value.y,'missing vector components');
+  if(value.op==='vectorMix')need(vectors.has(value.a?.op)&&vectors.has(value.b?.op),'invalid vector mix');
+  if(value.op==='vectorTransform')need(vectors.has(value.a?.op)&&value.symmetry,'invalid vector transform');
+  if(value.op==='field')need(value.field,'missing shared scalar expression');
+  if(value.op==='channel'||value.op==='artworkChannel')need(channels.has(value.channel),'unknown artwork channel');
+  if(value.op==='artworkChannel')need(value.artwork,'missing artwork reference');
+  if(value.artwork)need([2,3].includes(value.artwork.version),'invalid referenced artwork');
+  for(const [k,v] of Object.entries(value)){if(typeof v==='number')need(Number.isFinite(v),'non-finite number');visit(v,depth+1,artworkDepth+(k==='artwork'?1:0));}
+  active.delete(value);
+ }
+ visit(program);return true;
+}
+
+// Bindings only affect subtrees that actually read parent/self channels. Pure
+// simulation drivers keep sharing their canonical cache across audit candidates.
+export function expressionKey(node,ctx){const key=JSON.stringify(node);return (ctx.bindingKey&&/"op":"(?:channel|vectorChannel)"/.test(key)?ctx.bindingKey:'')+key;}

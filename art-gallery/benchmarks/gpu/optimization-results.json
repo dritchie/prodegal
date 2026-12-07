@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-07",
+  "baseline": "b99403bb5bddfa0258a1bc575e412521c4a2c38c",
+  "method": "Chrome, 420px native renders; one warmup, median of three interleaved runs; GPU parent cache disabled; hardware-specific",
+  "renders": [
+    {"name":"Layer material pipeline","beforeMs":257.6,"afterMs":3.4,"imageRmsBytes":0.00315},
+    {"name":"Curl-deformed scalar field","beforeMs":547.9,"afterMs":7.4,"imageRmsBytes":0.06663},
+    {"name":"Hybrid bend and glaze","beforeMs":1798.7,"afterMs":19.7,"imageRmsBytes":0.01226},
+    {"name":"Hybrid curl and glaze","beforeMs":10445.9,"afterMs":28.5,"imageRmsBytes":0.01579},
+    {"name":"Shared scalar mask","beforeMs":247.4,"afterMs":60.0,"imageRmsBytes":0.00937}
+  ],
+  "cpuPipelines": [
+    {"size":96,"name":"bend and glaze","beforeMs":46.60,"afterMs":19.35},
+    {"size":96,"name":"curl and glaze","beforeMs":320.02,"afterMs":51.39},
+    {"size":420,"name":"bend and glaze","beforeMs":1066.64,"afterMs":291.78},
+    {"size":420,"name":"curl and glaze","beforeMs":5876.19,"afterMs":844.17}
+  ],
+  "validation": {"nodeTestFiles":26,"exactBaselineCases":23,"gpuKernelCases":26,"gpuChemistryCases":5,"highResolutionImageCases":10,"highResolutionSize":900,"maxHighResolutionRmsBytes":0.03791,"progressiveGalleryChecks":17}
+}

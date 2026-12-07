@@ -1,10 +1,11 @@
-import {context} from './fields.js?v=spatial-gpu-6';
-import {rng} from './genetics.js?v=spatial-gpu-6';
-import {particleLayer} from './gpu-particles.js?v=spatial-gpu-6';
-import {gpuRun} from './gpu.js?v=spatial-gpu-6';
-import {textureField} from './gpu-resident.js?v=spatial-gpu-6';
-import {gpuShade,gpuPostprocess} from './gpu-rendering.js?v=spatial-gpu-6';
-import {textureSymmetry} from './gpu-spatial.js?v=spatial-gpu-6';
+import {textureImagePipeline,textureComponent,textureResize,pipelineSupported} from './gpu-pipeline.js?v=composable-fast-1';
+import {context} from './fields.js?v=composable-fast-1';
+import {rng} from './genetics.js?v=composable-fast-1';
+import {particleLayer} from './gpu-particles.js?v=composable-fast-1';
+import {gpuRun} from './gpu.js?v=composable-fast-1';
+import {textureField} from './gpu-resident.js?v=composable-fast-1';
+import {gpuShade,gpuPostprocess} from './gpu-rendering.js?v=composable-fast-1';
+import {textureSymmetry} from './gpu-spatial.js?v=composable-fast-1';
 const composite=`uniform sampler2D previous,layer,maskMap;uniform float size,opacity,hasMask,blendMode,compositionMode;uniform vec4 composition;uniform vec2 compositionExtra;
 void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec2 uv=vec2(q)/size;vec4 a=at(previous,q),b=at(layer,q);float m=hasMask>.5?.12+.88*sampleClamped(maskMap,uv*float(textureSize(maskMap,0).x)).r:1.;
 if(compositionMode>=0.){vec2 delta=uv-composition.xy;float d=length(delta);if(compositionMode==1.)d=abs(dot(delta,vec2(cos(compositionExtra.x),sin(compositionExtra.x))));if(compositionMode==2.)d=min(d,min(length(uv-(1.-composition.xy))*.8,length(uv-.5)*1.4));float c=1./(1.+exp((d-composition.z)/composition.w));if(compositionMode==3.)c=1.-c;m*=1.-compositionExtra.y+compositionExtra.y*c;}
@@ -14,31 +15,34 @@ const divide=`uniform sampler2D source;uniform float total;void main(){result=at
 function clear(gpu,n){const t=gpu.texture(n);gpu.draw('void main(){result=vec4(0);}',t);return t;}
 function releaseExcept(gpu,keep,external=new Set()){for(const t of [...gpu.targets])if(!external.has(t)&&!keep.includes(t))gpu.free(t);}
 export function gpuLayers(g,n,onProgress,channels,options,ctx,field,getFlow,colors,geometryModel,simulationField){
- if(n<192||ctx.n<192||g.effects.some(e=>!['bloom','soften','directional','chromatic','vignette','grain'].includes(e.op)))return null;
+ if(!pipelineSupported(g.pipeline,n)||g.layers.some(l=>!pipelineSupported(l.pipeline,n))||n<192||ctx.n<192||g.effects.some(e=>!['bloom','soften','directional','chromatic','vignette','grain'].includes(e.op)))return null;
  return gpuRun('layerPipeline',gpu=>{
-  if(g.layers.some(l=>['filaments','stipple'].includes(l.treatment))&&!gpu.gl.getExtension('EXT_float_blend'))return null;const external=new Set(gpu.targets),resident=!!options.residentBundle,random=rng(g.seed);
-  let image=clear(gpu,n),height=(resident||channels&&options.nativeResolution)?clear(gpu,ctx.n):null,total=0;
+  if(g.layers.some(l=>['filaments','stipple'].includes(l.treatment))&&!gpu.gl.getExtension('EXT_float_blend'))return null;const external=new Set(gpu.targets),resident=!!options.residentBundle,random=rng(g.renderSeed??g.seed);
+  let image=clear(gpu,n),height=(resident||g.pipeline?.length||channels&&(options.nativeResolution||options.needHeight))?clear(gpu,ctx.n):null,total=0;
   for(let i=0;i<g.layers.length;i++){
    const l=g.layers[i];onProgress(`Rendering layer ${i+1} of ${g.layers.length}`);
    const f=textureField(gpu,l.field,ctx,field,getFlow,geometryModel,simulationField),mask=l.mask?textureSymmetry(gpu,textureField(gpu,l.mask,ctx,field,getFlow,geometryModel,simulationField),l.symmetry):null;
-   const raw=['filaments','stipple'].includes(l.treatment)?particleLayer(gpu,f,ctx.n,n,l,colors[l.palette],random,l.treatment==='filaments'?getFlow(l.flow,ctx):null,{...options,particleValues:field(l.field,context(192))}):gpuShade(f,ctx.n,n,l,colors[l.palette],i===0,options.nativeResolution,true);
+   let raw=['filaments','stipple'].includes(l.treatment)?particleLayer(gpu,f,ctx.n,n,l,colors[l.palette],random,l.treatment==='filaments'?getFlow(l.flow,ctx):null,{...options,particleValues:field(l.field,context(192))}):gpuShade(f,ctx.n,n,l,colors[l.palette],i===0,options.nativeResolution,true);
    if(!raw)throw new Error('Resident layer unavailable');
+   let layerField=f;if(l.pipeline?.length){const staged=textureImagePipeline(gpu,{n,color:raw,height:textureResize(gpu,f,n),coverage:textureComponent(gpu,raw,'a')},l.pipeline,g.renderSeed??g.seed,ctx);const joined=gpu.texture(n);gpu.draw('uniform sampler2D color,coverage;void main(){ivec2 q=ivec2(gl_FragCoord.xy);result=vec4(at(color,q).rgb,at(coverage,q).r);}',joined,{color:staged.color,coverage:staged.coverage});raw=joined;layerField=textureResize(gpu,staged.height,ctx.n);}
    const layer=textureSymmetry(gpu,raw,l.symmetry,step=>colors[(l.palette+(step.paletteOffset??1))%colors.length]);
    const out=gpu.texture(n),c=g.composition;
    gpu.draw(composite,out,{previous:image,layer,maskMap:mask??f},{size:n,opacity:l.opacity,hasMask:mask?1:0,blendMode:i===0?0:Math.max(0,['normal','screen','multiply','difference','softlight'].indexOf(l.blend)),compositionMode:c?Math.max(0,['island','diagonal','clusters','void'].indexOf(c.mode)):-1,composition:c?[c.x,c.y,c.radius,c.softness]:[0,0,1,1],compositionExtra:c?[c.angle??0,c.strength]:[0,0]});image=out;
-   if(height){const h=textureSymmetry(gpu,f,l.symmetry),next=gpu.scalar(ctx.n);gpu.draw(heightAdd,next,{previous:height,field:h},{opacity:l.opacity});height=next;total+=l.opacity;}
-   releaseExcept(gpu,[image,height],external);if(options.nativeResolution)ctx.cache.clear();
+   if(height){const h=textureSymmetry(gpu,layerField,l.symmetry),next=gpu.scalar(ctx.n);gpu.draw(heightAdd,next,{previous:height,field:h},{opacity:l.opacity});height=next;total+=l.opacity;}
+   releaseExcept(gpu,[image,height],external);if(options.nativeResolution){ctx.cache.clear();ctx.artworks?.clear();}
   }
   onProgress('Applying image-wide effects');
   // Coverage is a geometric channel: image effects must not blur or recolor it.
   let coverage;
-  if(resident||channels){coverage=gpu.scalar(n);gpu.draw('uniform sampler2D source;void main(){result=vec4(at(source,ivec2(gl_FragCoord.xy)).a,0,0,0);}',coverage,{source:image});coverage=textureSymmetry(gpu,coverage,g.symmetry);if(!resident)coverage=gpu.read(coverage,1);}
+  if(resident||channels||g.pipeline?.length){coverage=gpu.scalar(n);gpu.draw('uniform sampler2D source;void main(){result=vec4(at(source,ivec2(gl_FragCoord.xy)).a,0,0,0);}',coverage,{source:image});coverage=textureSymmetry(gpu,coverage,g.symmetry);}
 
-  const post=gpuPostprocess(image,n,g.effects,true,g.seed);if(!post)throw new Error('Resident effects unavailable');
-  const final=textureSymmetry(gpu,post,g.symmetry,step=>colors[(step.paletteOffset??1)%colors.length]);
-  if(resident){const color=gpu.texture(n,null,true);gpu.draw('uniform sampler2D source;void main(){result=vec4(clamp(at(source,ivec2(gl_FragCoord.xy)).rgb,0.,1.),1.);}',color,{source:final});const h=gpu.scalar(ctx.n);gpu.draw(divide,h,{source:height},{total:total||1});releaseExcept(gpu,[color,h,coverage],external);return {color,height:h,coverage,context:ctx};}
+  const post=gpuPostprocess(image,n,g.effects,true,g.renderSeed??g.seed);if(!post)throw new Error('Resident effects unavailable');
+  let final=textureSymmetry(gpu,post,g.symmetry,step=>colors[(step.paletteOffset??1)%colors.length]);
+  let finalHeight=null;if(height){finalHeight=gpu.scalar(ctx.n);gpu.draw(divide,finalHeight,{source:height},{total:total||1});}
+  if(g.pipeline?.length){const staged=textureImagePipeline(gpu,{n,color:final,height:textureResize(gpu,textureSymmetry(gpu,finalHeight,g.symmetry),n),coverage},g.pipeline,g.renderSeed??g.seed,ctx);final=staged.color;finalHeight=staged.height;coverage=staged.coverage;}
+  if(resident){const color=gpu.texture(n,null,true);gpu.draw('uniform sampler2D source;void main(){result=vec4(clamp(at(source,ivec2(gl_FragCoord.xy)).rgb,0.,1.),1.);}',color,{source:final});releaseExcept(gpu,[color,finalHeight,coverage],external);return {color,height:finalHeight,coverage,context:ctx,heightMapped:!!g.pipeline?.length};}
   const out=gpu.readBytes(final);
-  if(channels){channels.context=ctx;channels.coverage=coverage;if(height){const h=gpu.texture(n);gpu.draw(divide,h,{source:height},{total:total||1});channels.height=gpu.read(textureSymmetry(gpu,h,g.symmetry),1);}}
+  if(channels){channels.context=ctx;channels.coverage=gpu.read(coverage,1);if(finalHeight)channels.height=gpu.read(g.pipeline?.length?finalHeight:textureSymmetry(gpu,finalHeight,g.symmetry),1);}
   return out;
  });
 }

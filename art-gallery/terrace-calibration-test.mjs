@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
-import {field,context} from './dist/fields.js?v=spatial-gpu-6';
-import {renderPixels} from './dist/engine.js?v=spatial-gpu-6';
+import {field,context} from './dist/fields.js?v=composable-fast-1';
+import {renderPixels} from './dist/engine.js?v=composable-fast-1';
 import {reduce,error} from './benchmarks/resolution-fixtures.js';
 const genome=()=>readFile(new URL('./fixtures/terrace-778432675.json',import.meta.url),'utf8').then(JSON.parse);
 test('nested terrace plateau levels retain the established preview mapping',async()=>{

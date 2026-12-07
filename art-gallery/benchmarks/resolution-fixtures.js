@@ -1,7 +1,7 @@
-import {SOURCES,TREATMENTS,EFFECTS,rng} from '../dist/genetics.js?v=spatial-gpu-6';
-import {SHAPES,SYMMETRIES} from '../dist/spatial.js?v=spatial-gpu-6';
-import {WARP_TYPES} from '../dist/coordinate-warps.js?v=spatial-gpu-6';
-import {makeHybrid,METHODS} from '../dist/hybrid-genome.js?v=spatial-gpu-6';
+import {SOURCES,TREATMENTS,EFFECTS,rng} from '../dist/genetics.js?v=composable-fast-1';
+import {SHAPES,SYMMETRIES} from '../dist/spatial.js?v=composable-fast-1';
+import {WARP_TYPES} from '../dist/coordinate-warps.js?v=composable-fast-1';
+import {makeHybrid,METHODS} from '../dist/hybrid-genome.js?v=composable-fast-1';
 export const leaf=op=>({op,seed:31,scale:.25,detail:.5,bias:.4});
 export const source=(f=leaf('waves'),seed=43)=>({version:2,seed,layers:[{field:f,mask:null,flow:leaf('fluid'),treatment:'pigment',blend:'normal',opacity:1,palette:2,frequency:.3,light:.2}],effects:[]});
 export function fixtures(){const out=[],add=(name,g)=>out.push({name,g});

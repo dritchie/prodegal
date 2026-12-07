@@ -1,6 +1,6 @@
-import {grainValues} from './resolution.js?v=spatial-gpu-6';
-import {rng} from './genetics.js?v=spatial-gpu-6';
-import {gpuRun} from './gpu.js?v=spatial-gpu-6';
+import {grainValues} from './resolution.js?v=composable-fast-1';
+import {rng} from './genetics.js?v=composable-fast-1';
+import {gpuRun} from './gpu.js?v=composable-fast-1';
 const shade=`uniform sampler2D field;uniform vec3 c0,c1,c2,c3,c4;uniform float size,frequency,lightAngle,treatment,firstLayer,nativeScale;
 vec3 color(float v){float t=clamp(v,0.,1.)*3.999;int i=int(floor(t));vec3 a=i==0?c0:i==1?c1:i==2?c2:c3,b=i==0?c1:i==1?c2:i==2?c3:c4;return mix(a,b,fract(t));}
 void main(){vec2 xy=floor(gl_FragCoord.xy),p=xy/size*float(textureSize(field,0).x);float fn=float(textureSize(field,0).x),v=sampleClamped(field,p).r,a=1.,freq=3.+frequency*24.;vec3 col=color(v);
@@ -27,7 +27,7 @@ else if(mode==3.){float shift=size/420.*max(1.,floor(420.*amount*.009+.5));c.r=s
 else if(mode==4.){vec2 d=vec2(p)/size-.5;c*=1.-dot(d,d)*amount*1.5;}
 else if(mode==5.)c+=at(grainMap,p).rrr;
 result=vec4(c,at(inputMap,p).a);}`;
-export function gpuPostprocess(input,n,effects,resident=false,seed=0){if(n<192||(!resident&&!effects.some(e=>['bloom','soften','directional'].includes(e.op)))||effects.some(e=>!['bloom','soften','directional','chromatic','vignette',...(resident?['grain']:[])].includes(e.op)))return null;return gpuRun('postprocess',gpu=>{
+export function gpuPostprocess(input,n,effects,resident=false,seed=0){if((n<192&&!resident)||(!resident&&!effects.some(e=>['bloom','soften','directional'].includes(e.op)))||effects.some(e=>!['bloom','soften','directional','chromatic','vignette',...(resident?['grain']:[])].includes(e.op)))return null;return gpuRun('postprocess',gpu=>{
  const random=rng(seed+873);let a=gpu.upload(input,n,3);for(const e of effects){let soft=a;if(e.op==='bloom'){const b=gpu.texture(n);gpu.draw(bright,b,{inputMap:a});const first=blur(gpu,b,n,n*(.004+e.amount*.012));gpu.free(b);soft=blur(gpu,first,n,n*.008);gpu.free(first);}else if(e.op==='soften'){const first=blur(gpu,a,n,n*(.002+e.amount*.006));soft=blur(gpu,first,n,n*.003);gpu.free(first);}
  let grainMap=a;if(e.op==='grain'){const noise=grainValues(n,random,e.amount);grainMap=gpu.upload(noise,n);}
  const out=gpu.texture(n);gpu.draw(effectShader,out,{inputMap:a,soft,grainMap},{mode:['bloom','soften','directional','chromatic','vignette','grain'].indexOf(e.op),amount:e.amount,angle:e.angle??0,size:n});if(grainMap!==a)gpu.free(grainMap);if(soft!==a)gpu.free(soft);gpu.free(a);a=out;}

@@ -1,9 +1,11 @@
+import {pipelineSupported} from './gpu-pipeline.js?v=composable-fast-1';
 // A mixed graph keeps every simulation's complete input cone on the established
 // evaluator. Only image operations downstream of those boundaries move to GPU.
 const methods=new Set(['mask','material','advect','relief','multiscale','effects','iridescent','grow','fracture','deposit','recursive','coupled','guided']);
 const simulations=new Set(['guided','coupled','grow','fracture','deposit','recursive']);
 export function residentNodeSupported(node,n){
- if(node.kind==='source')return node.genome.effects.every(e=>['bloom','soften','directional','chromatic','vignette','grain'].includes(e.op));
+ if(!pipelineSupported(node.pipeline,n))return false;
+ if(node.kind==='source')return pipelineSupported(node.genome.pipeline,n)&&!node.genome.layers?.some(l=>!pipelineSupported(l.pipeline,n))&& node.genome.effects.every(e=>['bloom','soften','directional','chromatic','vignette','grain'].includes(e.op));
  return [node.method,...node.stack].every(method=>methods.has(method)&&!(method==='guided'&&!['height','distance'].includes(node.guideChannel))&&!(method==='grow'&&['growth','physarum'].includes(node.structure))&&!(method==='multiscale'&&n*(.004+node.detail*.025)*1.5>64));
 }
 export function mixedGraphBoundaries(graph,n){

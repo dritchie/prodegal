@@ -1,12 +1,15 @@
-import {normalizeGrid,resizeScalar,gridRange,terraceRange} from './resolution.js?v=spatial-gpu-6';
-import {residentField,residentShade} from './gpu-resident.js?v=spatial-gpu-6';
-import {gpuShape} from './gpu-shapes.js?v=spatial-gpu-6';
-import {gpuLeaf,gpuOperator,gpuGabor} from './gpu-fields.js?v=spatial-gpu-6';
-import {STRUCTURES,geometry,rasterizeGeometry,simulateStructure,flame,gabor} from './structures.js?v=spatial-gpu-6';
-import {coordinateMapper} from './coordinate-warps.js?v=spatial-gpu-6';
-import {sdf,transformScalar,transformVectors} from './spatial.js?v=spatial-gpu-6';
-import {rng,clamp} from './genetics.js?v=spatial-gpu-6';
-import {reaction,fluid,sample,normalize} from './simulation.js?v=spatial-gpu-6';
+import {expressionKey} from './composition-schema.js?v=composable-fast-1';
+import {evaluateArtwork,evaluateArtworkChannel,channel as artworkChannel} from './hybrid-renderer.js?v=composable-fast-1';
+import {resampleSpatial} from './spatial-transforms.js?v=composable-fast-1';
+import {normalizeGrid,resizeScalar,gridRange,terraceRange} from './resolution.js?v=composable-fast-1';
+import {residentField,residentShade} from './gpu-resident.js?v=composable-fast-1';
+import {gpuShape} from './gpu-shapes.js?v=composable-fast-1';
+import {gpuLeaf,gpuOperator,gpuGabor} from './gpu-fields.js?v=composable-fast-1';
+import {STRUCTURES,geometry,rasterizeGeometry,simulateStructure,flame,gabor} from './structures.js?v=composable-fast-1';
+import {coordinateMapper} from './coordinate-warps.js?v=composable-fast-1';
+import {sdf,transformScalar,transformVectors} from './spatial.js?v=composable-fast-1';
+import {rng,clamp} from './genetics.js?v=composable-fast-1';
+import {reaction,fluid,sample,normalize} from './simulation.js?v=composable-fast-1';
 function hash(x,y,seed){let h=Math.imul(x,374761393)+Math.imul(y,668265263)+seed;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295}
 export function noise(x,y,seed){const ix=Math.floor(x),iy=Math.floor(y);let fx=x-ix,fy=y-iy;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);return (hash(ix,iy,seed)*(1-fx)+hash(ix+1,iy,seed)*fx)*(1-fy)+(hash(ix,iy+1,seed)*(1-fx)+hash(ix+1,iy+1,seed)*fx)*fy}
 export function fbm(x,y,seed){let a=.5,sum=0;for(let k=0;k<5;k++){sum+=noise(x,y,seed+k*37)*a;x=x*2.03+5.2;y=y*2.03+1.7;a*=.5}return sum}
@@ -22,10 +25,10 @@ function simulation(key,compute){
 export function installSimulation(key,value){simulation(key,()=>value);}
 export function hasSimulation(key){return simulationCache.has(key);}
 export function context(n=192){return {n,cache:new Map(),simCache:new Map(),simN:96,structures:new Map()}}
-export function getFlow(node,ctx){const key=`fluid:${JSON.stringify(node)}`;if(!ctx.simCache.has(key)){const f=simulation(`${ctx.simN}:${key}`,()=>{const f=fluid(ctx.simN,node);if(node.symmetry){Object.assign(f,transformVectors(f.u,f.v,f.n,node.symmetry));for(const k of ['dye','curl','speed'])f[k]=transformScalar(f[k],f.n,node.symmetry)}return f;});ctx.simCache.set(key,f)};return ctx.simCache.get(key)}
-export function field(node,ctx){const key=JSON.stringify(node);if(ctx.cache.has(key))return ctx.cache.get(key);const resident=residentField(node,ctx,field,getFlow,simulationField);if(resident){ctx.cache.set(key,resident);return resident;}const n=ctx.n,leaf=gpuLeaf(node,n)??gpuShape(node,n);if(leaf){const normalized=normalizeGrid(leaf,n);ctx.cache.set(key,normalized);return normalized;}const out=new Float32Array(n*n);if(STRUCTURES.includes(node.op)){const driverCtx={...ctx,n:96,cache:new Map()},driver=node.driver?field(node.driver,driverCtx):null,flow=node.flow?getFlow(node.flow,ctx):null,guide=(u,v)=>driver?sample(driver,96,u*96,v*96):.5,velocity=(u,v)=>flow?[sample(flow.u,flow.n,u*flow.n,v*flow.n),sample(flow.v,flow.n,u*flow.n,v*flow.n)]:[0,0];if(['growth','branches','fracture','tiles'].includes(node.op)){const model=geometryModel(node,ctx,guide,velocity);ctx.structures??=new Map();ctx.structures.set(key,model);out.set(rasterizeGeometry(model,n,node.channel));}else if(node.op==='flame'){const frozen=simulation('flame:'+key,()=>flame(node,192,guide));out.set(resizeScalar(frozen,192,n));}else if(node.op==='gabor'){const accelerated=gpuGabor(node,n,driver,flow);if(accelerated)out.set(accelerated);else for(let y=0;y<n;y++)for(let x=0;x<n;x++)out[y*n+x]=gabor(x/n,y/n,node,guide,velocity);}else{const sk='structure:'+key;if(!ctx.simCache.has(sk))ctx.simCache.set(sk,simulation(`${ctx.simN}:${ctx.nativeResolution?1:0}:${sk}`,()=>simulateStructure(node,guide,velocity)));const sim=ctx.simCache.get(sk);for(let y=0;y<n;y++)for(let x=0;x<n;x++)out[y*n+x]=sample(sim,96,x/n*96,y/n*96);}}else if(node.a){const a=field(node.a,ctx),b=node.b?field(node.b,ctx):null,m=node.amount;
+export function getFlow(node,ctx){if(node.op!=='fluid')return vectorField(node,ctx);const key=`fluid:${JSON.stringify(node)}`;if(!ctx.simCache.has(key)){const f=simulation(`${ctx.simN}:${key}`,()=>{const f=fluid(ctx.simN,node);if(node.symmetry){Object.assign(f,transformVectors(f.u,f.v,f.n,node.symmetry));for(const k of ['dye','curl','speed'])f[k]=transformScalar(f[k],f.n,node.symmetry)}return f;});ctx.simCache.set(key,f)};return ctx.simCache.get(key)}
+export function field(node,ctx){const key=expressionKey(node,ctx);if(ctx.cache.has(key))return ctx.cache.get(key);const resident=residentField(node,ctx,field,getFlow,simulationField);if(resident){ctx.cache.set(key,resident);return resident;}const n=ctx.n;const special=extendedField(node,ctx);if(special){ctx.cache.set(key,special);return special;}const leaf=gpuLeaf(node,n)??gpuShape(node,n);if(leaf){const normalized=normalizeGrid(leaf,n);ctx.cache.set(key,normalized);return normalized;}const out=new Float32Array(n*n);if(STRUCTURES.includes(node.op)){const driverCtx={...ctx,n:96,cache:new Map()},driver=node.driver?field(node.driver,driverCtx):null,flow=node.flow?getFlow(node.flow,ctx):null,guide=(u,v)=>driver?sample(driver,96,u*96,v*96):.5,velocity=(u,v)=>flow?[sample(flow.u,flow.n,u*flow.n,v*flow.n),sample(flow.v,flow.n,u*flow.n,v*flow.n)]:[0,0];if(['growth','branches','fracture','tiles'].includes(node.op)){const model=geometryModel(node,ctx,guide,velocity);ctx.structures??=new Map();ctx.structures.set(key,model);out.set(rasterizeGeometry(model,n,node.channel));}else if(node.op==='flame'){const frozen=simulation('flame:'+key,()=>flame(node,192,guide));out.set(resizeScalar(frozen,192,n));}else if(node.op==='gabor'){const accelerated=gpuGabor(node,n,driver,flow);if(accelerated)out.set(accelerated);else for(let y=0;y<n;y++)for(let x=0;x<n;x++)out[y*n+x]=gabor(x/n,y/n,node,guide,velocity);}else{const sk='structure:'+key;if(!ctx.simCache.has(sk))ctx.simCache.set(sk,simulation(`${ctx.simN}:${ctx.nativeResolution?1:0}:${sk}`,()=>simulateStructure(node,guide,velocity)));const sim=ctx.simCache.get(sk);for(let y=0;y<n;y++)for(let x=0;x<n;x++)out[y*n+x]=sample(sim,96,x/n*96,y/n*96);}}else if(node.a){const a=field(node.a,ctx),b=node.b?field(node.b,ctx):null,m=node.amount;
 const accelerated=gpuOperator(node,n,a,b,node.op==='advect'?getFlow(node.flow,ctx):null,ctx.nativeResolution);if(accelerated){out.set(accelerated)}else if(node.op==='symmetry'||node.op==='transform'){out.set(transformScalar(a,n,node.symmetry))}else if(node.op==='advect'){const flow=getFlow(node.flow,ctx);for(let y=0;y<n;y++)for(let x=0;x<n;x++){let xx=x/n*flow.n,yy=y/n*flow.n;for(let k=0;k<12;k++){const u=sample(flow.u,flow.n,xx,yy),v=sample(flow.v,flow.n,xx,yy);xx-=u*(.3+m*2);yy-=v*(.3+m*2)}out[y*n+x]=sample(a,n,xx/flow.n*n,yy/flow.n*n)}}else for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,av=a[i],bv=b?.[i]??0;switch(node.op){case'mix':out[i]=av*(1-m)+bv*m;break;case'multiply':out[i]=av*(.2+bv*1.4);break;case'difference':out[i]=Math.abs(av-bv);break;case'warp':{const dx=(bv-.5)*n*m*.65,dy=(sample(b,n,x+13*n/192,y+7*n/192)-.5)*n*m*.65;out[i]=sample(a,n,x+dx,y+dy);break}case'fold':{const xx=x-n/2,yy=y-n/2,rad=Math.hypot(xx,yy),sectors=3+Math.floor(m*9),angle=Math.abs(((Math.atan2(yy,xx)+Math.PI*2)%(Math.PI*2/sectors))-Math.PI/sectors);out[i]=sample(a,n,n/2+Math.cos(angle)*rad,n/2+Math.sin(angle)*rad);break}case'terrace':{const levels=3+Math.floor(m*12);out[i]=Math.floor(av*levels+1e-6)/levels;break}}}
-}else if(node.op==='reaction'||node.op==='fluid'){let a,sn=ctx.simN;if(node.op==='reaction'){const k=`reaction:${key}`;if(!ctx.simCache.has(k))ctx.simCache.set(k,simulation(`${sn}:${k}`,()=>reaction(sn,node)));a=ctx.simCache.get(k).field}else{const f=getFlow(node,ctx);a=node.bias<.34?f.dye:node.bias<.67?f.curl:f.speed}for(let y=0;y<n;y++)for(let x=0;x<n;x++)out[y*n+x]=sample(a,sn,x/n*sn,y/n*sn)
+}else if(node.op==='reaction'||node.op==='fluid'){let a,sn=ctx.simN;if(node.op==='reaction'){const k=`reaction:${key}`;if(!ctx.simCache.has(k))ctx.simCache.set(k,simulation(`${sn}:${k}`,()=>reaction(sn,node,520,reactionInputs(node,ctx))));a=ctx.simCache.get(k).field}else{const f=getFlow(node,ctx);a=node.bias<.34?f.dye:node.bias<.67?f.curl:f.speed}for(let y=0;y<n;y++)for(let x=0;x<n;x++)out[y*n+x]=sample(a,sn,x/n*sn,y/n*sn)
 }else{const r=rng(node.seed),phase=r()*6.283,scale=2+node.scale*12,angle=r()*6.283,ca=Math.cos(angle),sa=Math.sin(angle),sites=Array.from({length:14+Math.floor(node.detail*24)},()=>[r(),r()]);const map=node.warps?.length?coordinateMapper(node.warps,{noise:fbm,scalar:driver=>{const values=field(driver,ctx);return (u,v)=>sample(values,n,(u+.5)*n,(v+.5)*n)},velocity:driver=>{const flow=getFlow(driver,ctx);return (u,v)=>[sample(flow.u,flow.n,(u+.5)*flow.n+.5,(v+.5)*flow.n)/flow.n,sample(flow.v,flow.n,(u+.5)*flow.n,(v+.5)*flow.n+.5)/flow.n]}}):null;for(let y=0;y<n;y++)for(let x=0;x<n;x++){let u=(x/n-.5),v=(y/n-.5);const rot=u*ca-v*sa;v=u*sa+v*ca;u=rot;let val=0;switch(node.op){case'fbm':val=fbm(u*scale+20,v*scale+20,node.seed);break;case'ridged':val=1-Math.abs(fbm(u*scale+20,v*scale+20,node.seed)*2-1);break;case'cells':{let d1=10,d2=10;for(const p of sites){const d=Math.hypot(x/n-p[0],y/n-p[1]);if(d<d1){d2=d1;d1=d}else if(d<d2)d2=d}val=node.bias>.5?(d2-d1)*8:d1*5;break}case'waves':val=.5+.25*Math.sin(u*scale*5+phase+Math.sin(v*scale)*node.detail*3)+.25*Math.cos(Math.hypot(u+.2,v-.15)*scale*6);break;case'gyroid':{const z=phase;val=.5+.2*(Math.sin(u*scale)*Math.cos(v*scale)+Math.sin(v*scale)*Math.cos(z)+Math.sin(z)*Math.cos(u*scale));break}case'shapes':{if(map)[u,v]=map(u,v);if(node.shape){const d=sdf(node.shape,u*(.6+node.scale*1.8),v*(.6+node.scale*1.8),node.detail);val=node.profile==='fill'?1/(1+Math.exp(d*35)):node.profile==='outline'?Math.exp(-Math.abs(d)*(35+node.detail*50)):.5+.5*Math.sin(d*scale*5);break}const tx=((u+.5)*3)%1-.5,ty=((v+.5)*3)%1-.5;const circle=Math.hypot(tx,ty)-.2;const box=Math.max(Math.abs(u)-.22,Math.abs(v)-.3);val=.5+Math.sin(Math.min(circle,box)*scale*5)*.5;break}case'julia':{let zx=u*3,zy=v*3,cx=-.8+node.detail*.5,cy=.1+node.bias*.45,k=0;while(k<55&&zx*zx+zy*zy<64){const t=zx*zx-zy*zy+cx;zy=2*zx*zy+cy;zx=t;k++}val=k/55;break}}out[y*n+x]=val}}
 let bounds;if(node.op==='terrace'){if(ctx.referenceTerraces){bounds=gridRange(out,n);ctx.terraceRanges.set(key,bounds);}else bounds=terraceRange(node,ctx,field);}
 const normalized=normalizeGrid(out,n,192,bounds);ctx.cache.set(key,normalized);return normalized}
@@ -34,12 +37,58 @@ export function shadeField(node,ctx,n,layer,palette,first,nativeResolution,needF
 
 export function geometryModel(node,ctx,guide=null,velocity=null){
  if(!guide){const driver=node.driver?field(node.driver,{...ctx,n:96,cache:new Map()}):null,flow=node.flow?getFlow(node.flow,ctx):null;guide=(u,v)=>driver?sample(driver,96,u*96,v*96):.5;velocity=(u,v)=>flow?[sample(flow.u,flow.n,u*flow.n,v*flow.n),sample(flow.v,flow.n,u*flow.n,v*flow.n)]:[0,0];}
- const key=JSON.stringify(node),model=simulation(`geometry:${ctx.nativeResolution?1:0}:${key}`,()=>geometry(node,guide,velocity));ctx.structures.set(key,model);return model;
+ const key=expressionKey(node,ctx),model=simulation(`geometry:${ctx.nativeResolution?1:0}:${key}`,()=>geometry(node,guide,velocity));ctx.structures.set(key,model);return model;
 }
 
 // Fetch the frozen simulation without expanding it to the output resolution.
 export function simulationField(node,ctx){
  if(node.op==='fluid'){const f=getFlow(node,ctx);return {values:node.bias<.34?f.dye:node.bias<.67?f.curl:f.speed,n:f.n};}
- if(node.op==='reaction'){const key=`reaction:${JSON.stringify(node)}`;if(!ctx.simCache.has(key))ctx.simCache.set(key,simulation(`${ctx.simN}:${key}`,()=>reaction(ctx.simN,node)));return {values:ctx.simCache.get(key).field,n:ctx.simN};}
+ if(node.op==='reaction'){const key=`reaction:${expressionKey(node,ctx)}`;if(!ctx.simCache.has(key))ctx.simCache.set(key,simulation(`${ctx.simN}:${key}`,()=>reaction(ctx.simN,node,520,reactionInputs(node,ctx))));return {values:ctx.simCache.get(key).field,n:ctx.simN};}
  return null;
 }
+
+// Shared scalar inputs use scoped parent bindings, or an immutable saved artwork.
+export function resolveArtwork(node,ctx){
+ ctx.artworks??=new Map();const key=JSON.stringify([node.artwork,ctx.n,!!ctx.nativeResolution]);
+ if(!ctx.artworks.has(key)){ctx.artworks.set(key,evaluateArtwork(node.artwork,ctx.n,{nativeResolution:!!ctx.nativeResolution}));while(ctx.artworks.size>2)ctx.artworks.delete(ctx.artworks.keys().next().value);}
+ return ctx.artworks.get(key);
+}
+export function deformationMap(warps,ctx){return coordinateMapper(warps,{
+ noise:fbm,scalar:driver=>{const a=field(driver,ctx);return (u,v)=>sample(a,ctx.n,(u+.5)*ctx.n,(v+.5)*ctx.n);},
+ velocity:driver=>{const f=getFlow(driver,ctx);return (u,v)=>[sample(f.u,f.n,(u+.5)*f.n+.5,(v+.5)*f.n)/f.n,sample(f.v,f.n,(u+.5)*f.n,(v+.5)*f.n+.5)/f.n];}
+});}
+function extendedField(node,ctx){
+ const n=ctx.n;
+ if(node.op==='field')return field(node.field,ctx);
+ if(node.op==='constant')return new Float32Array(n*n).fill(node.value??.5);
+ if(node.op==='channel'||node.op==='artworkChannel'){
+  const a=node.artwork?evaluateArtworkChannel(node.artwork,node.channel,n,{nativeResolution:!!ctx.nativeResolution}):ctx.resolveChannel?.(node.parent??'self',node.channel);
+  if(!a)throw new Error('Artwork channel requires an artwork or a bound parent');return resizeScalar(a,Math.sqrt(a.length),n);
+ }
+ if(node.op==='deform')return resampleSpatial(field(node.a,ctx),n,{boundary:node.boundary??'repeat'},1,deformationMap(node.warps,ctx));
+ if(['invert','ridge','threshold'].includes(node.op)){const a=field(node.a,ctx),out=new Float32Array(a.length);for(let i=0;i<a.length;i++)out[i]=node.op==='invert'?1-a[i]:node.op==='ridge'?1-Math.abs(a[i]*2-1):1/(1+Math.exp(-(a[i]-(node.amount??.5))*16));return out;}
+ if(node.op==='noise')return field({...node,op:'fbm'},ctx);
+ if(node.op==='radial'){const out=new Float32Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++)out[y*n+x]=.5+.5*Math.sin(Math.hypot(x/n-(node.cx??.5),y/n-(node.cy??.5))*(node.scale??4)*8);return out;}
+ return null;
+}
+export function reactionInputs(node,ctx){
+ if(!node.seedField&&!node.feedField)return null;
+ const c={...ctx,n:ctx.simN,cache:new Map()};
+ return {seed:node.seedField?field(node.seedField,c):null,feed:node.feedField?field(node.feedField,c):null};
+}
+// Velocities use simulation-grid units, matching legacy fluid consumers. Gradient
+// derivatives are measured in normalized artwork coordinates, independent of n.
+export function vectorField(node,ctx){
+ const n=ctx.simN,key='vector:'+JSON.stringify(node);ctx.vectorCache??=new Map();if(ctx.vectorCache.has(key))return ctx.vectorCache.get(key);
+ const c={...ctx,n,cache:new Map()},u=new Float32Array(n*n),v=new Float32Array(n*n),amount=node.amount??1;
+ if(node.op==='vectorChannel'){const b=node.artwork?resolveArtwork(node,c):ctx.resolveBundle?.(node.parent??'self');if(!b)throw new Error('Vector channel requires an artwork or a bound parent');u.set(resizeScalar(b.u,b.n,n));v.set(resizeScalar(b.v,b.n,n));}
+ else if(node.op==='vectorTransform'){const f=getFlow(node.a,c);const t=transformVectors(f.u,f.v,n,node.symmetry);u.set(t.u);v.set(t.v);}
+ else if(node.op==='vectorMix'){const a=getFlow(node.a,c),b=getFlow(node.b,c);for(let i=0;i<u.length;i++){u[i]=a.u[i]*(1-amount)+b.u[i]*amount;v[i]=a.v[i]*(1-amount)+b.v[i]*amount;}}
+ else if(node.op==='vector'){const x=field(node.x,c),y=field(node.y,c);for(let i=0;i<u.length;i++){u[i]=(x[i]-.5)*2*amount;v[i]=(y[i]-.5)*2*amount;}}
+ else if(['gradient','curl'].includes(node.op)){const a=field(node.field,c);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,dx=(sample(a,n,x+1,y)-sample(a,n,x-1,y))*.5*n,dy=(sample(a,n,x,y+1)-sample(a,n,x,y-1))*.5*n,scale=amount/Math.max(1,Math.hypot(dx,dy));u[i]=(node.op==='curl'?dy:dx)*scale;v[i]=(node.op==='curl'?-dx:dy)*scale;}}
+ else throw new Error('Unknown vector operation '+node.op);
+ const out={n,u,v};ctx.vectorCache.set(key,out);return out;
+}
+
+const bindingIds=new WeakMap();let nextBindingId=0;
+export function bindingKey(value){if(!bindingIds.has(value))bindingIds.set(value,++nextBindingId);return `bound-${bindingIds.get(value)}:`;}

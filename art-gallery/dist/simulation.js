@@ -1,12 +1,12 @@
-import {rng} from './legacy-engine.js?v=spatial-gpu-6';
+import {rng} from './legacy-engine.js?v=composable-fast-1';
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 export function sample(a,n,x,y){x=((x%n)+n)%n;y=((y%n)+n)%n;const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy;const j=iy*n,k=((iy+1)%n)*n;return (a[j+ix]*(1-fx)+a[j+(ix+1)%n]*fx)*(1-fy)+(a[k+ix]*(1-fx)+a[k+(ix+1)%n]*fx)*fy}
 export function normalize(a){let min=Infinity,max=-Infinity;for(const x of a){min=Math.min(min,x);max=Math.max(max,x)}const d=max-min;if(d<1e-8)return new Float32Array(a.length).fill(.5);const out=new Float32Array(a.length);for(let i=0;i<a.length;i++)out[i]=(a[i]-min)/d;return out}
 // Gray–Scott, periodic boundaries, explicit Euler dt=1. The 9-point
 // Laplacian has weights .2 (axial), .05 (diagonal), -1 (center).
 export function reaction(n,node,steps=520,coupling=null){let u=new Float32Array(n*n).fill(1),v=new Float32Array(n*n),un=new Float32Array(n*n),vn=new Float32Array(n*n);const r=rng(node.seed);const regimes=[[.0367,.0649],[.026,.055],[.042,.061],[.022,.051],[.03,.062],[.0545,.062]];const [feed,kill]=regimes[Math.min(5,Math.floor(node.detail*6))];for(let s=0;s<25+node.scale*60;s++){const cx=r()*n,cy=r()*n,rad=1.5+r()*3;for(let y=Math.max(0,Math.floor(cy-rad));y<Math.min(n,cy+rad);y++)for(let x=Math.max(0,Math.floor(cx-rad));x<Math.min(n,cx+rad);x++)if((x-cx)**2+(y-cy)**2<rad*rad){u[y*n+x]=.5+r()*.1;v[y*n+x]=.2+r()*.15}}
-if(coupling){for(let i=0;i<n*n;i++){const seed=clamp(coupling.seed[i]);v[i]=.015+seed*.34;u[i]=1-v[i]*1.6}}
-for(let t=0;t<steps;t++){for(let y=0;y<n;y++){const ym=((y+n-1)%n)*n,yp=((y+1)%n)*n,row=y*n;for(let x=0;x<n;x++){const xm=(x+n-1)%n,xp=(x+1)%n,i=row+x;const lap=a=>.2*(a[row+xm]+a[row+xp]+a[ym+x]+a[yp+x])+.05*(a[ym+xm]+a[ym+xp]+a[yp+xm]+a[yp+xp])-a[i];const uvv=u[i]*v[i]*v[i];const f=feed+(node.bias-.5)*.003*Math.sin(x/n*6.283)+(coupling?(coupling.feed[i]-.5)*.018:0);un[i]=clamp(u[i]+lap(u)-uvv+f*(1-u[i]));vn[i]=clamp(v[i]+.5*lap(v)+uvv-(f+kill)*v[i])}}[u,un]=[un,u];[v,vn]=[vn,v]}
+if(coupling?.seed){for(let i=0;i<n*n;i++){const seed=clamp(coupling.seed[i]);v[i]=.015+seed*.34;u[i]=1-v[i]*1.6}}
+for(let t=0;t<steps;t++){for(let y=0;y<n;y++){const ym=((y+n-1)%n)*n,yp=((y+1)%n)*n,row=y*n;for(let x=0;x<n;x++){const xm=(x+n-1)%n,xp=(x+1)%n,i=row+x;const lap=a=>.2*(a[row+xm]+a[row+xp]+a[ym+x]+a[yp+x])+.05*(a[ym+xm]+a[ym+xp]+a[yp+xm]+a[yp+xp])-a[i];const uvv=u[i]*v[i]*v[i];const f=feed+(node.bias-.5)*.003*Math.sin(x/n*6.283)+(coupling?.feed?(coupling.feed[i]-.5)*.018:0);un[i]=clamp(u[i]+lap(u)-uvv+f*(1-u[i]));vn[i]=clamp(v[i]+.5*lap(v)+uvv-(f+kill)*v[i])}}[u,un]=[un,u];[v,vn]=[vn,v]}
 return {u,v,field:normalize(v)}}
 // MAC-style periodic face velocities. Forward divergence / backward gradient
 // are adjoints, so the 5-point pressure Laplacian matches the projection.

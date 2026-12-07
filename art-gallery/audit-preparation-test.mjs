@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {chooseAudited,chooseAuditedAsync} from './dist/hybrid-renderer.js?v=spatial-gpu-6';
+import {chooseAudited,chooseAuditedAsync} from './dist/hybrid-renderer.js?v=composable-fast-1';
 test('group preparation preserves every candidate audit and selected root',async()=>{
  const reference=JSON.parse(await readFile(new URL('./benchmarks/audit-reference.json',import.meta.url),'utf8'));
  // Pin the pre-expansion programs, so grammar changes cannot silently replace the audit workload.
