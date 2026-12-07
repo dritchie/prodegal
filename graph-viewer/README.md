@@ -21,3 +21,5 @@ For deployment, build and copy `dist/` to `dist/graph-viewer/` in the separate t
 Checks: `npm run build && npm test`.
 
 Connections have hover tooltips identifying their destination input. Connected inspector parameters display their source node; hovering or focusing them highlights the matching connection, and hovering an incoming connection highlights its parameter. Palette parameters show actual colors instead of internal palette indices.
+
+Node categories use full-body colors and distinct silhouettes: rounded teal generators, square blue operations, clipped purple spatial transforms, double-bordered amber simulations, pink materials, and olive post-processing with a header band. White outlines indicate selection.
