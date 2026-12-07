@@ -1,4 +1,4 @@
-import {grammarCandidates} from './name-grammar.js?v=terrace-levels-1';
+import {grammarCandidates} from './name-grammar.js?v=spatial-gpu-6';
 // Ingredient vocabulary and deterministic candidate generation. The old grammar
 // remains solely to preserve the displayed titles of existing saved favorites.
 const lexicon={
@@ -48,7 +48,7 @@ const effectThemes={bloom:'glow',soften:'blur',directional:'streak',chromatic:'s
 const paletteThemes=['sea','violet','green','rose','blue','monochrome','violet','earth'];
 const methodThemes={mask:'mask',material:'geometry',guided:'lines',advect:'water',relief:'relief',multiscale:'fractal',coupled:'growth',effects:'glow'};
 function collect(g,root=null){const themes=new Map(),seen=new Set();const add=(key,w=1)=>{if(key)themes.set(key,(themes.get(key)??0)+w)};
- const sym=s=>{if(!s)return;add(s.mode?.startsWith('mirror')?'mirror':['rotate','dihedral'].includes(s.mode)?'radial':'tile',2);if(s.variation==='alternate')add('spectrum',.8)};
+ const sym=s=>{if(!s)return;if(s.mode==='sequence'){for(const step of s.steps)sym(step);return;}const theme={kelvin:'circle',mobius:'water',logPolar:'fractal',wallpaper:'tile',hyperbolic:'fractal',joukowski:'lines'}[s.mode];if(theme){add(theme,2);return;}add(s.mode?.startsWith('mirror')?'mirror':['rotate','dihedral'].includes(s.mode)?'radial':'tile',2);if(s.variation==='alternate')add('spectrum',.8)};
  const field=n=>{if(!n)return;add(fieldThemes[n.op],n.shape?.length ? .5 : 1.6);add(shapeThemes[n.shape],3);sym(n.symmetry);field(n.driver);field(n.a);field(n.b);field(n.flow)};
  const source=s=>{sym(s.symmetry);if(!s.layers){add(['water','lines','cells','waves','circle','lines'][s.family]??'geometry',3);add(paletteThemes[s.palette],.8);return}for(const l of s.layers){field(l.field);if(l.mask){add('mask',.6);field(l.mask)}if(l.treatment==='filaments')field(l.flow);add(treatmentThemes[l.treatment],l.treatment==='pigment'?.3:2);add(paletteThemes[l.palette],.65);sym(l.symmetry)}for(const e of s.effects??[])add(effectThemes[e.op],.5+1.5*(e.amount??.5))};
  if(g.version===3){const visit=key=>{if(seen.has(key))return;seen.add(key);const node=g.graph.nodes[key];if(!node)return;if(node.kind==='source')source(node.genome);else{add(methodThemes[node.method],1.5);for(const m of node.stack??[])add(methodThemes[m],1);if(node.method==='effects')add(effectThemes[node.effect],2);sym(node.symmetry);visit(node.a);visit(node.b)}};visit(root??g.graph.root)}else source(g);

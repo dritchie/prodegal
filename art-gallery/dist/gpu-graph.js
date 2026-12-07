@@ -1,22 +1,22 @@
-import {residentNodeSupported} from './gpu-plan.js?v=terrace-levels-1';
+import {residentNodeSupported} from './gpu-plan.js?v=spatial-gpu-6';
 // A render-scoped GPU graph. Only CPU consumers cross the texture boundary;
 // transient targets release after rendering; bounded preview bundles may be pinned.
-import {GPU_CACHE_BYTES,GPU_CACHE_ENTRIES,textureBytes} from './gpu-cache.js?v=terrace-levels-1';
-import {gpuRun,gpuAvailable} from './gpu.js?v=terrace-levels-1';
-import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=terrace-levels-1';
-import {sample} from './simulation.js?v=terrace-levels-1';
-import {textureGuided} from './gpu-guided.js?v=terrace-levels-1';
-import {textureCoupled} from './gpu-chemistry.js?v=terrace-levels-1';
-import {textureDeposition} from './gpu-deposition.js?v=terrace-levels-1';
-import {gpuGeometry} from './gpu-raster.js?v=terrace-levels-1';
-import {gpuLayers} from './gpu-layers.js?v=terrace-levels-1';
-import {normalized} from './gpu-resident.js?v=terrace-levels-1';
-import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=terrace-levels-1';
-import {textureBlur,gpuPostprocess} from './gpu-rendering.js?v=terrace-levels-1';
-import {context,field,getFlow,geometryModel,simulationField} from './fields.js?v=terrace-levels-1';
-import {transformVectors,mapSpace} from './spatial.js?v=terrace-levels-1';
-import {rng,walk,palettes} from './genetics.js?v=terrace-levels-1';
-import {validateProgram} from './hybrid-genome.js?v=terrace-levels-1';
+import {GPU_CACHE_BYTES,GPU_CACHE_ENTRIES,textureBytes} from './gpu-cache.js?v=spatial-gpu-6';
+import {gpuRun,gpuAvailable} from './gpu.js?v=spatial-gpu-6';
+import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=spatial-gpu-6';
+import {sample} from './simulation.js?v=spatial-gpu-6';
+import {textureGuided} from './gpu-guided.js?v=spatial-gpu-6';
+import {textureCoupled} from './gpu-chemistry.js?v=spatial-gpu-6';
+import {textureDeposition} from './gpu-deposition.js?v=spatial-gpu-6';
+import {gpuGeometry} from './gpu-raster.js?v=spatial-gpu-6';
+import {gpuLayers} from './gpu-layers.js?v=spatial-gpu-6';
+import {normalized} from './gpu-resident.js?v=spatial-gpu-6';
+import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=spatial-gpu-6';
+import {textureBlur,gpuPostprocess} from './gpu-rendering.js?v=spatial-gpu-6';
+import {context,field,getFlow,geometryModel,simulationField} from './fields.js?v=spatial-gpu-6';
+import {transformVectors,mapSpace} from './spatial.js?v=spatial-gpu-6';
+import {rng,walk,palettes} from './genetics.js?v=spatial-gpu-6';
+import {validateProgram} from './hybrid-genome.js?v=spatial-gpu-6';
 const colors=palettes.map(p=>p.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)));
 // Finished pixels and reusable preview bundles have separate bounded caches.
 const previews=new Map();let previewBytes=0;
@@ -99,7 +99,7 @@ function compose(gpu,node,inputA,inputB,method,cpuChannel){const a=node.reverse?
  else{const effect=gpuPostprocess(copy(gpu,b.color,false),n,[{op:node.effect,amount:.55+m*.4,angle:node.detail}],true,node.seed);color=draw(gpu,n,'float t=clamp(at(mask,q).r*1.5,0.,1.);vec3 fx=at(effect,q).rgb;if(variant>.5){float angle=at(orientation,q).r*6.283;vec2 d=vec2(cos(angle),sin(angle))*size*amount*.025;fx=(fx+sampleGrid(effect,p+d).rgb+sampleGrid(effect,p-d).rgb)/3.;}result=vec4(clamp(at(b,q).rgb*(1.-t)+fx*t+at(a,q).rgb*.18*t,0.,1.),0);',{effect,mask,orientation:channel(gpu,a,'orientation',cpuChannel),a:a.color,b:b.color},{amount:m,variant:node.variant%2},false);}}
  const out=resultBundle(gpu,a,b,color,height,override);if(a.reference&&b.reference)out.reference=compose(gpu,{...node,reverse:false},a.reference,b.reference,method,cpuChannel);return out;
 }
-function symmetrical(gpu,b,s){if(!s)return b;const out={...b,derived:new Map(),structure:undefined,color:textureSymmetry(gpu,b.color,s,colors[(s.paletteOffset??1)%colors.length])};for(const k of ['height','density','coverage','chemA','chemB'])out[k]=textureSymmetry(gpu,b[k],s);
+function symmetrical(gpu,b,s){if(!s)return b;const out={...b,derived:new Map(),structure:undefined,color:textureSymmetry(gpu,b.color,s,step=>colors[(step.paletteOffset??1)%colors.length])};for(const k of ['height','density','coverage','chemA','chemB'])out[k]=textureSymmetry(gpu,b[k],s);
  Object.assign(out,textureVectors(gpu,b.u,b.v,s,mapSpace));if(b.reference)out.reference=symmetrical(gpu,b.reference,s);return out;
 }
 function retained(bundles){const keep=new Set();for(const b of bundles){for(const k of core)if(b[k])keep.add(b[k]);for(const t of b.derived.values())keep.add(t);if(b.reference)for(const t of retained([b.reference]))keep.add(t);}return keep;}

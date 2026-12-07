@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {chooseAudited,chooseAuditedAsync} from './dist/hybrid-renderer.js?v=terrace-levels-1';
-import {makeHybrid} from './dist/hybrid-genome.js?v=terrace-levels-1';
-import {rng} from './dist/genetics.js?v=terrace-levels-1';
+import {chooseAudited,chooseAuditedAsync} from './dist/hybrid-renderer.js?v=spatial-gpu-6';
+import {makeHybrid} from './dist/hybrid-genome.js?v=spatial-gpu-6';
+import {rng} from './dist/genetics.js?v=spatial-gpu-6';
 import {auditGroups} from './benchmarks/audit-workload.js';
 test('each completed audit group streams its unchanged winner before completion',async()=>{
  const group=auditGroups({makeHybrid,rng})[3].group.slice(0,1),groups=[group,group];

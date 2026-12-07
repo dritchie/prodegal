@@ -1,6 +1,6 @@
-import {packState,unpackState} from './exploration.js?v=terrace-levels-1';
-import {validTitle,validBrief} from './title-pipeline.js?v=terrace-levels-1';
-import {id,isProgram,validateProgram} from './hybrid-genome.js?v=terrace-levels-1';
+import {packState,unpackState} from './exploration.js?v=spatial-gpu-6';
+import {validTitle,validBrief} from './title-pipeline.js?v=spatial-gpu-6';
+import {id,isProgram,validateProgram} from './hybrid-genome.js?v=spatial-gpu-6';
 export function exportLibrary(state){return {format:'prodegal-library',version:1,exportedAt:new Date().toISOString(),library:packState({generation:1,rounds:[],votes:{},favorites:state.favorites,collections:state.collections??{},favoriteFolders:state.favoriteFolders??{},descriptors:{},titles:Object.fromEntries(Object.entries(state.titles??{}).filter(([key])=>Object.hasOwn(state.favorites,key)))})}}
 const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
 export function importLibrary(state,text){

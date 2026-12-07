@@ -1,12 +1,12 @@
-import {rgbAt,grainValues,sampleClamped} from './resolution.js?v=terrace-levels-1';
-import {gpuLayers} from './gpu-layers.js?v=terrace-levels-1';
-import {gpuShade,gpuBlur,gpuPostprocess} from './gpu-rendering.js?v=terrace-levels-1';
-import {thinFilm,pigmentGlaze,compositionMask} from './materials.js?v=terrace-levels-1';
-import {transformImage,transformScalar,recolor} from './spatial.js?v=terrace-levels-1';
-import {palettes,rng,clamp} from './genetics.js?v=terrace-levels-1';
-import {context,field,getFlow,shadeField,geometryModel,simulationField} from './fields.js?v=terrace-levels-1';
-import {sample} from './simulation.js?v=terrace-levels-1';
-export * from './genetics.js?v=terrace-levels-1';
+import {rgbAt,grainValues,sampleClamped} from './resolution.js?v=spatial-gpu-6';
+import {gpuLayers} from './gpu-layers.js?v=spatial-gpu-6';
+import {gpuShade,gpuBlur,gpuPostprocess} from './gpu-rendering.js?v=spatial-gpu-6';
+import {thinFilm,pigmentGlaze,compositionMask} from './materials.js?v=spatial-gpu-6';
+import {transformImage,transformScalar,recolor} from './spatial.js?v=spatial-gpu-6';
+import {palettes,rng,clamp} from './genetics.js?v=spatial-gpu-6';
+import {context,field,getFlow,shadeField,geometryModel,simulationField} from './fields.js?v=spatial-gpu-6';
+import {sample} from './simulation.js?v=spatial-gpu-6';
+export * from './genetics.js?v=spatial-gpu-6';
 const colors=palettes.map(p=>p.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)));
 function color(p,t){t=clamp(t)*3.999;const i=Math.floor(t),f=t-i;return p[i].map((v,c)=>v*(1-f)+p[i+1][c]*f)}
 function mix(a,b,mode){switch(mode){case'screen':return 1-(1-a)*(1-b);case'multiply':return a*b;case'difference':return Math.abs(a-b);case'softlight':return (1-2*b)*a*a+2*b*a;default:return b}}
@@ -23,10 +23,10 @@ if(l.treatment==='contours'){const wave=Math.abs(Math.sin(v*freq*Math.PI));a=cla
 if(l.treatment==='ink'){const wave=Math.abs(Math.sin((v*freq+x/n*2)*Math.PI));const edge=clamp((.3-wave)*5);col=color(p,.1+edge*.85);a=.35+edge*.65}
 if(l.treatment==='iridescent'){const dx=(sample(f,ctx.n,sx+ctx.n/192,sy)-sample(f,ctx.n,sx-ctx.n/192,sy))*192*.07,dy=(sample(f,ctx.n,sx,sy+ctx.n/192)-sample(f,ctx.n,sx,sy-ctx.n/192))*192*.07;col=thinFilm(col,v,dx,dy,l.frequency);}if(l.treatment==='glaze')col=pigmentGlaze(col,v);if(l.treatment==='relief'){const step=ctx.n/192,dx=(sample(f,ctx.n,sx+step,sy)-sample(f,ctx.n,sx-step,sy))*9,dy=(sample(f,ctx.n,sx,sy+step)-sample(f,ctx.n,sx,sy-step))*9;const inv=1/Math.sqrt(dx*dx+dy*dy+1),lx=Math.cos(l.light*6.283),ly=Math.sin(l.light*6.283),light=clamp((dx*lx+dy*ly+.7)*inv);const spec=Math.pow(light,12)*.45;col=col.map(c=>c*(.3+light*.95)+spec)}for(let c=0;c<3;c++)layer[i*3+c]=col[c];alpha[i]=a}
 if(channels?.height){const hf=transformScalar(f,ctx.n,l.symmetry);for(let i=0;i<len;i++)channels.height[i]+=hf[i]*l.opacity;totalHeight+=l.opacity;}
-const transformed=transformImage(layer,alpha,n,l.symmetry,l.symmetry?recolor(layer,palettes[(l.palette+(l.symmetry.paletteOffset??1))%palettes.length]):null),maskFinal=l.symmetry&&mask?transformScalar(mask,ctx.n,l.symmetry):mask;
+const transformed=transformImage(layer,alpha,n,l.symmetry,(image,step)=>recolor(image,palettes[(l.palette+(step.paletteOffset??1))%palettes.length])),maskFinal=l.symmetry&&mask?transformScalar(mask,ctx.n,l.symmetry):mask;
 for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x;const m=maskFinal?.length?(.12+.88*sampleClamped(maskFinal,ctx.n,x/n*ctx.n,y/n*ctx.n)):1;const a=transformed.alpha[i]*l.opacity*m*compositionMask(g.composition,x/n,y/n);if(channels)channels.coverage[i]=1-(1-channels.coverage[i])*(1-a);for(let c=0;c<3;c++){const k=i*3+c;rgb[k]=rgb[k]*(1-a)+mix(rgb[k],transformed.rgb[k],li===1?'normal':l.blend)*a}}if(options.nativeResolution)ctx.cache.clear();}
 if(channels?.height){for(let i=0;i<len;i++)channels.height[i]/=totalHeight||1;if(g.symmetry)channels.height=transformScalar(channels.height,n,g.symmetry);}
-onProgress('Applying image-wide effects');const post=postprocess(rgb,n,g.effects,g.seed),processed=transformImage(post,null,n,g.symmetry,g.symmetry?recolor(post,palettes[(g.symmetry.paletteOffset??1)%palettes.length]):null).rgb;if(channels&&g.symmetry)channels.coverage=transformScalar(channels.coverage,n,g.symmetry);const out=new Uint8ClampedArray(len*4);for(let i=0;i<len;i++){for(let c=0;c<3;c++)out[i*4+c]=clamp(processed[i*3+c])*255;out[i*4+3]=255}return out}
+onProgress('Applying image-wide effects');const post=postprocess(rgb,n,g.effects,g.seed),processed=transformImage(post,null,n,g.symmetry,(image,step)=>recolor(image,palettes[(step.paletteOffset??1)%palettes.length])).rgb;if(channels&&g.symmetry)channels.coverage=transformScalar(channels.coverage,n,g.symmetry);const out=new Uint8ClampedArray(len*4);for(let i=0;i<len;i++){for(let c=0;c<3;c++)out[i*4+c]=clamp(processed[i*3+c])*255;out[i*4+3]=255}return out}
 
 export function renderPixels(g,size=420,onProgress=()=>{},channels=null,options={}){
  const ctx=options.context??context(options.nativeResolution?size:Math.max(192,size));ctx.nativeResolution=!!options.nativeResolution;

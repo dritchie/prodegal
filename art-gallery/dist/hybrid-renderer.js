@@ -1,20 +1,20 @@
-import {auditMetrics,auditScore,auditScoreUpperBound} from './audit-scoring.js?v=terrace-levels-1';
-import {mixedGraphBoundaries} from './gpu-plan.js?v=terrace-levels-1';
-import {gpuAvailable} from './gpu.js?v=terrace-levels-1';
-import {gradient as grad,normalizeGrid} from './resolution.js?v=terrace-levels-1';
-import {gpuGuided,guidedPositions} from './gpu-guided.js?v=terrace-levels-1';
-import {residentHybrid} from './gpu-graph.js?v=terrace-levels-1';
-import {gpuReactionResult} from './gpu-prepare.js?v=terrace-levels-1';
-import {gpuAdvect} from './gpu-hybrid.js?v=terrace-levels-1';
-import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=terrace-levels-1';
-import {thinFilm} from './materials.js?v=terrace-levels-1';
-import {pixelColors,preferenceScore} from './preferences.js?v=terrace-levels-1';
-import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=terrace-levels-1';
-import {renderPixels as renderSource,blur,postprocess} from './engine.js?v=terrace-levels-1';
-import {context,field,getFlow,fbm} from './fields.js?v=terrace-levels-1';
-import {reaction,sample} from './simulation.js?v=terrace-levels-1';
-import {rng,clamp,walk,palettes} from './genetics.js?v=terrace-levels-1';
-import {METHODS,validateProgram} from './hybrid-genome.js?v=terrace-levels-1';
+import {auditMetrics,auditScore,auditScoreUpperBound} from './audit-scoring.js?v=spatial-gpu-6';
+import {mixedGraphBoundaries} from './gpu-plan.js?v=spatial-gpu-6';
+import {gpuAvailable} from './gpu.js?v=spatial-gpu-6';
+import {gradient as grad,normalizeGrid} from './resolution.js?v=spatial-gpu-6';
+import {gpuGuided,guidedPositions} from './gpu-guided.js?v=spatial-gpu-6';
+import {residentHybrid} from './gpu-graph.js?v=spatial-gpu-6';
+import {gpuReactionResult} from './gpu-prepare.js?v=spatial-gpu-6';
+import {gpuAdvect} from './gpu-hybrid.js?v=spatial-gpu-6';
+import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=spatial-gpu-6';
+import {thinFilm} from './materials.js?v=spatial-gpu-6';
+import {pixelColors,preferenceScore} from './preferences.js?v=spatial-gpu-6';
+import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=spatial-gpu-6';
+import {renderPixels as renderSource,blur,postprocess} from './engine.js?v=spatial-gpu-6';
+import {context,field,getFlow,fbm} from './fields.js?v=spatial-gpu-6';
+import {reaction,sample} from './simulation.js?v=spatial-gpu-6';
+import {rng,clamp,walk,palettes} from './genetics.js?v=spatial-gpu-6';
+import {METHODS,validateProgram} from './hybrid-genome.js?v=spatial-gpu-6';
 // Parent bundles retain color, geometry, coverage, velocity and chemistry.
 // Derived channels are computed lazily; the bounded LRU also shares unchanged
 // parent simulations between speculative offspring in the same worker.
@@ -99,7 +99,7 @@ else if(['grow','fracture','deposit','recursive'].includes(method)){
 }else if(method==='iridescent'){height=a.height.slice();const normal=grad(height,n);for(let i=0;i<len;i++){const col=thinFilm([b.color[i*3],b.color[i*3+1],b.color[i*3+2]],a.density[i],normal.x[i]*420*.1,normal.y[i]*420*.1,m);for(let c=0;c<3;c++)color[i*3+c]=col[c];}}
 else throw new Error(`Unknown combination ${method}`);
 for(let i=0;i<color.length;i++)color[i]=clamp(color[i]);if(colorOnly)return {n,nativeResolution:a.nativeResolution,color};const out=resultBundle(a,b,color,height,lazyFields);if(nodeModels.has(color))out.structure=mergeStructures([out.structure,nodeModels.get(color)]);if(density)out.density=density;if(chemistry){out.chemA=scalarResize(chemistry.u,96,n);out.chemB=scalarResize(chemistry.v,96,n)}if(a.reference&&b.reference)out.reference=compose({...node,reverse:false},a.reference,b.reference,method);return out}
-function symmetrizeBundle(bundle,s,colorOnly=false){if(!s)return bundle;const n=bundle.n,out={n,nativeResolution:bundle.nativeResolution,color:transformImage(bundle.color,null,n,s,recolor(bundle.color,palettes[(s.paletteOffset??1)%palettes.length])).rgb};if(colorOnly)return out;for(const k of ['height','density','coverage','chemA','chemB'])out[k]=transformScalar(bundle[k],n,s);Object.assign(out,transformVectors(bundle.u,bundle.v,n,s));if(bundle.reference)out.reference=symmetrizeBundle(bundle.reference,s);return out}
+function symmetrizeBundle(bundle,s,colorOnly=false){if(!s)return bundle;const n=bundle.n,out={n,nativeResolution:bundle.nativeResolution,color:transformImage(bundle.color,null,n,s,(image,step)=>recolor(image,palettes[(step.paletteOffset??1)%palettes.length])).rgb};if(colorOnly)return out;for(const k of ['height','density','coverage','chemA','chemB'])out[k]=transformScalar(bundle[k],n,s);Object.assign(out,transformVectors(bundle.u,bundle.v,n,s));if(bundle.reference)out.reference=symmetrizeBundle(bundle.reference,s);return out}
 export function evaluateGraph(g,n=420,onProgress=()=>{},options={}){if(options.nativeResolution)return evaluateNativeGraph(g,n,onProgress);validateProgram(g);const graph=g.graph,keys=graphCacheKeys(graph);const active=new Set();function visit(key){const cacheKey=`${keys.get(key)}:${n}:${options.referencePreview?512:Math.max(192,n)}`;const hit=cached(bundleCache,cacheKey);if(hit)return hit;if(active.has(key))throw new Error('Cyclic program graph');active.add(key);const node=graph.nodes[key];let result;if(node.kind==='source'){onProgress('Reusing parent geometry, material, and simulation fields');result=baseBundle(node.genome,n,false,options.referencePreview?512:Math.max(192,n))}else{const a=visit(node.a),b=visit(node.b);onProgress(`Combining: ${METHODS[node.method]}`);result=compose(node,a,b);for(const method of node.stack)result=compose({...node,reverse:false},result,b,method);result=symmetrizeBundle(result,node.symmetry)}active.delete(key);return remember(cacheKey,result)}return visit(graph.root)}
 // Native bundles live only for this render. Release each DAG parent after its
 // final consumer; never retain large export arrays in the thumbnail caches.

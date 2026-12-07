@@ -1,0 +1,6052 @@
+[
+  {
+    "name": "guided",
+    "group": [
+      {
+        "version": 3,
+        "seed": 84592346,
+        "graph": {
+          "root": "v3-84592346",
+          "nodes": {
+            "v3-84592346": {
+              "kind": "hybrid",
+              "a": "v3-482991456",
+              "b": "v2-1803",
+              "method": "guided",
+              "seed": 84592346,
+              "reverse": false,
+              "amount": 0.3582992912502959,
+              "detail": 0.47131381346844137,
+              "variant": 3,
+              "structure": "physarum",
+              "mask": {
+                "op": "noise",
+                "seed": 47217539,
+                "scale": 4.842889249324799
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "directional",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-482991456": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "dihedral",
+                "count": 5,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 5,
+                "contrast": 1.2339353781659155,
+                "material": "glow"
+              },
+              "a": "v2-1801",
+              "b": "v2-1802",
+              "method": "material",
+              "seed": 482991456,
+              "reverse": false,
+              "amount": 0.5433978638844564,
+              "detail": 0.4088708944618702,
+              "variant": 2,
+              "structure": "branches",
+              "mask": {
+                "op": "threshold",
+                "a": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "noise",
+                    "seed": 54465249,
+                    "scale": 11.621834995225072
+                  },
+                  "amount": 0.5090048574842513
+                },
+                "amount": 0.7481286682654172
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1801": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1801,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1801,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 1,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1802": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1802,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1802,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 2,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1803": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1803,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1803,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 3,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            }
+          }
+        },
+        "lineage": {
+          "kind": "hybrid",
+          "parents": [
+            "v3-482991456",
+            "v2-1803"
+          ],
+          "method": "guided"
+        }
+      },
+      {
+        "version": 3,
+        "seed": 1497563736,
+        "graph": {
+          "root": "v3-1497563736",
+          "nodes": {
+            "v3-1497563736": {
+              "kind": "hybrid",
+              "a": "v3-482991456",
+              "b": "v2-1803",
+              "method": "guided",
+              "seed": 1497563736,
+              "reverse": false,
+              "amount": 0.8418768741190433,
+              "detail": 0.8803593306802213,
+              "variant": 1,
+              "structure": "physarum",
+              "mask": {
+                "op": "radial",
+                "seed": 17754626,
+                "scale": 6.172127412632108
+              },
+              "materialChannel": "distance",
+              "guideChannel": "edge",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-482991456": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "dihedral",
+                "count": 5,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 5,
+                "contrast": 1.2339353781659155,
+                "material": "glow"
+              },
+              "a": "v2-1801",
+              "b": "v2-1802",
+              "method": "material",
+              "seed": 482991456,
+              "reverse": false,
+              "amount": 0.5433978638844564,
+              "detail": 0.4088708944618702,
+              "variant": 2,
+              "structure": "branches",
+              "mask": {
+                "op": "threshold",
+                "a": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "noise",
+                    "seed": 54465249,
+                    "scale": 11.621834995225072
+                  },
+                  "amount": 0.5090048574842513
+                },
+                "amount": 0.7481286682654172
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1801": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1801,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1801,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 1,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1802": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1802,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1802,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 2,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1803": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1803,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1803,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 3,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            }
+          }
+        },
+        "lineage": {
+          "kind": "hybrid",
+          "parents": [
+            "v3-482991456",
+            "v2-1803"
+          ],
+          "method": "guided"
+        }
+      },
+      {
+        "version": 3,
+        "seed": 84409998,
+        "graph": {
+          "root": "v3-84409998",
+          "nodes": {
+            "v3-84409998": {
+              "kind": "hybrid",
+              "a": "v3-482991456",
+              "b": "v2-1803",
+              "method": "guided",
+              "seed": 84409998,
+              "reverse": false,
+              "amount": 0.4098528601694852,
+              "detail": 0.8145029083825648,
+              "variant": 3,
+              "structure": "tiles",
+              "mask": {
+                "op": "difference",
+                "a": {
+                  "op": "difference",
+                  "a": {
+                    "op": "channel",
+                    "parent": "a",
+                    "channel": "speed"
+                  },
+                  "b": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "normalY"
+                  },
+                  "amount": 0.3421459026867524
+                },
+                "b": {
+                  "op": "mix",
+                  "a": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "normalY"
+                  },
+                  "b": {
+                    "op": "waves",
+                    "seed": 23812837,
+                    "scale": 3.677193036302924
+                  },
+                  "amount": 0.27514327492099255
+                },
+                "amount": 0.6421699868282302
+              },
+              "materialChannel": "luminance",
+              "guideChannel": "edge",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-482991456": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "dihedral",
+                "count": 5,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 5,
+                "contrast": 1.2339353781659155,
+                "material": "glow"
+              },
+              "a": "v2-1801",
+              "b": "v2-1802",
+              "method": "material",
+              "seed": 482991456,
+              "reverse": false,
+              "amount": 0.5433978638844564,
+              "detail": 0.4088708944618702,
+              "variant": 2,
+              "structure": "branches",
+              "mask": {
+                "op": "threshold",
+                "a": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "noise",
+                    "seed": 54465249,
+                    "scale": 11.621834995225072
+                  },
+                  "amount": 0.5090048574842513
+                },
+                "amount": 0.7481286682654172
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1801": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1801,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1801,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 1,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1802": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1802,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1802,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 2,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1803": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1803,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1803,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 3,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            }
+          }
+        },
+        "lineage": {
+          "kind": "hybrid",
+          "parents": [
+            "v3-482991456",
+            "v2-1803"
+          ],
+          "method": "guided"
+        }
+      }
+    ]
+  },
+  {
+    "name": "nested parents",
+    "group": [
+      {
+        "version": 3,
+        "seed": 2117923407,
+        "graph": {
+          "root": "v3-2117923407",
+          "nodes": {
+            "v3-2117923407": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "mirrorXY",
+                "count": 2,
+                "rows": 2,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 5,
+                "contrast": 1.0182042309315875,
+                "material": "invert"
+              },
+              "a": "v3-520342077",
+              "b": "v3-839298824",
+              "method": "material",
+              "seed": 2117923407,
+              "reverse": false,
+              "amount": 0.4398242142284289,
+              "detail": 0.08806499186903238,
+              "variant": 1,
+              "structure": "tiles",
+              "mask": {
+                "op": "difference",
+                "a": {
+                  "op": "channel",
+                  "parent": "a",
+                  "channel": "normalX"
+                },
+                "b": {
+                  "op": "ridge",
+                  "a": {
+                    "op": "ridge",
+                    "a": {
+                      "op": "radial",
+                      "seed": 83434832,
+                      "scale": 12.291746863164008
+                    },
+                    "amount": 0.6603488113498315
+                  },
+                  "amount": 0.1750416849274188
+                },
+                "amount": 0.2818004057975486
+              },
+              "materialChannel": "distance",
+              "guideChannel": "density",
+              "effect": "chromatic",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-520342077": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "mirrorY",
+                "count": 7,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 3,
+                "contrast": 0.961475972062908,
+                "material": "none"
+              },
+              "a": "v3-392943447",
+              "b": "v2-1821",
+              "method": "material",
+              "seed": 520342077,
+              "reverse": false,
+              "amount": 0.3766199877951294,
+              "detail": 0.07072472479194403,
+              "variant": 2,
+              "structure": "growth",
+              "mask": {
+                "op": "noise",
+                "seed": 18491639,
+                "scale": 4.650851105339825
+              },
+              "materialChannel": "density",
+              "guideChannel": "height",
+              "effect": "chromatic",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-392943447": {
+              "kind": "hybrid",
+              "a": "v3-482991456",
+              "b": "v2-1820",
+              "method": "material",
+              "seed": 392943447,
+              "reverse": false,
+              "amount": 0.6042505007004365,
+              "detail": 0.3506815517321229,
+              "variant": 0,
+              "structure": "tiles",
+              "mask": {
+                "op": "multiply",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "age"
+                },
+                "b": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "a",
+                    "channel": "height"
+                  },
+                  "b": {
+                    "op": "difference",
+                    "a": {
+                      "op": "channel",
+                      "parent": "b",
+                      "channel": "speed"
+                    },
+                    "b": {
+                      "op": "channel",
+                      "parent": "b",
+                      "channel": "thickness"
+                    },
+                    "amount": 0.8084781533107162
+                  },
+                  "amount": 0.816718743997626
+                },
+                "amount": 0.5387850478291512
+              },
+              "materialChannel": "height",
+              "guideChannel": "density",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-482991456": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "dihedral",
+                "count": 5,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 5,
+                "contrast": 1.2339353781659155,
+                "material": "glow"
+              },
+              "a": "v2-1801",
+              "b": "v2-1802",
+              "method": "material",
+              "seed": 482991456,
+              "reverse": false,
+              "amount": 0.5433978638844564,
+              "detail": 0.4088708944618702,
+              "variant": 2,
+              "structure": "branches",
+              "mask": {
+                "op": "threshold",
+                "a": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "noise",
+                    "seed": 54465249,
+                    "scale": 11.621834995225072
+                  },
+                  "amount": 0.5090048574842513
+                },
+                "amount": 0.7481286682654172
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1801": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1801,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1801,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 1,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1802": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1802,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1802,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 2,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1820": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1820,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1820,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 4,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1821": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1821,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1821,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 5,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v3-839298824": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "mirrorXY",
+                "count": 7,
+                "rows": 5,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 7,
+                "contrast": 1.0368373830337076,
+                "material": "none"
+              },
+              "a": "v3-1491166683",
+              "b": "v2-1831",
+              "method": "iridescent",
+              "seed": 839298824,
+              "reverse": false,
+              "amount": 0.6747830843320116,
+              "detail": 0.12750701908953488,
+              "variant": 1,
+              "structure": "growth",
+              "mask": {
+                "op": "warp",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "vorticity"
+                },
+                "b": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "density"
+                },
+                "amount": 0.7121266916859895
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "soften",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-1491166683": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "rotate",
+                "count": 5,
+                "rows": 4,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 1,
+                "contrast": 0.8365316596813499,
+                "material": "invert"
+              },
+              "a": "v3-1073611394",
+              "b": "v2-1830",
+              "method": "iridescent",
+              "seed": 1491166683,
+              "reverse": false,
+              "amount": 0.6744991864776239,
+              "detail": 0.8765258856583387,
+              "variant": 0,
+              "structure": "tiles",
+              "mask": {
+                "op": "difference",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "tangent"
+                },
+                "b": {
+                  "op": "difference",
+                  "a": {
+                    "op": "channel",
+                    "parent": "a",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "density"
+                  },
+                  "amount": 0.6773337115067989
+                },
+                "amount": 0.8049209289718419
+              },
+              "materialChannel": "density",
+              "guideChannel": "distance",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-1073611394": {
+              "kind": "hybrid",
+              "a": "v2-1811",
+              "b": "v2-1812",
+              "method": "material",
+              "seed": 1073611394,
+              "reverse": false,
+              "amount": 0.6357382245128974,
+              "detail": 0.45890794694423676,
+              "variant": 3,
+              "structure": "growth",
+              "mask": {
+                "op": "channel",
+                "parent": "b",
+                "channel": "vorticity"
+              },
+              "materialChannel": "height",
+              "guideChannel": "distance",
+              "effect": "chromatic",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1811": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1811,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1811,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 3,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1812": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1812,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1812,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 4,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1830": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1830,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1830,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 6,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1831": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1831,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1831,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 7,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            }
+          }
+        },
+        "lineage": {
+          "kind": "hybrid",
+          "parents": [
+            "v3-520342077",
+            "v3-839298824"
+          ],
+          "method": "material"
+        }
+      },
+      {
+        "version": 3,
+        "seed": 259331641,
+        "graph": {
+          "root": "v3-259331641",
+          "nodes": {
+            "v3-259331641": {
+              "kind": "hybrid",
+              "a": "v3-520342077",
+              "b": "v3-839298824",
+              "method": "iridescent",
+              "seed": 259331641,
+              "reverse": false,
+              "amount": 0.5908096168655902,
+              "detail": 0.6128763963934034,
+              "variant": 0,
+              "structure": "branches",
+              "mask": {
+                "op": "mix",
+                "a": {
+                  "op": "channel",
+                  "parent": "a",
+                  "channel": "orientation"
+                },
+                "b": {
+                  "op": "difference",
+                  "a": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "speed"
+                  },
+                  "b": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "chemA"
+                  },
+                  "amount": 0.7589631892507895
+                },
+                "amount": 0.39098285413347184
+              },
+              "materialChannel": "density",
+              "guideChannel": "edge",
+              "effect": "soften",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-520342077": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "mirrorY",
+                "count": 7,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 3,
+                "contrast": 0.961475972062908,
+                "material": "none"
+              },
+              "a": "v3-392943447",
+              "b": "v2-1821",
+              "method": "material",
+              "seed": 520342077,
+              "reverse": false,
+              "amount": 0.3766199877951294,
+              "detail": 0.07072472479194403,
+              "variant": 2,
+              "structure": "growth",
+              "mask": {
+                "op": "noise",
+                "seed": 18491639,
+                "scale": 4.650851105339825
+              },
+              "materialChannel": "density",
+              "guideChannel": "height",
+              "effect": "chromatic",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-392943447": {
+              "kind": "hybrid",
+              "a": "v3-482991456",
+              "b": "v2-1820",
+              "method": "material",
+              "seed": 392943447,
+              "reverse": false,
+              "amount": 0.6042505007004365,
+              "detail": 0.3506815517321229,
+              "variant": 0,
+              "structure": "tiles",
+              "mask": {
+                "op": "multiply",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "age"
+                },
+                "b": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "a",
+                    "channel": "height"
+                  },
+                  "b": {
+                    "op": "difference",
+                    "a": {
+                      "op": "channel",
+                      "parent": "b",
+                      "channel": "speed"
+                    },
+                    "b": {
+                      "op": "channel",
+                      "parent": "b",
+                      "channel": "thickness"
+                    },
+                    "amount": 0.8084781533107162
+                  },
+                  "amount": 0.816718743997626
+                },
+                "amount": 0.5387850478291512
+              },
+              "materialChannel": "height",
+              "guideChannel": "density",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-482991456": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "dihedral",
+                "count": 5,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 5,
+                "contrast": 1.2339353781659155,
+                "material": "glow"
+              },
+              "a": "v2-1801",
+              "b": "v2-1802",
+              "method": "material",
+              "seed": 482991456,
+              "reverse": false,
+              "amount": 0.5433978638844564,
+              "detail": 0.4088708944618702,
+              "variant": 2,
+              "structure": "branches",
+              "mask": {
+                "op": "threshold",
+                "a": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "noise",
+                    "seed": 54465249,
+                    "scale": 11.621834995225072
+                  },
+                  "amount": 0.5090048574842513
+                },
+                "amount": 0.7481286682654172
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1801": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1801,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1801,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 1,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1802": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1802,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1802,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 2,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1820": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1820,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1820,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 4,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1821": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1821,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1821,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 5,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v3-839298824": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "mirrorXY",
+                "count": 7,
+                "rows": 5,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 7,
+                "contrast": 1.0368373830337076,
+                "material": "none"
+              },
+              "a": "v3-1491166683",
+              "b": "v2-1831",
+              "method": "iridescent",
+              "seed": 839298824,
+              "reverse": false,
+              "amount": 0.6747830843320116,
+              "detail": 0.12750701908953488,
+              "variant": 1,
+              "structure": "growth",
+              "mask": {
+                "op": "warp",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "vorticity"
+                },
+                "b": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "density"
+                },
+                "amount": 0.7121266916859895
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "soften",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-1491166683": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "rotate",
+                "count": 5,
+                "rows": 4,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 1,
+                "contrast": 0.8365316596813499,
+                "material": "invert"
+              },
+              "a": "v3-1073611394",
+              "b": "v2-1830",
+              "method": "iridescent",
+              "seed": 1491166683,
+              "reverse": false,
+              "amount": 0.6744991864776239,
+              "detail": 0.8765258856583387,
+              "variant": 0,
+              "structure": "tiles",
+              "mask": {
+                "op": "difference",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "tangent"
+                },
+                "b": {
+                  "op": "difference",
+                  "a": {
+                    "op": "channel",
+                    "parent": "a",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "density"
+                  },
+                  "amount": 0.6773337115067989
+                },
+                "amount": 0.8049209289718419
+              },
+              "materialChannel": "density",
+              "guideChannel": "distance",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-1073611394": {
+              "kind": "hybrid",
+              "a": "v2-1811",
+              "b": "v2-1812",
+              "method": "material",
+              "seed": 1073611394,
+              "reverse": false,
+              "amount": 0.6357382245128974,
+              "detail": 0.45890794694423676,
+              "variant": 3,
+              "structure": "growth",
+              "mask": {
+                "op": "channel",
+                "parent": "b",
+                "channel": "vorticity"
+              },
+              "materialChannel": "height",
+              "guideChannel": "distance",
+              "effect": "chromatic",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1811": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1811,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1811,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 3,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1812": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1812,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1812,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 4,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1830": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1830,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1830,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 6,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1831": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1831,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1831,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 7,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            }
+          }
+        },
+        "lineage": {
+          "kind": "hybrid",
+          "parents": [
+            "v3-520342077",
+            "v3-839298824"
+          ],
+          "method": "iridescent"
+        }
+      },
+      {
+        "version": 3,
+        "seed": 603566645,
+        "graph": {
+          "root": "v3-603566645",
+          "nodes": {
+            "v3-603566645": {
+              "kind": "hybrid",
+              "a": "v3-520342077",
+              "b": "v3-839298824",
+              "method": "effects",
+              "seed": 603566645,
+              "reverse": false,
+              "amount": 0.774059183220379,
+              "detail": 0.28514950280077755,
+              "variant": 3,
+              "structure": "physarum",
+              "mask": {
+                "op": "warp",
+                "a": {
+                  "op": "waves",
+                  "seed": 51041984,
+                  "scale": 13.630520226433873
+                },
+                "b": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "coverage"
+                },
+                "amount": 0.6870875657303258
+              },
+              "materialChannel": "luminance",
+              "guideChannel": "density",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-520342077": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "mirrorY",
+                "count": 7,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 3,
+                "contrast": 0.961475972062908,
+                "material": "none"
+              },
+              "a": "v3-392943447",
+              "b": "v2-1821",
+              "method": "material",
+              "seed": 520342077,
+              "reverse": false,
+              "amount": 0.3766199877951294,
+              "detail": 0.07072472479194403,
+              "variant": 2,
+              "structure": "growth",
+              "mask": {
+                "op": "noise",
+                "seed": 18491639,
+                "scale": 4.650851105339825
+              },
+              "materialChannel": "density",
+              "guideChannel": "height",
+              "effect": "chromatic",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-392943447": {
+              "kind": "hybrid",
+              "a": "v3-482991456",
+              "b": "v2-1820",
+              "method": "material",
+              "seed": 392943447,
+              "reverse": false,
+              "amount": 0.6042505007004365,
+              "detail": 0.3506815517321229,
+              "variant": 0,
+              "structure": "tiles",
+              "mask": {
+                "op": "multiply",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "age"
+                },
+                "b": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "a",
+                    "channel": "height"
+                  },
+                  "b": {
+                    "op": "difference",
+                    "a": {
+                      "op": "channel",
+                      "parent": "b",
+                      "channel": "speed"
+                    },
+                    "b": {
+                      "op": "channel",
+                      "parent": "b",
+                      "channel": "thickness"
+                    },
+                    "amount": 0.8084781533107162
+                  },
+                  "amount": 0.816718743997626
+                },
+                "amount": 0.5387850478291512
+              },
+              "materialChannel": "height",
+              "guideChannel": "density",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-482991456": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "dihedral",
+                "count": 5,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 5,
+                "contrast": 1.2339353781659155,
+                "material": "glow"
+              },
+              "a": "v2-1801",
+              "b": "v2-1802",
+              "method": "material",
+              "seed": 482991456,
+              "reverse": false,
+              "amount": 0.5433978638844564,
+              "detail": 0.4088708944618702,
+              "variant": 2,
+              "structure": "branches",
+              "mask": {
+                "op": "threshold",
+                "a": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "noise",
+                    "seed": 54465249,
+                    "scale": 11.621834995225072
+                  },
+                  "amount": 0.5090048574842513
+                },
+                "amount": 0.7481286682654172
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1801": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1801,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1801,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 1,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1802": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1802,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1802,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 2,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1820": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1820,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1820,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 4,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1821": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1821,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1821,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 5,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v3-839298824": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "mirrorXY",
+                "count": 7,
+                "rows": 5,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 7,
+                "contrast": 1.0368373830337076,
+                "material": "none"
+              },
+              "a": "v3-1491166683",
+              "b": "v2-1831",
+              "method": "iridescent",
+              "seed": 839298824,
+              "reverse": false,
+              "amount": 0.6747830843320116,
+              "detail": 0.12750701908953488,
+              "variant": 1,
+              "structure": "growth",
+              "mask": {
+                "op": "warp",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "vorticity"
+                },
+                "b": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "density"
+                },
+                "amount": 0.7121266916859895
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "soften",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-1491166683": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "rotate",
+                "count": 5,
+                "rows": 4,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 1,
+                "contrast": 0.8365316596813499,
+                "material": "invert"
+              },
+              "a": "v3-1073611394",
+              "b": "v2-1830",
+              "method": "iridescent",
+              "seed": 1491166683,
+              "reverse": false,
+              "amount": 0.6744991864776239,
+              "detail": 0.8765258856583387,
+              "variant": 0,
+              "structure": "tiles",
+              "mask": {
+                "op": "difference",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "tangent"
+                },
+                "b": {
+                  "op": "difference",
+                  "a": {
+                    "op": "channel",
+                    "parent": "a",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "density"
+                  },
+                  "amount": 0.6773337115067989
+                },
+                "amount": 0.8049209289718419
+              },
+              "materialChannel": "density",
+              "guideChannel": "distance",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-1073611394": {
+              "kind": "hybrid",
+              "a": "v2-1811",
+              "b": "v2-1812",
+              "method": "material",
+              "seed": 1073611394,
+              "reverse": false,
+              "amount": 0.6357382245128974,
+              "detail": 0.45890794694423676,
+              "variant": 3,
+              "structure": "growth",
+              "mask": {
+                "op": "channel",
+                "parent": "b",
+                "channel": "vorticity"
+              },
+              "materialChannel": "height",
+              "guideChannel": "distance",
+              "effect": "chromatic",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1811": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1811,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1811,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 3,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1812": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1812,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1812,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 4,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1830": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1830,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1830,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 6,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1831": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1831,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1831,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 7,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            }
+          }
+        },
+        "lineage": {
+          "kind": "hybrid",
+          "parents": [
+            "v3-520342077",
+            "v3-839298824"
+          ],
+          "method": "effects"
+        }
+      }
+    ]
+  },
+  {
+    "name": "same-ID edits",
+    "group": [
+      {
+        "version": 3,
+        "seed": 2117923407,
+        "graph": {
+          "root": "v3-2117923407",
+          "nodes": {
+            "v3-2117923407": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "mirrorXY",
+                "count": 2,
+                "rows": 2,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 5,
+                "contrast": 1.0182042309315875,
+                "material": "invert"
+              },
+              "a": "v3-520342077",
+              "b": "v3-839298824",
+              "method": "material",
+              "seed": 2117923407,
+              "reverse": false,
+              "amount": 0.4398242142284289,
+              "detail": 0.08806499186903238,
+              "variant": 1,
+              "structure": "tiles",
+              "mask": {
+                "op": "difference",
+                "a": {
+                  "op": "channel",
+                  "parent": "a",
+                  "channel": "normalX"
+                },
+                "b": {
+                  "op": "ridge",
+                  "a": {
+                    "op": "ridge",
+                    "a": {
+                      "op": "radial",
+                      "seed": 83434832,
+                      "scale": 12.291746863164008
+                    },
+                    "amount": 0.6603488113498315
+                  },
+                  "amount": 0.1750416849274188
+                },
+                "amount": 0.2818004057975486
+              },
+              "materialChannel": "distance",
+              "guideChannel": "density",
+              "effect": "chromatic",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-520342077": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "mirrorY",
+                "count": 7,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 3,
+                "contrast": 0.961475972062908,
+                "material": "none"
+              },
+              "a": "v3-392943447",
+              "b": "v2-1821",
+              "method": "material",
+              "seed": 520342077,
+              "reverse": false,
+              "amount": 0.3766199877951294,
+              "detail": 0.07072472479194403,
+              "variant": 2,
+              "structure": "growth",
+              "mask": {
+                "op": "noise",
+                "seed": 18491639,
+                "scale": 4.650851105339825
+              },
+              "materialChannel": "density",
+              "guideChannel": "height",
+              "effect": "chromatic",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-392943447": {
+              "kind": "hybrid",
+              "a": "v3-482991456",
+              "b": "v2-1820",
+              "method": "material",
+              "seed": 392943447,
+              "reverse": false,
+              "amount": 0.6042505007004365,
+              "detail": 0.3506815517321229,
+              "variant": 0,
+              "structure": "tiles",
+              "mask": {
+                "op": "multiply",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "age"
+                },
+                "b": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "a",
+                    "channel": "height"
+                  },
+                  "b": {
+                    "op": "difference",
+                    "a": {
+                      "op": "channel",
+                      "parent": "b",
+                      "channel": "speed"
+                    },
+                    "b": {
+                      "op": "channel",
+                      "parent": "b",
+                      "channel": "thickness"
+                    },
+                    "amount": 0.8084781533107162
+                  },
+                  "amount": 0.816718743997626
+                },
+                "amount": 0.5387850478291512
+              },
+              "materialChannel": "height",
+              "guideChannel": "density",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-482991456": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "dihedral",
+                "count": 5,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 5,
+                "contrast": 1.2339353781659155,
+                "material": "glow"
+              },
+              "a": "v2-1801",
+              "b": "v2-1802",
+              "method": "material",
+              "seed": 482991456,
+              "reverse": false,
+              "amount": 0.5433978638844564,
+              "detail": 0.4088708944618702,
+              "variant": 2,
+              "structure": "branches",
+              "mask": {
+                "op": "threshold",
+                "a": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "noise",
+                    "seed": 54465249,
+                    "scale": 11.621834995225072
+                  },
+                  "amount": 0.5090048574842513
+                },
+                "amount": 0.7481286682654172
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1801": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1801,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1801,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 1,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1802": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1802,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1802,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 2,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1820": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1820,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1820,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 4,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1821": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1821,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1821,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 5,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v3-839298824": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "mirrorXY",
+                "count": 7,
+                "rows": 5,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 7,
+                "contrast": 1.0368373830337076,
+                "material": "none"
+              },
+              "a": "v3-1491166683",
+              "b": "v2-1831",
+              "method": "iridescent",
+              "seed": 839298824,
+              "reverse": false,
+              "amount": 0.6747830843320116,
+              "detail": 0.12750701908953488,
+              "variant": 1,
+              "structure": "growth",
+              "mask": {
+                "op": "warp",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "vorticity"
+                },
+                "b": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "density"
+                },
+                "amount": 0.7121266916859895
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "soften",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-1491166683": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "rotate",
+                "count": 5,
+                "rows": 4,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 1,
+                "contrast": 0.8365316596813499,
+                "material": "invert"
+              },
+              "a": "v3-1073611394",
+              "b": "v2-1830",
+              "method": "iridescent",
+              "seed": 1491166683,
+              "reverse": false,
+              "amount": 0.6744991864776239,
+              "detail": 0.8765258856583387,
+              "variant": 0,
+              "structure": "tiles",
+              "mask": {
+                "op": "difference",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "tangent"
+                },
+                "b": {
+                  "op": "difference",
+                  "a": {
+                    "op": "channel",
+                    "parent": "a",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "density"
+                  },
+                  "amount": 0.6773337115067989
+                },
+                "amount": 0.8049209289718419
+              },
+              "materialChannel": "density",
+              "guideChannel": "distance",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-1073611394": {
+              "kind": "hybrid",
+              "a": "v2-1811",
+              "b": "v2-1812",
+              "method": "material",
+              "seed": 1073611394,
+              "reverse": false,
+              "amount": 0.6357382245128974,
+              "detail": 0.45890794694423676,
+              "variant": 3,
+              "structure": "growth",
+              "mask": {
+                "op": "channel",
+                "parent": "b",
+                "channel": "vorticity"
+              },
+              "materialChannel": "height",
+              "guideChannel": "distance",
+              "effect": "chromatic",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1811": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1811,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1811,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 3,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1812": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1812,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1812,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 4,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1830": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1830,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1830,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 6,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1831": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1831,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1831,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 7,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            }
+          }
+        },
+        "lineage": {
+          "kind": "hybrid",
+          "parents": [
+            "v3-520342077",
+            "v3-839298824"
+          ],
+          "method": "material"
+        }
+      },
+      {
+        "version": 3,
+        "seed": 259331641,
+        "graph": {
+          "root": "v3-259331641",
+          "nodes": {
+            "v3-259331641": {
+              "kind": "hybrid",
+              "a": "v3-520342077",
+              "b": "v3-839298824",
+              "method": "iridescent",
+              "seed": 259331641,
+              "reverse": false,
+              "amount": 0.5908096168655902,
+              "detail": 0.6128763963934034,
+              "variant": 0,
+              "structure": "branches",
+              "mask": {
+                "op": "mix",
+                "a": {
+                  "op": "channel",
+                  "parent": "a",
+                  "channel": "orientation"
+                },
+                "b": {
+                  "op": "difference",
+                  "a": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "speed"
+                  },
+                  "b": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "chemA"
+                  },
+                  "amount": 0.7589631892507895
+                },
+                "amount": 0.39098285413347184
+              },
+              "materialChannel": "density",
+              "guideChannel": "edge",
+              "effect": "soften",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-520342077": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "mirrorY",
+                "count": 7,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 3,
+                "contrast": 0.961475972062908,
+                "material": "none"
+              },
+              "a": "v3-392943447",
+              "b": "v2-1821",
+              "method": "material",
+              "seed": 520342077,
+              "reverse": false,
+              "amount": 0.13,
+              "detail": 0.07072472479194403,
+              "variant": 2,
+              "structure": "growth",
+              "mask": {
+                "op": "noise",
+                "seed": 18491639,
+                "scale": 4.650851105339825
+              },
+              "materialChannel": "density",
+              "guideChannel": "height",
+              "effect": "chromatic",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-392943447": {
+              "kind": "hybrid",
+              "a": "v3-482991456",
+              "b": "v2-1820",
+              "method": "material",
+              "seed": 392943447,
+              "reverse": false,
+              "amount": 0.6042505007004365,
+              "detail": 0.3506815517321229,
+              "variant": 0,
+              "structure": "tiles",
+              "mask": {
+                "op": "multiply",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "age"
+                },
+                "b": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "a",
+                    "channel": "height"
+                  },
+                  "b": {
+                    "op": "difference",
+                    "a": {
+                      "op": "channel",
+                      "parent": "b",
+                      "channel": "speed"
+                    },
+                    "b": {
+                      "op": "channel",
+                      "parent": "b",
+                      "channel": "thickness"
+                    },
+                    "amount": 0.8084781533107162
+                  },
+                  "amount": 0.816718743997626
+                },
+                "amount": 0.5387850478291512
+              },
+              "materialChannel": "height",
+              "guideChannel": "density",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-482991456": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "dihedral",
+                "count": 5,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 5,
+                "contrast": 1.2339353781659155,
+                "material": "glow"
+              },
+              "a": "v2-1801",
+              "b": "v2-1802",
+              "method": "material",
+              "seed": 482991456,
+              "reverse": false,
+              "amount": 0.5433978638844564,
+              "detail": 0.4088708944618702,
+              "variant": 2,
+              "structure": "branches",
+              "mask": {
+                "op": "threshold",
+                "a": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "noise",
+                    "seed": 54465249,
+                    "scale": 11.621834995225072
+                  },
+                  "amount": 0.5090048574842513
+                },
+                "amount": 0.7481286682654172
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1801": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1801,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1801,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 1,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1802": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1802,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1802,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 2,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1820": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1820,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1820,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 4,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1821": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1821,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1821,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 5,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v3-839298824": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "mirrorXY",
+                "count": 7,
+                "rows": 5,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 7,
+                "contrast": 1.0368373830337076,
+                "material": "none"
+              },
+              "a": "v3-1491166683",
+              "b": "v2-1831",
+              "method": "iridescent",
+              "seed": 839298824,
+              "reverse": false,
+              "amount": 0.6747830843320116,
+              "detail": 0.12750701908953488,
+              "variant": 1,
+              "structure": "growth",
+              "mask": {
+                "op": "warp",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "vorticity"
+                },
+                "b": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "density"
+                },
+                "amount": 0.7121266916859895
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "soften",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-1491166683": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "rotate",
+                "count": 5,
+                "rows": 4,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 1,
+                "contrast": 0.8365316596813499,
+                "material": "invert"
+              },
+              "a": "v3-1073611394",
+              "b": "v2-1830",
+              "method": "iridescent",
+              "seed": 1491166683,
+              "reverse": false,
+              "amount": 0.6744991864776239,
+              "detail": 0.8765258856583387,
+              "variant": 0,
+              "structure": "tiles",
+              "mask": {
+                "op": "difference",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "tangent"
+                },
+                "b": {
+                  "op": "difference",
+                  "a": {
+                    "op": "channel",
+                    "parent": "a",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "density"
+                  },
+                  "amount": 0.6773337115067989
+                },
+                "amount": 0.8049209289718419
+              },
+              "materialChannel": "density",
+              "guideChannel": "distance",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-1073611394": {
+              "kind": "hybrid",
+              "a": "v2-1811",
+              "b": "v2-1812",
+              "method": "material",
+              "seed": 1073611394,
+              "reverse": false,
+              "amount": 0.6357382245128974,
+              "detail": 0.45890794694423676,
+              "variant": 3,
+              "structure": "growth",
+              "mask": {
+                "op": "channel",
+                "parent": "b",
+                "channel": "vorticity"
+              },
+              "materialChannel": "height",
+              "guideChannel": "distance",
+              "effect": "chromatic",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1811": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1811,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1811,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 3,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1812": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1812,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1812,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 4,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1830": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1830,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1830,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 6,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1831": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1831,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1831,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 7,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            }
+          }
+        },
+        "lineage": {
+          "kind": "hybrid",
+          "parents": [
+            "v3-520342077",
+            "v3-839298824"
+          ],
+          "method": "iridescent"
+        }
+      },
+      {
+        "version": 3,
+        "seed": 603566645,
+        "graph": {
+          "root": "v3-603566645",
+          "nodes": {
+            "v3-603566645": {
+              "kind": "hybrid",
+              "a": "v3-520342077",
+              "b": "v3-839298824",
+              "method": "effects",
+              "seed": 603566645,
+              "reverse": false,
+              "amount": 0.774059183220379,
+              "detail": 0.28514950280077755,
+              "variant": 3,
+              "structure": "physarum",
+              "mask": {
+                "op": "warp",
+                "a": {
+                  "op": "waves",
+                  "seed": 51041984,
+                  "scale": 13.630520226433873
+                },
+                "b": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "coverage"
+                },
+                "amount": 0.6870875657303258
+              },
+              "materialChannel": "luminance",
+              "guideChannel": "density",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-520342077": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "mirrorY",
+                "count": 7,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 3,
+                "contrast": 0.961475972062908,
+                "material": "none"
+              },
+              "a": "v3-392943447",
+              "b": "v2-1821",
+              "method": "material",
+              "seed": 520342077,
+              "reverse": false,
+              "amount": 0.3766199877951294,
+              "detail": 0.07072472479194403,
+              "variant": 2,
+              "structure": "growth",
+              "mask": {
+                "op": "noise",
+                "seed": 18491639,
+                "scale": 4.650851105339825
+              },
+              "materialChannel": "density",
+              "guideChannel": "height",
+              "effect": "chromatic",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-392943447": {
+              "kind": "hybrid",
+              "a": "v3-482991456",
+              "b": "v2-1820",
+              "method": "material",
+              "seed": 392943447,
+              "reverse": false,
+              "amount": 0.6042505007004365,
+              "detail": 0.3506815517321229,
+              "variant": 0,
+              "structure": "tiles",
+              "mask": {
+                "op": "multiply",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "age"
+                },
+                "b": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "a",
+                    "channel": "height"
+                  },
+                  "b": {
+                    "op": "difference",
+                    "a": {
+                      "op": "channel",
+                      "parent": "b",
+                      "channel": "speed"
+                    },
+                    "b": {
+                      "op": "channel",
+                      "parent": "b",
+                      "channel": "thickness"
+                    },
+                    "amount": 0.8084781533107162
+                  },
+                  "amount": 0.816718743997626
+                },
+                "amount": 0.5387850478291512
+              },
+              "materialChannel": "height",
+              "guideChannel": "density",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-482991456": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "dihedral",
+                "count": 5,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 5,
+                "contrast": 1.2339353781659155,
+                "material": "glow"
+              },
+              "a": "v2-1801",
+              "b": "v2-1802",
+              "method": "material",
+              "seed": 482991456,
+              "reverse": false,
+              "amount": 0.5433978638844564,
+              "detail": 0.4088708944618702,
+              "variant": 2,
+              "structure": "branches",
+              "mask": {
+                "op": "threshold",
+                "a": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "noise",
+                    "seed": 54465249,
+                    "scale": 11.621834995225072
+                  },
+                  "amount": 0.5090048574842513
+                },
+                "amount": 0.7481286682654172
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1801": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1801,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1801,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 1,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1802": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1802,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1802,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 2,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1820": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1820,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1820,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 4,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1821": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1821,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1821,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 5,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v3-839298824": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "mirrorXY",
+                "count": 7,
+                "rows": 5,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 7,
+                "contrast": 1.0368373830337076,
+                "material": "none"
+              },
+              "a": "v3-1491166683",
+              "b": "v2-1831",
+              "method": "iridescent",
+              "seed": 839298824,
+              "reverse": false,
+              "amount": 0.6747830843320116,
+              "detail": 0.91,
+              "variant": 1,
+              "structure": "growth",
+              "mask": {
+                "op": "warp",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "vorticity"
+                },
+                "b": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "density"
+                },
+                "amount": 0.7121266916859895
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "soften",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-1491166683": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "rotate",
+                "count": 5,
+                "rows": 4,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 1,
+                "contrast": 0.8365316596813499,
+                "material": "invert"
+              },
+              "a": "v3-1073611394",
+              "b": "v2-1830",
+              "method": "iridescent",
+              "seed": 1491166683,
+              "reverse": false,
+              "amount": 0.6744991864776239,
+              "detail": 0.8765258856583387,
+              "variant": 0,
+              "structure": "tiles",
+              "mask": {
+                "op": "difference",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "tangent"
+                },
+                "b": {
+                  "op": "difference",
+                  "a": {
+                    "op": "channel",
+                    "parent": "a",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "density"
+                  },
+                  "amount": 0.6773337115067989
+                },
+                "amount": 0.8049209289718419
+              },
+              "materialChannel": "density",
+              "guideChannel": "distance",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-1073611394": {
+              "kind": "hybrid",
+              "a": "v2-1811",
+              "b": "v2-1812",
+              "method": "material",
+              "seed": 1073611394,
+              "reverse": false,
+              "amount": 0.6357382245128974,
+              "detail": 0.45890794694423676,
+              "variant": 3,
+              "structure": "growth",
+              "mask": {
+                "op": "channel",
+                "parent": "b",
+                "channel": "vorticity"
+              },
+              "materialChannel": "height",
+              "guideChannel": "distance",
+              "effect": "chromatic",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1811": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1811,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1811,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 3,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1812": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1812,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1812,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 4,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1830": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1830,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1830,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 6,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1831": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1831,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1831,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 7,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            }
+          }
+        },
+        "lineage": {
+          "kind": "hybrid",
+          "parents": [
+            "v3-520342077",
+            "v3-839298824"
+          ],
+          "method": "effects"
+        }
+      }
+    ]
+  },
+  {
+    "name": "stacks and weak contributions",
+    "group": [
+      {
+        "version": 3,
+        "seed": 1232612714,
+        "graph": {
+          "root": "v3-1232612714",
+          "nodes": {
+            "v3-1232612714": {
+              "kind": "hybrid",
+              "a": "v3-482991456",
+              "b": "v2-1840",
+              "method": "material",
+              "seed": 1232612714,
+              "reverse": false,
+              "amount": 0.001,
+              "detail": 0.36361526837572455,
+              "variant": 0,
+              "structure": "tiles",
+              "mask": {
+                "op": "difference",
+                "a": {
+                  "op": "difference",
+                  "a": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "distance"
+                  },
+                  "b": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "normalX"
+                  },
+                  "amount": 0.6721506045898422
+                },
+                "b": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "density"
+                  },
+                  "b": {
+                    "op": "channel",
+                    "parent": "a",
+                    "channel": "region"
+                  },
+                  "amount": 0.6874711482785641
+                },
+                "amount": 0.842428362602368
+              },
+              "materialChannel": "distance",
+              "guideChannel": "density",
+              "effect": "directional",
+              "stack": [
+                "effects"
+              ],
+              "strength": 0.5,
+              "symmetry": {
+                "mode": "mirrorXY"
+              }
+            },
+            "v3-482991456": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "dihedral",
+                "count": 5,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 5,
+                "contrast": 1.2339353781659155,
+                "material": "glow"
+              },
+              "a": "v2-1801",
+              "b": "v2-1802",
+              "method": "material",
+              "seed": 482991456,
+              "reverse": false,
+              "amount": 0.5433978638844564,
+              "detail": 0.4088708944618702,
+              "variant": 2,
+              "structure": "branches",
+              "mask": {
+                "op": "threshold",
+                "a": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "noise",
+                    "seed": 54465249,
+                    "scale": 11.621834995225072
+                  },
+                  "amount": 0.5090048574842513
+                },
+                "amount": 0.7481286682654172
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1801": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1801,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1801,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 1,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1802": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1802,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1802,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 2,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1840": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1840,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1840,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 0,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            }
+          }
+        },
+        "lineage": {
+          "kind": "hybrid",
+          "parents": [
+            "v3-482991456",
+            "v2-1840"
+          ],
+          "method": "material"
+        }
+      },
+      {
+        "version": 3,
+        "seed": 1420788881,
+        "graph": {
+          "root": "v3-1420788881",
+          "nodes": {
+            "v3-1420788881": {
+              "kind": "hybrid",
+              "a": "v3-482991456",
+              "b": "v2-1840",
+              "method": "mask",
+              "seed": 1420788881,
+              "reverse": true,
+              "amount": 0.02,
+              "detail": 0.18423624080605805,
+              "variant": 2,
+              "structure": "tiles",
+              "mask": {
+                "op": "mix",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "speed"
+                },
+                "b": {
+                  "op": "ridge",
+                  "a": {
+                    "op": "warp",
+                    "a": {
+                      "op": "channel",
+                      "parent": "a",
+                      "channel": "normalX"
+                    },
+                    "b": {
+                      "op": "radial",
+                      "seed": 47969267,
+                      "scale": 11.153034281916916
+                    },
+                    "amount": 0.23329227350186554
+                  },
+                  "amount": 0.5627859640168026
+                },
+                "amount": 0.8160502948099747
+              },
+              "materialChannel": "distance",
+              "guideChannel": "distance",
+              "effect": "bloom",
+              "stack": [
+                "effects"
+              ],
+              "strength": 0.5,
+              "symmetry": {
+                "mode": "mirrorXY"
+              }
+            },
+            "v3-482991456": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "dihedral",
+                "count": 5,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 5,
+                "contrast": 1.2339353781659155,
+                "material": "glow"
+              },
+              "a": "v2-1801",
+              "b": "v2-1802",
+              "method": "material",
+              "seed": 482991456,
+              "reverse": false,
+              "amount": 0.5433978638844564,
+              "detail": 0.4088708944618702,
+              "variant": 2,
+              "structure": "branches",
+              "mask": {
+                "op": "threshold",
+                "a": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "noise",
+                    "seed": 54465249,
+                    "scale": 11.621834995225072
+                  },
+                  "amount": 0.5090048574842513
+                },
+                "amount": 0.7481286682654172
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1801": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1801,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1801,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 1,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1802": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1802,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1802,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 2,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1840": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1840,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1840,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 0,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            }
+          }
+        },
+        "lineage": {
+          "kind": "hybrid",
+          "parents": [
+            "v3-482991456",
+            "v2-1840"
+          ],
+          "method": "mask"
+        }
+      },
+      {
+        "version": 3,
+        "seed": 1692021161,
+        "graph": {
+          "root": "v3-1692021161",
+          "nodes": {
+            "v3-1692021161": {
+              "kind": "hybrid",
+              "a": "v3-482991456",
+              "b": "v2-1840",
+              "method": "relief",
+              "seed": 1692021161,
+              "reverse": false,
+              "amount": 0.7,
+              "detail": 0.08893727790564299,
+              "variant": 2,
+              "structure": "growth",
+              "mask": {
+                "op": "ridge",
+                "a": {
+                  "op": "warp",
+                  "a": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "tangent"
+                  },
+                  "b": {
+                    "op": "waves",
+                    "seed": 40119891,
+                    "scale": 2.2365486286580563
+                  },
+                  "amount": 0.8264898488298058
+                },
+                "amount": 0.2832978836027905
+              },
+              "materialChannel": "luminance",
+              "guideChannel": "height",
+              "effect": "directional",
+              "stack": [
+                "effects"
+              ],
+              "strength": 0.5,
+              "symmetry": {
+                "mode": "mirrorXY"
+              }
+            },
+            "v3-482991456": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "dihedral",
+                "count": 5,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 5,
+                "contrast": 1.2339353781659155,
+                "material": "glow"
+              },
+              "a": "v2-1801",
+              "b": "v2-1802",
+              "method": "material",
+              "seed": 482991456,
+              "reverse": false,
+              "amount": 0.5433978638844564,
+              "detail": 0.4088708944618702,
+              "variant": 2,
+              "structure": "branches",
+              "mask": {
+                "op": "threshold",
+                "a": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "noise",
+                    "seed": 54465249,
+                    "scale": 11.621834995225072
+                  },
+                  "amount": 0.5090048574842513
+                },
+                "amount": 0.7481286682654172
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1801": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1801,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1801,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 1,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1802": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1802,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1802,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 2,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1840": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1840,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1840,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 0,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            }
+          }
+        },
+        "lineage": {
+          "kind": "hybrid",
+          "parents": [
+            "v3-482991456",
+            "v2-1840"
+          ],
+          "method": "relief"
+        }
+      }
+    ]
+  },
+  {
+    "name": "coupled chemistry",
+    "group": [
+      {
+        "version": 3,
+        "seed": 1004977931,
+        "graph": {
+          "root": "v3-1004977931",
+          "nodes": {
+            "v3-1004977931": {
+              "kind": "hybrid",
+              "a": "v3-482991456",
+              "b": "v2-1841",
+              "method": "coupled",
+              "seed": 1004977931,
+              "reverse": false,
+              "amount": 0.5685909735271707,
+              "detail": 0.9005639366805553,
+              "variant": 0,
+              "structure": "physarum",
+              "mask": {
+                "op": "radial",
+                "seed": 40296236,
+                "scale": 10.201021796092391
+              },
+              "materialChannel": "density",
+              "guideChannel": "edge",
+              "effect": "soften",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-482991456": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "dihedral",
+                "count": 5,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 5,
+                "contrast": 1.2339353781659155,
+                "material": "glow"
+              },
+              "a": "v2-1801",
+              "b": "v2-1802",
+              "method": "material",
+              "seed": 482991456,
+              "reverse": false,
+              "amount": 0.5433978638844564,
+              "detail": 0.4088708944618702,
+              "variant": 2,
+              "structure": "branches",
+              "mask": {
+                "op": "threshold",
+                "a": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "noise",
+                    "seed": 54465249,
+                    "scale": 11.621834995225072
+                  },
+                  "amount": 0.5090048574842513
+                },
+                "amount": 0.7481286682654172
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1801": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1801,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1801,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 1,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1802": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1802,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1802,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 2,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1841": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1841,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1841,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 1,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            }
+          }
+        },
+        "lineage": {
+          "kind": "hybrid",
+          "parents": [
+            "v3-482991456",
+            "v2-1841"
+          ],
+          "method": "coupled"
+        }
+      },
+      {
+        "version": 3,
+        "seed": 145180148,
+        "graph": {
+          "root": "v3-145180148",
+          "nodes": {
+            "v3-145180148": {
+              "kind": "hybrid",
+              "a": "v3-482991456",
+              "b": "v2-1841",
+              "method": "coupled",
+              "seed": 145180148,
+              "reverse": false,
+              "amount": 0.6689900357974693,
+              "detail": 0.2728955294005573,
+              "variant": 2,
+              "structure": "growth",
+              "mask": {
+                "op": "threshold",
+                "a": {
+                  "op": "difference",
+                  "a": {
+                    "op": "cells",
+                    "seed": 26865414,
+                    "scale": 9.47891693469137
+                  },
+                  "b": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "normalX"
+                  },
+                  "amount": 0.3387260723626241
+                },
+                "amount": 0.7515307217137888
+              },
+              "materialChannel": "density",
+              "guideChannel": "height",
+              "effect": "chromatic",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-482991456": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "dihedral",
+                "count": 5,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 5,
+                "contrast": 1.2339353781659155,
+                "material": "glow"
+              },
+              "a": "v2-1801",
+              "b": "v2-1802",
+              "method": "material",
+              "seed": 482991456,
+              "reverse": false,
+              "amount": 0.5433978638844564,
+              "detail": 0.4088708944618702,
+              "variant": 2,
+              "structure": "branches",
+              "mask": {
+                "op": "threshold",
+                "a": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "noise",
+                    "seed": 54465249,
+                    "scale": 11.621834995225072
+                  },
+                  "amount": 0.5090048574842513
+                },
+                "amount": 0.7481286682654172
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1801": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1801,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1801,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 1,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1802": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1802,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1802,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 2,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1841": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1841,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1841,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 1,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            }
+          }
+        },
+        "lineage": {
+          "kind": "hybrid",
+          "parents": [
+            "v3-482991456",
+            "v2-1841"
+          ],
+          "method": "coupled"
+        }
+      },
+      {
+        "version": 3,
+        "seed": 1887542770,
+        "graph": {
+          "root": "v3-1887542770",
+          "nodes": {
+            "v3-1887542770": {
+              "kind": "hybrid",
+              "a": "v3-482991456",
+              "b": "v2-1841",
+              "method": "coupled",
+              "seed": 1887542770,
+              "reverse": false,
+              "amount": 0.3567977509461343,
+              "detail": 0.13469852041453123,
+              "variant": 2,
+              "structure": "physarum",
+              "mask": {
+                "op": "mix",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "orientation"
+                },
+                "b": {
+                  "op": "difference",
+                  "a": {
+                    "op": "difference",
+                    "a": {
+                      "op": "channel",
+                      "parent": "a",
+                      "channel": "orientation"
+                    },
+                    "b": {
+                      "op": "channel",
+                      "parent": "a",
+                      "channel": "chemB"
+                    },
+                    "amount": 0.21736788337584584
+                  },
+                  "b": {
+                    "op": "threshold",
+                    "a": {
+                      "op": "channel",
+                      "parent": "b",
+                      "channel": "density"
+                    },
+                    "amount": 0.38900752661284055
+                  },
+                  "amount": 0.3296611562138423
+                },
+                "amount": 0.5234746277332306
+              },
+              "materialChannel": "density",
+              "guideChannel": "height",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-482991456": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "dihedral",
+                "count": 5,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 5,
+                "contrast": 1.2339353781659155,
+                "material": "glow"
+              },
+              "a": "v2-1801",
+              "b": "v2-1802",
+              "method": "material",
+              "seed": 482991456,
+              "reverse": false,
+              "amount": 0.5433978638844564,
+              "detail": 0.4088708944618702,
+              "variant": 2,
+              "structure": "branches",
+              "mask": {
+                "op": "threshold",
+                "a": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "noise",
+                    "seed": 54465249,
+                    "scale": 11.621834995225072
+                  },
+                  "amount": 0.5090048574842513
+                },
+                "amount": 0.7481286682654172
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1801": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1801,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1801,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 1,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1802": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1802,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1802,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 2,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1841": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1841,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1841,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 1,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            }
+          }
+        },
+        "lineage": {
+          "kind": "hybrid",
+          "parents": [
+            "v3-482991456",
+            "v2-1841"
+          ],
+          "method": "coupled"
+        }
+      }
+    ]
+  },
+  {
+    "name": "ties",
+    "group": [
+      {
+        "version": 3,
+        "seed": 2117923407,
+        "graph": {
+          "root": "v3-2117923407",
+          "nodes": {
+            "v3-2117923407": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "mirrorXY",
+                "count": 2,
+                "rows": 2,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 5,
+                "contrast": 1.0182042309315875,
+                "material": "invert"
+              },
+              "a": "v3-520342077",
+              "b": "v3-839298824",
+              "method": "material",
+              "seed": 2117923407,
+              "reverse": false,
+              "amount": 0.4398242142284289,
+              "detail": 0.08806499186903238,
+              "variant": 1,
+              "structure": "tiles",
+              "mask": {
+                "op": "difference",
+                "a": {
+                  "op": "channel",
+                  "parent": "a",
+                  "channel": "normalX"
+                },
+                "b": {
+                  "op": "ridge",
+                  "a": {
+                    "op": "ridge",
+                    "a": {
+                      "op": "radial",
+                      "seed": 83434832,
+                      "scale": 12.291746863164008
+                    },
+                    "amount": 0.6603488113498315
+                  },
+                  "amount": 0.1750416849274188
+                },
+                "amount": 0.2818004057975486
+              },
+              "materialChannel": "distance",
+              "guideChannel": "density",
+              "effect": "chromatic",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-520342077": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "mirrorY",
+                "count": 7,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 3,
+                "contrast": 0.961475972062908,
+                "material": "none"
+              },
+              "a": "v3-392943447",
+              "b": "v2-1821",
+              "method": "material",
+              "seed": 520342077,
+              "reverse": false,
+              "amount": 0.3766199877951294,
+              "detail": 0.07072472479194403,
+              "variant": 2,
+              "structure": "growth",
+              "mask": {
+                "op": "noise",
+                "seed": 18491639,
+                "scale": 4.650851105339825
+              },
+              "materialChannel": "density",
+              "guideChannel": "height",
+              "effect": "chromatic",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-392943447": {
+              "kind": "hybrid",
+              "a": "v3-482991456",
+              "b": "v2-1820",
+              "method": "material",
+              "seed": 392943447,
+              "reverse": false,
+              "amount": 0.6042505007004365,
+              "detail": 0.3506815517321229,
+              "variant": 0,
+              "structure": "tiles",
+              "mask": {
+                "op": "multiply",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "age"
+                },
+                "b": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "a",
+                    "channel": "height"
+                  },
+                  "b": {
+                    "op": "difference",
+                    "a": {
+                      "op": "channel",
+                      "parent": "b",
+                      "channel": "speed"
+                    },
+                    "b": {
+                      "op": "channel",
+                      "parent": "b",
+                      "channel": "thickness"
+                    },
+                    "amount": 0.8084781533107162
+                  },
+                  "amount": 0.816718743997626
+                },
+                "amount": 0.5387850478291512
+              },
+              "materialChannel": "height",
+              "guideChannel": "density",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-482991456": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "dihedral",
+                "count": 5,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 5,
+                "contrast": 1.2339353781659155,
+                "material": "glow"
+              },
+              "a": "v2-1801",
+              "b": "v2-1802",
+              "method": "material",
+              "seed": 482991456,
+              "reverse": false,
+              "amount": 0.5433978638844564,
+              "detail": 0.4088708944618702,
+              "variant": 2,
+              "structure": "branches",
+              "mask": {
+                "op": "threshold",
+                "a": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "noise",
+                    "seed": 54465249,
+                    "scale": 11.621834995225072
+                  },
+                  "amount": 0.5090048574842513
+                },
+                "amount": 0.7481286682654172
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1801": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1801,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1801,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 1,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1802": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1802,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1802,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 2,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1820": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1820,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1820,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 4,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1821": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1821,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1821,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 5,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v3-839298824": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "mirrorXY",
+                "count": 7,
+                "rows": 5,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 7,
+                "contrast": 1.0368373830337076,
+                "material": "none"
+              },
+              "a": "v3-1491166683",
+              "b": "v2-1831",
+              "method": "iridescent",
+              "seed": 839298824,
+              "reverse": false,
+              "amount": 0.6747830843320116,
+              "detail": 0.12750701908953488,
+              "variant": 1,
+              "structure": "growth",
+              "mask": {
+                "op": "warp",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "vorticity"
+                },
+                "b": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "density"
+                },
+                "amount": 0.7121266916859895
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "soften",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-1491166683": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "rotate",
+                "count": 5,
+                "rows": 4,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 1,
+                "contrast": 0.8365316596813499,
+                "material": "invert"
+              },
+              "a": "v3-1073611394",
+              "b": "v2-1830",
+              "method": "iridescent",
+              "seed": 1491166683,
+              "reverse": false,
+              "amount": 0.6744991864776239,
+              "detail": 0.8765258856583387,
+              "variant": 0,
+              "structure": "tiles",
+              "mask": {
+                "op": "difference",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "tangent"
+                },
+                "b": {
+                  "op": "difference",
+                  "a": {
+                    "op": "channel",
+                    "parent": "a",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "density"
+                  },
+                  "amount": 0.6773337115067989
+                },
+                "amount": 0.8049209289718419
+              },
+              "materialChannel": "density",
+              "guideChannel": "distance",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-1073611394": {
+              "kind": "hybrid",
+              "a": "v2-1811",
+              "b": "v2-1812",
+              "method": "material",
+              "seed": 1073611394,
+              "reverse": false,
+              "amount": 0.6357382245128974,
+              "detail": 0.45890794694423676,
+              "variant": 3,
+              "structure": "growth",
+              "mask": {
+                "op": "channel",
+                "parent": "b",
+                "channel": "vorticity"
+              },
+              "materialChannel": "height",
+              "guideChannel": "distance",
+              "effect": "chromatic",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1811": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1811,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1811,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 3,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1812": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1812,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1812,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 4,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1830": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1830,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1830,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 6,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1831": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1831,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1831,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 7,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            }
+          }
+        },
+        "lineage": {
+          "kind": "hybrid",
+          "parents": [
+            "v3-520342077",
+            "v3-839298824"
+          ],
+          "method": "material"
+        }
+      },
+      {
+        "version": 3,
+        "seed": 2117923407,
+        "graph": {
+          "root": "v3-2117923407",
+          "nodes": {
+            "v3-2117923407": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "mirrorXY",
+                "count": 2,
+                "rows": 2,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 5,
+                "contrast": 1.0182042309315875,
+                "material": "invert"
+              },
+              "a": "v3-520342077",
+              "b": "v3-839298824",
+              "method": "material",
+              "seed": 2117923407,
+              "reverse": false,
+              "amount": 0.4398242142284289,
+              "detail": 0.08806499186903238,
+              "variant": 1,
+              "structure": "tiles",
+              "mask": {
+                "op": "difference",
+                "a": {
+                  "op": "channel",
+                  "parent": "a",
+                  "channel": "normalX"
+                },
+                "b": {
+                  "op": "ridge",
+                  "a": {
+                    "op": "ridge",
+                    "a": {
+                      "op": "radial",
+                      "seed": 83434832,
+                      "scale": 12.291746863164008
+                    },
+                    "amount": 0.6603488113498315
+                  },
+                  "amount": 0.1750416849274188
+                },
+                "amount": 0.2818004057975486
+              },
+              "materialChannel": "distance",
+              "guideChannel": "density",
+              "effect": "chromatic",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-520342077": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "mirrorY",
+                "count": 7,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 3,
+                "contrast": 0.961475972062908,
+                "material": "none"
+              },
+              "a": "v3-392943447",
+              "b": "v2-1821",
+              "method": "material",
+              "seed": 520342077,
+              "reverse": false,
+              "amount": 0.3766199877951294,
+              "detail": 0.07072472479194403,
+              "variant": 2,
+              "structure": "growth",
+              "mask": {
+                "op": "noise",
+                "seed": 18491639,
+                "scale": 4.650851105339825
+              },
+              "materialChannel": "density",
+              "guideChannel": "height",
+              "effect": "chromatic",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-392943447": {
+              "kind": "hybrid",
+              "a": "v3-482991456",
+              "b": "v2-1820",
+              "method": "material",
+              "seed": 392943447,
+              "reverse": false,
+              "amount": 0.6042505007004365,
+              "detail": 0.3506815517321229,
+              "variant": 0,
+              "structure": "tiles",
+              "mask": {
+                "op": "multiply",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "age"
+                },
+                "b": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "a",
+                    "channel": "height"
+                  },
+                  "b": {
+                    "op": "difference",
+                    "a": {
+                      "op": "channel",
+                      "parent": "b",
+                      "channel": "speed"
+                    },
+                    "b": {
+                      "op": "channel",
+                      "parent": "b",
+                      "channel": "thickness"
+                    },
+                    "amount": 0.8084781533107162
+                  },
+                  "amount": 0.816718743997626
+                },
+                "amount": 0.5387850478291512
+              },
+              "materialChannel": "height",
+              "guideChannel": "density",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-482991456": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "dihedral",
+                "count": 5,
+                "rows": 3,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 5,
+                "contrast": 1.2339353781659155,
+                "material": "glow"
+              },
+              "a": "v2-1801",
+              "b": "v2-1802",
+              "method": "material",
+              "seed": 482991456,
+              "reverse": false,
+              "amount": 0.5433978638844564,
+              "detail": 0.4088708944618702,
+              "variant": 2,
+              "structure": "branches",
+              "mask": {
+                "op": "threshold",
+                "a": {
+                  "op": "multiply",
+                  "a": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "noise",
+                    "seed": 54465249,
+                    "scale": 11.621834995225072
+                  },
+                  "amount": 0.5090048574842513
+                },
+                "amount": 0.7481286682654172
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1801": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1801,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1801,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 1,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1802": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1802,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1802,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 2,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1820": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1820,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1820,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 4,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1821": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1821,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1821,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 5,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v3-839298824": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "mirrorXY",
+                "count": 7,
+                "rows": 5,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 7,
+                "contrast": 1.0368373830337076,
+                "material": "none"
+              },
+              "a": "v3-1491166683",
+              "b": "v2-1831",
+              "method": "iridescent",
+              "seed": 839298824,
+              "reverse": false,
+              "amount": 0.6747830843320116,
+              "detail": 0.12750701908953488,
+              "variant": 1,
+              "structure": "growth",
+              "mask": {
+                "op": "warp",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "vorticity"
+                },
+                "b": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "density"
+                },
+                "amount": 0.7121266916859895
+              },
+              "materialChannel": "height",
+              "guideChannel": "edge",
+              "effect": "soften",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-1491166683": {
+              "kind": "hybrid",
+              "symmetry": {
+                "mode": "rotate",
+                "count": 5,
+                "rows": 4,
+                "angle": 0,
+                "variation": "alternate",
+                "paletteOffset": 1,
+                "contrast": 0.8365316596813499,
+                "material": "invert"
+              },
+              "a": "v3-1073611394",
+              "b": "v2-1830",
+              "method": "iridescent",
+              "seed": 1491166683,
+              "reverse": false,
+              "amount": 0.6744991864776239,
+              "detail": 0.8765258856583387,
+              "variant": 0,
+              "structure": "tiles",
+              "mask": {
+                "op": "difference",
+                "a": {
+                  "op": "channel",
+                  "parent": "b",
+                  "channel": "tangent"
+                },
+                "b": {
+                  "op": "difference",
+                  "a": {
+                    "op": "channel",
+                    "parent": "a",
+                    "channel": "vorticity"
+                  },
+                  "b": {
+                    "op": "channel",
+                    "parent": "b",
+                    "channel": "density"
+                  },
+                  "amount": 0.6773337115067989
+                },
+                "amount": 0.8049209289718419
+              },
+              "materialChannel": "density",
+              "guideChannel": "distance",
+              "effect": "bloom",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v3-1073611394": {
+              "kind": "hybrid",
+              "a": "v2-1811",
+              "b": "v2-1812",
+              "method": "material",
+              "seed": 1073611394,
+              "reverse": false,
+              "amount": 0.6357382245128974,
+              "detail": 0.45890794694423676,
+              "variant": 3,
+              "structure": "growth",
+              "mask": {
+                "op": "channel",
+                "parent": "b",
+                "channel": "vorticity"
+              },
+              "materialChannel": "height",
+              "guideChannel": "distance",
+              "effect": "chromatic",
+              "stack": [],
+              "strength": 0.5
+            },
+            "v2-1811": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1811,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1811,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 3,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1812": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1812,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1812,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 4,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1830": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1830,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1830,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 6,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            },
+            "v2-1831": {
+              "kind": "source",
+              "genome": {
+                "version": 2,
+                "seed": 1831,
+                "layers": [
+                  {
+                    "field": {
+                      "op": "waves",
+                      "seed": 1831,
+                      "scale": 0.3,
+                      "detail": 0.4,
+                      "bias": 0.5
+                    },
+                    "mask": null,
+                    "treatment": "relief",
+                    "blend": "normal",
+                    "opacity": 1,
+                    "palette": 7,
+                    "frequency": 0.4,
+                    "light": 0.3
+                  }
+                ],
+                "effects": [],
+                "lineage": {
+                  "kind": "discovery",
+                  "parents": []
+                }
+              }
+            }
+          }
+        },
+        "lineage": {
+          "kind": "hybrid",
+          "parents": [
+            "v3-520342077",
+            "v3-839298824"
+          ],
+          "method": "material"
+        }
+      }
+    ]
+  }
+]

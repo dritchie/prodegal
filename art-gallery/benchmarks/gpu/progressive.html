@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>Progressive generation verification</title><style>body{font:16px system-ui}iframe{width:100%;height:650px}pre{white-space:pre-wrap}</style><h1>Progressive generation verification</h1><button id="run">Verify progressive generation</button><pre id="status">Ready</pre><div id="host"></div><script type="module">
-import {makeGenome,rng} from '../../dist/genetics.js?v=terrace-levels-1';
-import {id} from '../../dist/hybrid-genome.js?v=terrace-levels-1';
+import {makeGenome,rng} from '../../dist/genetics.js?v=spatial-gpu-6';
+import {id} from '../../dist/hybrid-genome.js?v=spatial-gpu-6';
 const status=document.querySelector('#status'),host=document.querySelector('#host'),checks=[];
 function check(name,value){if(!value)throw new Error(name);checks.push(name);status.textContent=checks.join('\n');}
 async function until(fn){const start=performance.now();while(!fn()){if(performance.now()-start>15000)throw new Error('Timed out waiting for test state');await new Promise(r=>setTimeout(r,20));}}

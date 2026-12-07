@@ -1,5 +1,5 @@
-import {sample} from './simulation.js?v=terrace-levels-1';
-import {rasterStamps} from './gpu-raster.js?v=terrace-levels-1';
+import {sample} from './simulation.js?v=spatial-gpu-6';
+import {rasterStamps} from './gpu-raster.js?v=spatial-gpu-6';
 function color(p,t){t=Math.max(0,Math.min(1,t))*3.999;const i=Math.floor(t),f=t-i;return p[i].map((v,c)=>v*(1-f)+p[i+1][c]*f);}
 export function particleLayer(gpu,f,fn,n,l,p,random,flow,options){
  const values=options.particleValues??gpu.read(f,1),stamps=[];fn=options.particleValues?192:fn;

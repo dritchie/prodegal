@@ -11,4 +11,4 @@ npm start
 
 Open http://localhost:5173. Run `npm test` inside `art-gallery` for preference-model checks.
 
-The `art-gallery` directory has its own Git repository managed by Sites for private deployment. The application is dependency-free HTML, CSS, and JavaScript.
+The `art-gallery` directory belongs to this repository. Deploy completed changes to the existing Site unless explicitly told otherwise, using a separate temporary Sites checkout; see [AGENTS.md](AGENTS.md). The application is dependency-free HTML, CSS, and JavaScript.

@@ -1,5 +1,5 @@
-import {ArtworkPriority} from './artwork-priority.js?v=terrace-levels-1';
-import {generateTitle} from './title-pipeline.js?v=terrace-levels-1';
+import {ArtworkPriority} from './artwork-priority.js?v=spatial-gpu-6';
+import {generateTitle} from './title-pipeline.js?v=spatial-gpu-6';
 let model,processor,api,currentJob=null;const cancelled=new Set();const priority=new ArtworkPriority();const waitForArtwork=check=>priority.wait(check);
 const MODEL='onnx-community/Qwen3.5-4B-ONNX-OPT',REVISION='bb072268d0912bdc5cf4f41c8c6f53a03fd68624';
 self.onmessage=async({data})=>{

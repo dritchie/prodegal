@@ -1,0 +1,327 @@
+{
+  "disliked": {
+    "version": 2,
+    "seed": 476028192,
+    "layers": [
+      {
+        "symmetry": {
+          "mode": "mirrorXY",
+          "count": 2,
+          "rows": 5,
+          "angle": 0,
+          "variation": "none",
+          "paletteOffset": 5,
+          "contrast": 1.2377022716216741,
+          "material": "invert"
+        },
+        "field": {
+          "op": "symmetry",
+          "amount": 0.5287687703967094,
+          "symmetry": {
+            "mode": "rotate",
+            "count": 4,
+            "rows": 3,
+            "angle": 0,
+            "variation": "none",
+            "paletteOffset": 7,
+            "contrast": 1.385678223427385,
+            "material": "invert"
+          },
+          "a": {
+            "op": "terrace",
+            "amount": 0.3385185070103034,
+            "a": {
+              "op": "flame",
+              "seed": 1132953358,
+              "scale": 0.4371519038756378,
+              "detail": 0.4558571302331984,
+              "bias": 0.010872571496292949,
+              "driver": {
+                "op": "reaction",
+                "seed": 1640286173,
+                "scale": 0.25152362493798136,
+                "detail": 0.8072724139783531,
+                "bias": 0.4042168010491878
+              },
+              "flow": {
+                "op": "fluid",
+                "seed": 1175068235,
+                "scale": 0.22541059490293264,
+                "detail": 0.623754819156602,
+                "bias": 0.27829584851861
+              },
+              "transforms": [
+                {
+                  "angle": 0.9225038551998411,
+                  "scale": 0.7291187048424035,
+                  "x": 0.42308932431042195,
+                  "y": 0.5055278724990785,
+                  "variation": 1
+                },
+                {
+                  "angle": 1.1698118578736807,
+                  "scale": 0.5964096385287121,
+                  "x": -0.0016059734858572482,
+                  "y": -0.5189820477738977,
+                  "variation": 3
+                },
+                {
+                  "angle": 6.010093066145866,
+                  "scale": 0.30185674598906187,
+                  "x": -0.022009870782494546,
+                  "y": 0.4860638346523046,
+                  "variation": 2
+                },
+                {
+                  "angle": 3.4876064644881697,
+                  "scale": 0.742318244848866,
+                  "x": -0.25305758491158487,
+                  "y": 0.320844903588295,
+                  "variation": 1
+                }
+              ]
+            }
+          }
+        },
+        "mask": null,
+        "flow": {
+          "op": "fluid",
+          "seed": 1506285832,
+          "scale": 0.18405890378169715,
+          "detail": 0.23958566412329674,
+          "bias": 0.5047360039316118
+        },
+        "treatment": "contours",
+        "blend": "normal",
+        "opacity": 1,
+        "palette": 3,
+        "frequency": 0.6464264785638079,
+        "light": 0.9786891078110784
+      },
+      {
+        "field": {
+          "op": "fold",
+          "amount": 0.6889268645318225,
+          "a": {
+            "op": "symmetry",
+            "amount": 0.7731328178197145,
+            "symmetry": {
+              "mode": "mirrorX",
+              "count": 8,
+              "rows": 3,
+              "angle": 0,
+              "variation": "none",
+              "paletteOffset": 7,
+              "contrast": 1.0205570386489853,
+              "material": "none"
+            },
+            "a": {
+              "op": "fluid",
+              "seed": 20344217,
+              "scale": 0.26545057475566863,
+              "detail": 0.6698481170460582,
+              "bias": 0.11702254740521312
+            }
+          }
+        },
+        "mask": null,
+        "flow": {
+          "op": "fluid",
+          "seed": 2011350756,
+          "scale": 0.6918310769903473,
+          "detail": 0.3506011008284986,
+          "bias": 0.3826589207164943
+        },
+        "treatment": "stipple",
+        "blend": "softlight",
+        "opacity": 0.4739345452049747,
+        "palette": 5,
+        "frequency": 0.7109952743398025,
+        "light": 0.6062902628909796
+      }
+    ],
+    "effects": [
+      {
+        "op": "grain",
+        "amount": 0.2711820323253051,
+        "angle": 0.6625247686170042
+      },
+      {
+        "op": "bloom",
+        "amount": 0.38312880996381865,
+        "angle": 0.7368719610385597
+      }
+    ],
+    "lineage": {
+      "kind": "discovery",
+      "parents": []
+    }
+  },
+  "composition": {
+    "version": 2,
+    "composition": {
+      "mode": "void",
+      "x": 0.5064200019463897,
+      "y": 0.4123096112627536,
+      "radius": 0.2382893919898197,
+      "softness": 0.12383020748617127,
+      "angle": 4.223469594101189,
+      "strength": 0.45535335624590517
+    },
+    "seed": 1880815519,
+    "layers": [
+      {
+        "symmetry": {
+          "mode": "rotate",
+          "count": 2,
+          "rows": 2,
+          "angle": 0,
+          "variation": "alternate",
+          "paletteOffset": 3,
+          "contrast": 1.3523131856694817,
+          "material": "none"
+        },
+        "field": {
+          "op": "difference",
+          "amount": 0.6907409688457846,
+          "a": {
+            "op": "symmetry",
+            "amount": 0.6501696733757854,
+            "symmetry": {
+              "mode": "dihedral",
+              "count": 3,
+              "rows": 2,
+              "angle": 0,
+              "variation": "alternate",
+              "paletteOffset": 5,
+              "contrast": 0.8637272641062737,
+              "material": "none"
+            },
+            "a": {
+              "op": "growth",
+              "seed": 625444244,
+              "scale": 0.21863984963390976,
+              "detail": 0.9479871434159577,
+              "bias": 0.5659495955333114,
+              "channel": "region"
+            }
+          },
+          "b": {
+            "op": "warp",
+            "amount": 0.5654603078961372,
+            "a": {
+              "op": "reaction",
+              "seed": 859346071,
+              "scale": 0.7339646730758249,
+              "detail": 0.7847073883749545,
+              "bias": 0.2188722863793373
+            },
+            "b": {
+              "op": "gyroid",
+              "seed": 201777935,
+              "scale": 0.6285975351417437,
+              "detail": 0.017569236923009157,
+              "bias": 0.3949638099875301
+            }
+          }
+        },
+        "mask": null,
+        "flow": {
+          "op": "fluid",
+          "seed": 170650181,
+          "scale": 0.4546509753051214,
+          "detail": 0.48741915822029114,
+          "bias": 0.34975197771564126
+        },
+        "treatment": "pigment",
+        "blend": "normal",
+        "opacity": 1,
+        "palette": 4,
+        "frequency": 0.6283403697889298,
+        "light": 0.5256569283083081
+      },
+      {
+        "field": {
+          "op": "warp",
+          "amount": 0.329819245939143,
+          "a": {
+            "op": "symmetry",
+            "amount": 0.5544704461935908,
+            "symmetry": {
+              "mode": "mirrorX",
+              "count": 3,
+              "rows": 4,
+              "angle": 0,
+              "variation": "none",
+              "paletteOffset": 7,
+              "contrast": 1.0783671054756268,
+              "material": "none"
+            },
+            "a": {
+              "op": "physarum",
+              "seed": 1117305454,
+              "scale": 0.5432106638979166,
+              "detail": 0.9643485490232706,
+              "bias": 0.305616274708882,
+              "driver": {
+                "op": "cells",
+                "seed": 1845088356,
+                "scale": 0.6579475517570972,
+                "detail": 0.18673305725678802,
+                "bias": 0.29594407696276903
+              }
+            }
+          },
+          "b": {
+            "op": "fold",
+            "amount": 0.4085250678937882,
+            "a": {
+              "op": "growth",
+              "seed": 702071780,
+              "scale": 0.19535932085243984,
+              "detail": 0.28006728645414114,
+              "bias": 0.4459127141162753,
+              "channel": "density"
+            }
+          }
+        },
+        "mask": {
+          "op": "cells",
+          "seed": 1893366583,
+          "scale": 0.7679260291694663,
+          "detail": 0.33966031507588923,
+          "bias": 0.9901006422005594
+        },
+        "flow": {
+          "op": "fluid",
+          "seed": 1168658954,
+          "scale": 0.592321665789932,
+          "detail": 0.8716498187277466,
+          "bias": 0.18116706726141274
+        },
+        "treatment": "contours",
+        "blend": "softlight",
+        "opacity": 0.591643450804986,
+        "palette": 7,
+        "frequency": 0.6790852187667042,
+        "light": 0.04282616311684251
+      }
+    ],
+    "effects": [
+      {
+        "op": "vignette",
+        "amount": 0.7211288320715539,
+        "angle": 0.5110162906348705
+      },
+      {
+        "op": "directional",
+        "amount": 0.48965361452428624,
+        "angle": 0.5576047827489674
+      }
+    ],
+    "lineage": {
+      "kind": "discovery",
+      "parents": []
+    }
+  }
+}

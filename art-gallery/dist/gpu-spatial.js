@@ -1,4 +1,6 @@
-import {gpuRun} from './gpu.js?v=terrace-levels-1';
+import {textureSpatial,textureSpatialVectors} from './gpu-spatial-transforms.js?v=spatial-gpu-6';
+import {isStructured} from './spatial-transforms.js?v=spatial-gpu-6';
+import {gpuRun} from './gpu.js?v=spatial-gpu-6';
 const mapping=`uniform float mode,copies,rows,angle;
 vec3 mapped(vec2 uv){float co=cos(angle),si=sin(angle);vec2 p=vec2(co*uv.x+si*uv.y,-si*uv.x+co*uv.y);float cell=0.;
 if(mode==0.||mode==2.){cell+=p.x<0.?1.:0.;p.x=abs(p.x)*2.-.5;}
@@ -12,15 +14,15 @@ const imageShader=mapping+`uniform sampler2D source,alternate;uniform float useA
 void main(){vec3 p=mapped((gl_FragCoord.xy-size*.5)/size);vec4 v=readClamped(source,p.xy);if(useAlternate>.5&&p.z>.5){vec3 c=readClamped(alternate,p.xy).rgb;c=clamp((c-.5)*contrast+.5,0.,1.);if(material==1.)c=1.-c;else if(material==2.)c=floor(c*5.)/4.;else if(material==3.)c=sqrt(max(vec3(0),c));v.rgb=c;}result=v;}`;
 const scalarShader=mapping+`uniform sampler2D source;uniform float size;void main(){result=readClamped(source,mapped((gl_FragCoord.xy-size*.5)/size).xy);}`;
 function uniforms(s,n){return {mode:['mirrorX','mirrorY','mirrorXY','tile','brick','glide','rotate','dihedral'].indexOf(s.mode),copies:Math.max(2,Math.min(12,Math.round(s.count??4))),rows:Math.max(2,Math.min(12,Math.round(s.rows??s.count??4))),angle:s.angle??0,size:n};}
-export function gpuTransformScalar(src,n,s){if(!s||n<384)return null;return gpuRun('symmetry',gpu=>{const source=gpu.upload(src,n),out=gpu.texture(n);gpu.draw(scalarShader,out,{source},uniforms(s,n));return gpu.read(out,1);});}
+export function gpuTransformScalar(src,n,s){if(!s||n<192)return null;if(isStructured(s))return gpuRun('spatialScalar',gpu=>gpu.read(textureSymmetry(gpu,gpu.upload(src,n),s),1));if(n<384)return null;return gpuRun('symmetry',gpu=>{const source=gpu.upload(src,n),out=gpu.texture(n);gpu.draw(scalarShader,out,{source},uniforms(s,n));return gpu.read(out,1);});}
 export function gpuTransformImage(rgb,alpha,n,s,alternate){if(!s||n<192)return null;return gpuRun('imageSymmetry',gpu=>{
  const data=new Float32Array(n*n*4);for(let i=0;i<n*n;i++){for(let c=0;c<3;c++)data[i*4+c]=rgb[i*3+c];data[i*4+3]=alpha?.[i]??0;}
- const source=gpu.texture(n,data),other=alternate?gpu.upload(alternate,n,3):source,out=gpu.texture(n);gpu.draw(imageShader,out,{source,alternate:other},{...uniforms(s,n),useAlternate:s.variation==='alternate'?1:0,contrast:s.contrast??1,material:['none','invert','ink','glow'].indexOf(s.material??'none')});
+ const source=gpu.texture(n,data);if(isStructured(s)){const pixels=gpu.read(textureSymmetry(gpu,source,s)),result=new Float32Array(rgb.length),coverage=alpha?new Float32Array(alpha.length):null;for(let i=0;i<n*n;i++){for(let c=0;c<3;c++)result[i*3+c]=pixels[i*4+c];if(coverage)coverage[i]=pixels[i*4+3];}return {rgb:result,alpha:coverage};}const other=alternate?gpu.upload(alternate,n,3):source,out=gpu.texture(n);gpu.draw(imageShader,out,{source,alternate:other},{...uniforms(s,n),useAlternate:s.variation==='alternate'?1:0,contrast:s.contrast??1,material:['none','invert','ink','glow'].indexOf(s.material??'none')});
  const pixels=gpu.read(out),result=new Float32Array(rgb.length),coverage=alpha?new Float32Array(alpha.length):null;for(let i=0;i<n*n;i++){for(let c=0;c<3;c++)result[i*3+c]=pixels[i*4+c];if(coverage)coverage[i]=pixels[i*4+3];}return {rgb:result,alpha:coverage};
 });}
 
 const recolorShader=`uniform sampler2D source;uniform vec3 c0,c1,c2,c3,c4;void main(){vec4 v=at(source,ivec2(gl_FragCoord.xy));float t=clamp(dot(v.rgb,vec3(.2126,.7152,.0722))*4.,0.,3.999);int i=int(floor(t));vec3 a=i==0?c0:i==1?c1:i==2?c2:c3,b=i==0?c1:i==1?c2:i==2?c3:c4;result=vec4(mix(a,b,fract(t)),v.a);}`;
-export function textureSymmetry(gpu,source,s,palette=null){if(!s)return source;const n=source.n,out=source.scalar&&!palette?gpu.scalar(n):gpu.texture(n);let other=source;
+export function textureSymmetry(gpu,source,s,palette=null){if(!s)return source;if(s.mode==='sequence'){let out=source;for(const step of s.steps){const next=textureSymmetry(gpu,out,step,palette);if(out!==source&&out!==next)gpu.free(out);out=next;}return out;}if(isStructured(s))return textureSpatial(gpu,source,s);if(typeof palette==='function')palette=palette(s);const n=source.n,out=source.scalar&&!palette?gpu.scalar(n):gpu.texture(n);let other=source;
  if(palette&&s.variation==='alternate'){other=gpu.texture(n);gpu.draw(recolorShader,other,{source},{c0:palette[0],c1:palette[1],c2:palette[2],c3:palette[3],c4:palette[4]});}
  gpu.draw(palette?imageShader:scalarShader,out,{source,alternate:other},{...uniforms(s,n),useAlternate:palette&&s.variation==='alternate'?1:0,contrast:s.contrast??1,material:['none','invert','ink','glow'].indexOf(s.material??'none')});if(other!==source)gpu.free(other);return out;
 }
@@ -50,6 +52,8 @@ function vectorSeams(n,s,mapSpace){const count=Math.max(2,Math.min(12,Math.round
 const seamVertex=`#version 300 es
 precision highp float;precision highp int;uniform sampler2D positions,matrices;uniform float size;out vec2 uv;out vec4 jacobian;void main(){int n=textureSize(positions,0).x;ivec2 q=ivec2(gl_VertexID%n,gl_VertexID/n);vec4 p=texelFetch(positions,q,0);uv=p.zw;jacobian=texelFetch(matrices,q,0);gl_Position=vec4((p.xy+.5)/size*2.-1.,0,1);gl_PointSize=1.;}`;
 const seamShader=mapping+`uniform sampler2D velocityU,velocityV;in vec2 uv;in vec4 jacobian;void main(){vec2 v=vec2(readClamped(velocityU,uv).r,readClamped(velocityV,uv).r);result=vec4(dot(jacobian.xy,v),dot(jacobian.zw,v),0,0);}`;
-export function textureVectors(gpu,u,v,s,mapSpace){if(!s)return {u,v};const n=u.n,packed=gpu.texture(n),outU=gpu.scalar(n),outV=gpu.scalar(n);gpu.draw(vectorShader,packed,{velocityU:u,velocityV:v},uniforms(s,n));
+export function textureVectors(gpu,u,v,s,mapSpace){if(!s)return {u,v};if(s.mode==='sequence'){let out={u,v};for(const step of s.steps){const next=textureVectors(gpu,out.u,out.v,step,mapSpace);if(out.u!==u)gpu.free(out.u);if(out.v!==v)gpu.free(out.v);out=next;}return out;}if(isStructured(s))return textureSpatialVectors(gpu,u,v,s);const n=u.n,packed=gpu.texture(n),outU=gpu.scalar(n),outV=gpu.scalar(n);gpu.draw(vectorShader,packed,{velocityU:u,velocityV:v},uniforms(s,n));
  const seams=vectorSeams(n,s,mapSpace),positions=gpu.upload(seams.position,seams.width,4),matrices=gpu.upload(seams.matrix,seams.width,4);gpu.draw(seamShader,packed,{velocityU:u,velocityV:v,positions,matrices},{size:n},{vertex:seamVertex,points:true,vertices:seams.count});gpu.free(positions);gpu.free(matrices);
  for(const [out,component] of [[outU,'r'],[outV,'g']])gpu.draw(`uniform sampler2D source;void main(){result=vec4(at(source,ivec2(gl_FragCoord.xy)).${component},0,0,0);}`,out,{source:packed});gpu.free(packed);return {u:outU,v:outV};}
+
+export function gpuTransformVectors(u,v,n,s){if(n<192)return null;return gpuRun('spatialVectors',gpu=>{const out=textureSpatialVectors(gpu,gpu.upload(u,n),gpu.upload(v,n),s);return {u:gpu.read(out.u,1),v:gpu.read(out.v,1)};});}

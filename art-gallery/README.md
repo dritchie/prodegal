@@ -405,3 +405,42 @@ The gallery saves its packed session in IndexedDB (`prodegal`, `sessions`, `curr
 On first launch, existing `prodegal-v4` (or v3/v2) localStorage data is loaded and saved to IndexedDB; legacy keys remain untouched as a migration fallback. Subsequent launches prefer IndexedDB. A failed read stops startup instead of replacing saved data. Failed writes leave the previous committed session intact and prompt the user to export their library. Library exports contain favorites, collections, and titles, not voting history. Browser data remains device-local.
 
 `storage-test.mjs` checks migration precedence, queued snapshots, transaction aborts, retries, and reopening with a transaction test double. Browser benchmark frames use isolated IndexedDB names to avoid touching a real library.
+
+## Structured spatial transforms
+
+The spatial grammar now includes six deterministic families, available inside any scalar field expression, on a layer, on a complete source artwork, and on a hybrid root:
+
+| `mode` | Controls and behavior |
+| --- | --- |
+| `kelvin` | Circle inversion; `radius`, `cx`, `cy`. Exchanges inside/outside and supports off-center compositions. |
+| `mobius` | `variant: 'disk'` preserves the radius-0.5 disk before view placement; `'plane'` uses a fractional linear map. `strength` and `direction` control its complex parameter. |
+| `logPolar` | `ratio` sets the scale repetition, `sectors` the integer angular repetition, `spiral` couples angle and log-radius (`0` gives pure scale repetition), and `radius` sets the reference scale. |
+| `wallpaper` | `group: 'p4g'`, `'p3m1'`, or `'p6m'`; `frequency` controls lattice density. These add square/triangular lattice symmetry rather than re-enabling the retired simple tile/brick/glide generators. |
+| `hyperbolic` | Reflection triangle `(p,q,2)` with `1/p + 1/q < 1/2`; `view: 'disk'`, `'halfPlane'`, or `'strip'`. The default is `(5,4,2)`. Points outside the view domain are zero/transparent. |
+| `joukowski` | `radius` controls `z + radius²/z`. Generated maps use `direction: 'forward'`, a continuous pullback away from the pole. `'inverse'` (the manual default) selects the exterior quadratic branch; arbitrary source images can reveal its slit discontinuity. |
+
+All maps accept artwork-space `cx`, `cy`, `angle` (radians), and `zoom` view controls. Circle inversion rotates its local coordinates back into the original frame. Maps sample output coordinates into the source. Except for the explicit inversion center, these view controls place the map rather than modify the source artwork.
+
+The existing `symmetry` property accepts the new modes as well as the original symmetry modes. A field wrapper uses `{op:'transform', symmetry:spec, a:subprogram}`. For example:
+
+```js
+// Mirror first, then bend the entire result away from a centered composition.
+const mapping = {
+  mode: 'sequence',
+  steps: [
+    {mode: 'mirrorX'},
+    {mode: 'mobius', variant: 'disk', strength: 0.5, direction: 0.8}
+  ]
+};
+const field = {op: 'transform', symmetry: mapping, a: existingField};
+// Alternatively: layer.symmetry = mapping; genome.symmetry = mapping;
+// or hybrid.graph.nodes[hybrid.graph.root].symmetry = mapping.
+```
+
+Sequence order is application order; each step transforms the previous result. Generated sequences are bounded to three stages. Discovery and mutation sample the new families with bounded parameters; preference features distinguish families, wallpaper groups, hyperbolic views, and scale/spiral repetition. Program descriptions and ingredient lists show their names. Saved programs carry the complete specifications, and old programs retain their existing rendering definitions.
+
+Sampling uses area-weighted mip pyramids with derivative-based level selection. `boundary` may be `'mirror'` (default for most maps), `'repeat'` (default for log-polar), or `'transparent'`. Singular samples use the source mean, or zero with transparent boundaries; coordinates are never clamped into long edge streaks. Vector fields use analytic inverse coordinate Jacobians, including mirrored boundary orientation. Vectors project onto mirror tangents at seams (and vanish at mirror intersections), avoiding arbitrary normal-direction flips. Wallpaper stabilizers average equivalent transports, and hyperbolic triangle seams use tangent projections. Nonlinear maps do not preserve Euclidean distances or incompressibility.
+
+WebGL2 shaders are the default for all six families wherever the renderer uses GPU acceleration. Coordinate maps, area-weighted mip reduction, trilinear footprint sampling, analytic vector transport, and transform sequences stay in GPU textures with no intermediate readbacks. Arbitrary field wrappers participate in resident subtree evaluation, including normalization; layer and hybrid mappings share the same kernels. The CPU implementation remains the reference and the fallback when WebGL2 is unavailable or the renderer deliberately uses CPU evaluation for small audits. These are filtered raster transforms, so detail beyond the source resolution is averaged rather than reconstructed analytically.
+
+Validation: `spatial-transforms-test.mjs` checks mathematical identities, every family and view, arbitrary subtree application, ordering, generation/preferences, serialization, poles, and native sizes. Open `benchmarks/gpu/spatial-transforms.html` through a local server rooted at `art-gallery` to run CPU/WebGL parity and no-readback checks and see a visual comparison; the page also offers a 900px export-size suite. The Float32-vs-double RMS limits are `1e-4` for scalar fields, `0.002` for transported vectors, and 2 byte levels for final images; quantized material comparisons allow `0.002` in normalized color. Transform kernels must perform zero readbacks, and resident field images must perform exactly one final readback. The audit and renderer regression tests pin pre-expansion programs in `fixtures/audit-programs.json` and `fixtures/grammar-regressions.json`, so grammar changes cannot change their reference workloads.

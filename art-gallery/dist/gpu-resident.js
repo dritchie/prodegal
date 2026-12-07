@@ -1,12 +1,15 @@
-import {terraceRange} from './resolution.js?v=terrace-levels-1';
-import {gpuGeometry} from './gpu-raster.js?v=terrace-levels-1';
+import {isStructured} from './spatial-transforms.js?v=spatial-gpu-6';
+import {textureSymmetry} from './gpu-spatial.js?v=spatial-gpu-6';
+import {terraceRange} from './resolution.js?v=spatial-gpu-6';
+import {gpuGeometry} from './gpu-raster.js?v=spatial-gpu-6';
 // Textures are scoped to one synchronous field/shading transaction. Never put
 // them in CPU caches: a fallback, cancellation, or worker replacement owns none.
-import {gpuRun} from './gpu.js?v=terrace-levels-1';
-import {gpuLeaf,gpuOperator} from './gpu-fields.js?v=terrace-levels-1';
-import {gpuShape} from './gpu-shapes.js?v=terrace-levels-1';
-import {gpuShade} from './gpu-rendering.js?v=terrace-levels-1';
-const operators=new Set(['mix','multiply','difference','warp','fold','terrace','advect']);
+import {gpuRun} from './gpu.js?v=spatial-gpu-6';
+import {gpuLeaf,gpuOperator} from './gpu-fields.js?v=spatial-gpu-6';
+import {gpuShape} from './gpu-shapes.js?v=spatial-gpu-6';
+import {gpuShade} from './gpu-rendering.js?v=spatial-gpu-6';
+const operators=new Set(['mix','multiply','difference','warp','fold','terrace','advect','symmetry','transform']);
+const residentOperator=n=>operators.has(n.op)&&(n.op!=='symmetry'||isStructured(n.symmetry));
 const reduce=`uniform sampler2D inputMap;uniform float first;void main(){ivec2 q=ivec2(gl_FragCoord.xy)*2,n=textureSize(inputMap,0);vec2 range=vec2(3.402823e38,-3.402823e38);for(int y=0;y<2;y++)for(int x=0;x<2;x++){ivec2 p=q+ivec2(x,y);if(any(greaterThanEqual(p,n)))continue;vec2 v=texelFetch(inputMap,p,0).rg;if(first>.5)v=vec2(v.r);range=vec2(min(range.x,v.x),max(range.y,v.y));}result=vec4(range,0,0);}`;
 const normalize=`uniform sampler2D inputMap,rangeMap;void main(){vec2 r=texelFetch(rangeMap,ivec2(0),0).rg;float d=r.y-r.x,v=texelFetch(inputMap,ivec2(gl_FragCoord.xy),0).r;result=vec4(d<1e-8?.5:clamp((v-r.x)/d,0.,1.),0,0,0);}`;
 export function normalized(gpu,input,reference=192,bounds=null){
@@ -18,12 +21,12 @@ export function textureField(gpu,node,ctx,cpuField,getFlow,geometryModel=null,si
  // A reference count for each structurally identical subtree releases fields
  // after their final consumer, while shared children are evaluated only once.
  const cache=new Map(),uses=new Map();
- function count(n){const key=JSON.stringify(n);uses.set(key,(uses.get(key)??0)+1);if(uses.get(key)>1)return;if(n.a&&operators.has(n.op)){count(n.a);if(n.b)count(n.b);}}
+ function count(n){const key=JSON.stringify(n);uses.set(key,(uses.get(key)??0)+1);if(uses.get(key)>1)return;if(n.a&&residentOperator(n)){count(n.a);if(n.b)count(n.b);}}
  count(node);
  function consume(n){const k=JSON.stringify(n);uses.set(k,uses.get(k)-1);if(!uses.get(k)){gpu.free(cache.get(k));cache.delete(k);}}
  function visit(n){const key=JSON.stringify(n);if(cache.has(key))return cache.get(key);let out;
   if(ctx.cache.has(key))out=gpu.upload(ctx.cache.get(key),ctx.n);
-  else if(n.a&&operators.has(n.op)){const a=visit(n.a),b=n.b?visit(n.b):null;out=gpuOperator(n,ctx.n,a,b,n.op==='advect'?getFlow(n.flow,ctx):null,ctx.nativeResolution,true);if(!out)throw new Error('Resident operator unavailable');out=normalized(gpu,out,192,n.op==='terrace'?terraceRange(n,ctx,cpuField):null);consume(n.a);if(n.b)consume(n.b);}
+  else if(n.a&&residentOperator(n)){const a=visit(n.a),b=n.b?visit(n.b):null;out=['symmetry','transform'].includes(n.op)?textureSymmetry(gpu,a,n.symmetry):gpuOperator(n,ctx.n,a,b,n.op==='advect'?getFlow(n.flow,ctx):null,ctx.nativeResolution,true);if(!out)throw new Error('Resident operator unavailable');out=normalized(gpu,out,192,n.op==='terrace'?terraceRange(n,ctx,cpuField):null);consume(n.a);if(n.b)consume(n.b);}
   else if(simulationField&&['reaction','fluid'].includes(n.op)){const sim=simulationField(n,ctx),input=gpu.upload(sim.values,sim.n);out=gpu.scalar(ctx.n);gpu.draw('uniform sampler2D source;uniform float size;void main(){result=sampleGrid(source,floor(gl_FragCoord.xy)/size*float(textureSize(source,0).x));}',out,{source:input},{size:ctx.n});gpu.free(input);out=normalized(gpu,out);}
   else{out=gpuLeaf(n,ctx.n,true)??gpuShape(n,ctx.n,true);if(!out&&geometryModel&&ctx.n>=768&&['growth','branches','fracture','tiles'].includes(n.op)&&n.channel!=='orientation'&&!(n.op==='fracture'&&n.channel==='region'))out=gpuGeometry(geometryModel(n,ctx),ctx.n,n.channel,true);if(out)out=normalized(gpu,out);else out=gpu.upload(cpuField(n,{...ctx,residentDisabled:true}),ctx.n);}
   cache.set(key,out);return out;
