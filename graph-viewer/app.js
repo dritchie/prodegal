@@ -61,7 +61,12 @@ function load(program){
  }updateLinks();
  $('#message').textContent='';view={x:28,y:Math.max(30,(graph.clientHeight-model.height*.85)/2),k:.85};transform();select(model.root);
 }
-for(const [i,example] of examples.entries()){const option=new Option(example.name,String(i));$('#examples').add(option);}
+const exampleGroups=new Map();
+for(const [i,example] of examples.entries()){
+ const groupName=example.group??'Examples';
+ if(!exampleGroups.has(groupName)){const group=document.createElement('optgroup');group.label=groupName;exampleGroups.set(groupName,group);$('#examples').append(group);}
+ exampleGroups.get(groupName).append(new Option(example.name,String(i)));
+}
 $('#examples').onchange=()=>{const index=Number($('#examples').value);if(Number.isInteger(index)&&examples[index])load(examples[index].program);};
 $('#open').onclick=()=>$('#file').click();
 async function openFile(file){if(!file)return;try{if(file.size>5e6)throw new Error('Choose a JSON file smaller than 5 MB.');const data=JSON.parse(await file.text());const program=data.genome??data.g??data;load(program);let option=$('#examples option[value="file"]');if(!option){option=new Option('','file');$('#examples').add(option);}option.textContent=file.name;$('#examples').value='file';}catch(error){$('#message').textContent=error.message;}finally{$('#file').value='';}}

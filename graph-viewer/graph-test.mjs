@@ -11,7 +11,7 @@ for(const {name,program} of examples)test(name+': all selectable nodes render fi
  const model=buildGraph(program);const ids=new Set(model.nodes.map(n=>n.id));
  for(const e of model.edges){assert(ids.has(e.source));assert(ids.has(e.target));}
  for(const n of model.nodes){const pixels=renderPreview(n.preview,48);assert.equal(pixels.length,48*48*4);assert(pixels.some((v,i)=>i%4!==3&&v>0),n.label+' is blank');}
- assert.deepEqual(renderPreview(model.nodes.at(-1).preview,48),renderPixels(program,48));
+ assert.deepEqual(renderPreview(model.nodes.at(-1).preview,48),(program.version===3?renderHybrid(program,48):renderPixels(program,48)));
 });
 test('hybrid nodes preserve shared parents and mask bindings',()=>{
  const a=examples[0].program,b=examples[2].program,g=makeHybrid(a,b,'mask',rng(42));g.graph.nodes[g.graph.root].mask={op:'channel',parent:'a',channel:'height'};
@@ -49,4 +49,15 @@ test('inspector pairs each connected parameter with its exact edge and displays 
  const pigment=model.nodes.find(n=>n.op==='pigment');assert.deepEqual(parameterRows(pigment,model,palettes).find(row=>row.label==='Palette').colors,palettes[pigment.params.palette]);
  const colors=['#112233','#445566'];assert.deepEqual(parameterRows({...pigment,params:{...pigment.params,colors}},model,palettes).find(row=>row.label==='Palette').colors,colors);
  assert.equal(inputLabel(warp,'warps.1.driver'),'Warp 2 field');
+});
+test('example library covers all gallery operation catalogs and validates',async()=>{
+ const {SOURCES,OPERATORS,VECTOR_OPS,TREATMENTS,EFFECTS}=await import('./dist/engine/genetics.js');
+ const {METHODS,validateProgram}=await import('./dist/engine/hybrid-genome.js');
+ const {WARP_TYPES}=await import('./dist/engine/coordinate-warps.js');
+ const {SPATIAL_TRANSFORMS}=await import('./dist/engine/spatial-transforms.js');
+ const {SYMMETRIES}=await import('./dist/engine/spatial.js');
+ const seen=new Set(),names=new Set();
+ const visit=value=>{if(!value||typeof value!=='object')return;for(const [key,item] of Object.entries(value)){if(['op','treatment','type','mode','method'].includes(key)&&typeof item==='string')seen.add(item);visit(item);}};
+ for(const {name,program} of examples){assert(!names.has(name),'Duplicate example: '+name);names.add(name);validateProgram(program);visit(program);}
+ for(const op of [...SOURCES,...OPERATORS,...VECTOR_OPS,...TREATMENTS,...EFFECTS,...Object.keys(METHODS),...WARP_TYPES,...SPATIAL_TRANSFORMS,...SYMMETRIES,'constant','noise','radial','field','channel','artworkChannel'])assert(seen.has(op),'Missing example operation: '+op);
 });
