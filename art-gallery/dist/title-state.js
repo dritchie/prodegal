@@ -1,6 +1,6 @@
-import {id} from './hybrid-genome.js?v=exact-audit-1';
-import {legacyPoeticName} from './names.js?v=exact-audit-1';
-import {validTitle,validBrief,TITLE_VERSION} from './title-pipeline.js?v=exact-audit-1';
+import {id} from './hybrid-genome.js?v=terrace-levels-1';
+import {legacyPoeticName} from './names.js?v=terrace-levels-1';
+import {validTitle,validBrief,TITLE_VERSION} from './title-pipeline.js?v=terrace-levels-1';
 export function initTitles(state){state.titles??={};for(const [key,record] of Object.entries(state.titles)){if(!state.favorites[key]&&record?.version!==TITLE_VERSION)state.titles[key]={text:record?.text,source:'pending',version:TITLE_VERSION};}
  for(const g of Object.values(state.favorites)){const key=id(g),record=state.titles[key];if(!validTitle(record?.text))state.titles[key]={text:legacyPoeticName(g),source:'saved',version:1};else if(record.source!=='pending'||record.version!==TITLE_VERSION)record.source='saved';}}
 export function titleFor(state,g){const key=id(g);if(!validTitle(state.titles[key]?.text))state.titles[key]={text:`Untitled ${g.seed}`,source:'pending',version:TITLE_VERSION};return state.titles[key].text;}

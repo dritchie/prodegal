@@ -1,7 +1,7 @@
-import {renderPixels} from './engine.js?v=exact-audit-1';
-import {renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync,visualDescriptor} from './hybrid-renderer.js?v=exact-audit-1';
-import {configureGpu,gpuDiagnostics} from './gpu.js?v=exact-audit-1';
-import {prepareGpuSimulations,computeDiagnostics} from './gpu-prepare.js?v=exact-audit-1';
+import {renderPixels} from './engine.js?v=terrace-levels-1';
+import {renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync,visualDescriptor} from './hybrid-renderer.js?v=terrace-levels-1';
+import {configureGpu,gpuDiagnostics} from './gpu.js?v=terrace-levels-1';
+import {prepareGpuSimulations,computeDiagnostics} from './gpu-prepare.js?v=terrace-levels-1';
 // One app task per worker. Navigation still cancels by terminating the worker,
 // including pending GPU preparation; no stale completion reaches the gallery.
 self.onmessage=async({data})=>{

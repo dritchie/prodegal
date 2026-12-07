@@ -1,5 +1,5 @@
-import {gpuRun} from './gpu.js?v=exact-audit-1';
-import {rng} from './genetics.js?v=exact-audit-1';
+import {gpuRun} from './gpu.js?v=terrace-levels-1';
+import {rng} from './genetics.js?v=terrace-levels-1';
 const leafShader=`uniform float mode,scale,phase,detail,bias,seedLow,seedHigh;uniform vec2 rotation;uniform sampler2D sites;
 uint seed(){return uint(seedLow)+uint(seedHigh)*65536u;}
 float hash(ivec2 p,uint s){uint h=uint(p.x)*374761393u+uint(p.y)*668265263u+s;h=(h^(h>>13u))*1274126177u;return float(h^(h>>16u))/4294967295.;}
@@ -22,7 +22,7 @@ const operatorShader=`uniform sampler2D a,b,flow;uniform float mode,amount,nativ
 if(mode<.5)v=av*(1.-amount)+bv*amount;else if(mode<1.5)v=av*(.2+bv*1.4);else if(mode<2.5)v=abs(av-bv);
 else if(mode<3.5){int k=(q.y*int(n)+q.x+int(n)*7+13)%(int(n)*int(n));float by=sampleGrid(b,p+vec2(13.,7.)*n/192.).r;v=sampleGrid(a,p+(vec2(bv,by)-.5)*n*amount*.65).r;}
 else if(mode<4.5){vec2 delta=p-n*.5;float sectors=3.+floor(amount*9.),angle=abs(mod((dot(delta,delta)==0.?0.:atan(delta.y,delta.x))+6.28318530718,6.28318530718/sectors)-3.14159265359/sectors);v=sampleGrid(a,vec2(n*.5)+vec2(cos(angle),sin(angle))*length(delta)).r;}
-else if(mode<5.5){float levels=3.+floor(amount*12.);v=floor(av*levels)/levels;}
+else if(mode<5.5){float levels=3.+floor(amount*12.);v=floor(av*levels+1.e-6)/levels;}
 else {float sn=float(textureSize(flow,0).x);vec2 pos=p/n*sn;for(int k=0;k<12;k++)pos-=sampleGrid(flow,pos).rg*(.3+amount*2.);v=sampleGrid(a,pos/sn*n).r;}
 result=vec4(v,0,0,0);}`;
 export function gpuOperator(node,n,a,b,flow,nativeResolution,resident=false){const mode=['mix','multiply','difference','warp','fold','terrace','advect'].indexOf(node.op);if(mode<0||(!resident&&(!['warp','fold','advect'].includes(node.op)||(n<384&&node.op!=='advect'))))return null;return gpuRun('fieldOperator',gpu=>{

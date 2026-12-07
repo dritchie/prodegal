@@ -54,3 +54,11 @@ All twenty catalogue entries are addressed (R18 retains the earlier fracture fix
 - Higher-resolution samples still reveal additional detail. Remaining pixel differences include antialiasing, discrete blur support, fine field detail, and color interpolation around sharp boundaries. We do not upsample an entire preview to force a pixelwise match.
 
 Reproduction: run `npm test` on a current Node release; serve the repository and open `benchmarks/resolution-audit.html` or `benchmarks/fracture-consistency.html`. The audit page supports `?filter=hybrid/`, `?filter=treatment/`, or a single fixture name for focused comparisons.
+
+## Follow-up: nested terrace calibration (program 778432675)
+
+The reference-lattice normalization in R16 still measured an interpolated copy of the destination raster. For a discontinuous terrace field, its estimated maximum depends on destination resolution. In this saved program, the outer plateau near 0.637874 at 420px became 0.650847 at 900px; contour shading turned the light band dark. This was a value-mapping defect, not missing geometric detail.
+
+Terrace normalization now uses ranges computed once from the actual 420px reference program, including nested terraces. CPU and GPU share those ranges; higher-resolution fields still use native sampling. The bounded cache retains only range pairs and discards calibration images. A synchronous CPU reference calculation avoids making the mapping depend on GPU float arithmetic. Quantization has a small boundary tolerance to prevent Float32 rounding from choosing the adjacent plateau.
+
+`terrace-calibration-test.mjs` verifies exact plateau values in export-first order at 192/420/900/1600, and checks both final-image error and retained light-band area. The supplied program is also available in `benchmarks/fracture-consistency.html` for CPU/GPU visual comparisons. Light coverage remains about 9.4% at all display/export sizes.

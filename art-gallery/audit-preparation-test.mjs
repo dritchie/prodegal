@@ -1,9 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {chooseAudited,chooseAuditedAsync} from './dist/hybrid-renderer.js?v=exact-audit-1';
-import {makeHybrid} from './dist/hybrid-genome.js?v=exact-audit-1';
-import {rng} from './dist/genetics.js?v=exact-audit-1';
+import {chooseAudited,chooseAuditedAsync} from './dist/hybrid-renderer.js?v=terrace-levels-1';
+import {makeHybrid} from './dist/hybrid-genome.js?v=terrace-levels-1';
+import {rng} from './dist/genetics.js?v=terrace-levels-1';
 import {auditGroups} from './benchmarks/audit-workload.js';
 test('group preparation preserves every candidate audit and selected root',async()=>{
  const reference=JSON.parse(await readFile(new URL('./benchmarks/audit-reference.json',import.meta.url),'utf8'));

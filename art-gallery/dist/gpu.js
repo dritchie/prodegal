@@ -1,4 +1,4 @@
-import {GpuBundleCache} from './gpu-cache.js?v=exact-audit-1';
+import {GpuBundleCache} from './gpu-cache.js?v=terrace-levels-1';
 // A worker-local WebGL2 compute backend. CPU code remains the reference/fallback.
 // Float targets, nearest texel access, explicit bilinear sampling and no blending.
 let enabled=false,backend=null,failed=false,depth=0;
@@ -72,3 +72,6 @@ export function gpuRun(name,compute){
  catch(error){if(nested)throw error;backend?.cache.clear();failed=true;stats.backend='cpu';stats.error=name+': '+String(error.message??error);console.warn('GPU renderer fell back to CPU:',stats.error);return null;}
  finally{if(--depth===0){if(!enabled)backend?.cache.clear();backend?.release();}}
 }
+
+// Synchronous reference calculations must not inherit backend arithmetic or clear live GPU caches.
+export function withCpuRendering(compute){const previous=enabled;enabled=false;try{return compute();}finally{enabled=previous;}}

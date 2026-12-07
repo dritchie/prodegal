@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
-import {flame} from './dist/structures.js?v=exact-audit-1';
+import {flame} from './dist/structures.js?v=terrace-levels-1';
 import {flameGuide} from './benchmarks/flame-fixtures.js';
 test('flame preserves generated and custom transform orbit histograms exactly',async()=>{
  const cases=JSON.parse(await readFile(new URL('./benchmarks/flame-reference.json',import.meta.url),'utf8'));

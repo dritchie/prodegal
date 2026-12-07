@@ -1,4 +1,4 @@
-import {gpuTransformScalar,gpuTransformImage} from './gpu-spatial.js?v=exact-audit-1';
+import {gpuTransformScalar,gpuTransformImage} from './gpu-spatial.js?v=terrace-levels-1';
 // Coordinate-domain replication. All mappings return canonical coordinates and
 // the inverse coordinate Jacobian for transporting vectors to each copy.
 export const SYMMETRIES=['mirrorX','mirrorY','mirrorXY','rotate','dihedral'];

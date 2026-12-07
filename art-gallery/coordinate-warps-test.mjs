@@ -1,8 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {sdf} from './dist/spatial.js?v=exact-audit-1';import {normalize} from './dist/simulation.js?v=exact-audit-1';
-import {coordinateMapper,WARP_TYPES} from './dist/coordinate-warps.js?v=exact-audit-1';
-import {field,context,fbm} from './dist/fields.js?v=exact-audit-1';import {makeGenome,mutate,rng,programNodes,describe} from './dist/genetics.js?v=exact-audit-1';
-import {preferenceFeatures} from './dist/preferences.js?v=exact-audit-1';import {packState,unpackState} from './dist/exploration.js?v=exact-audit-1';
+import {sdf} from './dist/spatial.js?v=terrace-levels-1';import {normalize} from './dist/simulation.js?v=terrace-levels-1';
+import {coordinateMapper,WARP_TYPES} from './dist/coordinate-warps.js?v=terrace-levels-1';
+import {field,context,fbm} from './dist/fields.js?v=terrace-levels-1';import {makeGenome,mutate,rng,programNodes,describe} from './dist/genetics.js?v=terrace-levels-1';
+import {preferenceFeatures} from './dist/preferences.js?v=terrace-levels-1';import {packState,unpackState} from './dist/exploration.js?v=terrace-levels-1';
 const shape={op:'shapes',shape:'box',profile:'outline',seed:7,scale:.4,detail:.5,bias:.5};
 const deps={noise:fbm,scalar:()=>((x,y)=>.5+.3*Math.sin(x*13+y*7)),velocity:()=>()=>[.01,-.02]};
 test('all inverse maps are finite and zero-strength is identity; fluid backtrace has correct units and direction',()=>{
