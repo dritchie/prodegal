@@ -1,20 +1,20 @@
-import {textureGuided} from '../../dist/gpu-guided.js?v=gpu-cache-1';
-import {textureCoupled} from '../../dist/gpu-chemistry.js?v=gpu-cache-1';
-import {textureDeposition} from '../../dist/gpu-deposition.js?v=gpu-cache-1';
-import {sample,reaction} from '../../dist/simulation.js?v=gpu-cache-1';
-import {gpuRun} from '../../dist/gpu.js?v=gpu-cache-1';
-import {gpuGeometry} from '../../dist/gpu-raster.js?v=gpu-cache-1';
-import {geometry,rasterizeGeometry,simulateStructure} from '../../dist/structures.js?v=gpu-cache-1';
-import {configureGpu,gpuDiagnostics} from '../../dist/gpu.js?v=gpu-cache-1';
-import {prepareGpuSimulations,computeDiagnostics} from '../../dist/gpu-prepare.js?v=gpu-cache-1';
-import {field,context,getFlow} from '../../dist/fields.js?v=gpu-cache-1';
-import {renderPixels,postprocess} from '../../dist/engine.js?v=gpu-cache-1';
-import {makeGenome,rng} from '../../dist/genetics.js?v=gpu-cache-1';
-import {makeHybrid,METHODS} from '../../dist/hybrid-genome.js?v=gpu-cache-1';
-import {compose,renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync} from '../../dist/hybrid-renderer.js?v=gpu-cache-1';
-import {textureVectors} from '../../dist/gpu-spatial.js?v=gpu-cache-1';
-import {mapSpace,transformVectors,transformImage} from '../../dist/spatial.js?v=gpu-cache-1';
-import {SHAPES} from '../../dist/spatial.js?v=gpu-cache-1';
+import {textureGuided} from '../../dist/gpu-guided.js?v=flame-1';
+import {textureCoupled} from '../../dist/gpu-chemistry.js?v=flame-1';
+import {textureDeposition} from '../../dist/gpu-deposition.js?v=flame-1';
+import {sample,reaction} from '../../dist/simulation.js?v=flame-1';
+import {gpuRun} from '../../dist/gpu.js?v=flame-1';
+import {gpuGeometry} from '../../dist/gpu-raster.js?v=flame-1';
+import {geometry,rasterizeGeometry,simulateStructure} from '../../dist/structures.js?v=flame-1';
+import {configureGpu,gpuDiagnostics} from '../../dist/gpu.js?v=flame-1';
+import {prepareGpuSimulations,computeDiagnostics} from '../../dist/gpu-prepare.js?v=flame-1';
+import {field,context,getFlow} from '../../dist/fields.js?v=flame-1';
+import {renderPixels,postprocess} from '../../dist/engine.js?v=flame-1';
+import {makeGenome,rng} from '../../dist/genetics.js?v=flame-1';
+import {makeHybrid,METHODS} from '../../dist/hybrid-genome.js?v=flame-1';
+import {compose,renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync} from '../../dist/hybrid-renderer.js?v=flame-1';
+import {textureVectors} from '../../dist/gpu-spatial.js?v=flame-1';
+import {mapSpace,transformVectors,transformImage} from '../../dist/spatial.js?v=flame-1';
+import {SHAPES} from '../../dist/spatial.js?v=flame-1';
 const simple=seed=>({version:2,seed,layers:[{field:{op:'waves',seed,scale:.3,detail:.4,bias:.5},mask:null,treatment:'relief',blend:'normal',opacity:1,palette:seed%8,frequency:.4,light:.3}],effects:[],lineage:{kind:'discovery',parents:[]}});
 self.onmessage=async({data})=>{try{
  configureGpu(data.gpu);const results=[];
@@ -59,7 +59,7 @@ self.onmessage=async({data})=>{try{
   const before=gpuDiagnostics(),pixels=await (data.gpu?renderHybridAsync:renderHybrid)(g,n,()=>{},{nativeResolution:n===900}),after=gpuDiagnostics();const resident=['height','distance'].includes(key);
   // Native graphs also compose a canonical 420px reference bundle. Guided
   // drivers are read for both outputs; the exact distance guide is shared.
-  if(data.gpu&&((after.calls.residentHybrid??0)-(before.calls.residentHybrid??0)!==(resident?1:0)||resident&&after.readbacks-before.readbacks!==((n===900?5:3)+(key==='distance'?1:0))||!resident&&(after.calls.guidedRaster??0)-(before.calls.guidedRaster??0)!==(n===900?2:1)))throw new Error('Guided graph used the wrong acceleration boundary: '+JSON.stringify({key,n,readbacks:after.readbacks-before.readbacks,resident:(after.calls.residentHybrid??0)-(before.calls.residentHybrid??0),guided:(after.calls.guidedRaster??0)-(before.calls.guidedRaster??0)}));
+  if(data.gpu&&((after.calls.residentHybrid??0)-(before.calls.residentHybrid??0)!==1||resident&&after.readbacks-before.readbacks!==((n===900?5:3)+(key==='distance'?1:0))||!resident&&(after.calls.guidedRaster??0)-(before.calls.guidedRaster??0)!==(n===900?2:1)))throw new Error('Guided graph used the wrong acceleration boundary: '+JSON.stringify({key,n,readbacks:after.readbacks-before.readbacks,resident:(after.calls.residentHybrid??0)-(before.calls.residentHybrid??0),guided:(after.calls.guidedRaster??0)-(before.calls.guidedRaster??0)}));
   // Edge/density/distance trajectories already differ between the old CPU and
   // GPU parent evaluators. Compare each with its established backend here;
   // the separate previous-deployment suite checks the actual image change.
@@ -83,11 +83,12 @@ self.onmessage=async({data})=>{try{
   const first=makeHybrid(simple(1401),simple(1402),'material',rng(1451)),middle=makeHybrid(first,simple(1403),method,rng(1460+i),{reverse:i%2===1}),g=makeHybrid(middle,first,'iridescent',rng(1471+i));
   const node=g.graph.nodes[middle.graph.root];node.symmetry=null;if(structure)node.structure=structure;node.stack=['multiscale'];if(method==='fracture')node.variant=1;
   const before=gpuDiagnostics(),pixels=await (data.gpu?renderHybridAsync:renderHybrid)(g,n,()=>{},{nativeResolution:n===900}),after=gpuDiagnostics();
-  if(data.gpu&&(after.calls.residentHybrid??0)-(before.calls.residentHybrid??0)!==(['growth','physarum'].includes(structure)?0:1))throw new Error('Mixed structural graph used the wrong path');
+  if(data.gpu&&(after.calls.residentHybrid??0)-(before.calls.residentHybrid??0)!==1)throw new Error('Mixed structural graph used the wrong path');
   // Existing accelerated source kernels already perturb these chaotic models.
-  // Verify fallback against the unchanged evaluator with the same backend;
+  // Preserve the simulation boundary; downstream GPU shading can round by one byte.
+  // Compare against the unchanged evaluator with the same backend;
   // baseline/current GPU image comparisons cover these graphs separately.
-  if(['growth','physarum'].includes(structure)){const expected=renderHybrid(g,n,()=>{},{nativeResolution:n===900});if(pixels.some((v,i)=>v!==expected[i]))throw new Error('Sensitive structure changed fallback output');const equal=new Float32Array([1]);return {field:equal,u:equal};}
+  if(['growth','physarum'].includes(structure)){const expected=renderHybrid(g,n,()=>{},{nativeResolution:n===900});if(pixels.some((v,i)=>Math.abs(v-expected[i])>1))throw new Error('Mixed structure exceeded one byte of compositing error');const equal=new Float32Array([1]);return {field:equal,u:equal};}
   return {field:pixels,u:pixels};
  });
  for(const [i,method] of ['fracture','deposit','recursive'].entries())await measure('structural selective readback '+method,async()=>{

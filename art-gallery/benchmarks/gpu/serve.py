@@ -12,9 +12,9 @@ class Handler(SimpleHTTPRequestHandler):
    if target.is_relative_to(root):return str(target)
   return super().translate_path(path)
  def do_POST(self):
-  if self.path not in ['/benchmark-results','/benchmark-export-results','/benchmark-resident-results','/benchmark-vector-results','/benchmark-cache-results']:self.send_error(404);return
+  if self.path not in ['/benchmark-flame-preview-results','/benchmark-flame-results','/benchmark-results','/benchmark-export-results','/benchmark-resident-results','/benchmark-vector-results','/benchmark-cache-results','/benchmark-mixed-results','/benchmark-mixed-preview-results','/benchmark-cpu-results','/benchmark-cpu-preview-results']:self.send_error(404);return
   n=int(self.headers.get('Content-Length','0'))
   if n>2000000:self.send_error(413);return
-  data=json.loads(self.rfile.read(n));(ROOT/'benchmarks/gpu'/('cache-results.json' if self.path=='/benchmark-cache-results' else 'vector-results.json' if self.path=='/benchmark-vector-results' else 'resident-results.json' if self.path=='/benchmark-resident-results' else 'export-results.json' if self.path=='/benchmark-export-results' else 'browser-results.json')).write_text(json.dumps(data,indent=2))
+  data=json.loads(self.rfile.read(n));(ROOT/'benchmarks/gpu'/('flame-preview-results.json' if self.path=='/benchmark-flame-preview-results' else 'flame-results.json' if self.path=='/benchmark-flame-results' else 'cpu-preview-results.json' if self.path=='/benchmark-cpu-preview-results' else 'cpu-results.json' if self.path=='/benchmark-cpu-results' else 'mixed-preview-results.json' if self.path=='/benchmark-mixed-preview-results' else 'mixed-results.json' if self.path=='/benchmark-mixed-results' else 'cache-results.json' if self.path=='/benchmark-cache-results' else 'vector-results.json' if self.path=='/benchmark-vector-results' else 'resident-results.json' if self.path=='/benchmark-resident-results' else 'export-results.json' if self.path=='/benchmark-export-results' else 'browser-results.json')).write_text(json.dumps(data,indent=2))
   self.send_response(200);self.end_headers();self.wfile.write(b'ok')
 ThreadingHTTPServer(('127.0.0.1',5174),Handler).serve_forever()

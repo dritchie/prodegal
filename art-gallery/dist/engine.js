@@ -1,12 +1,12 @@
-import {rgbAt,grainValues,sampleClamped} from './resolution.js?v=gpu-cache-1';
-import {gpuLayers} from './gpu-layers.js?v=gpu-cache-1';
-import {gpuShade,gpuBlur,gpuPostprocess} from './gpu-rendering.js?v=gpu-cache-1';
-import {thinFilm,pigmentGlaze,compositionMask} from './materials.js?v=gpu-cache-1';
-import {transformImage,transformScalar,recolor} from './spatial.js?v=gpu-cache-1';
-import {palettes,rng,clamp} from './genetics.js?v=gpu-cache-1';
-import {context,field,getFlow,shadeField,geometryModel,simulationField} from './fields.js?v=gpu-cache-1';
-import {sample} from './simulation.js?v=gpu-cache-1';
-export * from './genetics.js?v=gpu-cache-1';
+import {rgbAt,grainValues,sampleClamped} from './resolution.js?v=flame-1';
+import {gpuLayers} from './gpu-layers.js?v=flame-1';
+import {gpuShade,gpuBlur,gpuPostprocess} from './gpu-rendering.js?v=flame-1';
+import {thinFilm,pigmentGlaze,compositionMask} from './materials.js?v=flame-1';
+import {transformImage,transformScalar,recolor} from './spatial.js?v=flame-1';
+import {palettes,rng,clamp} from './genetics.js?v=flame-1';
+import {context,field,getFlow,shadeField,geometryModel,simulationField} from './fields.js?v=flame-1';
+import {sample} from './simulation.js?v=flame-1';
+export * from './genetics.js?v=flame-1';
 const colors=palettes.map(p=>p.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)));
 function color(p,t){t=clamp(t)*3.999;const i=Math.floor(t),f=t-i;return p[i].map((v,c)=>v*(1-f)+p[i+1][c]*f)}
 function mix(a,b,mode){switch(mode){case'screen':return 1-(1-a)*(1-b);case'multiply':return a*b;case'difference':return Math.abs(a-b);case'softlight':return (1-2*b)*a*a+2*b*a;default:return b}}

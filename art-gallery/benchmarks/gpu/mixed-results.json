@@ -1,0 +1,468 @@
+{
+  "baselineVersion": "gpu-cache-1",
+  "currentVersion": "mixed-2",
+  "validation": [
+    {
+      "checks": [
+        "CPU boundary stays unchanged: color",
+        "CPU boundary stays unchanged: height",
+        "CPU boundary stays unchanged: density",
+        "CPU boundary stays unchanged: coverage",
+        "CPU boundary stays unchanged: u",
+        "CPU boundary stays unchanged: v",
+        "CPU boundary stays unchanged: chemA",
+        "CPU boundary stays unchanged: chemB",
+        "mixed output agrees with legacy evaluator",
+        "resolution/mode agreement 193",
+        "resolution/mode agreement 420",
+        "resolution/mode agreement 900",
+        "native mixed cache isolation",
+        "imported structural metadata age",
+        "imported structural metadata region",
+        "imported structural metadata thickness",
+        "imported structural metadata tangent",
+        "same-ID edit changes fixture",
+        "same-ID edit matches uncached mixed output",
+        "root simulation stays on legacy evaluator",
+        "root simulation unchanged",
+        "simulation in root stack unchanged",
+        "audit-size rendering unchanged",
+        "mixed cache remains bounded",
+        "mixed GPU remained available"
+      ],
+      "passed": true,
+      "diagnostics": {
+        "backend": "webgl2",
+        "calls": {
+          "field": 24,
+          "shade": 33,
+          "postprocess": 33,
+          "layerPipeline": 33,
+          "residentField": 3,
+          "blur": 18,
+          "imageSymmetry": 8,
+          "symmetry": 35,
+          "residentHybrid": 10,
+          "guidedRaster": 1
+        },
+        "milliseconds": {
+          "field": 21.100001335144043,
+          "shade": 32.40000247955322,
+          "postprocess": 0.19999980926513672,
+          "layerPipeline": 915.1000051498413,
+          "residentField": 67.20000076293945,
+          "blur": 1249.8000001907349,
+          "imageSymmetry": 941.1000003814697,
+          "symmetry": 765.999997138977,
+          "residentHybrid": 691.6999998092651,
+          "guidedRaster": 37.40000057220459
+        },
+        "error": null,
+        "uploads": 147,
+        "readbacks": 124,
+        "uploadBytes": 264757340,
+        "readbackBytes": 261127920,
+        "parentCache": {
+          "entries": 6,
+          "bytes": 46569600,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 7,
+          "misses": 25,
+          "evictions": 18
+        }
+      }
+    },
+    {
+      "checks": [
+        "mixed failure returns valid fallback pixels",
+        "mixed failure clears retained textures",
+        "mixed failure disables failed backend"
+      ],
+      "passed": true
+    }
+  ],
+  "results": [
+    {
+      "name": "edge 420 child 0",
+      "beforeMs": 534.5999994277954,
+      "afterMs": 491.1000003814697,
+      "rms": 0.00266198568749975,
+      "max": 1,
+      "fractionAbove8": 0,
+      "beforeReadbacks": 25,
+      "afterReadbacks": 25,
+      "resident": 1
+    },
+    {
+      "name": "edge 420 child 1",
+      "beforeMs": 59.39999961853027,
+      "afterMs": 14.699999809265137,
+      "rms": 0.0044543540318737395,
+      "max": 1,
+      "fractionAbove8": 0,
+      "beforeReadbacks": 0,
+      "afterReadbacks": 1,
+      "resident": 1
+    },
+    {
+      "name": "edge 420 child 2",
+      "beforeMs": 176.30000019073486,
+      "afterMs": 63.5,
+      "rms": 0.009221388919541468,
+      "max": 1,
+      "fractionAbove8": 0,
+      "beforeReadbacks": 1,
+      "afterReadbacks": 1,
+      "resident": 1
+    },
+    {
+      "name": "edge 900 child 0",
+      "beforeMs": 2050.300000190735,
+      "afterMs": 1881.5,
+      "rms": 0.014163943093313291,
+      "max": 1,
+      "fractionAbove8": 0,
+      "beforeReadbacks": 41,
+      "afterReadbacks": 40,
+      "resident": 1
+    },
+    {
+      "name": "edge 900 child 1",
+      "beforeMs": 1899.6999998092651,
+      "afterMs": 1643.7000007629395,
+      "rms": 0.010153148268053925,
+      "max": 1,
+      "fractionAbove8": 0,
+      "beforeReadbacks": 39,
+      "afterReadbacks": 40,
+      "resident": 1
+    },
+    {
+      "name": "edge 900 child 2",
+      "beforeMs": 7479.199999809265,
+      "afterMs": 1746.8999996185303,
+      "rms": 0.0755453424469841,
+      "max": 1,
+      "fractionAbove8": 0,
+      "beforeReadbacks": 41,
+      "afterReadbacks": 40,
+      "resident": 1
+    },
+    {
+      "name": "density 420 child 0",
+      "beforeMs": 152.9000005722046,
+      "afterMs": 109.80000019073486,
+      "rms": 0.0011904761904761906,
+      "max": 1,
+      "fractionAbove8": 0,
+      "beforeReadbacks": 9,
+      "afterReadbacks": 9,
+      "resident": 1
+    },
+    {
+      "name": "density 420 child 1",
+      "beforeMs": 59.09999942779541,
+      "afterMs": 2.3999996185302734,
+      "rms": 0.003948362845661191,
+      "max": 1,
+      "fractionAbove8": 0,
+      "beforeReadbacks": 0,
+      "afterReadbacks": 1,
+      "resident": 1
+    },
+    {
+      "name": "density 420 child 2",
+      "beforeMs": 84.69999980926514,
+      "afterMs": 2.799999237060547,
+      "rms": 0.0035714285714285713,
+      "max": 1,
+      "fractionAbove8": 0,
+      "beforeReadbacks": 0,
+      "afterReadbacks": 1,
+      "resident": 1
+    },
+    {
+      "name": "density 900 child 0",
+      "beforeMs": 9403.89999961853,
+      "afterMs": 1719.3999996185303,
+      "rms": 0.0024845199749997664,
+      "max": 1,
+      "fractionAbove8": 0,
+      "beforeReadbacks": 41,
+      "afterReadbacks": 40,
+      "resident": 1
+    },
+    {
+      "name": "density 900 child 1",
+      "beforeMs": 1852.6999998092651,
+      "afterMs": 9462.39999961853,
+      "rms": 0.010228862577512205,
+      "max": 1,
+      "fractionAbove8": 0,
+      "beforeReadbacks": 39,
+      "afterReadbacks": 40,
+      "resident": 1
+    },
+    {
+      "name": "density 900 child 2",
+      "beforeMs": 2130,
+      "afterMs": 7347.10000038147,
+      "rms": 0.005211573066470477,
+      "max": 1,
+      "fractionAbove8": 0,
+      "beforeReadbacks": 39,
+      "afterReadbacks": 40,
+      "resident": 1
+    },
+    {
+      "name": "growth 420 child 0",
+      "beforeMs": 238.10000038146973,
+      "afterMs": 181.5,
+      "rms": 0.0016835875742536846,
+      "max": 1,
+      "fractionAbove8": 0,
+      "beforeReadbacks": 7,
+      "afterReadbacks": 7,
+      "resident": 1
+    },
+    {
+      "name": "growth 420 child 1",
+      "beforeMs": 51.90000057220459,
+      "afterMs": 2.90000057220459,
+      "rms": 0.004123930494211612,
+      "max": 1,
+      "fractionAbove8": 0,
+      "beforeReadbacks": 0,
+      "afterReadbacks": 1,
+      "resident": 1
+    },
+    {
+      "name": "growth 420 child 2",
+      "beforeMs": 132.70000076293945,
+      "afterMs": 11.399999618530273,
+      "rms": 0.00545544725589981,
+      "max": 1,
+      "fractionAbove8": 0,
+      "beforeReadbacks": 1,
+      "afterReadbacks": 1,
+      "resident": 1
+    },
+    {
+      "name": "growth 900 child 0",
+      "beforeMs": 9312.699999809265,
+      "afterMs": 1844.0999994277954,
+      "rms": 0.002991758226185836,
+      "max": 1,
+      "fractionAbove8": 0,
+      "beforeReadbacks": 37,
+      "afterReadbacks": 36,
+      "resident": 1
+    },
+    {
+      "name": "growth 900 child 1",
+      "beforeMs": 5634.39999961853,
+      "afterMs": 1821.3999996185303,
+      "rms": 0.01439092649665402,
+      "max": 1,
+      "fractionAbove8": 0,
+      "beforeReadbacks": 35,
+      "afterReadbacks": 36,
+      "resident": 1
+    },
+    {
+      "name": "growth 900 child 2",
+      "beforeMs": 2441.3999996185303,
+      "afterMs": 1867.8000001907349,
+      "rms": 0.005527707983925666,
+      "max": 1,
+      "fractionAbove8": 0,
+      "beforeReadbacks": 37,
+      "afterReadbacks": 36,
+      "resident": 1
+    },
+    {
+      "name": "physarum 420 child 0",
+      "beforeMs": 193.19999980926514,
+      "afterMs": 137.60000038146973,
+      "rms": 0.0029160592175990216,
+      "max": 1,
+      "fractionAbove8": 0,
+      "beforeReadbacks": 7,
+      "afterReadbacks": 7,
+      "resident": 1
+    },
+    {
+      "name": "physarum 420 child 1",
+      "beforeMs": 55.30000019073486,
+      "afterMs": 1.9000005722045898,
+      "rms": 0.0035714285714285713,
+      "max": 1,
+      "fractionAbove8": 0,
+      "beforeReadbacks": 0,
+      "afterReadbacks": 1,
+      "resident": 1
+    },
+    {
+      "name": "physarum 420 child 2",
+      "beforeMs": 117.60000038146973,
+      "afterMs": 15.600000381469727,
+      "rms": 0.004908459078116262,
+      "max": 1,
+      "fractionAbove8": 0,
+      "beforeReadbacks": 1,
+      "afterReadbacks": 2,
+      "resident": 1
+    },
+    {
+      "name": "physarum 900 child 0",
+      "beforeMs": 2094.800000190735,
+      "afterMs": 1727.3999996185303,
+      "rms": 0.005853140973807077,
+      "max": 1,
+      "fractionAbove8": 0,
+      "beforeReadbacks": 37,
+      "afterReadbacks": 36,
+      "resident": 1
+    },
+    {
+      "name": "physarum 900 child 1",
+      "beforeMs": 1838.7999992370605,
+      "afterMs": 1645.5,
+      "rms": 0.009262962222518371,
+      "max": 1,
+      "fractionAbove8": 0,
+      "beforeReadbacks": 35,
+      "afterReadbacks": 36,
+      "resident": 1
+    },
+    {
+      "name": "physarum 900 child 2",
+      "beforeMs": 2069.9000005722046,
+      "afterMs": 1696.3999996185303,
+      "rms": 0.0065263000691504055,
+      "max": 1,
+      "fractionAbove8": 0,
+      "beforeReadbacks": 37,
+      "afterReadbacks": 37,
+      "resident": 1
+    }
+  ],
+  "before": {
+    "backend": "webgl2",
+    "calls": {
+      "field": 42,
+      "shade": 42,
+      "postprocess": 51,
+      "layerPipeline": 42,
+      "residentField": 3,
+      "blur": 37,
+      "imageSymmetry": 53,
+      "symmetry": 265,
+      "guidedRaster": 14
+    },
+    "milliseconds": {
+      "field": 19.5000057220459,
+      "shade": 5.900005340576172,
+      "postprocess": 254,
+      "layerPipeline": 1624.1999959945679,
+      "residentField": 8.20000171661377,
+      "blur": 1766.7000017166138,
+      "imageSymmetry": 3883.7999982833862,
+      "symmetry": 2573.800004005432,
+      "guidedRaster": 1852.899998664856
+    },
+    "error": null,
+    "uploads": 395,
+    "readbacks": 515,
+    "uploadBytes": 1407567168,
+    "readbackBytes": 1687351104,
+    "parentCache": {
+      "entries": 0,
+      "bytes": 0,
+      "maxBytes": 50331648,
+      "maxEntries": 6,
+      "hits": 0,
+      "misses": 0,
+      "evictions": 0
+    }
+  },
+  "after": {
+    "backend": "webgl2",
+    "calls": {
+      "field": 68,
+      "shade": 68,
+      "postprocess": 76,
+      "layerPipeline": 68,
+      "residentField": 3,
+      "blur": 25,
+      "imageSymmetry": 53,
+      "symmetry": 265,
+      "guidedRaster": 14,
+      "residentHybrid": 24
+    },
+    "milliseconds": {
+      "field": 29.699995040893555,
+      "shade": 34.00000286102295,
+      "postprocess": 14.699999809265137,
+      "layerPipeline": 1533.7000036239624,
+      "residentField": 6.200000762939453,
+      "blur": 1253.2000017166138,
+      "imageSymmetry": 3121.400004386902,
+      "symmetry": 2434.300004005432,
+      "guidedRaster": 1346.6000003814697,
+      "residentHybrid": 1023.399998664856
+    },
+    "error": null,
+    "uploads": 530,
+    "readbacks": 520,
+    "uploadBytes": 1745466944,
+    "readbackBytes": 1608410304,
+    "parentCache": {
+      "entries": 6,
+      "bytes": 46569600,
+      "maxBytes": 50331648,
+      "maxEntries": 6,
+      "hits": 19,
+      "misses": 19,
+      "evictions": 13
+    }
+  },
+  "auditBefore": {
+    "ms": 284.6000003814697,
+    "selected": [
+      "v3-84409998"
+    ],
+    "metrics": [
+      {
+        "a": 0.10075149965168298,
+        "b": 0.19512908337065918,
+        "minimum": 0.10075149965168298,
+        "balanced": 0.5163325625852482,
+        "threshold": 0.02,
+        "passed": true,
+        "kind": "parent-structure ablation",
+        "resolution": 96
+      }
+    ]
+  },
+  "auditAfter": {
+    "ms": 271,
+    "selected": [
+      "v3-84409998"
+    ],
+    "metrics": [
+      {
+        "a": 0.10075149965168298,
+        "b": 0.19512908337065918,
+        "minimum": 0.10075149965168298,
+        "balanced": 0.5163325625852482,
+        "threshold": 0.02,
+        "passed": true,
+        "kind": "parent-structure ablation",
+        "resolution": 96
+      }
+    ]
+  },
+  "passed": true
+}

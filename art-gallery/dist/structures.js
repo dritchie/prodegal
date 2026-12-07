@@ -1,25 +1,33 @@
 // Deterministic, bounded geometry and simulations. Coordinates are normalized;
 // retained segments can be rasterized again for native-resolution exports.
-import {rng} from './legacy-engine.js?v=gpu-cache-1';
-import {sample,normalize} from './simulation.js?v=gpu-cache-1';
+import {rng} from './legacy-engine.js?v=flame-1';
+import {sample,normalize} from './simulation.js?v=flame-1';
 export const STRUCTURES=['growth','branches','fracture','flame','tiles','deposition','gabor','physarum'];
 const tau=Math.PI*2,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const segment=(a,b,age=0,region=0,width=.002)=>({a:[...a],b:[...b],age,region,width});
+// Keep the hot point-update loop separate from the geometry builders so it
+// reaches optimized execution promptly, including the first simulation.
+function advanceGrowth(px,py,nx,ny,count,detail,nearby,guide,velocity){
+   for(let i=0;i<count;i++){const x=px[i],y=py[i],prev=(i+count-1)%count,after=(i+1)%count,g=guide(x,y),rest=.025+detail*.015+g*.012;let dx=0,dy=0;
+    for(let k=0;k<2;k++){const j=k?after:prev,d=Math.hypot(x-px[j],y-py[j])||1;dx+=(x-px[j])/d*(rest-d)*.3;dy+=(y-py[j])/d*(rest-d)*.3;}
+    for(const j of nearby[Math.floor(x/.025)+64*Math.floor(y/.025)]){if(j===i||j===after||j===prev)continue;const xx=x-px[j],yy=y-py[j];if(Math.abs(xx)>=.025||Math.abs(yy)>=.025)continue;const d=Math.hypot(xx,yy);if(d>0&&d<.025){dx+=xx/d*(.025-d)*.15;dy+=yy/d*(.025-d)*.15}}
+    const v=velocity(x,y);nx[i]=clamp(x+dx+v[0]*.001+(x-.5)*.001*g,.07,.93);ny[i]=clamp(y+dy+v[1]*.001+(y-.5)*.001*g,.07,.93);
+   }
+}
 export function geometry(node,guide=()=>.5,velocity=()=>[0,0]){
  const r=rng(node.seed),detail=node.detail??.5,bias=node.bias??.5,scale=node.scale??.5,segments=[];
  if(node.op==='growth'){
-  let pts=Array.from({length:32},(_,i)=>{const t=i/32*tau;return [.5+Math.cos(t)*(.23+(r()-.5)*.035),.5+Math.sin(t)*(.23+(r()-.5)*.035)]});
+  const px=new Float64Array(420),py=new Float64Array(420),nx=new Float64Array(420),ny=new Float64Array(420);let count=32;
+  for(let i=0;i<count;i++){const angle=i/32*tau;px[i]=.5+Math.cos(angle)*(.23+(r()-.5)*.035);py[i]=.5+Math.sin(angle)*(.23+(r()-.5)*.035);}
+  // Scatter ascending point IDs into adjacent cells. Each list is already in
+  // reference accumulation order; no per-cell concatenation or sorting needed.
+  const nearby=Array.from({length:64*64},()=>[]),touched=[];
   for(let t=0;t<180;t++){
-   // Repulsion has finite support. Visit only nearby buckets, in original
-   // point order, so arithmetic and seeded geometry remain unchanged.
-   const buckets=new Map();for(let j=0;j<pts.length;j++){const p=pts[j],key=Math.floor(p[0]/.025)+64*Math.floor(p[1]/.025);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(j);}
-   // Growth points stay within [0,1]; stride 64 keeps these 0.025-wide buckets distinct.
-   const nearby=new Map();const neighbors=p=>{const x=Math.floor(p[0]/.025),y=Math.floor(p[1]/.025),key=x+64*y;if(nearby.has(key))return nearby.get(key);const ids=[];for(let yy=y-1;yy<=y+1;yy++)for(let xx=x-1;xx<=x+1;xx++)ids.push(...(buckets.get(xx+64*yy)??[]));ids.sort((a,b)=>a-b);nearby.set(key,ids);return ids;};
-   const next=pts.map((p,i)=>{const prev=pts[(i+pts.length-1)%pts.length],after=pts[(i+1)%pts.length];let dx=0,dy=0;for(const q of [prev,after]){const d=Math.hypot(p[0]-q[0],p[1]-q[1])||1,rest=.025+detail*.015+guide(...p)*.012;dx+=(p[0]-q[0])/d*(rest-d)*.3;dy+=(p[1]-q[1])/d*(rest-d)*.3;}
-    for(const j of neighbors(p)){if(j===i||j===(i+1)%pts.length||j===(i+pts.length-1)%pts.length)continue;const q=pts[j],x=p[0]-q[0],y=p[1]-q[1];if(Math.abs(x)>=.025||Math.abs(y)>=.025)continue;const d=Math.hypot(x,y);if(d>0&&d<.025){dx+=x/d*(.025-d)*.15;dy+=y/d*(.025-d)*.15}}
-    const v=velocity(...p),g=guide(...p);return [clamp(p[0]+dx+v[0]*.001+(p[0]-.5)*.001*g,.07,.93),clamp(p[1]+dy+v[1]*.001+(p[1]-.5)*.001*g,.07,.93)];});
-   pts=[];for(let i=0;i<next.length;i++){const p=next[i],q=next[(i+1)%next.length];pts.push(p);if(pts.length+next.length-i<420&&Math.hypot(p[0]-q[0],p[1]-q[1])>.012+scale*.01)pts.push([(p[0]+q[0])/2+(r()-.5)*.001,(p[1]+q[1])/2+(r()-.5)*.001]);}
-   if(t===179||(bias>.5&&t%30===0))for(let i=0;i<pts.length;i++)segments.push(segment(pts[i],pts[(i+1)%pts.length],t/180,Math.floor(t/30),.001+detail*.002));
+   for(const key of touched)nearby[key].length=0;touched.length=0;
+   for(let j=0;j<count;j++){const x=Math.floor(px[j]/.025),y=Math.floor(py[j]/.025);for(let yy=y-1;yy<=y+1;yy++)for(let xx=x-1;xx<=x+1;xx++){const key=xx+64*yy,ids=nearby[key];if(!ids.length)touched.push(key);ids.push(j);}}
+   advanceGrowth(px,py,nx,ny,count,detail,nearby,guide,velocity);
+   let nextCount=0;for(let i=0;i<count;i++){const j=(i+1)%count;px[nextCount]=nx[i];py[nextCount++]=ny[i];if(nextCount+count-i<420&&Math.hypot(nx[i]-nx[j],ny[i]-ny[j])>.012+scale*.01){px[nextCount]=(nx[i]+nx[j])/2+(r()-.5)*.001;py[nextCount++]=(ny[i]+ny[j])/2+(r()-.5)*.001;}}
+   count=nextCount;if(t===179||(bias>.5&&t%30===0))for(let i=0;i<count;i++){const j=(i+1)%count;segments.push(segment([px[i],py[i]],[px[j],py[j]],t/180,Math.floor(t/30),.001+detail*.002));}
   }
  }else if(node.op==='branches'){
   let targets=Array.from({length:260},()=>[r(),r()]).filter(p=>r()<.15+.85*guide(...p));const points=[[.5,.85]],parents=[-1];
@@ -53,20 +61,31 @@ export function simulateStructure(node,guide=()=>.5,velocity=()=>[0,0],n=96){
  const r=rng(node.seed),len=n*n;let a=new Float32Array(len);const detail=node.detail??.5,bias=node.bias??.5;
  if(node.op==='physarum'){
   const agents=Array.from({length:700},()=>[r()*n,r()*n,r()*tau]);
-  for(let t=0;t<150;t++){for(const p of agents){const sense=angle=>{const x=p[0]+Math.cos(angle)*4,y=p[1]+Math.sin(angle)*4;return sample(a,n,x,y)+guide(x/n,y/n)*.3;};const l=sense(p[2]-.6),c=sense(p[2]),rr=sense(p[2]+.6);p[2]+=c>=l&&c>=rr?(r()-.5)*.1:l>rr?-.35:.35;const v=velocity(p[0]/n,p[1]/n);p[0]=(p[0]+Math.cos(p[2])+v[0]*.2+n)%n;p[1]=(p[1]+Math.sin(p[2])+v[1]*.2+n)%n;a[Math.floor(p[1])*n+Math.floor(p[0])]+=.3;}
-   const b=new Float32Array(len);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x;b[i]=(a[i]*4+a[y*n+(x+n-1)%n]+a[y*n+(x+1)%n]+a[((y+n-1)%n)*n+x]+a[((y+1)%n)*n+x])/8*.97}a=b;}
+  let b=new Float32Array(len);const sense=(px,py,angle)=>{const x=px+Math.cos(angle)*4,y=py+Math.sin(angle)*4;return sample(a,n,x,y)+guide(x/n,y/n)*.3;};
+  for(let t=0;t<150;t++){for(const p of agents){const l=sense(p[0],p[1],p[2]-.6),c=sense(p[0],p[1],p[2]),rr=sense(p[0],p[1],p[2]+.6);p[2]+=c>=l&&c>=rr?(r()-.5)*.1:l>rr?-.35:.35;const v=velocity(p[0]/n,p[1]/n);p[0]=(p[0]+Math.cos(p[2])+v[0]*.2+n)%n;p[1]=(p[1]+Math.sin(p[2])+v[1]*.2+n)%n;a[Math.floor(p[1])*n+Math.floor(p[0])]+=.3;}
+   for(let y=0;y<n;y++){const row=y*n,up=((y+n-1)%n)*n,down=((y+1)%n)*n;for(let x=0;x<n;x++){const i=row+x;b[i]=(a[i]*4+a[row+(x?x-1:n-1)]+a[row+(x+1===n?0:x+1)]+a[up+x]+a[down+x])/8*.97;}}const old=a;a=b;b=old;}
  }else{
   const drops=Array.from({length:8},()=>[r(),r(),.025+r()*.09]),substrate=Float32Array.from({length:len},()=>r());let wet=Float32Array.from({length:len},(_,i)=>{const x=(i%n)/n,y=Math.floor(i/n)/n;let pool=0;for(const [u,v,s]of drops)pool+=Math.exp(-((x-u)**2+(y-v)**2)/s);return clamp(pool)*guide(x,y);}),pig=Float32Array.from(wet,(v,i)=>v*(.5+substrate[i]));
-  // Drivers are frozen fields: preserve double precision while sampling each cell once.
-  const velocities=new Float64Array(len*2);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const v=velocity(x/n,y/n),i=(y*n+x)*2;velocities[i]=v[0];velocities[i+1]=v[1];}
-  for(let t=0;t<80;t++){const next=new Float32Array(len),water=new Float32Array(len);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,xx=x-velocities[i*2]*.3,yy=y-velocities[i*2+1]*.3,avg=(sample(wet,n,xx-1,yy)+sample(wet,n,xx+1,yy)+sample(wet,n,xx,yy-1)+sample(wet,n,xx,yy+1))/4;const absorb=.008+substrate[i]*.025*(.3+detail),edge=Math.abs(wet[i]-avg),deposit=clamp(absorb+edge*bias,.002,.35);water[i]=Math.max(0,(sample(wet,n,xx,yy)*.7+avg*.3)*(1-absorb));const mobile=sample(pig,n,xx,yy)*.65+(sample(pig,n,xx-1,yy)+sample(pig,n,xx+1,yy)+sample(pig,n,xx,yy-1)+sample(pig,n,xx,yy+1))*.0875;next[i]=mobile*(1-deposit);a[i]+=mobile*deposit;}wet=water;pig=next;}for(let i=0;i<len;i++)a[i]+=pig[i];
+  // Frozen velocities imply frozen sample coordinates. Compile the five
+  // bilinear stencils once, retaining double precision and sample()'s exact
+  // operation order, rather than repeating modulo/floor work in every step.
+  const indices=new Uint32Array(len*5*4),fractions=new Float64Array(len*5*2),offsets=[[0,0],[-1,0],[1,0],[0,-1],[0,1]];
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const v=velocity(x/n,y/n),xx=x-v[0]*.3,yy=y-v[1]*.3;for(let k=0;k<5;k++){const sx=(((xx+offsets[k][0])%n)+n)%n,sy=(((yy+offsets[k][1])%n)+n)%n,ix=Math.floor(sx),iy=Math.floor(sy),q=(y*n+x)*5+k,j=iy*n,row=((iy+1)%n)*n;indices[q*4]=j+ix;indices[q*4+1]=j+(ix+1)%n;indices[q*4+2]=row+ix;indices[q*4+3]=row+(ix+1)%n;fractions[q*2]=sx-ix;fractions[q*2+1]=sy-iy;}}
+  const read=(field,k)=>{const fx=fractions[k*2],fy=fractions[k*2+1],j=k*4;return (field[indices[j]]*(1-fx)+field[indices[j+1]]*fx)*(1-fy)+(field[indices[j+2]]*(1-fx)+field[indices[j+3]]*fx)*fy;};
+  let next=new Float32Array(len),water=new Float32Array(len);
+  for(let t=0;t<80;t++){for(let i=0;i<len;i++){const k=i*5,avg=(read(wet,k+1)+read(wet,k+2)+read(wet,k+3)+read(wet,k+4))/4,absorb=.008+substrate[i]*.025*(.3+detail),edge=Math.abs(wet[i]-avg),deposit=clamp(absorb+edge*bias,.002,.35);water[i]=Math.max(0,(read(wet,k)*.7+avg*.3)*(1-absorb));const mobile=read(pig,k)*.65+(read(pig,k+1)+read(pig,k+2)+read(pig,k+3)+read(pig,k+4))*.0875;next[i]=mobile*(1-deposit);a[i]+=mobile*deposit;}const oldWet=wet,oldPig=pig;wet=water;pig=next;water=oldWet;next=oldPig;}for(let i=0;i<len;i++)a[i]+=pig[i];
  }
  return normalize(a);
 }
+// Explicit transform fields give the orbit loop one stable object layout across
+// simulations, including custom transforms with extra or reordered properties.
+// Guide fields are frozen. Count visits first to keep guide lookup and Float32
+// intensity writes out of the orbit loop. Repeated fround below preserves every
+// original accumulation rounding (multiplying count by intensity would not).
 export function flame(node,n,guide=()=>.5){
- const r=rng(node.seed),out=new Float32Array(n*n),transforms=node.transforms??Array.from({length:3+Math.floor(node.detail*3)},()=>({angle:r()*tau,scale:.3+r()*.45,x:(r()-.5)*1.2,y:(r()-.5)*1.2,variation:Math.floor(r()*4)}));const prepared=transforms.map(t=>({...t,co:Math.cos(t.angle),si:Math.sin(t.angle)})),guideCache=new Float64Array(n*n).fill(NaN);let x=0,y=0;
- for(let i=0;i<n*n*12+50;i++){const t=prepared[Math.floor(r()*prepared.length)],u=t.scale*(x*t.co-y*t.si)+t.x,v=t.scale*(x*t.si+y*t.co)+t.y,d=u*u+v*v+.1;switch(t.variation){case 0:x=u;y=v;break;case 1:x=Math.sin(u*2);y=Math.sin(v*2);break;case 2:x=u*Math.sin(d)-v*Math.cos(d);y=u*Math.cos(d)+v*Math.sin(d);break;default:x=u/d*.6;y=v/d*.6;}const xx=Math.floor((x/3+.5)*n),yy=Math.floor((y/3+.5)*n);if(i>50&&xx>=0&&yy>=0&&xx<n&&yy<n){const k=yy*n+xx;if(Number.isNaN(guideCache[k]))guideCache[k]=guide(xx/n,yy/n);out[k]+=.1+guideCache[k];}}
- for(let i=0;i<out.length;i++)out[i]=Math.log1p(out[i]);return normalize(out);
+ const r=rng(node.seed),out=new Float32Array(n*n),transforms=node.transforms??Array.from({length:3+Math.floor(node.detail*3)},()=>({angle:r()*tau,scale:.3+r()*.45,x:(r()-.5)*1.2,y:(r()-.5)*1.2,variation:Math.floor(r()*4)}));const prepared=transforms.map(t=>({scale:t.scale,x:t.x,y:t.y,variation:t.variation,co:Math.cos(t.angle),si:Math.sin(t.angle)})),visits=new Uint32Array(n*n);let x=0,y=0;
+ for(let i=0;i<n*n*12+50;i++){const t=prepared[Math.floor(r()*prepared.length)],u=t.scale*(x*t.co-y*t.si)+t.x,v=t.scale*(x*t.si+y*t.co)+t.y,d=u*u+v*v+.1;switch(t.variation){case 0:x=u;y=v;break;case 1:x=Math.sin(u*2);y=Math.sin(v*2);break;case 2:{const sin=Math.sin(d),cos=Math.cos(d);x=u*sin-v*cos;y=u*cos+v*sin;break;}default:x=u/d*.6;y=v/d*.6;}const xx=Math.floor((x/3+.5)*n),yy=Math.floor((y/3+.5)*n);if(i>50&&xx>=0&&yy>=0&&xx<n&&yy<n){visits[yy*n+xx]++;}}
+ for(let i=0;i<out.length;i++){let value=0;if(visits[i]){const increment=.1+guide((i%n)/n,Math.floor(i/n)/n);for(let j=0;j<visits[i];j++)value=Math.fround(value+increment);}out[i]=Math.log1p(value);}return normalize(out);
 }
 export function gabor(u,v,node,guide=()=>.5,velocity=()=>[0,0]){
  const f=6+node.scale*35,cx=Math.floor(u*f),cy=Math.floor(v*f),flow=velocity(u,v),angle=node.bias*tau+Math.atan2(flow[1],flow[0])*.7+guide(u,v)*2;let sum=0;

@@ -1,0 +1,4806 @@
+{
+  "diagnostics": {
+    "backend": "webgl2",
+    "calls": {
+      "field": 422,
+      "residentField": 61,
+      "gabor": 1,
+      "shape": 14,
+      "fieldOperator": 47,
+      "shade": 383,
+      "postprocess": 368,
+      "layerPipeline": 359,
+      "particleRaster": 6,
+      "vectorValidation": 16,
+      "scalarReadbackValidation": 5,
+      "imageSymmetry": 32,
+      "geometryRaster": 19,
+      "geometryValidation": 16,
+      "residentHybrid": 88,
+      "guidedValidation": 4,
+      "blur": 59,
+      "symmetry": 120,
+      "guidedRaster": 13,
+      "chemistryValidation": 12,
+      "depositionValidation": 6
+    },
+    "milliseconds": {
+      "field": 67.79999160766602,
+      "residentField": 539.9999980926514,
+      "gabor": 4.5,
+      "shape": 4.600001335144043,
+      "fieldOperator": 4.200000762939453,
+      "shade": 96.69999980926514,
+      "postprocess": 257.7000026702881,
+      "layerPipeline": 2600.3000116348267,
+      "particleRaster": 7.799999237060547,
+      "vectorValidation": 102.99999713897705,
+      "scalarReadbackValidation": 8.19999885559082,
+      "imageSymmetry": 875.0000009536743,
+      "geometryRaster": 11.800002098083496,
+      "geometryValidation": 404.1999969482422,
+      "residentHybrid": 4275.200002670288,
+      "guidedValidation": 168.10000038146973,
+      "blur": 1459.899995803833,
+      "symmetry": 679.8000020980835,
+      "guidedRaster": 642.7999973297119,
+      "chemistryValidation": 239.9000015258789,
+      "depositionValidation": 51.89999961853027
+    },
+    "error": null,
+    "uploads": 821,
+    "readbacks": 792,
+    "uploadBytes": 1318768028,
+    "readbackBytes": 1661595888,
+    "parentCache": {
+      "entries": 6,
+      "bytes": 40219200,
+      "maxBytes": 50331648,
+      "maxEntries": 6,
+      "hits": 31,
+      "misses": 84,
+      "evictions": 78
+    }
+  },
+  "compute": {
+    "backend": "webgpu",
+    "reaction": 14,
+    "fluid": 8,
+    "error": null
+  },
+  "results": [
+    {
+      "kind": "reaction",
+      "cpuMs": 128.5,
+      "gpuMs": 22,
+      "fieldError": {
+        "rms": 7.482877356948664e-06,
+        "max": 8.422136306762695e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 4.27702664765438e-06,
+        "max": 4.5299530029296875e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "fluid",
+      "cpuMs": 179.80000019073486,
+      "gpuMs": 33,
+      "fieldError": {
+        "rms": 4.435879336773589e-07,
+        "max": 2.9206275939941406e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 6.428266405746482e-07,
+        "max": 1.9073486328125e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "fbm",
+      "cpuMs": 11.100000381469727,
+      "gpuMs": 17.5,
+      "fieldError": {
+        "rms": 1.2290337032255562e-06,
+        "max": 7.3462724685668945e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 1.2290337032255562e-06,
+        "max": 7.3462724685668945e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "cells",
+      "cpuMs": 35.90000057220459,
+      "gpuMs": 2,
+      "fieldError": {
+        "rms": 1.5671399869602606e-07,
+        "max": 4.246830940246582e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 1.5671399869602606e-07,
+        "max": 4.246830940246582e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "waves",
+      "cpuMs": 4,
+      "gpuMs": 1.6999998092651367,
+      "fieldError": {
+        "rms": 3.4673394650249833e-07,
+        "max": 2.4437904357910156e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 3.4673394650249833e-07,
+        "max": 2.4437904357910156e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "gyroid",
+      "cpuMs": 5.799999237060547,
+      "gpuMs": 2.5,
+      "fieldError": {
+        "rms": 9.253013672846235e-08,
+        "max": 4.76837158203125e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 9.253013672846235e-08,
+        "max": 4.76837158203125e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "julia",
+      "cpuMs": 4.5,
+      "gpuMs": 1.5,
+      "fieldError": {
+        "rms": 3.2362156632307184e-09,
+        "max": 2.9802322387695312e-08,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 3.2362156632307184e-09,
+        "max": 2.9802322387695312e-08,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "gabor",
+      "cpuMs": 24.800000190734863,
+      "gpuMs": 7,
+      "fieldError": {
+        "rms": 9.964147008077955e-07,
+        "max": 5.990266799926758e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 9.964147008077955e-07,
+        "max": 5.990266799926758e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "shape circle",
+      "cpuMs": 43.40000057220459,
+      "gpuMs": 9.799999237060547,
+      "fieldError": {
+        "rms": 7.539264944321011e-07,
+        "max": 5.066394805908203e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 7.539264944321011e-07,
+        "max": 5.066394805908203e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "shape box",
+      "cpuMs": 40.79999923706055,
+      "gpuMs": 3.5,
+      "fieldError": {
+        "rms": 7.350318769208497e-07,
+        "max": 4.947185516357422e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 7.350318769208497e-07,
+        "max": 4.947185516357422e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "shape roundedBox",
+      "cpuMs": 36.20000076293945,
+      "gpuMs": 4,
+      "fieldError": {
+        "rms": 7.55287711910051e-07,
+        "max": 4.947185516357422e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 7.55287711910051e-07,
+        "max": 4.947185516357422e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "shape triangle",
+      "cpuMs": 60.19999980926514,
+      "gpuMs": 3.200000762939453,
+      "fieldError": {
+        "rms": 7.608337176754339e-07,
+        "max": 5.185604095458984e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 7.608337176754339e-07,
+        "max": 5.185604095458984e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "shape pentagon",
+      "cpuMs": 65.69999980926514,
+      "gpuMs": 3.59999942779541,
+      "fieldError": {
+        "rms": 7.741047857948995e-07,
+        "max": 5.4836273193359375e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 7.741047857948995e-07,
+        "max": 5.4836273193359375e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "shape hexagon",
+      "cpuMs": 67.10000038146973,
+      "gpuMs": 3,
+      "fieldError": {
+        "rms": 7.0901919648333e-07,
+        "max": 5.066394805908203e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 7.0901919648333e-07,
+        "max": 5.066394805908203e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "shape octagon",
+      "cpuMs": 75.59999942779541,
+      "gpuMs": 3.3000001907348633,
+      "fieldError": {
+        "rms": 6.930486068622686e-07,
+        "max": 4.947185516357422e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 6.930486068622686e-07,
+        "max": 4.947185516357422e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "shape star",
+      "cpuMs": 83.80000019073486,
+      "gpuMs": 3.3000001907348633,
+      "fieldError": {
+        "rms": 7.993225912544896e-07,
+        "max": 5.662441253662109e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 7.993225912544896e-07,
+        "max": 5.662441253662109e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "shape capsule",
+      "cpuMs": 38.10000038146973,
+      "gpuMs": 3.09999942779541,
+      "fieldError": {
+        "rms": 7.621596886488037e-07,
+        "max": 5.364418029785156e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 7.621596886488037e-07,
+        "max": 5.364418029785156e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "shape ring",
+      "cpuMs": 35.59999942779541,
+      "gpuMs": 3.6000003814697266,
+      "fieldError": {
+        "rms": 7.310755835486551e-07,
+        "max": 4.649162292480469e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 7.310755835486551e-07,
+        "max": 4.649162292480469e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "shape cross",
+      "cpuMs": 39.19999980926514,
+      "gpuMs": 3,
+      "fieldError": {
+        "rms": 7.587756849352603e-07,
+        "max": 5.185604095458984e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 7.587756849352603e-07,
+        "max": 5.185604095458984e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "shape diamond",
+      "cpuMs": 57,
+      "gpuMs": 3.3000001907348633,
+      "fieldError": {
+        "rms": 7.807295423205164e-07,
+        "max": 5.424022674560547e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 7.807295423205164e-07,
+        "max": 5.424022674560547e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "shape crescent",
+      "cpuMs": 36.69999980926514,
+      "gpuMs": 3.1999998092651367,
+      "fieldError": {
+        "rms": 6.863140360516707e-07,
+        "max": 4.5299530029296875e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 6.863140360516707e-07,
+        "max": 4.5299530029296875e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "shape heart",
+      "cpuMs": 195.5,
+      "gpuMs": 3,
+      "fieldError": {
+        "rms": 7.326295172803335e-07,
+        "max": 5.4836273193359375e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 7.326295172803335e-07,
+        "max": 5.4836273193359375e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident mix 192",
+      "cpuMs": 4.300000190734863,
+      "gpuMs": 6.300000190734863,
+      "fieldError": {
+        "rms": 2.2633802751706175e-07,
+        "max": 1.6987323760986328e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 2.2633802751706175e-07,
+        "max": 1.6987323760986328e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident multiply 192",
+      "cpuMs": 3.8999996185302734,
+      "gpuMs": 2.1999998092651367,
+      "fieldError": {
+        "rms": 2.468562983004071e-07,
+        "max": 1.8477439880371094e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 2.468562983004071e-07,
+        "max": 1.8477439880371094e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident difference 192",
+      "cpuMs": 3.8000001907348633,
+      "gpuMs": 2.6000003814697266,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident warp 192",
+      "cpuMs": 7.199999809265137,
+      "gpuMs": 2.5,
+      "fieldError": {
+        "rms": 7.12167871874551e-07,
+        "max": 2.1249055862426758e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 7.12167871874551e-07,
+        "max": 2.1249055862426758e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident fold 192",
+      "cpuMs": 9.100000381469727,
+      "gpuMs": 2.1999998092651367,
+      "fieldError": {
+        "rms": 6.75480702817109e-07,
+        "max": 1.6704201698303223e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 6.75480702817109e-07,
+        "max": 1.6704201698303223e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident terrace 192",
+      "cpuMs": 5.299999237060547,
+      "gpuMs": 2.09999942779541,
+      "fieldError": {
+        "rms": 2.4971199600115924e-08,
+        "max": 5.960464477539063e-08,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 2.4971199600115924e-08,
+        "max": 5.960464477539063e-08,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident advect 192",
+      "cpuMs": 26.5,
+      "gpuMs": 2.8999996185302734,
+      "fieldError": {
+        "rms": 9.207624068548956e-07,
+        "max": 2.9325485229492188e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 9.207624068548956e-07,
+        "max": 2.9325485229492188e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident mix 193",
+      "cpuMs": 3.40000057220459,
+      "gpuMs": 3.1000003814697266,
+      "fieldError": {
+        "rms": 3.931241716456253e-07,
+        "max": 2.294778823852539e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 3.931241716456253e-07,
+        "max": 2.294778823852539e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident multiply 193",
+      "cpuMs": 3.3999996185302734,
+      "gpuMs": 2,
+      "fieldError": {
+        "rms": 4.219534717963e-07,
+        "max": 2.682209014892578e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 4.219534717963e-07,
+        "max": 2.682209014892578e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident difference 193",
+      "cpuMs": 3.1000003814697266,
+      "gpuMs": 2.1999998092651367,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident warp 193",
+      "cpuMs": 7.300000190734863,
+      "gpuMs": 3.3999996185302734,
+      "fieldError": {
+        "rms": 1.3958723334752498e-06,
+        "max": 5.120038986206055e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 1.3958723334752498e-06,
+        "max": 5.120038986206055e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident fold 193",
+      "cpuMs": 10,
+      "gpuMs": 1.8999996185302734,
+      "fieldError": {
+        "rms": 3.1441867109150355e-06,
+        "max": 1.5854835510253906e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 3.1441867109150355e-06,
+        "max": 1.5854835510253906e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident terrace 193",
+      "cpuMs": 3.5,
+      "gpuMs": 3.1999998092651367,
+      "fieldError": {
+        "rms": 1.003396278251172e-07,
+        "max": 1.7881393432617188e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 1.003396278251172e-07,
+        "max": 1.7881393432617188e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident advect 193",
+      "cpuMs": 22.399999618530273,
+      "gpuMs": 2.3000001907348633,
+      "fieldError": {
+        "rms": 9.562502864265177e-07,
+        "max": 2.568960189819336e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 9.562502864265177e-07,
+        "max": 2.568960189819336e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident mix 420",
+      "cpuMs": 11.699999809265137,
+      "gpuMs": 3.5,
+      "fieldError": {
+        "rms": 2.406304521325281e-07,
+        "max": 1.6093254089355469e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 2.406304521325281e-07,
+        "max": 1.6093254089355469e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident multiply 420",
+      "cpuMs": 11.5,
+      "gpuMs": 4.199999809265137,
+      "fieldError": {
+        "rms": 2.634018154185721e-07,
+        "max": 2.1457672119140625e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 2.634018154185721e-07,
+        "max": 2.1457672119140625e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident difference 420",
+      "cpuMs": 11.100000381469727,
+      "gpuMs": 3.3999996185302734,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident warp 420",
+      "cpuMs": 23.199999809265137,
+      "gpuMs": 4.399999618530273,
+      "fieldError": {
+        "rms": 8.330619792639365e-07,
+        "max": 5.835294723510742e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 8.330619792639365e-07,
+        "max": 5.835294723510742e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident fold 420",
+      "cpuMs": 31,
+      "gpuMs": 3.6000003814697266,
+      "fieldError": {
+        "rms": 8.380346655233904e-07,
+        "max": 3.7729740142822266e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 8.380346655233904e-07,
+        "max": 3.7729740142822266e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident terrace 420",
+      "cpuMs": 11.299999237060547,
+      "gpuMs": 4.5,
+      "fieldError": {
+        "rms": 7.006807124526367e-08,
+        "max": 1.1920928955078125e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 7.006807124526367e-08,
+        "max": 1.1920928955078125e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident advect 420",
+      "cpuMs": 105.5,
+      "gpuMs": 4.199999809265137,
+      "fieldError": {
+        "rms": 1.3055618574977494e-06,
+        "max": 7.396936416625977e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 1.3055618574977494e-06,
+        "max": 7.396936416625977e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "source 34",
+      "cpuMs": 251.5,
+      "gpuMs": 34.30000019073486,
+      "fieldError": {
+        "rms": 0.1781304077828116,
+        "max": 67,
+        "fractionAboveThreshold": 8.503401360544217e-06,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.1781304077828116,
+        "max": 67,
+        "fractionAboveThreshold": 8.503401360544217e-06,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "source 34 warm",
+      "cpuMs": 213.5,
+      "gpuMs": 12.199999809265137,
+      "fieldError": {
+        "rms": 0.1781304077828116,
+        "max": 67,
+        "fractionAboveThreshold": 8.503401360544217e-06,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.1781304077828116,
+        "max": 67,
+        "fractionAboveThreshold": 8.503401360544217e-06,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "source 78",
+      "cpuMs": 1040.6000003814697,
+      "gpuMs": 408.30000019073486,
+      "fieldError": {
+        "rms": 0.028596219403486462,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.028596219403486462,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "source 78 warm",
+      "cpuMs": 195.10000038146973,
+      "gpuMs": 50.19999980926514,
+      "fieldError": {
+        "rms": 0.028596219403486462,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.028596219403486462,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "source 10",
+      "cpuMs": 1398.5,
+      "gpuMs": 328.4000005722046,
+      "fieldError": {
+        "rms": 0.09072647087265548,
+        "max": 12,
+        "fractionAboveThreshold": 4.251700680272109e-06,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.09072647087265548,
+        "max": 12,
+        "fractionAboveThreshold": 4.251700680272109e-06,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "source 10 warm",
+      "cpuMs": 292.6000003814697,
+      "gpuMs": 35.19999980926514,
+      "fieldError": {
+        "rms": 0.09072647087265548,
+        "max": 12,
+        "fractionAboveThreshold": 4.251700680272109e-06,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.09072647087265548,
+        "max": 12,
+        "fractionAboveThreshold": 4.251700680272109e-06,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "treatment wash",
+      "cpuMs": 14.199999809265137,
+      "gpuMs": 3.6000003814697266,
+      "fieldError": {
+        "rms": 0.00736569563735987,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.00736569563735987,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "treatment contours",
+      "cpuMs": 16.199999809265137,
+      "gpuMs": 1.5,
+      "fieldError": {
+        "rms": 0.026300794110317913,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.026300794110317913,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "treatment ink",
+      "cpuMs": 18.90000057220459,
+      "gpuMs": 1.5,
+      "fieldError": {
+        "rms": 0.02876396098225849,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.02876396098225849,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "treatment relief",
+      "cpuMs": 15.5,
+      "gpuMs": 1.9000005722045898,
+      "fieldError": {
+        "rms": 0.012214624374540182,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.012214624374540182,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "treatment iridescent",
+      "cpuMs": 23.59999942779541,
+      "gpuMs": 1.8999996185302734,
+      "fieldError": {
+        "rms": 0.011646187382811405,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.011646187382811405,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "treatment glaze",
+      "cpuMs": 8.90000057220459,
+      "gpuMs": 1.6000003814697266,
+      "fieldError": {
+        "rms": 0.005823093691405702,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.005823093691405702,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "vectors mirrorX 193",
+      "cpuMs": 8.100000381469727,
+      "gpuMs": 16.5,
+      "fieldError": {
+        "rms": 2.2508855337111968e-07,
+        "max": 1.2218952178955078e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 6.74150802369248e-07,
+        "max": 3.9637088775634766e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "vectors mirrorY 193",
+      "cpuMs": 6.899999618530273,
+      "gpuMs": 7.59999942779541,
+      "fieldError": {
+        "rms": 2.0963719452725178e-07,
+        "max": 1.0728836059570312e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 4.850614585690925e-07,
+        "max": 2.5033950805664062e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "vectors mirrorXY 193",
+      "cpuMs": 7,
+      "gpuMs": 7.09999942779541,
+      "fieldError": {
+        "rms": 1.755426033416288e-07,
+        "max": 7.897615432739258e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 4.7200812286122686e-07,
+        "max": 2.339482307434082e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "vectors tile 193",
+      "cpuMs": 8.40000057220459,
+      "gpuMs": 11.100000381469727,
+      "fieldError": {
+        "rms": 2.41114555036695e-07,
+        "max": 1.5944242477416992e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 6.898648240952815e-07,
+        "max": 4.571862518787384e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "vectors brick 193",
+      "cpuMs": 9,
+      "gpuMs": 9.699999809265137,
+      "fieldError": {
+        "rms": 2.412875427057049e-07,
+        "max": 1.5944242477416992e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 6.932555523226344e-07,
+        "max": 4.571862518787384e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "vectors glide 193",
+      "cpuMs": 8.199999809265137,
+      "gpuMs": 9.40000057220459,
+      "fieldError": {
+        "rms": 2.403527317993448e-07,
+        "max": 1.5944242477416992e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 6.966395291220239e-07,
+        "max": 4.999339580535889e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "vectors rotate 193",
+      "cpuMs": 8.90000057220459,
+      "gpuMs": 7.90000057220459,
+      "fieldError": {
+        "rms": 8.63530803406552e-07,
+        "max": 5.4836273193359375e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 8.066018107716898e-07,
+        "max": 4.559755325317383e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "vectors dihedral 193",
+      "cpuMs": 9.5,
+      "gpuMs": 8,
+      "fieldError": {
+        "rms": 9.314450572608954e-07,
+        "max": 5.4836273193359375e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 9.044970582737643e-07,
+        "max": 6.67572021484375e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "vectors mirrorX 420",
+      "cpuMs": 31.90000057220459,
+      "gpuMs": 29.59999942779541,
+      "fieldError": {
+        "rms": 9.288150917435525e-07,
+        "max": 5.364418029785156e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 2.953835741569044e-06,
+        "max": 1.6741454601287842e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "vectors mirrorY 420",
+      "cpuMs": 34.30000019073486,
+      "gpuMs": 27.899999618530273,
+      "fieldError": {
+        "rms": 6.84070915868085e-07,
+        "max": 4.5299530029296875e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 2.0003014064597927e-06,
+        "max": 1.1220574378967285e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "vectors mirrorXY 420",
+      "cpuMs": 33.59999942779541,
+      "gpuMs": 27.600000381469727,
+      "fieldError": {
+        "rms": 6.441074956054027e-07,
+        "max": 3.725290298461914e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 2.000637370454002e-06,
+        "max": 1.1101365089416504e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "vectors tile 420",
+      "cpuMs": 36.90000057220459,
+      "gpuMs": 30.899999618530273,
+      "fieldError": {
+        "rms": 1.026557889071889e-06,
+        "max": 7.271766662597656e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 3.2280863638117352e-06,
+        "max": 2.0280014723539352e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "vectors brick 420",
+      "cpuMs": 43.19999980926514,
+      "gpuMs": 31.5,
+      "fieldError": {
+        "rms": 1.0277443538950953e-06,
+        "max": 7.271766662597656e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 3.2280960718925113e-06,
+        "max": 2.0280014723539352e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "vectors glide 420",
+      "cpuMs": 37.80000019073486,
+      "gpuMs": 29.300000190734863,
+      "fieldError": {
+        "rms": 1.028912923032746e-06,
+        "max": 7.53253698348999e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 3.2301946437031468e-06,
+        "max": 2.2917985916137695e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "vectors rotate 420",
+      "cpuMs": 42.19999980926514,
+      "gpuMs": 28.199999809265137,
+      "fieldError": {
+        "rms": 3.937270828719875e-06,
+        "max": 2.2202730178833008e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 3.706211757407016e-06,
+        "max": 2.174079418182373e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "vectors dihedral 420",
+      "cpuMs": 42,
+      "gpuMs": 28.199999809265137,
+      "fieldError": {
+        "rms": 4.183870431934825e-06,
+        "max": 2.6881694793701172e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 4.024964220389553e-06,
+        "max": 2.893805503845215e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "packed scalar readback 1",
+      "cpuMs": 0.09999942779541016,
+      "gpuMs": 1,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "packed scalar readback 17",
+      "cpuMs": 0.10000038146972656,
+      "gpuMs": 1.0999994277954102,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "packed scalar readback 192",
+      "cpuMs": 1.8999996185302734,
+      "gpuMs": 2.90000057220459,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "packed scalar readback 193",
+      "cpuMs": 1.6999998092651367,
+      "gpuMs": 3.1999998092651367,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "packed scalar readback 420",
+      "cpuMs": 9.300000190734863,
+      "gpuMs": 13.300000190734863,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "effect bloom",
+      "cpuMs": 8.5,
+      "gpuMs": 4.699999809265137,
+      "fieldError": {
+        "rms": 5.5649049445424944e-08,
+        "max": 1.7881393432617188e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 5.5649049445424944e-08,
+        "max": 1.7881393432617188e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "effect soften",
+      "cpuMs": 2.3000001907348633,
+      "gpuMs": 3.5,
+      "fieldError": {
+        "rms": 3.213967855986032e-08,
+        "max": 1.1920928955078125e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 3.213967855986032e-08,
+        "max": 1.1920928955078125e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "effect directional",
+      "cpuMs": 17.59999942779541,
+      "gpuMs": 3,
+      "fieldError": {
+        "rms": 3.3596729438689266e-07,
+        "max": 8.940696716308594e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 3.3596729438689266e-07,
+        "max": 8.940696716308594e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "effect chromatic",
+      "cpuMs": 1.6999998092651367,
+      "gpuMs": 1.8000001907348633,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "effect vignette",
+      "cpuMs": 0.3000001907348633,
+      "gpuMs": 2.3999996185302734,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "symmetry mirrorX",
+      "cpuMs": 7.59999942779541,
+      "gpuMs": 4.700000762939453,
+      "fieldError": {
+        "rms": 1.1387207948716624e-06,
+        "max": 8.702278137207031e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 1.1387207948716624e-06,
+        "max": 8.702278137207031e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "symmetry mirrorY",
+      "cpuMs": 7.5,
+      "gpuMs": 4,
+      "fieldError": {
+        "rms": 0.0007517590211091797,
+        "max": 0.25,
+        "fractionAboveThreshold": 9.04224537037037e-06,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0.0007517590211091797,
+        "max": 0.25,
+        "fractionAboveThreshold": 9.04224537037037e-06,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "symmetry mirrorXY",
+      "cpuMs": 7.600000381469727,
+      "gpuMs": 3.8999996185302734,
+      "fieldError": {
+        "rms": 1.2328055346334026e-06,
+        "max": 8.463859558105469e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 1.2328055346334026e-06,
+        "max": 8.463859558105469e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "symmetry tile",
+      "cpuMs": 7.09999942779541,
+      "gpuMs": 3.1000003814697266,
+      "fieldError": {
+        "rms": 0.0007517673458976888,
+        "max": 0.25,
+        "fractionAboveThreshold": 9.04224537037037e-06,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0.0007517673458976888,
+        "max": 0.25,
+        "fractionAboveThreshold": 9.04224537037037e-06,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "symmetry brick",
+      "cpuMs": 7.199999809265137,
+      "gpuMs": 3.3999996185302734,
+      "fieldError": {
+        "rms": 0.0007517675386053223,
+        "max": 0.25,
+        "fractionAboveThreshold": 9.04224537037037e-06,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0.0007517675386053223,
+        "max": 0.25,
+        "fractionAboveThreshold": 9.04224537037037e-06,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "symmetry glide",
+      "cpuMs": 7.199999809265137,
+      "gpuMs": 2.8999996185302734,
+      "fieldError": {
+        "rms": 3.7257383318335393e-06,
+        "max": 2.753734588623047e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 3.7257383318335393e-06,
+        "max": 2.753734588623047e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "symmetry rotate",
+      "cpuMs": 7.5,
+      "gpuMs": 2.90000057220459,
+      "fieldError": {
+        "rms": 2.7313098432225764e-06,
+        "max": 1.4930963516235352e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 2.7313098432225764e-06,
+        "max": 1.4930963516235352e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "symmetry dihedral",
+      "cpuMs": 8.300000190734863,
+      "gpuMs": 3.1999998092651367,
+      "fieldError": {
+        "rms": 0.0007517608192540774,
+        "max": 0.25,
+        "fractionAboveThreshold": 9.04224537037037e-06,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0.0007517608192540774,
+        "max": 0.25,
+        "fractionAboveThreshold": 9.04224537037037e-06,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "raster growth density",
+      "cpuMs": 63.09999942779541,
+      "gpuMs": 67,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "raster growth age",
+      "cpuMs": 59.60000038146973,
+      "gpuMs": 57.5,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "raster growth region",
+      "cpuMs": 58.19999980926514,
+      "gpuMs": 56.39999961853027,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "raster growth thickness",
+      "cpuMs": 52.80000019073486,
+      "gpuMs": 54,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "raster growth orientation",
+      "cpuMs": 58.29999923706055,
+      "gpuMs": 57.5,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "raster branches density",
+      "cpuMs": 12,
+      "gpuMs": 12.100000381469727,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "raster branches age",
+      "cpuMs": 11.300000190734863,
+      "gpuMs": 11.5,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "raster branches region",
+      "cpuMs": 11.800000190734863,
+      "gpuMs": 12,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "raster branches thickness",
+      "cpuMs": 10.399999618530273,
+      "gpuMs": 10.5,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "raster branches orientation",
+      "cpuMs": 10.59999942779541,
+      "gpuMs": 10.799999237060547,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "raster fracture density",
+      "cpuMs": 7.699999809265137,
+      "gpuMs": 8.200000762939453,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "raster fracture age",
+      "cpuMs": 7.40000057220459,
+      "gpuMs": 7.09999942779541,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "raster fracture region",
+      "cpuMs": 14.59999942779541,
+      "gpuMs": 16.300000190734863,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "raster fracture thickness",
+      "cpuMs": 7,
+      "gpuMs": 7.399999618530273,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "raster fracture orientation",
+      "cpuMs": 7.90000057220459,
+      "gpuMs": 7.5,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "raster tiles density",
+      "cpuMs": 5,
+      "gpuMs": 6.100000381469727,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "raster tiles age",
+      "cpuMs": 4.899999618530273,
+      "gpuMs": 5.299999237060547,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "raster tiles region",
+      "cpuMs": 5.399999618530273,
+      "gpuMs": 6.399999618530273,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "raster tiles thickness",
+      "cpuMs": 5.300000190734863,
+      "gpuMs": 5.100000381469727,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "raster tiles orientation",
+      "cpuMs": 5.300000190734863,
+      "gpuMs": 5.799999237060547,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative growth density",
+      "cpuMs": 60.19999980926514,
+      "gpuMs": 30.800000190734863,
+      "fieldError": {
+        "rms": 9.437683084173975e-07,
+        "max": 1.0311603546142578e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 9.437683084173975e-07,
+        "max": 1.0311603546142578e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative growth age",
+      "cpuMs": 63.70000076293945,
+      "gpuMs": 26.699999809265137,
+      "fieldError": {
+        "rms": 9.385279855281601e-07,
+        "max": 1.0192394256591797e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 9.385279855281601e-07,
+        "max": 1.0192394256591797e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative growth region",
+      "cpuMs": 67,
+      "gpuMs": 28.09999942779541,
+      "fieldError": {
+        "rms": 8.510168008164995e-08,
+        "max": 9.238719940185547e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 8.510168008164995e-08,
+        "max": 9.238719940185547e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative growth thickness",
+      "cpuMs": 63.59999942779541,
+      "gpuMs": 26.800000190734863,
+      "fieldError": {
+        "rms": 1.8876623950290326e-07,
+        "max": 2.0563602447509766e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 1.8876623950290326e-07,
+        "max": 2.0563602447509766e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative branches density",
+      "cpuMs": 38.70000076293945,
+      "gpuMs": 27.5,
+      "fieldError": {
+        "rms": 8.316705310288208e-07,
+        "max": 9.238719940185547e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 8.316705310288208e-07,
+        "max": 9.238719940185547e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative branches age",
+      "cpuMs": 38.5,
+      "gpuMs": 26.700000762939453,
+      "fieldError": {
+        "rms": 0.000988895861790111,
+        "max": 0.12930774688720703,
+        "fractionAboveThreshold": 0.002030078125,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0.000988895861790111,
+        "max": 0.12930774688720703,
+        "fractionAboveThreshold": 0.002030078125,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative branches region",
+      "cpuMs": 42.90000057220459,
+      "gpuMs": 25.899999618530273,
+      "fieldError": {
+        "rms": 0.016352987734690877,
+        "max": 0.9332927726209164,
+        "fractionAboveThreshold": 0.003983984375,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0.016352987734690877,
+        "max": 0.9332927726209164,
+        "fractionAboveThreshold": 0.003983984375,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative branches thickness",
+      "cpuMs": 38.69999980926514,
+      "gpuMs": 26,
+      "fieldError": {
+        "rms": 0.0019493319787704366,
+        "max": 0.3103043735027313,
+        "fractionAboveThreshold": 0.00121484375,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0.0019493319787704366,
+        "max": 0.3103043735027313,
+        "fractionAboveThreshold": 0.00121484375,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative fracture density",
+      "cpuMs": 49.80000019073486,
+      "gpuMs": 26.699999809265137,
+      "fieldError": {
+        "rms": 9.302751604845684e-07,
+        "max": 9.834766387939453e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 9.302751604845684e-07,
+        "max": 9.834766387939453e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative fracture age",
+      "cpuMs": 50.60000038146973,
+      "gpuMs": 27,
+      "fieldError": {
+        "rms": 0.0007713723577312933,
+        "max": 0.19207724928855896,
+        "fractionAboveThreshold": 7.8125e-07,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0.0007713723577312933,
+        "max": 0.19207724928855896,
+        "fractionAboveThreshold": 7.8125e-07,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative fracture region",
+      "cpuMs": 45,
+      "gpuMs": 45.30000019073486,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative fracture thickness",
+      "cpuMs": 49.40000057220459,
+      "gpuMs": 25.59999942779541,
+      "fieldError": {
+        "rms": 1.6746537081664724e-07,
+        "max": 1.773238182067871e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 1.6746537081664724e-07,
+        "max": 1.773238182067871e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative tiles density",
+      "cpuMs": 36.10000038146973,
+      "gpuMs": 26.5,
+      "fieldError": {
+        "rms": 7.845868907796243e-07,
+        "max": 9.5367431640625e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 7.845868907796243e-07,
+        "max": 9.5367431640625e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative tiles age",
+      "cpuMs": 37.39999961853027,
+      "gpuMs": 26.699999809265137,
+      "fieldError": {
+        "rms": 0.011427329093349438,
+        "max": 0.9083095788955688,
+        "fractionAboveThreshold": 0.0108703125,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0.011427329093349438,
+        "max": 0.9083095788955688,
+        "fractionAboveThreshold": 0.0108703125,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative tiles region",
+      "cpuMs": 40.89999961853027,
+      "gpuMs": 26.300000190734863,
+      "fieldError": {
+        "rms": 0.007229217838470823,
+        "max": 0.9356631152331829,
+        "fractionAboveThreshold": 0.00069765625,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0.007229217838470823,
+        "max": 0.9356631152331829,
+        "fractionAboveThreshold": 0.00069765625,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative tiles thickness",
+      "cpuMs": 37.10000038146973,
+      "gpuMs": 27.5,
+      "fieldError": {
+        "rms": 3.9229344538981216e-07,
+        "max": 4.76837158203125e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 3.9229344538981216e-07,
+        "max": 4.76837158203125e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "particles stipple 420",
+      "cpuMs": 43,
+      "gpuMs": 9.600000381469727,
+      "fieldError": {
+        "rms": 0.009066396554599891,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.009066396554599891,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "particles stipple 900",
+      "cpuMs": 89.19999980926514,
+      "gpuMs": 14.399999618530273,
+      "fieldError": {
+        "rms": 0.008660254037844387,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.008660254037844387,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "particles filaments 420",
+      "cpuMs": 214.70000076293945,
+      "gpuMs": 178.60000038146973,
+      "fieldError": {
+        "rms": 0.013203019650487402,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.013203019650487402,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "particles filaments 900",
+      "cpuMs": 168.39999961853027,
+      "gpuMs": 31.800000190734863,
+      "fieldError": {
+        "rms": 0.012656428610993909,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.012656428610993909,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "layers island normal",
+      "cpuMs": 134.80000019073486,
+      "gpuMs": 25.09999942779541,
+      "fieldError": {
+        "rms": 0.010033635611936313,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 6.578711571863604e-07,
+        "max": 4.06801700592041e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "layers island screen",
+      "cpuMs": 93.90000057220459,
+      "gpuMs": 17.40000057220459,
+      "fieldError": {
+        "rms": 0.008974356515900919,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 6.578711571863604e-07,
+        "max": 4.06801700592041e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "layers island multiply",
+      "cpuMs": 87.5,
+      "gpuMs": 17.5,
+      "fieldError": {
+        "rms": 0.00732753141125956,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 6.578711571863604e-07,
+        "max": 4.06801700592041e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "layers island difference",
+      "cpuMs": 87.59999942779541,
+      "gpuMs": 17.300000190734863,
+      "fieldError": {
+        "rms": 0.008192429171420672,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 6.578711571863604e-07,
+        "max": 4.06801700592041e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "layers island softlight",
+      "cpuMs": 89.10000038146973,
+      "gpuMs": 17.699999809265137,
+      "fieldError": {
+        "rms": 0.007772020725388601,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 6.578711571863604e-07,
+        "max": 4.06801700592041e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "layers diagonal normal",
+      "cpuMs": 92.5,
+      "gpuMs": 17.600000381469727,
+      "fieldError": {
+        "rms": 0.008192429171420672,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 9.571373486255292e-07,
+        "max": 6.735324859619141e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "layers diagonal screen",
+      "cpuMs": 88.80000019073486,
+      "gpuMs": 17.100000381469727,
+      "fieldError": {
+        "rms": 0.010362694300518135,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 9.571373486255292e-07,
+        "max": 6.735324859619141e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "layers diagonal multiply",
+      "cpuMs": 88.30000019073486,
+      "gpuMs": 16.699999809265137,
+      "fieldError": {
+        "rms": 0.008592292202993264,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 9.571373486255292e-07,
+        "max": 6.735324859619141e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "layers diagonal difference",
+      "cpuMs": 90.30000019073486,
+      "gpuMs": 16.300000190734863,
+      "fieldError": {
+        "rms": 0.009693412919103476,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 9.571373486255292e-07,
+        "max": 6.735324859619141e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "layers diagonal softlight",
+      "cpuMs": 87.5,
+      "gpuMs": 18.299999237060547,
+      "fieldError": {
+        "rms": 0.008592292202993264,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 9.571373486255292e-07,
+        "max": 6.735324859619141e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "layers clusters normal",
+      "cpuMs": 92.89999961853027,
+      "gpuMs": 17.800000190734863,
+      "fieldError": {
+        "rms": 0.010681620791755596,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 1.117184543093012e-06,
+        "max": 7.718801498413086e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "layers clusters screen",
+      "cpuMs": 88.39999961853027,
+      "gpuMs": 17,
+      "fieldError": {
+        "rms": 0.012691656698358436,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 1.117184543093012e-06,
+        "max": 7.718801498413086e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "layers clusters multiply",
+      "cpuMs": 90,
+      "gpuMs": 16.800000190734863,
+      "fieldError": {
+        "rms": 0.007772020725388601,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 1.117184543093012e-06,
+        "max": 7.718801498413086e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "layers clusters difference",
+      "cpuMs": 88.80000019073486,
+      "gpuMs": 17,
+      "fieldError": {
+        "rms": 0.008974356515900919,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 1.117184543093012e-06,
+        "max": 7.718801498413086e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "layers clusters softlight",
+      "cpuMs": 87.09999942779541,
+      "gpuMs": 16.5,
+      "fieldError": {
+        "rms": 0.012151336165345672,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 1.117184543093012e-06,
+        "max": 7.718801498413086e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "layers void normal",
+      "cpuMs": 89.60000038146973,
+      "gpuMs": 17.299999237060547,
+      "fieldError": {
+        "rms": 0.012691656698358436,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 1.2765059045048302e-06,
+        "max": 9.47713851928711e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "layers void screen",
+      "cpuMs": 86.59999942779541,
+      "gpuMs": 16.40000057220459,
+      "fieldError": {
+        "rms": 0.011292484309690865,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 1.2765059045048302e-06,
+        "max": 9.47713851928711e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "layers void multiply",
+      "cpuMs": 89,
+      "gpuMs": 17.100000381469727,
+      "fieldError": {
+        "rms": 0.012953367875647668,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 1.2765059045048302e-06,
+        "max": 9.47713851928711e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "layers void difference",
+      "cpuMs": 87.5,
+      "gpuMs": 17.899999618530273,
+      "fieldError": {
+        "rms": 0.010681620791755596,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 1.2765059045048302e-06,
+        "max": 9.47713851928711e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "layers void softlight",
+      "cpuMs": 85.89999961853027,
+      "gpuMs": 17.90000057220459,
+      "fieldError": {
+        "rms": 0.013708556015878708,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 1.2765059045048302e-06,
+        "max": 9.47713851928711e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "pipeline one readback waves",
+      "cpuMs": 153.10000038146973,
+      "gpuMs": 14.399999618530273,
+      "fieldError": {
+        "rms": 0.01091089451179962,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.01091089451179962,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "pipeline one readback tiles",
+      "cpuMs": 668.3999996185303,
+      "gpuMs": 40.69999980926514,
+      "fieldError": {
+        "rms": 0.007698003589195011,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.007698003589195011,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid mask",
+      "cpuMs": 109.59999942779541,
+      "gpuMs": 71.39999961853027,
+      "fieldError": {
+        "rms": 0.0078125,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.0078125,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid material",
+      "cpuMs": 7.800000190734863,
+      "gpuMs": 9.800000190734863,
+      "fieldError": {
+        "rms": 0.010334966058846057,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.010334966058846057,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid guided",
+      "cpuMs": 30.800000190734863,
+      "gpuMs": 30.199999809265137,
+      "fieldError": {
+        "rms": 0.058853590520778765,
+        "max": 2,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.058853590520778765,
+        "max": 2,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid advect",
+      "cpuMs": 354.0999994277954,
+      "gpuMs": 26.700000762939453,
+      "fieldError": {
+        "rms": 0.030421267474239615,
+        "max": 6,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.030421267474239615,
+        "max": 6,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid relief",
+      "cpuMs": 9.600000381469727,
+      "gpuMs": 6.399999618530273,
+      "fieldError": {
+        "rms": 0.02561499423555469,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.02561499423555469,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid multiscale",
+      "cpuMs": 7.699999809265137,
+      "gpuMs": 8.699999809265137,
+      "fieldError": {
+        "rms": 0.02029747040119778,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.02029747040119778,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid coupled",
+      "cpuMs": 108.10000038146973,
+      "gpuMs": 25.40000057220459,
+      "fieldError": {
+        "rms": 0.0067658234670659265,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.0067658234670659265,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid effects",
+      "cpuMs": 24.799999237060547,
+      "gpuMs": 33.09999942779541,
+      "fieldError": {
+        "rms": 0.010334966058846057,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.010334966058846057,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid grow",
+      "cpuMs": 8,
+      "gpuMs": 10.800000190734863,
+      "fieldError": {
+        "rms": 0.0078125,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.0078125,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid fracture",
+      "cpuMs": 21.200000762939453,
+      "gpuMs": 21.5,
+      "fieldError": {
+        "rms": 0.03471950944263902,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.03471950944263902,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid deposit",
+      "cpuMs": 255.5999994277954,
+      "gpuMs": 257.3999996185303,
+      "fieldError": {
+        "rms": 0.013531646934131853,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.013531646934131853,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid recursive",
+      "cpuMs": 99.59999942779541,
+      "gpuMs": 107.40000057220459,
+      "fieldError": {
+        "rms": 0.00390625,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.00390625,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid iridescent",
+      "cpuMs": 16,
+      "gpuMs": 15.90000057220459,
+      "fieldError": {
+        "rms": 0.018321936561810272,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.018321936561810272,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "resident hybrid mask preview",
+      "cpuMs": 262.6000003814697,
+      "gpuMs": 35.69999980926514,
+      "fieldError": {
+        "rms": 0.016666666666666666,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.016666666666666666,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "resident hybrid mask native",
+      "cpuMs": 679.7999992370605,
+      "gpuMs": 43.39999961853027,
+      "fieldError": {
+        "rms": 0.039195422936081734,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.039195422936081734,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "resident hybrid material preview",
+      "cpuMs": 38.90000057220459,
+      "gpuMs": 8.90000057220459,
+      "fieldError": {
+        "rms": 0.015105449452916097,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.015105449452916097,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "resident hybrid material native",
+      "cpuMs": 387.19999980926514,
+      "gpuMs": 21.300000190734863,
+      "fieldError": {
+        "rms": 0.015198982541432982,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.015198982541432982,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "resident hybrid advect preview",
+      "cpuMs": 209.30000019073486,
+      "gpuMs": 3.40000057220459,
+      "fieldError": {
+        "rms": 0.024222607082590244,
+        "max": 5,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.024222607082590244,
+        "max": 5,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "resident hybrid advect native",
+      "cpuMs": 587,
+      "gpuMs": 17.59999942779541,
+      "fieldError": {
+        "rms": 0.03994752794181552,
+        "max": 13,
+        "fractionAboveThreshold": 4.251700680272109e-06,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.03994752794181552,
+        "max": 13,
+        "fractionAboveThreshold": 4.251700680272109e-06,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "resident hybrid relief preview",
+      "cpuMs": 55.70000076293945,
+      "gpuMs": 11.300000190734863,
+      "fieldError": {
+        "rms": 0.021789291925860866,
+        "max": 2,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.021789291925860866,
+        "max": 2,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "resident hybrid relief native",
+      "cpuMs": 338.5,
+      "gpuMs": 27.699999809265137,
+      "fieldError": {
+        "rms": 0.1250963347605418,
+        "max": 68,
+        "fractionAboveThreshold": 5.668934240362812e-06,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.1250963347605418,
+        "max": 68,
+        "fractionAboveThreshold": 5.668934240362812e-06,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "resident hybrid multiscale preview",
+      "cpuMs": 57.69999980926514,
+      "gpuMs": 7.399999618530273,
+      "fieldError": {
+        "rms": 0.028521782263597473,
+        "max": 2,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.028521782263597473,
+        "max": 2,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "resident hybrid multiscale native",
+      "cpuMs": 342.30000019073486,
+      "gpuMs": 18.40000057220459,
+      "fieldError": {
+        "rms": 0.029063227656508817,
+        "max": 2,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.029063227656508817,
+        "max": 2,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "resident hybrid effects preview",
+      "cpuMs": 126.30000019073486,
+      "gpuMs": 18.09999942779541,
+      "fieldError": {
+        "rms": 0.012485819621073233,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.012485819621073233,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "resident hybrid effects native",
+      "cpuMs": 510.19999980926514,
+      "gpuMs": 33.09999942779541,
+      "fieldError": {
+        "rms": 0.016060401860990527,
+        "max": 2,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.016060401860990527,
+        "max": 2,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "resident hybrid iridescent preview",
+      "cpuMs": 137.0999994277954,
+      "gpuMs": 6.5,
+      "fieldError": {
+        "rms": 0.1873289090914851,
+        "max": 64,
+        "fractionAboveThreshold": 8.503401360544217e-06,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.1873289090914851,
+        "max": 64,
+        "fractionAboveThreshold": 8.503401360544217e-06,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "resident hybrid iridescent native",
+      "cpuMs": 534.6000003814697,
+      "gpuMs": 19.100000381469727,
+      "fieldError": {
+        "rms": 0.10879024524431159,
+        "max": 64,
+        "fractionAboveThreshold": 2.834467120181406e-06,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.10879024524431159,
+        "max": 64,
+        "fractionAboveThreshold": 2.834467120181406e-06,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "resident hybrid coupled preview",
+      "cpuMs": 168.39999961853027,
+      "gpuMs": 25.699999809265137,
+      "fieldError": {
+        "rms": 0.010581183830137605,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.010581183830137605,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "resident hybrid coupled native",
+      "cpuMs": 480.9000005722046,
+      "gpuMs": 50.69999980926514,
+      "fieldError": {
+        "rms": 0.011480536620229707,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.011480536620229707,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "resident hybrid guided preview",
+      "cpuMs": 97.5,
+      "gpuMs": 33.19999980926514,
+      "fieldError": {
+        "rms": 0.0983638831824935,
+        "max": 12,
+        "fractionAboveThreshold": 4.96031746031746e-05,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.0983638831824935,
+        "max": 12,
+        "fractionAboveThreshold": 4.96031746031746e-05,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "resident hybrid guided native",
+      "cpuMs": 428.70000076293945,
+      "gpuMs": 53.89999961853027,
+      "fieldError": {
+        "rms": 0.0982629749442686,
+        "max": 12,
+        "fractionAboveThreshold": 4.67687074829932e-05,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.0982629749442686,
+        "max": 12,
+        "fractionAboveThreshold": 4.67687074829932e-05,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "native 900",
+      "cpuMs": 2014.3999996185303,
+      "gpuMs": 34.5,
+      "fieldError": {
+        "rms": 0.719416558876139,
+        "max": 207,
+        "fractionAboveThreshold": 9.814814814814815e-05,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.719416558876139,
+        "max": 207,
+        "fractionAboveThreshold": 9.814814814814815e-05,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "simulation expansion reaction 420",
+      "cpuMs": 123.69999980926514,
+      "gpuMs": 131.30000019073486,
+      "fieldError": {
+        "rms": 3.306267109934546e-07,
+        "max": 3.039836883544922e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 3.306267109934546e-07,
+        "max": 3.039836883544922e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "simulation expansion reaction 1600",
+      "cpuMs": 39.5,
+      "gpuMs": 24.899999618530273,
+      "fieldError": {
+        "rms": 1.452049734989652e-07,
+        "max": 1.7881393432617188e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 1.452049734989652e-07,
+        "max": 1.7881393432617188e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "simulation expansion fluid 420",
+      "cpuMs": 156.80000019073486,
+      "gpuMs": 148,
+      "fieldError": {
+        "rms": 3.1303778662344533e-07,
+        "max": 2.384185791015625e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 3.1303778662344533e-07,
+        "max": 2.384185791015625e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "simulation expansion fluid 1600",
+      "cpuMs": 39.69999980926514,
+      "gpuMs": 23.600000381469727,
+      "fieldError": {
+        "rms": 1.4457781380722547e-07,
+        "max": 1.4007091522216797e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 1.4457781380722547e-07,
+        "max": 1.4007091522216797e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "hybrid mask expression noise",
+      "cpuMs": 466.4000005722046,
+      "gpuMs": 24,
+      "fieldError": {
+        "rms": 0.05335936864527374,
+        "max": 7,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.05335936864527374,
+        "max": 7,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid mask expression cells",
+      "cpuMs": 305.30000019073486,
+      "gpuMs": 24.600000381469727,
+      "fieldError": {
+        "rms": 0.050240352014307606,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.050240352014307606,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid mask expression waves",
+      "cpuMs": 296.5,
+      "gpuMs": 22.899999618530273,
+      "fieldError": {
+        "rms": 0.04930066485916347,
+        "max": 2,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.04930066485916347,
+        "max": 2,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid mask expression radial",
+      "cpuMs": 300.80000019073486,
+      "gpuMs": 23.800000190734863,
+      "fieldError": {
+        "rms": 0.05534113951985457,
+        "max": 6,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.05534113951985457,
+        "max": 6,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid mask expression mix",
+      "cpuMs": 292.3999996185303,
+      "gpuMs": 24.100000381469727,
+      "fieldError": {
+        "rms": 0.04686909448816554,
+        "max": 4,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.04686909448816554,
+        "max": 4,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid mask expression multiply",
+      "cpuMs": 300.8999996185303,
+      "gpuMs": 24.800000190734863,
+      "fieldError": {
+        "rms": 0.05766133827767778,
+        "max": 6,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.05766133827767778,
+        "max": 6,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid mask expression difference",
+      "cpuMs": 335.1000003814697,
+      "gpuMs": 24.600000381469727,
+      "fieldError": {
+        "rms": 0.07056019767970212,
+        "max": 12,
+        "fractionAboveThreshold": 8.503401360544217e-06,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.07056019767970212,
+        "max": 12,
+        "fractionAboveThreshold": 8.503401360544217e-06,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid mask expression invert",
+      "cpuMs": 316.1000003814697,
+      "gpuMs": 23.100000381469727,
+      "fieldError": {
+        "rms": 0.04619906645698156,
+        "max": 4,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.04619906645698156,
+        "max": 4,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid mask expression ridge",
+      "cpuMs": 304.1000003814697,
+      "gpuMs": 23.699999809265137,
+      "fieldError": {
+        "rms": 0.05653195271706555,
+        "max": 9,
+        "fractionAboveThreshold": 2.834467120181406e-06,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.05653195271706555,
+        "max": 9,
+        "fractionAboveThreshold": 2.834467120181406e-06,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid mask expression threshold",
+      "cpuMs": 296.0999994277954,
+      "gpuMs": 22.800000190734863,
+      "fieldError": {
+        "rms": 0.05492986664313965,
+        "max": 2,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.05492986664313965,
+        "max": 2,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid mask expression warp",
+      "cpuMs": 316.30000019073486,
+      "gpuMs": 22.800000190734863,
+      "fieldError": {
+        "rms": 0.06723819641163305,
+        "max": 11,
+        "fractionAboveThreshold": 8.503401360544217e-06,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.06723819641163305,
+        "max": 11,
+        "fractionAboveThreshold": 8.503401360544217e-06,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid channel coverage",
+      "cpuMs": 558.3000001907349,
+      "gpuMs": 26.199999809265137,
+      "fieldError": {
+        "rms": 0.023084189797220614,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.023084189797220614,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid channel speed",
+      "cpuMs": 337.30000019073486,
+      "gpuMs": 25.699999809265137,
+      "fieldError": {
+        "rms": 0.02594582704488496,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.02594582704488496,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid channel vorticity",
+      "cpuMs": 347,
+      "gpuMs": 27.600000381469727,
+      "fieldError": {
+        "rms": 0.024829349541207392,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.024829349541207392,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid channel chemA",
+      "cpuMs": 302.19999980926514,
+      "gpuMs": 24.59999942779541,
+      "fieldError": {
+        "rms": 0.026513163632523915,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.026513163632523915,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid channel chemB",
+      "cpuMs": 302.6000003814697,
+      "gpuMs": 24.300000190734863,
+      "fieldError": {
+        "rms": 0.025643641938735733,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.025643641938735733,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid channel normalX",
+      "cpuMs": 321.69999980926514,
+      "gpuMs": 25.699999809265137,
+      "fieldError": {
+        "rms": 0.024426529200813323,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.024426529200813323,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid channel normalY",
+      "cpuMs": 342.30000019073486,
+      "gpuMs": 26.600000381469727,
+      "fieldError": {
+        "rms": 0.023176098016585458,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.023176098016585458,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid channel orientation",
+      "cpuMs": 366.3999996185303,
+      "gpuMs": 25.09999942779541,
+      "fieldError": {
+        "rms": 0.02286830084797446,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.02286830084797446,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid channel distance",
+      "cpuMs": 335.79999923706055,
+      "gpuMs": 35.20000076293945,
+      "fieldError": {
+        "rms": 0.026539877154295184,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.026539877154295184,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid channel age",
+      "cpuMs": 304.1000003814697,
+      "gpuMs": 25.59999942779541,
+      "fieldError": {
+        "rms": 0.024829349541207392,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.024829349541207392,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid channel thickness",
+      "cpuMs": 288.0999994277954,
+      "gpuMs": 30,
+      "fieldError": {
+        "rms": 0.024251843794599243,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.024251843794599243,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid channel tangent",
+      "cpuMs": 291.69999980926514,
+      "gpuMs": 26.90000057220459,
+      "fieldError": {
+        "rms": 0.02445552212401683,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.02445552212401683,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid channel region",
+      "cpuMs": 310.30000019073486,
+      "gpuMs": 26.899999618530273,
+      "fieldError": {
+        "rms": 0.022837292968155808,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.022837292968155808,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid shared DAG false",
+      "cpuMs": 1007.5,
+      "gpuMs": 36.59999942779541,
+      "fieldError": {
+        "rms": 0.03772137980417824,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.03772137980417824,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid shared DAG true",
+      "cpuMs": 1664.5,
+      "gpuMs": 65.19999980926514,
+      "fieldError": {
+        "rms": 0.02896553585856295,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.02896553585856295,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid single final readback",
+      "cpuMs": 718,
+      "gpuMs": 19.200000762939453,
+      "fieldError": {
+        "rms": 0.4595978228083318,
+        "max": 168,
+        "fractionAboveThreshold": 7.227891156462585e-05,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.4595978228083318,
+        "max": 168,
+        "fractionAboveThreshold": 7.227891156462585e-05,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid preview cache ownership",
+      "cpuMs": 244.69999980926514,
+      "gpuMs": 15.199999809265137,
+      "fieldError": {
+        "rms": 0.017657615445465864,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.017657615445465864,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "guided raster 193 0 false",
+      "cpuMs": 68,
+      "gpuMs": 38.19999980926514,
+      "fieldError": {
+        "rms": 2.5779979832998793e-05,
+        "max": 0.0004394650459289551,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 3.812997914243185e-05,
+        "max": 0.0007416307926177979,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "guided raster 420 1 false",
+      "cpuMs": 183.10000038146973,
+      "gpuMs": 140.30000019073486,
+      "fieldError": {
+        "rms": 1.8917232315487683e-08,
+        "max": 5.960464477539062e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 7.098314207641443e-09,
+        "max": 4.0978193283081055e-08,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "guided raster 900 0 false",
+      "cpuMs": 840.6999998092651,
+      "gpuMs": 642.6999998092651,
+      "fieldError": {
+        "rms": 8.049453552072876e-06,
+        "max": 0.0001938939094543457,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 1.9171920140837367e-05,
+        "max": 0.000323563814163208,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "guided raster 193 0 true",
+      "cpuMs": 32,
+      "gpuMs": 30.100000381469727,
+      "fieldError": {
+        "rms": 1.4449361169600163e-08,
+        "max": 2.9802322387695312e-08,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "nested guided height 420",
+      "cpuMs": 705.1999998092651,
+      "gpuMs": 41.59999942779541,
+      "fieldError": {
+        "rms": 1.0401764851126976,
+        "max": 118,
+        "fractionAboveThreshold": 2.5510204081632654e-05,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 1.0401764851126976,
+        "max": 118,
+        "fractionAboveThreshold": 2.5510204081632654e-05,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "nested guided height 900",
+      "cpuMs": 3527.699999809265,
+      "gpuMs": 109.10000038146973,
+      "fieldError": {
+        "rms": 1.1846790730712007,
+        "max": 31,
+        "fractionAboveThreshold": 2.808641975308642e-05,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 1.1846790730712007,
+        "max": 31,
+        "fractionAboveThreshold": 2.808641975308642e-05,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "nested guided edge 420",
+      "cpuMs": 248.80000019073486,
+      "gpuMs": 509.69999980926514,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "nested guided edge 900",
+      "cpuMs": 7050.60000038147,
+      "gpuMs": 3415.5999994277954,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "nested guided density 420",
+      "cpuMs": 231.60000038146973,
+      "gpuMs": 160.19999980926514,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "nested guided density 900",
+      "cpuMs": 6606.199999809265,
+      "gpuMs": 3467.9000005722046,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "nested guided distance 420",
+      "cpuMs": 244.5999994277954,
+      "gpuMs": 209.39999961853027,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "nested guided distance 900",
+      "cpuMs": 6709,
+      "gpuMs": 1868.3000001907349,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident chemistry 0 false",
+      "cpuMs": 101.5,
+      "gpuMs": 24.09999942779541,
+      "fieldError": {
+        "rms": 2.634927390009973e-06,
+        "max": 2.4557113647460938e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 1.1669187398232374e-06,
+        "max": 1.0192394256591797e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident chemistry 0 true",
+      "cpuMs": 173.20000076293945,
+      "gpuMs": 21.200000762939453,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 4.6361533361983434e-07,
+        "max": 6.556510925292969e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident chemistry 1 false",
+      "cpuMs": 81.39999961853027,
+      "gpuMs": 22.100000381469727,
+      "fieldError": {
+        "rms": 7.599935851000964e-06,
+        "max": 2.9653310775756836e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 4.176231602646216e-06,
+        "max": 1.7464160919189453e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident chemistry 1 true",
+      "cpuMs": 80.69999980926514,
+      "gpuMs": 19.800000190734863,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 4.2146848510894033e-07,
+        "max": 5.960464477539062e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident chemistry 2 false",
+      "cpuMs": 81.40000057220459,
+      "gpuMs": 20.699999809265137,
+      "fieldError": {
+        "rms": 4.604645673935938e-06,
+        "max": 1.8835067749023438e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 2.253459947074678e-06,
+        "max": 9.59634780883789e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident chemistry 2 true",
+      "cpuMs": 81.80000019073486,
+      "gpuMs": 21.700000762939453,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 2.950279395762582e-07,
+        "max": 4.172325134277344e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident chemistry 3 false",
+      "cpuMs": 81.79999923706055,
+      "gpuMs": 21.699999809265137,
+      "fieldError": {
+        "rms": 7.302603036484978e-06,
+        "max": 4.1484832763671875e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 4.3801799310924335e-06,
+        "max": 2.41696834564209e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident chemistry 3 true",
+      "cpuMs": 81.19999980926514,
+      "gpuMs": 20,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 2.950279395762582e-07,
+        "max": 4.172325134277344e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident chemistry 4 false",
+      "cpuMs": 81.69999980926514,
+      "gpuMs": 21.800000190734863,
+      "fieldError": {
+        "rms": 3.283962643873789e-06,
+        "max": 1.8358230590820312e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 1.5025411672629694e-06,
+        "max": 8.404254913330078e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident chemistry 4 true",
+      "cpuMs": 81.5,
+      "gpuMs": 19.40000057220459,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 1.6858739404357614e-07,
+        "max": 2.384185791015625e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident chemistry 5 false",
+      "cpuMs": 82.5,
+      "gpuMs": 20.300000190734863,
+      "fieldError": {
+        "rms": 3.820069032815399e-06,
+        "max": 1.7702579498291016e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 1.890062415016483e-06,
+        "max": 8.821487426757812e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident chemistry 5 true",
+      "cpuMs": 83.30000019073486,
+      "gpuMs": 19.199999809265137,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 7.277154301837107e-20,
+        "max": 1.0291450309139749e-19,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "nested chemistry height 420",
+      "cpuMs": 878.3000001907349,
+      "gpuMs": 51.30000019073486,
+      "fieldError": {
+        "rms": 0.01287696884094282,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.01287696884094282,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "nested chemistry height 900",
+      "cpuMs": 3013.9000005722046,
+      "gpuMs": 135.5,
+      "fieldError": {
+        "rms": 0.010584754935143138,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.010584754935143138,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "nested chemistry edge 420",
+      "cpuMs": 392.29999923706055,
+      "gpuMs": 41.30000019073486,
+      "fieldError": {
+        "rms": 0.12788618097138843,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.12788618097138843,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "nested chemistry edge 900",
+      "cpuMs": 2937,
+      "gpuMs": 136.0999994277954,
+      "fieldError": {
+        "rms": 0.10624773054947377,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.10624773054947377,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "nested chemistry density 420",
+      "cpuMs": 376.5,
+      "gpuMs": 43,
+      "fieldError": {
+        "rms": 0.012256702548794048,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.012256702548794048,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "nested chemistry density 900",
+      "cpuMs": 2968.6000003814697,
+      "gpuMs": 133.9000005722046,
+      "fieldError": {
+        "rms": 0.01061387398585711,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.01061387398585711,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "nested chemistry distance 420",
+      "cpuMs": 369,
+      "gpuMs": 52.39999961853027,
+      "fieldError": {
+        "rms": 0.4861269838678413,
+        "max": 4,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.4861269838678413,
+        "max": 4,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "nested chemistry distance 900",
+      "cpuMs": 2980.0999994277954,
+      "gpuMs": 140.60000038146973,
+      "fieldError": {
+        "rms": 0.4917181391763596,
+        "max": 4,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.4917181391763596,
+        "max": 4,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "resident deposition 1 0",
+      "cpuMs": 150,
+      "gpuMs": 17.100000381469727,
+      "fieldError": {
+        "rms": 2.673367217189618e-07,
+        "max": 1.1324882507324219e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 2.673367217189618e-07,
+        "max": 1.1324882507324219e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident deposition 1 1",
+      "cpuMs": 215.69999980926514,
+      "gpuMs": 10,
+      "fieldError": {
+        "rms": 4.946334439195822e-07,
+        "max": 4.112720489501953e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 4.946334439195822e-07,
+        "max": 4.112720489501953e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident deposition 91 0",
+      "cpuMs": 143,
+      "gpuMs": 7.800000190734863,
+      "fieldError": {
+        "rms": 1.770272613425299e-07,
+        "max": 8.344650268554688e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 1.770272613425299e-07,
+        "max": 8.344650268554688e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident deposition 91 1",
+      "cpuMs": 214.10000038146973,
+      "gpuMs": 7.699999809265137,
+      "fieldError": {
+        "rms": 1.70875696443843e-07,
+        "max": 1.2218952178955078e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 1.70875696443843e-07,
+        "max": 1.2218952178955078e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident deposition 65535 0",
+      "cpuMs": 142.89999961853027,
+      "gpuMs": 8.600000381469727,
+      "fieldError": {
+        "rms": 1.3242796810122008e-07,
+        "max": 6.556510925292969e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 1.3242796810122008e-07,
+        "max": 6.556510925292969e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "resident deposition 65535 1",
+      "cpuMs": 213.30000019073486,
+      "gpuMs": 9.5,
+      "fieldError": {
+        "rms": 4.4181078679177326e-07,
+        "max": 3.5762786865234375e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 4.4181078679177326e-07,
+        "max": 3.5762786865234375e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "mixed structural growth 420",
+      "cpuMs": 658.3000001907349,
+      "gpuMs": 521.0999994277954,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "mixed structural growth 900",
+      "cpuMs": 5093.89999961853,
+      "gpuMs": 3474.4000005722046,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "mixed structural branches 420",
+      "cpuMs": 138.19999980926514,
+      "gpuMs": 50.19999980926514,
+      "fieldError": {
+        "rms": 0.027612889297007625,
+        "max": 2,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.027612889297007625,
+        "max": 2,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "mixed structural branches 900",
+      "cpuMs": 2496.199999809265,
+      "gpuMs": 126.40000057220459,
+      "fieldError": {
+        "rms": 0.03315694069194838,
+        "max": 2,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.03315694069194838,
+        "max": 2,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "mixed structural tiles 420",
+      "cpuMs": 135.80000019073486,
+      "gpuMs": 14.300000190734863,
+      "fieldError": {
+        "rms": 0.027740905232692962,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.027740905232692962,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "mixed structural tiles 900",
+      "cpuMs": 2341.2000007629395,
+      "gpuMs": 105.29999923706055,
+      "fieldError": {
+        "rms": 0.03204934467079101,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.03204934467079101,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "mixed structural physarum 420",
+      "cpuMs": 207.89999961853027,
+      "gpuMs": 289.3999996185303,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "mixed structural physarum 900",
+      "cpuMs": 4813,
+      "gpuMs": 3162.7000007629395,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "mixed structural fracture 420",
+      "cpuMs": 173.60000038146973,
+      "gpuMs": 48.40000057220459,
+      "fieldError": {
+        "rms": 0.21317170748189898,
+        "max": 14,
+        "fractionAboveThreshold": 4.81859410430839e-05,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.21317170748189898,
+        "max": 14,
+        "fractionAboveThreshold": 4.81859410430839e-05,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "mixed structural fracture 900",
+      "cpuMs": 2539.2999992370605,
+      "gpuMs": 129.5,
+      "fieldError": {
+        "rms": 0.21346928538426585,
+        "max": 21,
+        "fractionAboveThreshold": 4.290123456790124e-05,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.21346928538426585,
+        "max": 21,
+        "fractionAboveThreshold": 4.290123456790124e-05,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "mixed structural deposit 420",
+      "cpuMs": 352.70000076293945,
+      "gpuMs": 15.40000057220459,
+      "fieldError": {
+        "rms": 0.030929478706587094,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.030929478706587094,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "mixed structural deposit 900",
+      "cpuMs": 2867.199999809265,
+      "gpuMs": 100.39999961853027,
+      "fieldError": {
+        "rms": 0.03513202611947195,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.03513202611947195,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "mixed structural recursive 420",
+      "cpuMs": 268.9000005722046,
+      "gpuMs": 147.89999961853027,
+      "fieldError": {
+        "rms": 0.02879377767249482,
+        "max": 2,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.02879377767249482,
+        "max": 2,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "mixed structural recursive 900",
+      "cpuMs": 2562.800000190735,
+      "gpuMs": 382.30000019073486,
+      "fieldError": {
+        "rms": 0.03325917677132392,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.03325917677132392,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "structural selective readback fracture",
+      "cpuMs": 527.6999998092651,
+      "gpuMs": 31.899999618530273,
+      "fieldError": {
+        "rms": 0.3433672627049726,
+        "max": 35,
+        "fractionAboveThreshold": 0.00036139455782312923,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.3433672627049726,
+        "max": 35,
+        "fractionAboveThreshold": 0.00036139455782312923,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "structural selective readback deposit",
+      "cpuMs": 734.3000001907349,
+      "gpuMs": 27.600000381469727,
+      "fieldError": {
+        "rms": 0.018481160352690505,
+        "max": 2,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.018481160352690505,
+        "max": 2,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "structural selective readback recursive",
+      "cpuMs": 490.4000005722046,
+      "gpuMs": 245.80000019073486,
+      "fieldError": {
+        "rms": 0.010031130682352807,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.010031130682352807,
+        "max": 1,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "hybrid coupled mixed graph",
+      "cpuMs": 512.3999996185303,
+      "gpuMs": 40.79999923706055,
+      "fieldError": {
+        "rms": 0.030046260628866575,
+        "max": 2,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.030046260628866575,
+        "max": 2,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "nested vector advection mirrorXY 420",
+      "cpuMs": 1025.7999992370605,
+      "gpuMs": 26.100000381469727,
+      "fieldError": {
+        "rms": 1.8273266627580038,
+        "max": 199,
+        "fractionAboveThreshold": 0.00044784580498866215,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 1.8273266627580038,
+        "max": 199,
+        "fractionAboveThreshold": 0.00044784580498866215,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "nested vector advection mirrorXY 900",
+      "cpuMs": 2508.7000007629395,
+      "gpuMs": 46.59999942779541,
+      "fieldError": {
+        "rms": 1.7324174930917693,
+        "max": 207,
+        "fractionAboveThreshold": 0.0003490740740740741,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 1.7324174930917693,
+        "max": 207,
+        "fractionAboveThreshold": 0.0003490740740740741,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "nested vector advection rotate 420",
+      "cpuMs": 1101.1999998092651,
+      "gpuMs": 28.40000057220459,
+      "fieldError": {
+        "rms": 0.022430290096924727,
+        "max": 3,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.022430290096924727,
+        "max": 3,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "nested vector advection rotate 900",
+      "cpuMs": 2899.5999994277954,
+      "gpuMs": 50,
+      "fieldError": {
+        "rms": 0.09768935395703673,
+        "max": 28,
+        "fractionAboveThreshold": 2.345679012345679e-05,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.09768935395703673,
+        "max": 28,
+        "fractionAboveThreshold": 2.345679012345679e-05,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "nested vector advection dihedral 420",
+      "cpuMs": 960.6000003814697,
+      "gpuMs": 33.09999942779541,
+      "fieldError": {
+        "rms": 0.026566563814787378,
+        "max": 5,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.026566563814787378,
+        "max": 5,
+        "fractionAboveThreshold": 0,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "nested vector advection dihedral 900",
+      "cpuMs": 2915.699999809265,
+      "gpuMs": 49.60000038146973,
+      "fieldError": {
+        "rms": 0.14334517608267408,
+        "max": 127,
+        "fractionAboveThreshold": 9.876543209876543e-06,
+        "threshold": 8
+      },
+      "velocityError": {
+        "rms": 0.14334517608267408,
+        "max": 127,
+        "fractionAboveThreshold": 9.876543209876543e-06,
+        "threshold": 8
+      }
+    },
+    {
+      "kind": "audit coupled",
+      "cpuMs": 852.6999998092651,
+      "gpuMs": 152.80000019073486,
+      "fieldError": {
+        "rms": 4.5588787021572457e-07,
+        "max": 5.364418029785156e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 4.5588787021572457e-07,
+        "max": 5.364418029785156e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "selected": [
+        "v3-572470350"
+      ],
+      "gpuSelected": [
+        "v3-572470350"
+      ]
+    }
+  ],
+  "passed": false
+}

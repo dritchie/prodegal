@@ -1,25 +1,23 @@
+import {residentNodeSupported} from './gpu-plan.js?v=flame-1';
 // A render-scoped GPU graph. Only CPU consumers cross the texture boundary;
 // transient targets release after rendering; bounded preview bundles may be pinned.
-import {GPU_CACHE_BYTES,GPU_CACHE_ENTRIES,textureBytes} from './gpu-cache.js?v=gpu-cache-1';
-import {gpuRun,gpuAvailable} from './gpu.js?v=gpu-cache-1';
-import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=gpu-cache-1';
-import {sample} from './simulation.js?v=gpu-cache-1';
-import {textureGuided} from './gpu-guided.js?v=gpu-cache-1';
-import {textureCoupled} from './gpu-chemistry.js?v=gpu-cache-1';
-import {textureDeposition} from './gpu-deposition.js?v=gpu-cache-1';
-import {gpuGeometry} from './gpu-raster.js?v=gpu-cache-1';
-import {gpuLayers} from './gpu-layers.js?v=gpu-cache-1';
-import {normalized} from './gpu-resident.js?v=gpu-cache-1';
-import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=gpu-cache-1';
-import {textureBlur,gpuPostprocess} from './gpu-rendering.js?v=gpu-cache-1';
-import {context,field,getFlow,geometryModel,simulationField} from './fields.js?v=gpu-cache-1';
-import {transformVectors,mapSpace} from './spatial.js?v=gpu-cache-1';
-import {rng,walk,palettes} from './genetics.js?v=gpu-cache-1';
-import {validateProgram} from './hybrid-genome.js?v=gpu-cache-1';
+import {GPU_CACHE_BYTES,GPU_CACHE_ENTRIES,textureBytes} from './gpu-cache.js?v=flame-1';
+import {gpuRun,gpuAvailable} from './gpu.js?v=flame-1';
+import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=flame-1';
+import {sample} from './simulation.js?v=flame-1';
+import {textureGuided} from './gpu-guided.js?v=flame-1';
+import {textureCoupled} from './gpu-chemistry.js?v=flame-1';
+import {textureDeposition} from './gpu-deposition.js?v=flame-1';
+import {gpuGeometry} from './gpu-raster.js?v=flame-1';
+import {gpuLayers} from './gpu-layers.js?v=flame-1';
+import {normalized} from './gpu-resident.js?v=flame-1';
+import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=flame-1';
+import {textureBlur,gpuPostprocess} from './gpu-rendering.js?v=flame-1';
+import {context,field,getFlow,geometryModel,simulationField} from './fields.js?v=flame-1';
+import {transformVectors,mapSpace} from './spatial.js?v=flame-1';
+import {rng,walk,palettes} from './genetics.js?v=flame-1';
+import {validateProgram} from './hybrid-genome.js?v=flame-1';
 const colors=palettes.map(p=>p.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)));
-// These two sequential generators amplify float driver differences into topology
-// changes. Keep their complete reference graph until exact drivers are available.
-const supported=new Set(['mask','material','advect','relief','multiscale','effects','iridescent','grow','fracture','deposit','recursive','coupled','guided']);
 // Finished pixels and reusable preview bundles have separate bounded caches.
 const previews=new Map();let previewBytes=0;
 const core=['color','height','density','coverage','u','v','chemA','chemB'];
@@ -108,16 +106,19 @@ function retained(bundles){const keep=new Set();for(const b of bundles){for(cons
 // Canonical postorder DAG content excludes incidental node IDs. Reusing an ID
 // after editing a source/operator cannot produce a stale hit.
 function bundleKey(graph,root,n,referencePreview){const nodes=[],ids=new Map();function visit(key){if(ids.has(key))return ids.get(key);const node=graph.nodes[key];let content=node;if(node.kind!=='source'){const {a,b,...own}=node;content={...own,a:visit(a),b:visit(b)};}const id=nodes.length;nodes.push(content);ids.set(key,id);return id;}visit(root);return JSON.stringify([n,!!referencePreview,nodes]);}
+// Mixed boundaries are already simulated. Their canonical reference is not
+// consumed by downstream image operations, so only output-resolution fields upload.
+function uploadBundle(gpu,b){const out={n:b.n,nativeResolution:b.nativeResolution,structure:b.structure,derived:new Map()};for(const k of core)out[k]=gpu.upload(b[k],b.n,k==='color'?3:1);return out;}
 function snapshot(b){const out={n:b.n,nativeResolution:b.nativeResolution,structure:b.structure,derived:new Map()};for(const k of core)out[k]=b[k];return out;}
 export function residentHybrid(g,size,onProgress,options,cpuChannel){
  if(!gpuAvailable())return null;validateProgram(g);const n=options.nativeResolution?size:options.referencePreview?512:Math.min(size,512);if(n<192)return null;
- const cacheable=!options.nativeResolution&&options.gpuCache!==false;const cacheKey=!cacheable?null:JSON.stringify([g,size,!!options.referencePreview]);if(cacheKey&&previews.has(cacheKey)){const pixels=previews.get(cacheKey);previews.delete(cacheKey);previews.set(cacheKey,pixels);onProgress('Reusing rendered hybrid preview');return pixels.slice();}
+ const cacheable=!options.nativeResolution&&options.gpuCache!==false;const cacheKey=!cacheable?null:JSON.stringify([g,size,!!options.referencePreview,!!options.cpuBundles]);if(cacheKey&&previews.has(cacheKey)){const pixels=previews.get(cacheKey);previews.delete(cacheKey);previews.set(cacheKey,pixels);onProgress('Reusing rendered hybrid preview');return pixels.slice();}
  const graph=g.graph,seen=new Set(),uses=new Map();let eligible=true;
- function count(key){if(seen.has(key))return;seen.add(key);const node=graph.nodes[key];if(node.kind==='source'){if(node.genome.effects.some(e=>!['bloom','soften','directional','chromatic','vignette','grain'].includes(e.op)))eligible=false;return;}for(const method of [node.method,...node.stack])if(!supported.has(method)||method==='guided'&&!['height','distance'].includes(node.guideChannel)||method==='grow'&&['growth','physarum'].includes(node.structure)||method==='multiscale'&&n*(.004+node.detail*.025)*1.5>64)eligible=false;for(const parent of [node.a,node.b]){uses.set(parent,(uses.get(parent)??0)+1);count(parent);}}
+ function count(key){if(seen.has(key))return;seen.add(key);if(options.cpuBundles?.has(key))return;const node=graph.nodes[key];if(!residentNodeSupported(node,n))eligible=false;if(node.kind!=='source')for(const parent of [node.a,node.b]){uses.set(parent,(uses.get(parent)??0)+1);count(parent);}}
  count(graph.root);if(!eligible)return null;
  const pixels=gpuRun('residentHybrid',gpu=>{if(!gpu.gl.getExtension('EXT_float_blend'))return null;const local=new Map(),pending=new Map();let pendingBytes=0;
  function stage(key,b){const value=snapshot(b),targets=retained([value]),bytes=[...targets].reduce((sum,t)=>sum+textureBytes(t),0);if(bytes>GPU_CACHE_BYTES)return;pending.set(key,{value,targets,bytes});pendingBytes+=bytes;while(pending.size>GPU_CACHE_ENTRIES||pendingBytes>GPU_CACHE_BYTES){const k=pending.keys().next().value;pendingBytes-=pending.get(k).bytes;pending.delete(k);}}
- function visit(key){if(local.has(key))return local.get(key);const node=graph.nodes[key],keyValue=cacheable?bundleKey(graph,key,n,options.referencePreview):null,hit=keyValue?(pending.get(keyValue)?.value??gpu.cache.get(keyValue)):null;let b;if(hit){b=snapshot(hit);local.set(key,b);return b;}if(node.kind==='source'){onProgress('Rendering parent fields on GPU');b=sourceBundle(gpu,node.genome,n,!!options.nativeResolution,onProgress);if(!b)throw new Error('Resident source unavailable');density(gpu,b,cpuChannel);if(options.nativeResolution){b.reference=sourceBundle(gpu,node.genome,420,false,onProgress);density(gpu,b.reference,cpuChannel);}}else{const a=visit(node.a),bb=visit(node.b);onProgress('Combining parent textures on GPU');b=compose(gpu,node,a,bb,node.method,cpuChannel);for(const method of node.stack)b=compose(gpu,{...node,reverse:false},b,bb,method,cpuChannel);b=symmetrical(gpu,b,node.symmetry);for(const p of [node.a,node.b]){uses.set(p,uses.get(p)-1);if(!uses.get(p))local.delete(p);}}
+ function visit(key){if(local.has(key))return local.get(key);const node=graph.nodes[key],keyValue=cacheable?JSON.stringify([!!options.cpuBundles,bundleKey(graph,key,n,options.referencePreview)]):null,hit=keyValue?(pending.get(keyValue)?.value??gpu.cache.get(keyValue)):null;let b;if(hit){b=snapshot(hit);local.set(key,b);return b;}if(options.cpuBundles?.has(key)){b=uploadBundle(gpu,options.cpuBundles.get(key));}else if(node.kind==='source'){onProgress('Rendering parent fields on GPU');b=sourceBundle(gpu,node.genome,n,!!options.nativeResolution,onProgress);if(!b)throw new Error('Resident source unavailable');density(gpu,b,cpuChannel);if(options.nativeResolution&&!options.cpuBundles){b.reference=sourceBundle(gpu,node.genome,420,false,onProgress);density(gpu,b.reference,cpuChannel);}}else{const a=visit(node.a),bb=visit(node.b);onProgress('Combining parent textures on GPU');b=compose(gpu,node,a,bb,node.method,cpuChannel);for(const method of node.stack)b=compose(gpu,{...node,reverse:false},b,bb,method,cpuChannel);b=symmetrical(gpu,b,node.symmetry);for(const p of [node.a,node.b]){uses.set(p,uses.get(p)-1);if(!uses.get(p))local.delete(p);}}
  local.set(key,b);if(keyValue)stage(keyValue,b);const keep=retained(local.values());for(const entry of pending.values())for(const t of entry.targets)keep.add(t);for(const t of [...gpu.targets])if(!keep.has(t))gpu.free(t);return b;}
  const out=visit(graph.root),color=resize(gpu,out.color,size,0,false);const pixels=gpu.readBytes(color);gpu.cache.commit([...pending].map(([key,e])=>[key,e.value,e.targets]));return pixels;
  });

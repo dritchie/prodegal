@@ -1,0 +1,122 @@
+[
+  {
+    "spec": {
+      "op": "growth",
+      "seed": 11,
+      "detail": 0,
+      "scale": 0,
+      "bias": 0,
+      "n": 96,
+      "strength": 0
+    },
+    "hash": "13fe716044812e7727664fb5cf2c8a21667aa0ba4103fc5a4799b229729715e6"
+  },
+  {
+    "spec": {
+      "op": "growth",
+      "seed": 29,
+      "detail": 1,
+      "scale": 1,
+      "bias": 1,
+      "n": 96,
+      "strength": 8
+    },
+    "hash": "65d7e4776a79838737dd049a2916bcca0a5cd69f73fa60a2125280282e04a8d6"
+  },
+  {
+    "spec": {
+      "op": "growth",
+      "seed": 4294967295,
+      "detail": 0.5,
+      "scale": 0,
+      "bias": 1,
+      "n": 96,
+      "strength": 2
+    },
+    "hash": "3105acb78d458e19c7b8d3a7f5c06b7658dd124e658af5af1ee05bab04d03e17"
+  },
+  {
+    "spec": {
+      "op": "physarum",
+      "seed": 31,
+      "detail": 0,
+      "scale": 0.5,
+      "bias": 0,
+      "n": 1,
+      "strength": 0.2
+    },
+    "hash": "d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57"
+  },
+  {
+    "spec": {
+      "op": "physarum",
+      "seed": 32,
+      "detail": 0.5,
+      "scale": 0.5,
+      "bias": 0.5,
+      "n": 17,
+      "strength": 5
+    },
+    "hash": "84e6221aafce3df8d79749b7e51cf2cec3884f35c53b553a41f0aa2224d81073"
+  },
+  {
+    "spec": {
+      "op": "physarum",
+      "seed": 33,
+      "detail": 1,
+      "scale": 0.5,
+      "bias": 1,
+      "n": 96,
+      "strength": 5
+    },
+    "hash": "c0d46ee7685ea2a921e95f5cfc8f147570875b70307f6e74662c753e5305c396"
+  },
+  {
+    "spec": {
+      "op": "deposition",
+      "seed": 41,
+      "detail": 0,
+      "scale": 0.5,
+      "bias": 1,
+      "n": 1,
+      "strength": 12
+    },
+    "hash": "d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57"
+  },
+  {
+    "spec": {
+      "op": "deposition",
+      "seed": 42,
+      "detail": 0.3333333333333333,
+      "scale": 0.5,
+      "bias": 0.6666666666666667,
+      "n": 17,
+      "strength": 12
+    },
+    "hash": "6c03318c0a8f1b7aa9827522ff6c2f1c6f03318238660039feffb3b5633cbe04"
+  },
+  {
+    "spec": {
+      "op": "deposition",
+      "seed": 43,
+      "detail": 0.6666666666666666,
+      "scale": 0.5,
+      "bias": 0.33333333333333337,
+      "n": 96,
+      "strength": 12
+    },
+    "hash": "30498b150fa6e239abfb9b6da48d118aa0a1a9d52835d566e5b133fc076b022d"
+  },
+  {
+    "spec": {
+      "op": "deposition",
+      "seed": 44,
+      "detail": 1,
+      "scale": 0.5,
+      "bias": 0,
+      "n": 129,
+      "strength": 12
+    },
+    "hash": "57fb7b0bba3cc06a8afe5cbd082f73347f2bcd2e8998ebd8eab12f32e24d1a76"
+  }
+]

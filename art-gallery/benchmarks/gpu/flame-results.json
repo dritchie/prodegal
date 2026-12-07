@@ -1,0 +1,1979 @@
+{
+  "baselineVersion": "cpu-1",
+  "currentVersion": "flame-1",
+  "trials": [
+    {
+      "before": {
+        "results": [
+          {
+            "op": "growth",
+            "times": [
+              32.5,
+              106.59999942779541,
+              143.69999980926514,
+              141.9000005722046,
+              196,
+              156.5
+            ],
+            "hashes": [
+              "8ec14610449fb17a5b82f80758bab4ef9e437f9a60ac235cf95c7126eac688d8",
+              "72be5367b22eceec789c8ead9d9ff9650c6d1a23b09ed820b1f205458505942f",
+              "244961f158a6986d0d81544d624810afc4c5afd453a03b4f66b6c5d84ce4eca3",
+              "00d3a14126c4e1e78717ba351829f1253d931ae65c9df0e26c63c4a004483d62",
+              "9d917784c0dd9569be7317c5fd84ca7211f3f8f7a6285c3af46b546f7e2f555c",
+              "3b4611e71cd94cb5eef937d44bfc52eddb0b222a8d524925b6461518a018e2e7"
+            ]
+          },
+          {
+            "op": "physarum",
+            "times": [
+              379.5999994277954,
+              406.30000019073486,
+              49.30000019073486,
+              48.69999980926514,
+              47.60000038146973,
+              47.5
+            ],
+            "hashes": [
+              "02663872362b6567622a8ad971e7afcd09988fe47e1441d87bd36e4f0de64f47",
+              "9513cc18472ecbc505c0607c20c9168d5eb62ae3951e8206cca45bfea3f71290",
+              "753eed15e8191d9a0807543124d5b42681190dd7c9badb088e4c0ebeaa20597f",
+              "c4d2cf9dd81702c1ce1112205ebd212eb67e449368360c85476d970d7dc59cdd",
+              "b41ec4a9d5dfa96133c62470bb9ed6d38a31489bd3585ae23f6206b5b5c2b460",
+              "dc01ced7c7180ccf1b7d435037a618ba6912b9f7074035fac0cc9ced5cffa083"
+            ]
+          },
+          {
+            "op": "deposition",
+            "times": [
+              54.39999961853027,
+              67.5,
+              60,
+              60.69999980926514,
+              60.59999942779541,
+              61
+            ],
+            "hashes": [
+              "9a1c543e3eb517edb93307e31dc83f3f8c803bff9925cc153d2c4860bf0aa300",
+              "318d55bfe4c82df653e92c32071de8d979ec140c757f14f90b29af556cecc6f6",
+              "96b37e8954ff7cc1dfe34756b5b265607e74910ee204ee4e589287d7fea7bd8c",
+              "e375593cd31f9ddb9edffd67b80e11a4d8715a1c4f89bef729c003f601f29e1d",
+              "0e2ea5351e0dd2fdeb58802d4687ca4ede1142cc0a96d6a86040957011745b66",
+              "77727c56c5372960ee31a2d0b205d830a1f1fa89fa9940b9aa295b6cb599f2e4"
+            ]
+          },
+          {
+            "op": "flame",
+            "times": [
+              136.5,
+              121,
+              115.70000076293945,
+              122.60000038146973,
+              100.39999961853027,
+              124
+            ],
+            "hashes": [
+              "41019fa6fadae0917b4cb7873ce7d3ba372b62080b61cd99451b742b5cc16ab0",
+              "1b1e8a671c555d95ceb077e72eaef8854a0eb692f852f33868096414ab983cbc",
+              "c37fe3358a2629b6338016329d5d19dc21987d16cac185a0089c6cb2a937d12a",
+              "cbe8f2add8c3d83cf4992fa099981dea99faec0273c96c88d1463235abc8d725",
+              "6850acf025d2dd4a0b37289c2f457194720d913d5f17ce14965de612ad2e8ae8",
+              "742b03c18007a54a26411ef95647952588b7085d1c92aee2c5c3a8836c85782f"
+            ]
+          },
+          {
+            "op": "guided",
+            "times": [
+              7.40000057220459,
+              8.800000190734863,
+              5.799999237060547,
+              5.300000190734863,
+              5,
+              5.800000190734863
+            ],
+            "hashes": [
+              "6faa653cb9afbc045e1a0c4ccd6a3c48abf39a9fab9138ce915bdb2b4a0bd1c7",
+              "7e2849340640c2c1599a72fb61de3d34613dd8d989dd34455961b92d6df8cb62",
+              "f83e3dbda29949af61169a258050c70b9b23785a1efda57d830aadbe633b5b37",
+              "94cc0e761a8e8eb1841a44a0d198a067695a173f98aff7f742abe4019eb9d3da",
+              "ec2cdf2bca2ee1f618f63aaec7e9614c0b09ad1a7f40656662feb5eb18dced8f",
+              "ca49bcdbf971b06bc25182d440b844f260023d0052950b198a03663fa9442423"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "spec": {
+              "op": "growth",
+              "seed": 11,
+              "detail": 0,
+              "scale": 0,
+              "bias": 0,
+              "n": 96,
+              "strength": 0
+            },
+            "hash": "13fe716044812e7727664fb5cf2c8a21667aa0ba4103fc5a4799b229729715e6"
+          },
+          {
+            "spec": {
+              "op": "growth",
+              "seed": 29,
+              "detail": 1,
+              "scale": 1,
+              "bias": 1,
+              "n": 96,
+              "strength": 8
+            },
+            "hash": "65d7e4776a79838737dd049a2916bcca0a5cd69f73fa60a2125280282e04a8d6"
+          },
+          {
+            "spec": {
+              "op": "growth",
+              "seed": 4294967295,
+              "detail": 0.5,
+              "scale": 0,
+              "bias": 1,
+              "n": 96,
+              "strength": 2
+            },
+            "hash": "3105acb78d458e19c7b8d3a7f5c06b7658dd124e658af5af1ee05bab04d03e17"
+          },
+          {
+            "spec": {
+              "op": "physarum",
+              "seed": 31,
+              "detail": 0,
+              "scale": 0.5,
+              "bias": 0,
+              "n": 1,
+              "strength": 0.2
+            },
+            "hash": "d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57"
+          },
+          {
+            "spec": {
+              "op": "physarum",
+              "seed": 32,
+              "detail": 0.5,
+              "scale": 0.5,
+              "bias": 0.5,
+              "n": 17,
+              "strength": 5
+            },
+            "hash": "84e6221aafce3df8d79749b7e51cf2cec3884f35c53b553a41f0aa2224d81073"
+          },
+          {
+            "spec": {
+              "op": "physarum",
+              "seed": 33,
+              "detail": 1,
+              "scale": 0.5,
+              "bias": 1,
+              "n": 96,
+              "strength": 5
+            },
+            "hash": "c0d46ee7685ea2a921e95f5cfc8f147570875b70307f6e74662c753e5305c396"
+          },
+          {
+            "spec": {
+              "op": "deposition",
+              "seed": 41,
+              "detail": 0,
+              "scale": 0.5,
+              "bias": 1,
+              "n": 1,
+              "strength": 12
+            },
+            "hash": "d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57"
+          },
+          {
+            "spec": {
+              "op": "deposition",
+              "seed": 42,
+              "detail": 0.3333333333333333,
+              "scale": 0.5,
+              "bias": 0.6666666666666667,
+              "n": 17,
+              "strength": 12
+            },
+            "hash": "6c03318c0a8f1b7aa9827522ff6c2f1c6f03318238660039feffb3b5633cbe04"
+          },
+          {
+            "spec": {
+              "op": "deposition",
+              "seed": 43,
+              "detail": 0.6666666666666666,
+              "scale": 0.5,
+              "bias": 0.33333333333333337,
+              "n": 96,
+              "strength": 12
+            },
+            "hash": "30498b150fa6e239abfb9b6da48d118aa0a1a9d52835d566e5b133fc076b022d"
+          },
+          {
+            "spec": {
+              "op": "deposition",
+              "seed": 44,
+              "detail": 1,
+              "scale": 0.5,
+              "bias": 0,
+              "n": 129,
+              "strength": 12
+            },
+            "hash": "57fb7b0bba3cc06a8afe5cbd082f73347f2bcd2e8998ebd8eab12f32e24d1a76"
+          }
+        ]
+      },
+      "after": {
+        "results": [
+          {
+            "op": "growth",
+            "times": [
+              30.100000381469727,
+              24.40000057220459,
+              23.199999809265137,
+              22.699999809265137,
+              23,
+              22.5
+            ],
+            "hashes": [
+              "8ec14610449fb17a5b82f80758bab4ef9e437f9a60ac235cf95c7126eac688d8",
+              "72be5367b22eceec789c8ead9d9ff9650c6d1a23b09ed820b1f205458505942f",
+              "244961f158a6986d0d81544d624810afc4c5afd453a03b4f66b6c5d84ce4eca3",
+              "00d3a14126c4e1e78717ba351829f1253d931ae65c9df0e26c63c4a004483d62",
+              "9d917784c0dd9569be7317c5fd84ca7211f3f8f7a6285c3af46b546f7e2f555c",
+              "3b4611e71cd94cb5eef937d44bfc52eddb0b222a8d524925b6461518a018e2e7"
+            ]
+          },
+          {
+            "op": "physarum",
+            "times": [
+              47.80000019073486,
+              47,
+              44.29999923706055,
+              44.39999961853027,
+              44.70000076293945,
+              42
+            ],
+            "hashes": [
+              "02663872362b6567622a8ad971e7afcd09988fe47e1441d87bd36e4f0de64f47",
+              "9513cc18472ecbc505c0607c20c9168d5eb62ae3951e8206cca45bfea3f71290",
+              "753eed15e8191d9a0807543124d5b42681190dd7c9badb088e4c0ebeaa20597f",
+              "c4d2cf9dd81702c1ce1112205ebd212eb67e449368360c85476d970d7dc59cdd",
+              "b41ec4a9d5dfa96133c62470bb9ed6d38a31489bd3585ae23f6206b5b5c2b460",
+              "dc01ced7c7180ccf1b7d435037a618ba6912b9f7074035fac0cc9ced5cffa083"
+            ]
+          },
+          {
+            "op": "deposition",
+            "times": [
+              52.69999980926514,
+              67.60000038146973,
+              59.19999980926514,
+              71.40000057220459,
+              76.80000019073486,
+              71.5
+            ],
+            "hashes": [
+              "9a1c543e3eb517edb93307e31dc83f3f8c803bff9925cc153d2c4860bf0aa300",
+              "318d55bfe4c82df653e92c32071de8d979ec140c757f14f90b29af556cecc6f6",
+              "96b37e8954ff7cc1dfe34756b5b265607e74910ee204ee4e589287d7fea7bd8c",
+              "e375593cd31f9ddb9edffd67b80e11a4d8715a1c4f89bef729c003f601f29e1d",
+              "0e2ea5351e0dd2fdeb58802d4687ca4ede1142cc0a96d6a86040957011745b66",
+              "77727c56c5372960ee31a2d0b205d830a1f1fa89fa9940b9aa295b6cb599f2e4"
+            ]
+          },
+          {
+            "op": "flame",
+            "times": [
+              126,
+              121.40000057220459,
+              120.20000076293945,
+              111.80000019073486,
+              89.69999980926514,
+              122.5
+            ],
+            "hashes": [
+              "41019fa6fadae0917b4cb7873ce7d3ba372b62080b61cd99451b742b5cc16ab0",
+              "1b1e8a671c555d95ceb077e72eaef8854a0eb692f852f33868096414ab983cbc",
+              "c37fe3358a2629b6338016329d5d19dc21987d16cac185a0089c6cb2a937d12a",
+              "cbe8f2add8c3d83cf4992fa099981dea99faec0273c96c88d1463235abc8d725",
+              "6850acf025d2dd4a0b37289c2f457194720d913d5f17ce14965de612ad2e8ae8",
+              "742b03c18007a54a26411ef95647952588b7085d1c92aee2c5c3a8836c85782f"
+            ]
+          },
+          {
+            "op": "guided",
+            "times": [
+              7.100000381469727,
+              7.100000381469727,
+              5.90000057220459,
+              4.699999809265137,
+              5,
+              4.399999618530273
+            ],
+            "hashes": [
+              "6faa653cb9afbc045e1a0c4ccd6a3c48abf39a9fab9138ce915bdb2b4a0bd1c7",
+              "7e2849340640c2c1599a72fb61de3d34613dd8d989dd34455961b92d6df8cb62",
+              "f83e3dbda29949af61169a258050c70b9b23785a1efda57d830aadbe633b5b37",
+              "94cc0e761a8e8eb1841a44a0d198a067695a173f98aff7f742abe4019eb9d3da",
+              "ec2cdf2bca2ee1f618f63aaec7e9614c0b09ad1a7f40656662feb5eb18dced8f",
+              "ca49bcdbf971b06bc25182d440b844f260023d0052950b198a03663fa9442423"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "spec": {
+              "op": "growth",
+              "seed": 11,
+              "detail": 0,
+              "scale": 0,
+              "bias": 0,
+              "n": 96,
+              "strength": 0
+            },
+            "hash": "13fe716044812e7727664fb5cf2c8a21667aa0ba4103fc5a4799b229729715e6"
+          },
+          {
+            "spec": {
+              "op": "growth",
+              "seed": 29,
+              "detail": 1,
+              "scale": 1,
+              "bias": 1,
+              "n": 96,
+              "strength": 8
+            },
+            "hash": "65d7e4776a79838737dd049a2916bcca0a5cd69f73fa60a2125280282e04a8d6"
+          },
+          {
+            "spec": {
+              "op": "growth",
+              "seed": 4294967295,
+              "detail": 0.5,
+              "scale": 0,
+              "bias": 1,
+              "n": 96,
+              "strength": 2
+            },
+            "hash": "3105acb78d458e19c7b8d3a7f5c06b7658dd124e658af5af1ee05bab04d03e17"
+          },
+          {
+            "spec": {
+              "op": "physarum",
+              "seed": 31,
+              "detail": 0,
+              "scale": 0.5,
+              "bias": 0,
+              "n": 1,
+              "strength": 0.2
+            },
+            "hash": "d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57"
+          },
+          {
+            "spec": {
+              "op": "physarum",
+              "seed": 32,
+              "detail": 0.5,
+              "scale": 0.5,
+              "bias": 0.5,
+              "n": 17,
+              "strength": 5
+            },
+            "hash": "84e6221aafce3df8d79749b7e51cf2cec3884f35c53b553a41f0aa2224d81073"
+          },
+          {
+            "spec": {
+              "op": "physarum",
+              "seed": 33,
+              "detail": 1,
+              "scale": 0.5,
+              "bias": 1,
+              "n": 96,
+              "strength": 5
+            },
+            "hash": "c0d46ee7685ea2a921e95f5cfc8f147570875b70307f6e74662c753e5305c396"
+          },
+          {
+            "spec": {
+              "op": "deposition",
+              "seed": 41,
+              "detail": 0,
+              "scale": 0.5,
+              "bias": 1,
+              "n": 1,
+              "strength": 12
+            },
+            "hash": "d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57"
+          },
+          {
+            "spec": {
+              "op": "deposition",
+              "seed": 42,
+              "detail": 0.3333333333333333,
+              "scale": 0.5,
+              "bias": 0.6666666666666667,
+              "n": 17,
+              "strength": 12
+            },
+            "hash": "6c03318c0a8f1b7aa9827522ff6c2f1c6f03318238660039feffb3b5633cbe04"
+          },
+          {
+            "spec": {
+              "op": "deposition",
+              "seed": 43,
+              "detail": 0.6666666666666666,
+              "scale": 0.5,
+              "bias": 0.33333333333333337,
+              "n": 96,
+              "strength": 12
+            },
+            "hash": "30498b150fa6e239abfb9b6da48d118aa0a1a9d52835d566e5b133fc076b022d"
+          },
+          {
+            "spec": {
+              "op": "deposition",
+              "seed": 44,
+              "detail": 1,
+              "scale": 0.5,
+              "bias": 0,
+              "n": 129,
+              "strength": 12
+            },
+            "hash": "57fb7b0bba3cc06a8afe5cbd082f73347f2bcd2e8998ebd8eab12f32e24d1a76"
+          }
+        ]
+      }
+    },
+    {
+      "before": {
+        "results": [
+          {
+            "op": "growth",
+            "times": [
+              31.90000057220459,
+              25.600000381469727,
+              23,
+              23.699999809265137,
+              23.300000190734863,
+              23.300000190734863
+            ],
+            "hashes": [
+              "8ec14610449fb17a5b82f80758bab4ef9e437f9a60ac235cf95c7126eac688d8",
+              "72be5367b22eceec789c8ead9d9ff9650c6d1a23b09ed820b1f205458505942f",
+              "244961f158a6986d0d81544d624810afc4c5afd453a03b4f66b6c5d84ce4eca3",
+              "00d3a14126c4e1e78717ba351829f1253d931ae65c9df0e26c63c4a004483d62",
+              "9d917784c0dd9569be7317c5fd84ca7211f3f8f7a6285c3af46b546f7e2f555c",
+              "3b4611e71cd94cb5eef937d44bfc52eddb0b222a8d524925b6461518a018e2e7"
+            ]
+          },
+          {
+            "op": "physarum",
+            "times": [
+              52.89999961853027,
+              54.39999961853027,
+              47.5,
+              47.90000057220459,
+              47.70000076293945,
+              42.30000019073486
+            ],
+            "hashes": [
+              "02663872362b6567622a8ad971e7afcd09988fe47e1441d87bd36e4f0de64f47",
+              "9513cc18472ecbc505c0607c20c9168d5eb62ae3951e8206cca45bfea3f71290",
+              "753eed15e8191d9a0807543124d5b42681190dd7c9badb088e4c0ebeaa20597f",
+              "c4d2cf9dd81702c1ce1112205ebd212eb67e449368360c85476d970d7dc59cdd",
+              "b41ec4a9d5dfa96133c62470bb9ed6d38a31489bd3585ae23f6206b5b5c2b460",
+              "dc01ced7c7180ccf1b7d435037a618ba6912b9f7074035fac0cc9ced5cffa083"
+            ]
+          },
+          {
+            "op": "deposition",
+            "times": [
+              53.80000019073486,
+              70.90000057220459,
+              59.90000057220459,
+              70.70000076293945,
+              71.80000019073486,
+              73.10000038146973
+            ],
+            "hashes": [
+              "9a1c543e3eb517edb93307e31dc83f3f8c803bff9925cc153d2c4860bf0aa300",
+              "318d55bfe4c82df653e92c32071de8d979ec140c757f14f90b29af556cecc6f6",
+              "96b37e8954ff7cc1dfe34756b5b265607e74910ee204ee4e589287d7fea7bd8c",
+              "e375593cd31f9ddb9edffd67b80e11a4d8715a1c4f89bef729c003f601f29e1d",
+              "0e2ea5351e0dd2fdeb58802d4687ca4ede1142cc0a96d6a86040957011745b66",
+              "77727c56c5372960ee31a2d0b205d830a1f1fa89fa9940b9aa295b6cb599f2e4"
+            ]
+          },
+          {
+            "op": "flame",
+            "times": [
+              120.5,
+              122.30000019073486,
+              123.39999961853027,
+              123,
+              96.89999961853027,
+              123.80000019073486
+            ],
+            "hashes": [
+              "41019fa6fadae0917b4cb7873ce7d3ba372b62080b61cd99451b742b5cc16ab0",
+              "1b1e8a671c555d95ceb077e72eaef8854a0eb692f852f33868096414ab983cbc",
+              "c37fe3358a2629b6338016329d5d19dc21987d16cac185a0089c6cb2a937d12a",
+              "cbe8f2add8c3d83cf4992fa099981dea99faec0273c96c88d1463235abc8d725",
+              "6850acf025d2dd4a0b37289c2f457194720d913d5f17ce14965de612ad2e8ae8",
+              "742b03c18007a54a26411ef95647952588b7085d1c92aee2c5c3a8836c85782f"
+            ]
+          },
+          {
+            "op": "guided",
+            "times": [
+              7.5,
+              7.600000381469727,
+              5.800000190734863,
+              6,
+              4.5,
+              5.800000190734863
+            ],
+            "hashes": [
+              "6faa653cb9afbc045e1a0c4ccd6a3c48abf39a9fab9138ce915bdb2b4a0bd1c7",
+              "7e2849340640c2c1599a72fb61de3d34613dd8d989dd34455961b92d6df8cb62",
+              "f83e3dbda29949af61169a258050c70b9b23785a1efda57d830aadbe633b5b37",
+              "94cc0e761a8e8eb1841a44a0d198a067695a173f98aff7f742abe4019eb9d3da",
+              "ec2cdf2bca2ee1f618f63aaec7e9614c0b09ad1a7f40656662feb5eb18dced8f",
+              "ca49bcdbf971b06bc25182d440b844f260023d0052950b198a03663fa9442423"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "spec": {
+              "op": "growth",
+              "seed": 11,
+              "detail": 0,
+              "scale": 0,
+              "bias": 0,
+              "n": 96,
+              "strength": 0
+            },
+            "hash": "13fe716044812e7727664fb5cf2c8a21667aa0ba4103fc5a4799b229729715e6"
+          },
+          {
+            "spec": {
+              "op": "growth",
+              "seed": 29,
+              "detail": 1,
+              "scale": 1,
+              "bias": 1,
+              "n": 96,
+              "strength": 8
+            },
+            "hash": "65d7e4776a79838737dd049a2916bcca0a5cd69f73fa60a2125280282e04a8d6"
+          },
+          {
+            "spec": {
+              "op": "growth",
+              "seed": 4294967295,
+              "detail": 0.5,
+              "scale": 0,
+              "bias": 1,
+              "n": 96,
+              "strength": 2
+            },
+            "hash": "3105acb78d458e19c7b8d3a7f5c06b7658dd124e658af5af1ee05bab04d03e17"
+          },
+          {
+            "spec": {
+              "op": "physarum",
+              "seed": 31,
+              "detail": 0,
+              "scale": 0.5,
+              "bias": 0,
+              "n": 1,
+              "strength": 0.2
+            },
+            "hash": "d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57"
+          },
+          {
+            "spec": {
+              "op": "physarum",
+              "seed": 32,
+              "detail": 0.5,
+              "scale": 0.5,
+              "bias": 0.5,
+              "n": 17,
+              "strength": 5
+            },
+            "hash": "84e6221aafce3df8d79749b7e51cf2cec3884f35c53b553a41f0aa2224d81073"
+          },
+          {
+            "spec": {
+              "op": "physarum",
+              "seed": 33,
+              "detail": 1,
+              "scale": 0.5,
+              "bias": 1,
+              "n": 96,
+              "strength": 5
+            },
+            "hash": "c0d46ee7685ea2a921e95f5cfc8f147570875b70307f6e74662c753e5305c396"
+          },
+          {
+            "spec": {
+              "op": "deposition",
+              "seed": 41,
+              "detail": 0,
+              "scale": 0.5,
+              "bias": 1,
+              "n": 1,
+              "strength": 12
+            },
+            "hash": "d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57"
+          },
+          {
+            "spec": {
+              "op": "deposition",
+              "seed": 42,
+              "detail": 0.3333333333333333,
+              "scale": 0.5,
+              "bias": 0.6666666666666667,
+              "n": 17,
+              "strength": 12
+            },
+            "hash": "6c03318c0a8f1b7aa9827522ff6c2f1c6f03318238660039feffb3b5633cbe04"
+          },
+          {
+            "spec": {
+              "op": "deposition",
+              "seed": 43,
+              "detail": 0.6666666666666666,
+              "scale": 0.5,
+              "bias": 0.33333333333333337,
+              "n": 96,
+              "strength": 12
+            },
+            "hash": "30498b150fa6e239abfb9b6da48d118aa0a1a9d52835d566e5b133fc076b022d"
+          },
+          {
+            "spec": {
+              "op": "deposition",
+              "seed": 44,
+              "detail": 1,
+              "scale": 0.5,
+              "bias": 0,
+              "n": 129,
+              "strength": 12
+            },
+            "hash": "57fb7b0bba3cc06a8afe5cbd082f73347f2bcd2e8998ebd8eab12f32e24d1a76"
+          },
+          {
+            "spec": {
+              "n": 1,
+              "node": {
+                "seed": 47,
+                "detail": 0
+              }
+            },
+            "hash": "d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57"
+          },
+          {
+            "spec": {
+              "n": 17,
+              "node": {
+                "seed": 48,
+                "detail": 0.3333333333333333
+              }
+            },
+            "hash": "e836e222bff284696c8ed9dcefc2fb3fbcd5d7fb41501f1006f6aed251a61736"
+          },
+          {
+            "spec": {
+              "n": 96,
+              "node": {
+                "seed": 49,
+                "detail": 0.6666666666666666
+              }
+            },
+            "hash": "81655386ee14e520698708c795ac7e4c1d23e7a82a99ff31b43832383dd67e7a"
+          },
+          {
+            "spec": {
+              "n": 420,
+              "node": {
+                "seed": 50,
+                "detail": 1
+              }
+            },
+            "hash": "c6514facdd94ae04565950bff4ea79984270ad3f9fd82462b98ddd74707ea0ef"
+          },
+          {
+            "spec": {
+              "n": 96,
+              "node": {
+                "seed": 2147483647,
+                "transforms": [
+                  {
+                    "extra": "ignored",
+                    "variation": 0,
+                    "y": 0.2,
+                    "x": -0.1,
+                    "scale": 0.65,
+                    "angle": 0.73
+                  }
+                ]
+              }
+            },
+            "hash": "54b142efd0a5bbb0ee853314447863b0221eb21a2181cbb52a51f4f5005a37f9"
+          },
+          {
+            "spec": {
+              "n": 96,
+              "node": {
+                "seed": 2147483647,
+                "transforms": [
+                  {
+                    "extra": "ignored",
+                    "variation": 1,
+                    "y": 0.2,
+                    "x": -0.1,
+                    "scale": 0.65,
+                    "angle": 0.73
+                  }
+                ]
+              }
+            },
+            "hash": "caed9062e28e86a43a88faeb4a9411ccda5e4877362743bbfd12ca057efae27d"
+          },
+          {
+            "spec": {
+              "n": 96,
+              "node": {
+                "seed": 2147483647,
+                "transforms": [
+                  {
+                    "extra": "ignored",
+                    "variation": 2,
+                    "y": 0.2,
+                    "x": -0.1,
+                    "scale": 0.65,
+                    "angle": 0.73
+                  }
+                ]
+              }
+            },
+            "hash": "6f0e428883033f5f4c78e933986cdb9e0807cbc7a6b2d1930d32664140ebf371"
+          },
+          {
+            "spec": {
+              "n": 96,
+              "node": {
+                "seed": 2147483647,
+                "transforms": [
+                  {
+                    "extra": "ignored",
+                    "variation": 3,
+                    "y": 0.2,
+                    "x": -0.1,
+                    "scale": 0.65,
+                    "angle": 0.73
+                  }
+                ]
+              }
+            },
+            "hash": "e8287b2ee452590f42aa2789920e139678c7f6f0027cb9465c601c1ac4128824"
+          },
+          {
+            "spec": {
+              "n": 96,
+              "node": {
+                "seed": 2147483647,
+                "transforms": [
+                  {
+                    "extra": "ignored",
+                    "variation": 9,
+                    "y": 0.2,
+                    "x": -0.1,
+                    "scale": 0.65,
+                    "angle": 0.73
+                  }
+                ]
+              }
+            },
+            "hash": "e8287b2ee452590f42aa2789920e139678c7f6f0027cb9465c601c1ac4128824"
+          },
+          {
+            "spec": {
+              "n": 192,
+              "node": {
+                "seed": 4294967295,
+                "transforms": [
+                  {
+                    "angle": 0,
+                    "scale": 0.9,
+                    "x": 4,
+                    "y": -4,
+                    "variation": 0
+                  },
+                  {
+                    "variation": 2,
+                    "scale": 0.5,
+                    "angle": 2,
+                    "x": 0.1,
+                    "y": -0.2
+                  }
+                ]
+              }
+            },
+            "hash": "0780873e98b06b1c7720e58df9718cca329ff317868929cb8cd778776a4fed9e"
+          }
+        ]
+      },
+      "after": {
+        "results": [
+          {
+            "op": "growth",
+            "times": [
+              31.899999618530273,
+              25.699999809265137,
+              24.100000381469727,
+              23.5,
+              23.300000190734863,
+              22.899999618530273
+            ],
+            "hashes": [
+              "8ec14610449fb17a5b82f80758bab4ef9e437f9a60ac235cf95c7126eac688d8",
+              "72be5367b22eceec789c8ead9d9ff9650c6d1a23b09ed820b1f205458505942f",
+              "244961f158a6986d0d81544d624810afc4c5afd453a03b4f66b6c5d84ce4eca3",
+              "00d3a14126c4e1e78717ba351829f1253d931ae65c9df0e26c63c4a004483d62",
+              "9d917784c0dd9569be7317c5fd84ca7211f3f8f7a6285c3af46b546f7e2f555c",
+              "3b4611e71cd94cb5eef937d44bfc52eddb0b222a8d524925b6461518a018e2e7"
+            ]
+          },
+          {
+            "op": "physarum",
+            "times": [
+              49.30000019073486,
+              48,
+              46.30000019073486,
+              44.90000057220459,
+              45.09999942779541,
+              42.10000038146973
+            ],
+            "hashes": [
+              "02663872362b6567622a8ad971e7afcd09988fe47e1441d87bd36e4f0de64f47",
+              "9513cc18472ecbc505c0607c20c9168d5eb62ae3951e8206cca45bfea3f71290",
+              "753eed15e8191d9a0807543124d5b42681190dd7c9badb088e4c0ebeaa20597f",
+              "c4d2cf9dd81702c1ce1112205ebd212eb67e449368360c85476d970d7dc59cdd",
+              "b41ec4a9d5dfa96133c62470bb9ed6d38a31489bd3585ae23f6206b5b5c2b460",
+              "dc01ced7c7180ccf1b7d435037a618ba6912b9f7074035fac0cc9ced5cffa083"
+            ]
+          },
+          {
+            "op": "deposition",
+            "times": [
+              52.60000038146973,
+              68.70000076293945,
+              59.69999980926514,
+              70.39999961853027,
+              71,
+              69.69999980926514
+            ],
+            "hashes": [
+              "9a1c543e3eb517edb93307e31dc83f3f8c803bff9925cc153d2c4860bf0aa300",
+              "318d55bfe4c82df653e92c32071de8d979ec140c757f14f90b29af556cecc6f6",
+              "96b37e8954ff7cc1dfe34756b5b265607e74910ee204ee4e589287d7fea7bd8c",
+              "e375593cd31f9ddb9edffd67b80e11a4d8715a1c4f89bef729c003f601f29e1d",
+              "0e2ea5351e0dd2fdeb58802d4687ca4ede1142cc0a96d6a86040957011745b66",
+              "77727c56c5372960ee31a2d0b205d830a1f1fa89fa9940b9aa295b6cb599f2e4"
+            ]
+          },
+          {
+            "op": "flame",
+            "times": [
+              171,
+              130.69999980926514,
+              120.59999942779541,
+              123.29999923706055,
+              96.09999942779541,
+              127.90000057220459
+            ],
+            "hashes": [
+              "41019fa6fadae0917b4cb7873ce7d3ba372b62080b61cd99451b742b5cc16ab0",
+              "1b1e8a671c555d95ceb077e72eaef8854a0eb692f852f33868096414ab983cbc",
+              "c37fe3358a2629b6338016329d5d19dc21987d16cac185a0089c6cb2a937d12a",
+              "cbe8f2add8c3d83cf4992fa099981dea99faec0273c96c88d1463235abc8d725",
+              "6850acf025d2dd4a0b37289c2f457194720d913d5f17ce14965de612ad2e8ae8",
+              "742b03c18007a54a26411ef95647952588b7085d1c92aee2c5c3a8836c85782f"
+            ]
+          },
+          {
+            "op": "guided",
+            "times": [
+              7.59999942779541,
+              8.300000190734863,
+              5.59999942779541,
+              4.300000190734863,
+              5.100000381469727,
+              5.5
+            ],
+            "hashes": [
+              "6faa653cb9afbc045e1a0c4ccd6a3c48abf39a9fab9138ce915bdb2b4a0bd1c7",
+              "7e2849340640c2c1599a72fb61de3d34613dd8d989dd34455961b92d6df8cb62",
+              "f83e3dbda29949af61169a258050c70b9b23785a1efda57d830aadbe633b5b37",
+              "94cc0e761a8e8eb1841a44a0d198a067695a173f98aff7f742abe4019eb9d3da",
+              "ec2cdf2bca2ee1f618f63aaec7e9614c0b09ad1a7f40656662feb5eb18dced8f",
+              "ca49bcdbf971b06bc25182d440b844f260023d0052950b198a03663fa9442423"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "spec": {
+              "op": "growth",
+              "seed": 11,
+              "detail": 0,
+              "scale": 0,
+              "bias": 0,
+              "n": 96,
+              "strength": 0
+            },
+            "hash": "13fe716044812e7727664fb5cf2c8a21667aa0ba4103fc5a4799b229729715e6"
+          },
+          {
+            "spec": {
+              "op": "growth",
+              "seed": 29,
+              "detail": 1,
+              "scale": 1,
+              "bias": 1,
+              "n": 96,
+              "strength": 8
+            },
+            "hash": "65d7e4776a79838737dd049a2916bcca0a5cd69f73fa60a2125280282e04a8d6"
+          },
+          {
+            "spec": {
+              "op": "growth",
+              "seed": 4294967295,
+              "detail": 0.5,
+              "scale": 0,
+              "bias": 1,
+              "n": 96,
+              "strength": 2
+            },
+            "hash": "3105acb78d458e19c7b8d3a7f5c06b7658dd124e658af5af1ee05bab04d03e17"
+          },
+          {
+            "spec": {
+              "op": "physarum",
+              "seed": 31,
+              "detail": 0,
+              "scale": 0.5,
+              "bias": 0,
+              "n": 1,
+              "strength": 0.2
+            },
+            "hash": "d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57"
+          },
+          {
+            "spec": {
+              "op": "physarum",
+              "seed": 32,
+              "detail": 0.5,
+              "scale": 0.5,
+              "bias": 0.5,
+              "n": 17,
+              "strength": 5
+            },
+            "hash": "84e6221aafce3df8d79749b7e51cf2cec3884f35c53b553a41f0aa2224d81073"
+          },
+          {
+            "spec": {
+              "op": "physarum",
+              "seed": 33,
+              "detail": 1,
+              "scale": 0.5,
+              "bias": 1,
+              "n": 96,
+              "strength": 5
+            },
+            "hash": "c0d46ee7685ea2a921e95f5cfc8f147570875b70307f6e74662c753e5305c396"
+          },
+          {
+            "spec": {
+              "op": "deposition",
+              "seed": 41,
+              "detail": 0,
+              "scale": 0.5,
+              "bias": 1,
+              "n": 1,
+              "strength": 12
+            },
+            "hash": "d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57"
+          },
+          {
+            "spec": {
+              "op": "deposition",
+              "seed": 42,
+              "detail": 0.3333333333333333,
+              "scale": 0.5,
+              "bias": 0.6666666666666667,
+              "n": 17,
+              "strength": 12
+            },
+            "hash": "6c03318c0a8f1b7aa9827522ff6c2f1c6f03318238660039feffb3b5633cbe04"
+          },
+          {
+            "spec": {
+              "op": "deposition",
+              "seed": 43,
+              "detail": 0.6666666666666666,
+              "scale": 0.5,
+              "bias": 0.33333333333333337,
+              "n": 96,
+              "strength": 12
+            },
+            "hash": "30498b150fa6e239abfb9b6da48d118aa0a1a9d52835d566e5b133fc076b022d"
+          },
+          {
+            "spec": {
+              "op": "deposition",
+              "seed": 44,
+              "detail": 1,
+              "scale": 0.5,
+              "bias": 0,
+              "n": 129,
+              "strength": 12
+            },
+            "hash": "57fb7b0bba3cc06a8afe5cbd082f73347f2bcd2e8998ebd8eab12f32e24d1a76"
+          },
+          {
+            "spec": {
+              "n": 1,
+              "node": {
+                "seed": 47,
+                "detail": 0
+              }
+            },
+            "hash": "d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57"
+          },
+          {
+            "spec": {
+              "n": 17,
+              "node": {
+                "seed": 48,
+                "detail": 0.3333333333333333
+              }
+            },
+            "hash": "e836e222bff284696c8ed9dcefc2fb3fbcd5d7fb41501f1006f6aed251a61736"
+          },
+          {
+            "spec": {
+              "n": 96,
+              "node": {
+                "seed": 49,
+                "detail": 0.6666666666666666
+              }
+            },
+            "hash": "81655386ee14e520698708c795ac7e4c1d23e7a82a99ff31b43832383dd67e7a"
+          },
+          {
+            "spec": {
+              "n": 420,
+              "node": {
+                "seed": 50,
+                "detail": 1
+              }
+            },
+            "hash": "c6514facdd94ae04565950bff4ea79984270ad3f9fd82462b98ddd74707ea0ef"
+          },
+          {
+            "spec": {
+              "n": 96,
+              "node": {
+                "seed": 2147483647,
+                "transforms": [
+                  {
+                    "extra": "ignored",
+                    "variation": 0,
+                    "y": 0.2,
+                    "x": -0.1,
+                    "scale": 0.65,
+                    "angle": 0.73
+                  }
+                ]
+              }
+            },
+            "hash": "54b142efd0a5bbb0ee853314447863b0221eb21a2181cbb52a51f4f5005a37f9"
+          },
+          {
+            "spec": {
+              "n": 96,
+              "node": {
+                "seed": 2147483647,
+                "transforms": [
+                  {
+                    "extra": "ignored",
+                    "variation": 1,
+                    "y": 0.2,
+                    "x": -0.1,
+                    "scale": 0.65,
+                    "angle": 0.73
+                  }
+                ]
+              }
+            },
+            "hash": "caed9062e28e86a43a88faeb4a9411ccda5e4877362743bbfd12ca057efae27d"
+          },
+          {
+            "spec": {
+              "n": 96,
+              "node": {
+                "seed": 2147483647,
+                "transforms": [
+                  {
+                    "extra": "ignored",
+                    "variation": 2,
+                    "y": 0.2,
+                    "x": -0.1,
+                    "scale": 0.65,
+                    "angle": 0.73
+                  }
+                ]
+              }
+            },
+            "hash": "6f0e428883033f5f4c78e933986cdb9e0807cbc7a6b2d1930d32664140ebf371"
+          },
+          {
+            "spec": {
+              "n": 96,
+              "node": {
+                "seed": 2147483647,
+                "transforms": [
+                  {
+                    "extra": "ignored",
+                    "variation": 3,
+                    "y": 0.2,
+                    "x": -0.1,
+                    "scale": 0.65,
+                    "angle": 0.73
+                  }
+                ]
+              }
+            },
+            "hash": "e8287b2ee452590f42aa2789920e139678c7f6f0027cb9465c601c1ac4128824"
+          },
+          {
+            "spec": {
+              "n": 96,
+              "node": {
+                "seed": 2147483647,
+                "transforms": [
+                  {
+                    "extra": "ignored",
+                    "variation": 9,
+                    "y": 0.2,
+                    "x": -0.1,
+                    "scale": 0.65,
+                    "angle": 0.73
+                  }
+                ]
+              }
+            },
+            "hash": "e8287b2ee452590f42aa2789920e139678c7f6f0027cb9465c601c1ac4128824"
+          },
+          {
+            "spec": {
+              "n": 192,
+              "node": {
+                "seed": 4294967295,
+                "transforms": [
+                  {
+                    "angle": 0,
+                    "scale": 0.9,
+                    "x": 4,
+                    "y": -4,
+                    "variation": 0
+                  },
+                  {
+                    "variation": 2,
+                    "scale": 0.5,
+                    "angle": 2,
+                    "x": 0.1,
+                    "y": -0.2
+                  }
+                ]
+              }
+            },
+            "hash": "0780873e98b06b1c7720e58df9718cca329ff317868929cb8cd778776a4fed9e"
+          }
+        ]
+      }
+    },
+    {
+      "before": {
+        "results": [
+          {
+            "op": "growth",
+            "times": [
+              32.19999980926514,
+              25.5,
+              23.300000190734863,
+              22.800000190734863,
+              23.600000381469727,
+              23.399999618530273
+            ],
+            "hashes": [
+              "8ec14610449fb17a5b82f80758bab4ef9e437f9a60ac235cf95c7126eac688d8",
+              "72be5367b22eceec789c8ead9d9ff9650c6d1a23b09ed820b1f205458505942f",
+              "244961f158a6986d0d81544d624810afc4c5afd453a03b4f66b6c5d84ce4eca3",
+              "00d3a14126c4e1e78717ba351829f1253d931ae65c9df0e26c63c4a004483d62",
+              "9d917784c0dd9569be7317c5fd84ca7211f3f8f7a6285c3af46b546f7e2f555c",
+              "3b4611e71cd94cb5eef937d44bfc52eddb0b222a8d524925b6461518a018e2e7"
+            ]
+          },
+          {
+            "op": "physarum",
+            "times": [
+              48.69999980926514,
+              48.89999961853027,
+              45,
+              45,
+              44.19999980926514,
+              42.80000019073486
+            ],
+            "hashes": [
+              "02663872362b6567622a8ad971e7afcd09988fe47e1441d87bd36e4f0de64f47",
+              "9513cc18472ecbc505c0607c20c9168d5eb62ae3951e8206cca45bfea3f71290",
+              "753eed15e8191d9a0807543124d5b42681190dd7c9badb088e4c0ebeaa20597f",
+              "c4d2cf9dd81702c1ce1112205ebd212eb67e449368360c85476d970d7dc59cdd",
+              "b41ec4a9d5dfa96133c62470bb9ed6d38a31489bd3585ae23f6206b5b5c2b460",
+              "dc01ced7c7180ccf1b7d435037a618ba6912b9f7074035fac0cc9ced5cffa083"
+            ]
+          },
+          {
+            "op": "deposition",
+            "times": [
+              55.5,
+              65,
+              57.30000019073486,
+              59.10000038146973,
+              58.69999980926514,
+              60
+            ],
+            "hashes": [
+              "9a1c543e3eb517edb93307e31dc83f3f8c803bff9925cc153d2c4860bf0aa300",
+              "318d55bfe4c82df653e92c32071de8d979ec140c757f14f90b29af556cecc6f6",
+              "96b37e8954ff7cc1dfe34756b5b265607e74910ee204ee4e589287d7fea7bd8c",
+              "e375593cd31f9ddb9edffd67b80e11a4d8715a1c4f89bef729c003f601f29e1d",
+              "0e2ea5351e0dd2fdeb58802d4687ca4ede1142cc0a96d6a86040957011745b66",
+              "77727c56c5372960ee31a2d0b205d830a1f1fa89fa9940b9aa295b6cb599f2e4"
+            ]
+          },
+          {
+            "op": "flame",
+            "times": [
+              135.19999980926514,
+              121,
+              114.5,
+              122.69999980926514,
+              97.5,
+              122
+            ],
+            "hashes": [
+              "41019fa6fadae0917b4cb7873ce7d3ba372b62080b61cd99451b742b5cc16ab0",
+              "1b1e8a671c555d95ceb077e72eaef8854a0eb692f852f33868096414ab983cbc",
+              "c37fe3358a2629b6338016329d5d19dc21987d16cac185a0089c6cb2a937d12a",
+              "cbe8f2add8c3d83cf4992fa099981dea99faec0273c96c88d1463235abc8d725",
+              "6850acf025d2dd4a0b37289c2f457194720d913d5f17ce14965de612ad2e8ae8",
+              "742b03c18007a54a26411ef95647952588b7085d1c92aee2c5c3a8836c85782f"
+            ]
+          },
+          {
+            "op": "guided",
+            "times": [
+              7.300000190734863,
+              7.699999809265137,
+              5.59999942779541,
+              5,
+              5.699999809265137,
+              5.399999618530273
+            ],
+            "hashes": [
+              "6faa653cb9afbc045e1a0c4ccd6a3c48abf39a9fab9138ce915bdb2b4a0bd1c7",
+              "7e2849340640c2c1599a72fb61de3d34613dd8d989dd34455961b92d6df8cb62",
+              "f83e3dbda29949af61169a258050c70b9b23785a1efda57d830aadbe633b5b37",
+              "94cc0e761a8e8eb1841a44a0d198a067695a173f98aff7f742abe4019eb9d3da",
+              "ec2cdf2bca2ee1f618f63aaec7e9614c0b09ad1a7f40656662feb5eb18dced8f",
+              "ca49bcdbf971b06bc25182d440b844f260023d0052950b198a03663fa9442423"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "spec": {
+              "op": "growth",
+              "seed": 11,
+              "detail": 0,
+              "scale": 0,
+              "bias": 0,
+              "n": 96,
+              "strength": 0
+            },
+            "hash": "13fe716044812e7727664fb5cf2c8a21667aa0ba4103fc5a4799b229729715e6"
+          },
+          {
+            "spec": {
+              "op": "growth",
+              "seed": 29,
+              "detail": 1,
+              "scale": 1,
+              "bias": 1,
+              "n": 96,
+              "strength": 8
+            },
+            "hash": "65d7e4776a79838737dd049a2916bcca0a5cd69f73fa60a2125280282e04a8d6"
+          },
+          {
+            "spec": {
+              "op": "growth",
+              "seed": 4294967295,
+              "detail": 0.5,
+              "scale": 0,
+              "bias": 1,
+              "n": 96,
+              "strength": 2
+            },
+            "hash": "3105acb78d458e19c7b8d3a7f5c06b7658dd124e658af5af1ee05bab04d03e17"
+          },
+          {
+            "spec": {
+              "op": "physarum",
+              "seed": 31,
+              "detail": 0,
+              "scale": 0.5,
+              "bias": 0,
+              "n": 1,
+              "strength": 0.2
+            },
+            "hash": "d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57"
+          },
+          {
+            "spec": {
+              "op": "physarum",
+              "seed": 32,
+              "detail": 0.5,
+              "scale": 0.5,
+              "bias": 0.5,
+              "n": 17,
+              "strength": 5
+            },
+            "hash": "84e6221aafce3df8d79749b7e51cf2cec3884f35c53b553a41f0aa2224d81073"
+          },
+          {
+            "spec": {
+              "op": "physarum",
+              "seed": 33,
+              "detail": 1,
+              "scale": 0.5,
+              "bias": 1,
+              "n": 96,
+              "strength": 5
+            },
+            "hash": "c0d46ee7685ea2a921e95f5cfc8f147570875b70307f6e74662c753e5305c396"
+          },
+          {
+            "spec": {
+              "op": "deposition",
+              "seed": 41,
+              "detail": 0,
+              "scale": 0.5,
+              "bias": 1,
+              "n": 1,
+              "strength": 12
+            },
+            "hash": "d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57"
+          },
+          {
+            "spec": {
+              "op": "deposition",
+              "seed": 42,
+              "detail": 0.3333333333333333,
+              "scale": 0.5,
+              "bias": 0.6666666666666667,
+              "n": 17,
+              "strength": 12
+            },
+            "hash": "6c03318c0a8f1b7aa9827522ff6c2f1c6f03318238660039feffb3b5633cbe04"
+          },
+          {
+            "spec": {
+              "op": "deposition",
+              "seed": 43,
+              "detail": 0.6666666666666666,
+              "scale": 0.5,
+              "bias": 0.33333333333333337,
+              "n": 96,
+              "strength": 12
+            },
+            "hash": "30498b150fa6e239abfb9b6da48d118aa0a1a9d52835d566e5b133fc076b022d"
+          },
+          {
+            "spec": {
+              "op": "deposition",
+              "seed": 44,
+              "detail": 1,
+              "scale": 0.5,
+              "bias": 0,
+              "n": 129,
+              "strength": 12
+            },
+            "hash": "57fb7b0bba3cc06a8afe5cbd082f73347f2bcd2e8998ebd8eab12f32e24d1a76"
+          },
+          {
+            "spec": {
+              "n": 1,
+              "node": {
+                "seed": 47,
+                "detail": 0
+              }
+            },
+            "hash": "d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57"
+          },
+          {
+            "spec": {
+              "n": 17,
+              "node": {
+                "seed": 48,
+                "detail": 0.3333333333333333
+              }
+            },
+            "hash": "e836e222bff284696c8ed9dcefc2fb3fbcd5d7fb41501f1006f6aed251a61736"
+          },
+          {
+            "spec": {
+              "n": 96,
+              "node": {
+                "seed": 49,
+                "detail": 0.6666666666666666
+              }
+            },
+            "hash": "81655386ee14e520698708c795ac7e4c1d23e7a82a99ff31b43832383dd67e7a"
+          },
+          {
+            "spec": {
+              "n": 420,
+              "node": {
+                "seed": 50,
+                "detail": 1
+              }
+            },
+            "hash": "c6514facdd94ae04565950bff4ea79984270ad3f9fd82462b98ddd74707ea0ef"
+          },
+          {
+            "spec": {
+              "n": 96,
+              "node": {
+                "seed": 2147483647,
+                "transforms": [
+                  {
+                    "extra": "ignored",
+                    "variation": 0,
+                    "y": 0.2,
+                    "x": -0.1,
+                    "scale": 0.65,
+                    "angle": 0.73
+                  }
+                ]
+              }
+            },
+            "hash": "54b142efd0a5bbb0ee853314447863b0221eb21a2181cbb52a51f4f5005a37f9"
+          },
+          {
+            "spec": {
+              "n": 96,
+              "node": {
+                "seed": 2147483647,
+                "transforms": [
+                  {
+                    "extra": "ignored",
+                    "variation": 1,
+                    "y": 0.2,
+                    "x": -0.1,
+                    "scale": 0.65,
+                    "angle": 0.73
+                  }
+                ]
+              }
+            },
+            "hash": "caed9062e28e86a43a88faeb4a9411ccda5e4877362743bbfd12ca057efae27d"
+          },
+          {
+            "spec": {
+              "n": 96,
+              "node": {
+                "seed": 2147483647,
+                "transforms": [
+                  {
+                    "extra": "ignored",
+                    "variation": 2,
+                    "y": 0.2,
+                    "x": -0.1,
+                    "scale": 0.65,
+                    "angle": 0.73
+                  }
+                ]
+              }
+            },
+            "hash": "6f0e428883033f5f4c78e933986cdb9e0807cbc7a6b2d1930d32664140ebf371"
+          },
+          {
+            "spec": {
+              "n": 96,
+              "node": {
+                "seed": 2147483647,
+                "transforms": [
+                  {
+                    "extra": "ignored",
+                    "variation": 3,
+                    "y": 0.2,
+                    "x": -0.1,
+                    "scale": 0.65,
+                    "angle": 0.73
+                  }
+                ]
+              }
+            },
+            "hash": "e8287b2ee452590f42aa2789920e139678c7f6f0027cb9465c601c1ac4128824"
+          },
+          {
+            "spec": {
+              "n": 96,
+              "node": {
+                "seed": 2147483647,
+                "transforms": [
+                  {
+                    "extra": "ignored",
+                    "variation": 9,
+                    "y": 0.2,
+                    "x": -0.1,
+                    "scale": 0.65,
+                    "angle": 0.73
+                  }
+                ]
+              }
+            },
+            "hash": "e8287b2ee452590f42aa2789920e139678c7f6f0027cb9465c601c1ac4128824"
+          },
+          {
+            "spec": {
+              "n": 192,
+              "node": {
+                "seed": 4294967295,
+                "transforms": [
+                  {
+                    "angle": 0,
+                    "scale": 0.9,
+                    "x": 4,
+                    "y": -4,
+                    "variation": 0
+                  },
+                  {
+                    "variation": 2,
+                    "scale": 0.5,
+                    "angle": 2,
+                    "x": 0.1,
+                    "y": -0.2
+                  }
+                ]
+              }
+            },
+            "hash": "0780873e98b06b1c7720e58df9718cca329ff317868929cb8cd778776a4fed9e"
+          }
+        ]
+      },
+      "after": {
+        "results": [
+          {
+            "op": "growth",
+            "times": [
+              30.899999618530273,
+              25.300000190734863,
+              23.199999809265137,
+              23.199999809265137,
+              23.300000190734863,
+              23.100000381469727
+            ],
+            "hashes": [
+              "8ec14610449fb17a5b82f80758bab4ef9e437f9a60ac235cf95c7126eac688d8",
+              "72be5367b22eceec789c8ead9d9ff9650c6d1a23b09ed820b1f205458505942f",
+              "244961f158a6986d0d81544d624810afc4c5afd453a03b4f66b6c5d84ce4eca3",
+              "00d3a14126c4e1e78717ba351829f1253d931ae65c9df0e26c63c4a004483d62",
+              "9d917784c0dd9569be7317c5fd84ca7211f3f8f7a6285c3af46b546f7e2f555c",
+              "3b4611e71cd94cb5eef937d44bfc52eddb0b222a8d524925b6461518a018e2e7"
+            ]
+          },
+          {
+            "op": "physarum",
+            "times": [
+              49.60000038146973,
+              47.5,
+              44.60000038146973,
+              44.69999980926514,
+              44.69999980926514,
+              41
+            ],
+            "hashes": [
+              "02663872362b6567622a8ad971e7afcd09988fe47e1441d87bd36e4f0de64f47",
+              "9513cc18472ecbc505c0607c20c9168d5eb62ae3951e8206cca45bfea3f71290",
+              "753eed15e8191d9a0807543124d5b42681190dd7c9badb088e4c0ebeaa20597f",
+              "c4d2cf9dd81702c1ce1112205ebd212eb67e449368360c85476d970d7dc59cdd",
+              "b41ec4a9d5dfa96133c62470bb9ed6d38a31489bd3585ae23f6206b5b5c2b460",
+              "dc01ced7c7180ccf1b7d435037a618ba6912b9f7074035fac0cc9ced5cffa083"
+            ]
+          },
+          {
+            "op": "deposition",
+            "times": [
+              52.5,
+              67.60000038146973,
+              59.30000019073486,
+              69.79999923706055,
+              69.60000038146973,
+              69.90000057220459
+            ],
+            "hashes": [
+              "9a1c543e3eb517edb93307e31dc83f3f8c803bff9925cc153d2c4860bf0aa300",
+              "318d55bfe4c82df653e92c32071de8d979ec140c757f14f90b29af556cecc6f6",
+              "96b37e8954ff7cc1dfe34756b5b265607e74910ee204ee4e589287d7fea7bd8c",
+              "e375593cd31f9ddb9edffd67b80e11a4d8715a1c4f89bef729c003f601f29e1d",
+              "0e2ea5351e0dd2fdeb58802d4687ca4ede1142cc0a96d6a86040957011745b66",
+              "77727c56c5372960ee31a2d0b205d830a1f1fa89fa9940b9aa295b6cb599f2e4"
+            ]
+          },
+          {
+            "op": "flame",
+            "times": [
+              122.69999980926514,
+              119.60000038146973,
+              114.60000038146973,
+              112.70000076293945,
+              88.39999961853027,
+              121.09999942779541
+            ],
+            "hashes": [
+              "41019fa6fadae0917b4cb7873ce7d3ba372b62080b61cd99451b742b5cc16ab0",
+              "1b1e8a671c555d95ceb077e72eaef8854a0eb692f852f33868096414ab983cbc",
+              "c37fe3358a2629b6338016329d5d19dc21987d16cac185a0089c6cb2a937d12a",
+              "cbe8f2add8c3d83cf4992fa099981dea99faec0273c96c88d1463235abc8d725",
+              "6850acf025d2dd4a0b37289c2f457194720d913d5f17ce14965de612ad2e8ae8",
+              "742b03c18007a54a26411ef95647952588b7085d1c92aee2c5c3a8836c85782f"
+            ]
+          },
+          {
+            "op": "guided",
+            "times": [
+              6.800000190734863,
+              6.899999618530273,
+              4.899999618530273,
+              5.5,
+              4.899999618530273,
+              4.59999942779541
+            ],
+            "hashes": [
+              "6faa653cb9afbc045e1a0c4ccd6a3c48abf39a9fab9138ce915bdb2b4a0bd1c7",
+              "7e2849340640c2c1599a72fb61de3d34613dd8d989dd34455961b92d6df8cb62",
+              "f83e3dbda29949af61169a258050c70b9b23785a1efda57d830aadbe633b5b37",
+              "94cc0e761a8e8eb1841a44a0d198a067695a173f98aff7f742abe4019eb9d3da",
+              "ec2cdf2bca2ee1f618f63aaec7e9614c0b09ad1a7f40656662feb5eb18dced8f",
+              "ca49bcdbf971b06bc25182d440b844f260023d0052950b198a03663fa9442423"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "spec": {
+              "op": "growth",
+              "seed": 11,
+              "detail": 0,
+              "scale": 0,
+              "bias": 0,
+              "n": 96,
+              "strength": 0
+            },
+            "hash": "13fe716044812e7727664fb5cf2c8a21667aa0ba4103fc5a4799b229729715e6"
+          },
+          {
+            "spec": {
+              "op": "growth",
+              "seed": 29,
+              "detail": 1,
+              "scale": 1,
+              "bias": 1,
+              "n": 96,
+              "strength": 8
+            },
+            "hash": "65d7e4776a79838737dd049a2916bcca0a5cd69f73fa60a2125280282e04a8d6"
+          },
+          {
+            "spec": {
+              "op": "growth",
+              "seed": 4294967295,
+              "detail": 0.5,
+              "scale": 0,
+              "bias": 1,
+              "n": 96,
+              "strength": 2
+            },
+            "hash": "3105acb78d458e19c7b8d3a7f5c06b7658dd124e658af5af1ee05bab04d03e17"
+          },
+          {
+            "spec": {
+              "op": "physarum",
+              "seed": 31,
+              "detail": 0,
+              "scale": 0.5,
+              "bias": 0,
+              "n": 1,
+              "strength": 0.2
+            },
+            "hash": "d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57"
+          },
+          {
+            "spec": {
+              "op": "physarum",
+              "seed": 32,
+              "detail": 0.5,
+              "scale": 0.5,
+              "bias": 0.5,
+              "n": 17,
+              "strength": 5
+            },
+            "hash": "84e6221aafce3df8d79749b7e51cf2cec3884f35c53b553a41f0aa2224d81073"
+          },
+          {
+            "spec": {
+              "op": "physarum",
+              "seed": 33,
+              "detail": 1,
+              "scale": 0.5,
+              "bias": 1,
+              "n": 96,
+              "strength": 5
+            },
+            "hash": "c0d46ee7685ea2a921e95f5cfc8f147570875b70307f6e74662c753e5305c396"
+          },
+          {
+            "spec": {
+              "op": "deposition",
+              "seed": 41,
+              "detail": 0,
+              "scale": 0.5,
+              "bias": 1,
+              "n": 1,
+              "strength": 12
+            },
+            "hash": "d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57"
+          },
+          {
+            "spec": {
+              "op": "deposition",
+              "seed": 42,
+              "detail": 0.3333333333333333,
+              "scale": 0.5,
+              "bias": 0.6666666666666667,
+              "n": 17,
+              "strength": 12
+            },
+            "hash": "6c03318c0a8f1b7aa9827522ff6c2f1c6f03318238660039feffb3b5633cbe04"
+          },
+          {
+            "spec": {
+              "op": "deposition",
+              "seed": 43,
+              "detail": 0.6666666666666666,
+              "scale": 0.5,
+              "bias": 0.33333333333333337,
+              "n": 96,
+              "strength": 12
+            },
+            "hash": "30498b150fa6e239abfb9b6da48d118aa0a1a9d52835d566e5b133fc076b022d"
+          },
+          {
+            "spec": {
+              "op": "deposition",
+              "seed": 44,
+              "detail": 1,
+              "scale": 0.5,
+              "bias": 0,
+              "n": 129,
+              "strength": 12
+            },
+            "hash": "57fb7b0bba3cc06a8afe5cbd082f73347f2bcd2e8998ebd8eab12f32e24d1a76"
+          },
+          {
+            "spec": {
+              "n": 1,
+              "node": {
+                "seed": 47,
+                "detail": 0
+              }
+            },
+            "hash": "d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57"
+          },
+          {
+            "spec": {
+              "n": 17,
+              "node": {
+                "seed": 48,
+                "detail": 0.3333333333333333
+              }
+            },
+            "hash": "e836e222bff284696c8ed9dcefc2fb3fbcd5d7fb41501f1006f6aed251a61736"
+          },
+          {
+            "spec": {
+              "n": 96,
+              "node": {
+                "seed": 49,
+                "detail": 0.6666666666666666
+              }
+            },
+            "hash": "81655386ee14e520698708c795ac7e4c1d23e7a82a99ff31b43832383dd67e7a"
+          },
+          {
+            "spec": {
+              "n": 420,
+              "node": {
+                "seed": 50,
+                "detail": 1
+              }
+            },
+            "hash": "c6514facdd94ae04565950bff4ea79984270ad3f9fd82462b98ddd74707ea0ef"
+          },
+          {
+            "spec": {
+              "n": 96,
+              "node": {
+                "seed": 2147483647,
+                "transforms": [
+                  {
+                    "extra": "ignored",
+                    "variation": 0,
+                    "y": 0.2,
+                    "x": -0.1,
+                    "scale": 0.65,
+                    "angle": 0.73
+                  }
+                ]
+              }
+            },
+            "hash": "54b142efd0a5bbb0ee853314447863b0221eb21a2181cbb52a51f4f5005a37f9"
+          },
+          {
+            "spec": {
+              "n": 96,
+              "node": {
+                "seed": 2147483647,
+                "transforms": [
+                  {
+                    "extra": "ignored",
+                    "variation": 1,
+                    "y": 0.2,
+                    "x": -0.1,
+                    "scale": 0.65,
+                    "angle": 0.73
+                  }
+                ]
+              }
+            },
+            "hash": "caed9062e28e86a43a88faeb4a9411ccda5e4877362743bbfd12ca057efae27d"
+          },
+          {
+            "spec": {
+              "n": 96,
+              "node": {
+                "seed": 2147483647,
+                "transforms": [
+                  {
+                    "extra": "ignored",
+                    "variation": 2,
+                    "y": 0.2,
+                    "x": -0.1,
+                    "scale": 0.65,
+                    "angle": 0.73
+                  }
+                ]
+              }
+            },
+            "hash": "6f0e428883033f5f4c78e933986cdb9e0807cbc7a6b2d1930d32664140ebf371"
+          },
+          {
+            "spec": {
+              "n": 96,
+              "node": {
+                "seed": 2147483647,
+                "transforms": [
+                  {
+                    "extra": "ignored",
+                    "variation": 3,
+                    "y": 0.2,
+                    "x": -0.1,
+                    "scale": 0.65,
+                    "angle": 0.73
+                  }
+                ]
+              }
+            },
+            "hash": "e8287b2ee452590f42aa2789920e139678c7f6f0027cb9465c601c1ac4128824"
+          },
+          {
+            "spec": {
+              "n": 96,
+              "node": {
+                "seed": 2147483647,
+                "transforms": [
+                  {
+                    "extra": "ignored",
+                    "variation": 9,
+                    "y": 0.2,
+                    "x": -0.1,
+                    "scale": 0.65,
+                    "angle": 0.73
+                  }
+                ]
+              }
+            },
+            "hash": "e8287b2ee452590f42aa2789920e139678c7f6f0027cb9465c601c1ac4128824"
+          },
+          {
+            "spec": {
+              "n": 192,
+              "node": {
+                "seed": 4294967295,
+                "transforms": [
+                  {
+                    "angle": 0,
+                    "scale": 0.9,
+                    "x": 4,
+                    "y": -4,
+                    "variation": 0
+                  },
+                  {
+                    "variation": 2,
+                    "scale": 0.5,
+                    "angle": 2,
+                    "x": 0.1,
+                    "y": -0.2
+                  }
+                ]
+              }
+            },
+            "hash": "0780873e98b06b1c7720e58df9718cca329ff317868929cb8cd778776a4fed9e"
+          }
+        ]
+      }
+    }
+  ],
+  "passed": true
+}

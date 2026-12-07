@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {STRUCTURES,geometry,rasterizeGeometry,simulateStructure,flame} from './dist/structures.js?v=gpu-cache-1';
-import {field,context} from './dist/fields.js?v=gpu-cache-1';
-import {leaf,rng,makeGenome,mutate,walk} from './dist/genetics.js?v=gpu-cache-1';
-import {preferenceFeatures} from './dist/preferences.js?v=gpu-cache-1';
-import {thinFilm,compositionMask} from './dist/materials.js?v=gpu-cache-1';
+import {STRUCTURES,geometry,rasterizeGeometry,simulateStructure,flame} from './dist/structures.js?v=flame-1';
+import {field,context} from './dist/fields.js?v=flame-1';
+import {leaf,rng,makeGenome,mutate,walk} from './dist/genetics.js?v=flame-1';
+import {preferenceFeatures} from './dist/preferences.js?v=flame-1';
+import {thinFilm,compositionMask} from './dist/materials.js?v=flame-1';
 const spec=op=>({op,seed:1234,scale:.5,detail:.6,bias:.4});
 test('fracture region boundaries follow native geometry across preview and export sizes',()=>{
  const model={kind:'fracture',segments:[{a:[0,0],b:[1,1],width:.002,age:0,region:0}]};
@@ -61,4 +61,10 @@ test('fracture density keeps its preview stroke width and edge profile at export
    else assert.ok(Math.abs(integral-reference)<.001,`${width} width changed at ${n}px: ${integral} vs ${reference}`);
   }
  }
+});
+
+test('CPU simulation buffers and stencils preserve boundary-case reference hashes',async()=>{
+ const {createHash}=await import('node:crypto'),{readFile}=await import('node:fs/promises'),{simulationFixture}=await import('./benchmarks/cpu-workload.js'),{sample}=await import('./dist/simulation.js?v=flame-1');
+ const fixtures=JSON.parse(await readFile(new URL('./benchmarks/cpu-simulation-reference.json',import.meta.url),'utf8'));
+ for(const {spec,hash} of fixtures){const out=simulationFixture({geometry,simulateStructure,sample},spec);assert.equal(createHash('sha256').update(out.segments?JSON.stringify(out):new Uint8Array(out.buffer)).digest('hex'),hash,`${spec.op} ${spec.seed} ${spec.n}`);}
 });

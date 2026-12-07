@@ -77,7 +77,7 @@ Export library downloads a versioned JSON backup containing all favorites, full 
 
 Related background: https://iquilezles.org/articles/distfunctions2d/ and https://iquilezles.org/articles/distfunctions/. The implementation uses local JS renderers, not downloaded shader code.
 
-Repository workflow: Deploy completed changes to the existing Site unless the user explicitly requests otherwise. `art-gallery/` is an ordinary directory in the outer `prodegal` Git repository. Do not initialize a nested repository here. Sites publication should use a separate temporary checkout outside `prodegal`, copying the reviewed app source there; leave the outer working tree uncommitted for SourceTree review unless a commit is requested.
+Repository workflow: Deploy completed changes to the existing Site unless the user explicitly requests otherwise. Standing user authorization, reaffirmed December 6, 2026: “Remember you should always deploy unless I tell you otherwise.” This applies to subsequent completed updates, not just a single release. `art-gallery/` is an ordinary directory in the outer `prodegal` Git repository. Do not initialize a nested repository here. Sites publication should use a separate temporary checkout outside `prodegal`, copying the reviewed app source there; leave the outer working tree uncommitted for SourceTree review unless a commit is requested.
 
 ## Artwork naming
 
@@ -261,3 +261,56 @@ Keys include the complete reachable graph content, working resolution, and refer
 All twelve offspring images and all 71 broader before/after fixtures (including native exports) were byte-identical to the previous renderer. The browser harness also passes 38 checks covering cache hits, changed content, renamed IDs, resolution/mode isolation, structural channels, native output, bounded eviction, explicit clearing, disable, partial-render failure, and real WebGL context loss. All sixteen Node test files pass. See `benchmarks/gpu/cache-results.json` for the measured report. This cache benefits GPU-compatible graphs; edge/density-guided, differential-growth, and Physarum graphs retain the separate legacy parent cache.
 
 The 278-case CPU/GPU run completes with 275 cases within tolerance. Three existing native geometry-channel cases (branches region, tiles age, tiles region) exceed the CPU/GPU thresholds; a focused run of the unchanged `resolution-1` baseline reproduces every error metric exactly. The cache does not change those results, and thresholds were not relaxed. `baseline-raster-results.json` records that comparison. Readback-count assertions now include the canonical reference bundles added by the preceding resolution-consistency fix.
+
+
+## Mixed CPU/GPU graphs
+
+A sensitive simulation no longer forces all downstream image operations onto the legacy evaluator. A graph planner locates CPU boundaries and evaluates those subgraphs through the established asynchronous evaluator. Their completed color, scalar fields, vectors, chemistry, and structural metadata are then imported into the resident renderer. Material shading, thin-film shading, masks, relief, advection, symmetry, and effects downstream of those boundaries can stay on GPU and use the bounded parent cache.
+
+To preserve trajectories and topology, **every simulation in a mixed graph retains its entire input subgraph on the established evaluator**, including simulations that would otherwise be GPU-supported. A simulation in an operator stack protects the complete stacked node. Graphs whose root is such a boundary keep the existing path. This does not move differential growth or Physarum simulation itself onto the GPU. Imported CPU arrays are read-only; native canonical reference fields remain available to the CPU simulation but are not uploaded for downstream GPU image operations that do not consume them.
+
+Mixed and fully resident bundles occupy separate cache namespaces within the same six-entry / 48 MiB worker budget. Native exports remain uncached. The CPU parent cache and GPU parent cache retain their independent bounds. Engineering option `mixedGpu:false` selects the previous graph evaluator for comparison; the app's CPU-reference setting remains unchanged. Identity-size parent color construction now copies its already-rasterized Float32 colors instead of bilinearly sampling every pixel again; audit antialiasing still follows its existing path.
+
+
+`benchmarks/gpu/mixed-preview.html` measures twelve distinct 420px offspring across four shared parents (edge-guided, density-guided, differential growth, and Physarum), using three fresh-worker trials and alternating which version runs first. Each trial processes jobs sequentially in one worker; the app uses two workers, so actual cache-hit frequency depends on job assignment. Averaging each fixture's median, the full sequence improves **156.0 → 84.3 ms per preview (1.85×)**. The eight later offspring, after their shared simulation is available, improve **95.0 → 9.3 ms (10.2×)**. These are per-render fixture times, not concurrent gallery wall time or a universal preview average. First previews still pay the unchanged simulation cost. Browser shader caches may be warm; naming inference and PNG encoding are excluded.
+
+All 24 preview/native image comparisons in `mixed-results.json` stay within one byte level of the prior renderer, and 28 additional checks pass for unchanged CPU fields, structural metadata, size/mode isolation, content edits, native cache isolation, unsupported roots/stacks, audit-size behavior, bounded caching, and injected failure recovery. All sixteen Node test files pass. The separate three-trial preview report is `mixed-preview-results.json`. Native timings in the full sequence show intermittent multi-second stalls in both versions; they are retained as raw observations, not used to claim an export speedup.
+
+Candidate selection is unchanged: all three trials select the same candidate with exactly identical contribution metrics. The measured three-candidate edge-guided audit group takes a median 286 ms before and 275 ms after, effectively unchanged compared with the large preview gains. Accelerating candidate checks and assigning related jobs to cache-warm workers remain separate follow-ups.
+
+The broader 71-fixture previous/current comparison also passes: 64 images are byte-identical and seven mixed images differ by at most one byte level (maximum image RMS 0.026). This includes native 1600px exports. The existing three native geometry-channel CPU/GPU discrepancies remain documented separately; they are not addressed by this optimization.
+
+The final full CPU/GPU regression completes all 278 cases with both WebGL2 and WebGPU active and no backend errors. The same 275 cases meet tolerance; the three pre-existing native geometry-channel failures have exactly unchanged error metrics compared with `parent-cache-browser-results.json`. Mixed guided/structural path assertions now require resident downstream rendering, and sensitive structural comparisons allow at most one byte of final compositing error while separate boundary checks require exact CPU-array preservation.
+
+
+## CPU simulation kernels
+
+CPU differential growth now scatters point indices into neighboring cells in ascending order, eliminating per-cell concatenation and sorting while preserving force accumulation order. Reusable Float64 point buffers replace per-step point arrays, and frozen guide values are sampled once per point. The hot update loop is separate from the other geometry builders to improve first-use execution.
+
+CPU deposition compiles its five frozen bilinear sampling stencils once per simulation, then reuses their indices and double-precision fractional coordinates for all 80 steps. Arithmetic order and Float32 stores are unchanged. Pigment and water buffers alternate instead of allocating every step. The 96×96 stencil tables use about 1.4 MiB of temporary memory and are released after the simulation; they are not a new persistent cache. Physarum similarly reuses its diffusion buffer and hoists periodic row/index work, retaining sequential agent deposits and random-number order.
+
+Three fresh-worker browser trials, alternating version order, measured the following medians. Each worker runs six **different seeds** per kernel. Warm figures take the median of seeds 4–6 within each trial, then the median across trials; there are no simulation-result cache hits. Hashing and fixture setup are excluded from timings.
+
+| CPU simulation | First invocation, before → after | Warm invocation, before → after |
+| --- | ---: | ---: |
+| Differential growth | 63.8 → 31.4 ms (2.0×) | 57.7 → 23.0 ms (2.5×) |
+| Deposition | 207.9 → 55.6 ms (3.7×) | 201.8 → 58.6 ms (3.4×) |
+| Physarum | 50.7 → 48.4 ms | 47.0 → 45.1 ms |
+
+These are CPU-kernel measurements, not whole-preview multipliers. The deposition improvement benefits audits, CPU mode, and CPU portions of mixed graphs; the existing resident GPU deposition solver is unchanged. Guided trajectory integration measured about 5 ms once warm and was left unchanged. Flame orbit generation also remains unchanged and is a significant remaining CPU cost. No claim is made for speedups on every artwork or browser.
+
+`benchmarks/gpu/cpu.html` runs the browser comparison and saves `cpu-results.json`. All 40 distinct cases (30 multi-seed kernel outputs and ten additional boundary cases), repeated in three trials, match the preceding `mixed-2` renderer exactly by SHA-256 of geometry or raw Float32 output. The ten additional cases are also fixed reference hashes in `benchmarks/cpu-simulation-reference.json`, covering extreme growth parameters, strong frozen velocities, and simulation grids of 1, 17, 96, and 129 pixels. Existing geometry/raster hashes and all sixteen Node test files pass.
+
+All 71 complete-image before/after fixtures, including native exports, are byte-identical with no backend errors. The long sequence had intermittent timing spikes, including cached renders, so its timings are not used for speedup claims. A separate three-trial fresh-worker check (`cpu-preview.html`, `cpu-preview-results.json`) confirmed identical pixels and first-render medians of 394.2 → 315.2 ms for preview10, 227.4 → 185.0 ms for structural growth at 420px, and 481.5 → 443.2 ms for nested growth at 420px. Cached repeats remain approximately unchanged. These selected fixtures show 8–20% lower first-render time; they are not a gallery-wide average.
+
+## Flame orbit loop
+
+Flame now counts integer visits during orbit generation and accumulates each occupied pixel's intensity afterward. Frozen guide lookups and random Float32 intensity writes leave the orbit loop. Accumulation still performs one `Math.fround` per visit: replacing it with count × intensity would change the artwork. RNG order, orbit equations, burn-in, iteration count, and normalization are unchanged. The temporary visit grid uses four bytes per pixel instead of the previous eight-byte guide cache. Prepared transforms have a consistent object layout, and the swirl variation reuses its sine/cosine pair.
+
+Against deployed `cpu-1` source `2620d84caade006d65246828831331c95323b9aa`, three alternating-order fresh-worker browser trials at 420px measured median first simulation **135.2 → 126.0 ms**, and warm simulation **122.6 → 112.7 ms** (about 7–8% lower time). Each worker used six distinct seeds; warm figures use the median of seeds 4–6, then the median across trials. This is a modest kernel improvement, not a universal preview speedup. Transform-layout/trigonometry changes alone did not provide a measurable gain in this browser. Timing variability remains visible in the raw report.
+
+`benchmarks/gpu/flame.html` records the comparison in `flame-results.json`. All six flame outputs and the existing non-flame control cases match exactly in every trial. Ten extra flame cases cover generated/custom transforms, all variations, reordered/extra properties, out-of-bounds orbits, large seeds, and grid sizes 1–420. Fixed hashes from the preceding renderer live in `benchmarks/flame-reference.json` and are checked by `flame-test.mjs`; the same cases are included in the browser worker.
+
+The corrected three-trial full-render comparison (`flame-preview.html`, `flame-preview-results.json`) uses matching module versions for each side's GPU configuration. All nine comparisons are byte-identical with no backend errors. Median first renders: structural recursive 420px **178.6 → 157.4 ms**, nested recursive 420px **211.4 → 201.5 ms**, and structural recursive native 900px **328.1 → 317.9 ms**. Cached preview repeats remain near the timer floor; no cached-render speedup is claimed. These selected fixtures are not a gallery-wide average.
+
+All seventeen Node test files pass, including the new flame reference cases.

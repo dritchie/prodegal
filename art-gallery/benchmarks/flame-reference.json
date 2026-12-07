@@ -1,0 +1,162 @@
+[
+  {
+    "spec": {
+      "n": 1,
+      "node": {
+        "seed": 47,
+        "detail": 0
+      }
+    },
+    "hash": "d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57"
+  },
+  {
+    "spec": {
+      "n": 17,
+      "node": {
+        "seed": 48,
+        "detail": 0.3333333333333333
+      }
+    },
+    "hash": "e836e222bff284696c8ed9dcefc2fb3fbcd5d7fb41501f1006f6aed251a61736"
+  },
+  {
+    "spec": {
+      "n": 96,
+      "node": {
+        "seed": 49,
+        "detail": 0.6666666666666666
+      }
+    },
+    "hash": "81655386ee14e520698708c795ac7e4c1d23e7a82a99ff31b43832383dd67e7a"
+  },
+  {
+    "spec": {
+      "n": 420,
+      "node": {
+        "seed": 50,
+        "detail": 1
+      }
+    },
+    "hash": "c6514facdd94ae04565950bff4ea79984270ad3f9fd82462b98ddd74707ea0ef"
+  },
+  {
+    "spec": {
+      "n": 96,
+      "node": {
+        "seed": 2147483647,
+        "transforms": [
+          {
+            "extra": "ignored",
+            "variation": 0,
+            "y": 0.2,
+            "x": -0.1,
+            "scale": 0.65,
+            "angle": 0.73
+          }
+        ]
+      }
+    },
+    "hash": "54b142efd0a5bbb0ee853314447863b0221eb21a2181cbb52a51f4f5005a37f9"
+  },
+  {
+    "spec": {
+      "n": 96,
+      "node": {
+        "seed": 2147483647,
+        "transforms": [
+          {
+            "extra": "ignored",
+            "variation": 1,
+            "y": 0.2,
+            "x": -0.1,
+            "scale": 0.65,
+            "angle": 0.73
+          }
+        ]
+      }
+    },
+    "hash": "caed9062e28e86a43a88faeb4a9411ccda5e4877362743bbfd12ca057efae27d"
+  },
+  {
+    "spec": {
+      "n": 96,
+      "node": {
+        "seed": 2147483647,
+        "transforms": [
+          {
+            "extra": "ignored",
+            "variation": 2,
+            "y": 0.2,
+            "x": -0.1,
+            "scale": 0.65,
+            "angle": 0.73
+          }
+        ]
+      }
+    },
+    "hash": "6f0e428883033f5f4c78e933986cdb9e0807cbc7a6b2d1930d32664140ebf371"
+  },
+  {
+    "spec": {
+      "n": 96,
+      "node": {
+        "seed": 2147483647,
+        "transforms": [
+          {
+            "extra": "ignored",
+            "variation": 3,
+            "y": 0.2,
+            "x": -0.1,
+            "scale": 0.65,
+            "angle": 0.73
+          }
+        ]
+      }
+    },
+    "hash": "e8287b2ee452590f42aa2789920e139678c7f6f0027cb9465c601c1ac4128824"
+  },
+  {
+    "spec": {
+      "n": 96,
+      "node": {
+        "seed": 2147483647,
+        "transforms": [
+          {
+            "extra": "ignored",
+            "variation": 9,
+            "y": 0.2,
+            "x": -0.1,
+            "scale": 0.65,
+            "angle": 0.73
+          }
+        ]
+      }
+    },
+    "hash": "e8287b2ee452590f42aa2789920e139678c7f6f0027cb9465c601c1ac4128824"
+  },
+  {
+    "spec": {
+      "n": 192,
+      "node": {
+        "seed": 4294967295,
+        "transforms": [
+          {
+            "angle": 0,
+            "scale": 0.9,
+            "x": 4,
+            "y": -4,
+            "variation": 0
+          },
+          {
+            "variation": 2,
+            "scale": 0.5,
+            "angle": 2,
+            "x": 0.1,
+            "y": -0.2
+          }
+        ]
+      }
+    },
+    "hash": "8a82076b594b28d4df5ff893afa75962774d28e38392ab2c917d92488fa4b80c"
+  }
+]

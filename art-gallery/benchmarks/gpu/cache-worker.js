@@ -1,5 +1,5 @@
 self.onmessage=async({data})=>{try{
- const base=data.baseline?'/baseline/dist/':'../../dist/',version=data.baseline?'?v=resolution-1':'?v=gpu-cache-1';
+ const base=data.baseline?'/baseline/dist/':'../../dist/',version=data.baseline?'?v=resolution-1':'?v=flame-1';
  const {configureGpu,gpuRun,gpuDiagnostics,clearGpuCache}=await import(base+'gpu.js'+version),{renderHybridAsync,renderHybrid}=await import(base+'hybrid-renderer.js'+version),{makeHybrid}=await import(base+'hybrid-genome.js'+version),{rng}=await import(base+'genetics.js'+version);configureGpu(true);
  const source=seed=>({version:2,seed,layers:[{field:{op:'waves',seed,scale:.3,detail:.4,bias:.5},mask:null,treatment:'relief',blend:'normal',opacity:1,palette:seed%8,frequency:.4,light:.3}],effects:[],lineage:{kind:'discovery',parents:[]}});
  const a=source(2101),b=source(2102),parent=makeHybrid(a,b,'coupled',rng(2151));parent.graph.nodes[parent.graph.root].guideChannel='height';
