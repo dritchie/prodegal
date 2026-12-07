@@ -1,13 +1,13 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {field,context} from './dist/fields.js?v=audit-1';
-import {rasterizeGeometry} from './dist/structures.js?v=audit-1';
-import {gradient,grainValues,normalizeGrid} from './dist/resolution.js?v=audit-1';
-import {rng,SOURCES,TREATMENTS,EFFECTS} from './dist/genetics.js?v=audit-1';
-import {SHAPES,SYMMETRIES} from './dist/spatial.js?v=audit-1';
-import {WARP_TYPES} from './dist/coordinate-warps.js?v=audit-1';
-import {renderPixels,postprocess} from './dist/engine.js?v=audit-1';
-import {evaluateGraph,channel} from './dist/hybrid-renderer.js?v=audit-1';
-import {makeHybrid,METHODS} from './dist/hybrid-genome.js?v=audit-1';
+import {field,context} from './dist/fields.js?v=integrated-1';
+import {rasterizeGeometry} from './dist/structures.js?v=integrated-1';
+import {gradient,grainValues,normalizeGrid} from './dist/resolution.js?v=integrated-1';
+import {rng,SOURCES,TREATMENTS,EFFECTS} from './dist/genetics.js?v=integrated-1';
+import {SHAPES,SYMMETRIES} from './dist/spatial.js?v=integrated-1';
+import {WARP_TYPES} from './dist/coordinate-warps.js?v=integrated-1';
+import {renderPixels,postprocess} from './dist/engine.js?v=integrated-1';
+import {evaluateGraph,channel} from './dist/hybrid-renderer.js?v=integrated-1';
+import {makeHybrid,METHODS} from './dist/hybrid-genome.js?v=integrated-1';
 const leaf=op=>({op,seed:31,scale:.25,detail:.5,bias:.4});
 const source=(field=leaf('waves'))=>({version:2,seed:field.op==='waves'?43:44,layers:[{field,mask:null,flow:leaf('fluid'),treatment:'pigment',blend:'normal',opacity:1,palette:2,frequency:.3,light:.2}],effects:[]});
 function down(a,n,to){const out=new Float32Array(to*to);for(let y=0;y<to;y++)for(let x=0;x<to;x++)out[y*to+x]=a[Math.floor(y*n/to)*n+Math.floor(x*n/to)];return out;}

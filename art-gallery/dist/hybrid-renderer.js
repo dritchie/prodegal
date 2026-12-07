@@ -1,19 +1,19 @@
-import {mixedGraphBoundaries} from './gpu-plan.js?v=audit-1';
-import {gpuAvailable} from './gpu.js?v=audit-1';
-import {gradient as grad,normalizeGrid} from './resolution.js?v=audit-1';
-import {gpuGuided,guidedPositions} from './gpu-guided.js?v=audit-1';
-import {residentHybrid} from './gpu-graph.js?v=audit-1';
-import {gpuReactionResult} from './gpu-prepare.js?v=audit-1';
-import {gpuAdvect} from './gpu-hybrid.js?v=audit-1';
-import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=audit-1';
-import {thinFilm} from './materials.js?v=audit-1';
-import {pixelColors,preferenceScore} from './preferences.js?v=audit-1';
-import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=audit-1';
-import {renderPixels as renderSource,blur,postprocess} from './engine.js?v=audit-1';
-import {context,field,getFlow,fbm} from './fields.js?v=audit-1';
-import {reaction,sample} from './simulation.js?v=audit-1';
-import {rng,clamp,walk,palettes} from './genetics.js?v=audit-1';
-import {METHODS,validateProgram} from './hybrid-genome.js?v=audit-1';
+import {mixedGraphBoundaries} from './gpu-plan.js?v=integrated-1';
+import {gpuAvailable} from './gpu.js?v=integrated-1';
+import {gradient as grad,normalizeGrid} from './resolution.js?v=integrated-1';
+import {gpuGuided,guidedPositions} from './gpu-guided.js?v=integrated-1';
+import {residentHybrid} from './gpu-graph.js?v=integrated-1';
+import {gpuReactionResult} from './gpu-prepare.js?v=integrated-1';
+import {gpuAdvect} from './gpu-hybrid.js?v=integrated-1';
+import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=integrated-1';
+import {thinFilm} from './materials.js?v=integrated-1';
+import {pixelColors,preferenceScore} from './preferences.js?v=integrated-1';
+import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=integrated-1';
+import {renderPixels as renderSource,blur,postprocess} from './engine.js?v=integrated-1';
+import {context,field,getFlow,fbm} from './fields.js?v=integrated-1';
+import {reaction,sample} from './simulation.js?v=integrated-1';
+import {rng,clamp,walk,palettes} from './genetics.js?v=integrated-1';
+import {METHODS,validateProgram} from './hybrid-genome.js?v=integrated-1';
 // Parent bundles retain color, geometry, coverage, velocity and chemistry.
 // Derived channels are computed lazily; the bounded LRU also shares unchanged
 // parent simulations between speculative offspring in the same worker.
@@ -28,10 +28,10 @@ const bundleCache=new Map();
 // Include the complete dependency content so previews cannot reuse stale art.
 function graphCacheKeys(graph){const keys=new Map();function key(id){if(keys.has(id))return keys.get(id);const node=graph.nodes[id],value=JSON.stringify(node)+(node.kind==='source'?'':key(node.a)+key(node.b));keys.set(id,value);return value;}key(graph.root);return keys;}
 const sourceColorCache=new Map();
-// Retain 192-pixel parent fields across audit/preview raster sizes. Never store native export fields here.
+// Cache preview parent fields by their sampling size. Simulations retain their own fixed grids.
 const sourceContexts=new Map();
 function cached(map,key){if(!map.has(key))return;const value=map.get(key);map.delete(key);map.set(key,value);return value;}
-function sourceContext(g){const key=JSON.stringify(g);let ctx=cached(sourceContexts,key);if(!ctx){ctx=context(192);sourceContexts.set(key,ctx);while(sourceContexts.size>6)sourceContexts.delete(sourceContexts.keys().next().value);}return ctx;}
+function sourceContext(g,n){const key=JSON.stringify([g,n]);let ctx=cached(sourceContexts,key);if(!ctx){ctx=context(n);sourceContexts.set(key,ctx);while(sourceContexts.size>6)sourceContexts.delete(sourceContexts.keys().next().value);}return ctx;}
 function remember(k,b){bundleCache.delete(k);bundleCache.set(k,b);while(bundleCache.size>6)bundleCache.delete(bundleCache.keys().next().value);return b}
 const array=n=>new Float32Array(n*n);
 const constant=(n,v)=>new Float32Array(n*n).fill(v);
@@ -46,7 +46,7 @@ const scale=n*.13;for(let i=0;i<d.length;i++)d[i]=Math.max(0,Math.min(1,d[i]/sca
 export function channel(b,key){if(b[key])return b[key];if(['age','region','thickness','tangent'].includes(key)){return b[key]=b.structure?rasterizeGeometry(b.structure,b.n,key==='tangent'?'orientation':key):new Float32Array(b.n*b.n);}const n=b.n;if(key==='luminance'){const a=array(n);for(let i=0;i<a.length;i++)a[i]=b.color[i*3]*.2126+b.color[i*3+1]*.7152+b.color[i*3+2]*.0722;return b[key]=a}if(key==='distance')return b[key]=distanceTransform(b.density,n);if(key==='speed')return b[key]=normalize(mapFloat32(b.u,(v,i)=>Math.hypot(v,b.v[i])));if(key==='vorticity'){const dx=grad(b.v,n).x,dy=grad(b.u,n).y;return b[key]=normalize(mapFloat32(dx,(v,i)=>v-dy[i]))}if(key==='orientation')return b[key]=mapFloat32(b.u,(v,i)=>(Math.atan2(b.v[i],v)+Math.PI)/(2*Math.PI));const g=grad(key==='edge'?channel(b,'luminance'):b.height,n);if(key==='edge')return b[key]=normalize(mapFloat32(g.x,(v,i)=>Math.hypot(v,g.y[i])));if(key==='normalX'||key==='normalY'){return b[key]=mapFloat32(g[key==='normalX'?'x':'y'],(v,i)=>.5+v*10*1/Math.sqrt(1+100*1**2*(g.x[i]**2+g.y[i]**2))*.5)}throw new Error(`Unknown channel ${key}`)}
 function scalarResize(a,from,to){const out=array(to);for(let y=0;y<to;y++)for(let x=0;x<to;x++)out[y*to+x]=sample(a,from,x/to*from,y/to*from);return out}
 function rgbSample(rgb,n,x,y,c){x=((x%n)+n)%n;y=((y%n)+n)%n;const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy;const at=(xx,yy)=>rgb[(yy*n+xx)*3+c];return (at(ix,iy)*(1-fx)+at((ix+1)%n,iy)*fx)*(1-fy)+(at(ix,(iy+1)%n)*(1-fx)+at((ix+1)%n,(iy+1)%n)*fx)*fy}
-function baseBundle(g,n,nativeResolution=false,sourceSize=Math.max(192,n)){if(nativeResolution)return nativeBaseBundle(g,n);const sourceKey=`${JSON.stringify(g)}:${sourceSize}`;let native=cached(sourceColorCache,sourceKey);const ctx=native?.context??sourceContext(g);if(!native){const channels={};const pixels=renderSource(g,sourceSize,()=>{},channels,{context:ctx,referenceSize:420,scaleStrokes:true});native=new Float32Array(sourceSize*sourceSize*3);native.coverage=channels.coverage;native.context=ctx;for(let i=0;i<sourceSize*sourceSize;i++)for(let c=0;c<3;c++)native[i*3+c]=pixels[i*4+c]/255;sourceColorCache.set(sourceKey,native);while(sourceColorCache.size>6)sourceColorCache.delete(sourceColorCache.keys().next().value)}const color=new Float32Array(n*n*3);if(n===sourceSize&&n>=200)color.set(native);else for(let y=0;y<n;y++)for(let x=0;x<n;x++)for(let c=0;c<3;c++){let sum=0,count=0;const samples=n<200?Math.ceil(sourceSize/n):1;for(let sy=0;sy<samples;sy++)for(let sx=0;sx<samples;sx++){sum+=rgbSample(native,sourceSize,(x+(samples>1?(sx+.5)/samples:0))/n*sourceSize,(y+(samples>1?(sy+.5)/samples:0))/n*sourceSize,c);count++}color[(y*n+x)*3+c]=sum/count;}const height=array(n);let total=0;for(const l of g.layers){const f=scalarResize(transformScalar(field(l.field,ctx),ctx.n,l.symmetry),ctx.n,n);for(let i=0;i<height.length;i++)height[i]+=f[i]*l.opacity;total+=l.opacity}for(let i=0;i<height.length;i++)height[i]/=total;if(g.symmetry)height.set(transformScalar(height,n,g.symmetry));
+function baseBundle(g,n,nativeResolution=false,sourceSize=Math.max(192,n)){if(nativeResolution)return nativeBaseBundle(g,n);const sourceKey=`${JSON.stringify(g)}:${sourceSize}`;let native=cached(sourceColorCache,sourceKey);const ctx=native?.context??sourceContext(g,sourceSize);if(!native){const channels={};const pixels=renderSource(g,sourceSize,()=>{},channels,{context:ctx,referenceSize:420,scaleStrokes:true});native=new Float32Array(sourceSize*sourceSize*3);native.coverage=channels.coverage;native.context=ctx;for(let i=0;i<sourceSize*sourceSize;i++)for(let c=0;c<3;c++)native[i*3+c]=pixels[i*4+c]/255;sourceColorCache.set(sourceKey,native);while(sourceColorCache.size>6)sourceColorCache.delete(sourceColorCache.keys().next().value)}const color=new Float32Array(n*n*3);if(n===sourceSize&&n>=200)color.set(native);else for(let y=0;y<n;y++)for(let x=0;x<n;x++)for(let c=0;c<3;c++){let sum=0,count=0;const samples=n<200?Math.ceil(sourceSize/n):1;for(let sy=0;sy<samples;sy++)for(let sx=0;sx<samples;sx++){sum+=rgbSample(native,sourceSize,(x+(samples>1?(sx+.5)/samples:0))/n*sourceSize,(y+(samples>1?(sy+.5)/samples:0))/n*sourceSize,c);count++}color[(y*n+x)*3+c]=sum/count;}const height=array(n);let total=0;for(const l of g.layers){const f=scalarResize(transformScalar(field(l.field,ctx),ctx.n,l.symmetry),ctx.n,n);for(let i=0;i<height.length;i++)height[i]+=f[i]*l.opacity;total+=l.opacity}for(let i=0;i<height.length;i++)height[i]/=total;if(g.symmetry)height.set(transformScalar(height,n,g.symmetry));
 const bundle={n,color,height,coverage:scalarResize(native.coverage,sourceSize,n),chemA:constant(n,1),chemB:constant(n,0)};const lum=normalize(channel(bundle,'luminance'));const edge=channel(bundle,'edge');bundle.density=mapFloat32(lum,(v,i)=>clamp(v*.65+edge[i]*.65));
 const nodes=g.layers.flatMap(l=>[...walk(l.field),...(l.treatment==='filaments'?[l.flow]:[])]),flowNode=nodes.find(x=>x.op==='fluid');if(flowNode){const f=getFlow(flowNode,ctx),owner=g.layers.find(l=>l.flow===flowNode||walk(l.field).includes(flowNode)),vectors=transformVectors(f.u,f.v,f.n,owner?.symmetry);const finalVectors=transformVectors(vectors.u,vectors.v,f.n,g.symmetry);bundle.u=scalarResize(finalVectors.u,f.n,n);bundle.v=scalarResize(finalVectors.v,f.n,n)}else{const gr=grad(height,n);bundle.u=mapFloat32(gr.y,v=>v*30);bundle.v=mapFloat32(gr.x,v=>-v*30)}const chemistry=[...ctx.simCache.values()].find(x=>x.field&&x.u&&x.v);if(chemistry){bundle.chemA=scalarResize(chemistry.u,96,n);bundle.chemB=scalarResize(chemistry.v,96,n)}if(ctx.structures?.size)bundle.structure=mergeStructures([...ctx.structures.values()]);return bundle}
 function nativeBaseBundle(g,n){
@@ -120,7 +120,7 @@ function auditParent(g,id,keys,state){const key=keys.get(id),hit=cached(state.pa
 function retainAuditParent(state,key,value){state.parents.set(key,value);while(state.parents.size>12)state.parents.delete(state.parents.keys().next().value);return value;}
 function auditNeutral(state,parent){let value=state.neutral.get(parent);if(!value){value=neutralize(parent);state.neutral.set(parent,value);}return value;}
 function combineAudit(root,a,b){let out=compose(root,a,b);for(const method of root.stack)out=compose({...root,reverse:false},out,b,method);return symmetrizeBundle(out,root.symmetry);}
-export function chooseAudited(groups,onProgress=()=>{},rejected=[],model=null){return groups.map((group,index)=>{const state=auditPreparation();let best=null,score=-Infinity;for(const g of group){const {root,keys}=auditPlan(g),a=auditParent(g,root.a,keys,state),b=auditParent(g,root.b,keys,state),output=combineAudit(root,a,b),noA=combineAudit(root,auditNeutral(state,a),b),noB=combineAudit(root,a,auditNeutral(state,b)),audit=auditResult(output,noA,noB),s=candidateScore(g,audit,output.color,rejected,model);if(s>score){score=s;best={...g,audit};}}onProgress(`Checking both parents: ${index+1} / ${groups.length}`);return best;});}
+export function chooseAudited(groups,onProgress=()=>{},rejected=[],model=null,onSelected=()=>{}){return groups.map((group,index)=>{const state=auditPreparation();let best=null,score=-Infinity;for(const g of group){const {root,keys}=auditPlan(g),a=auditParent(g,root.a,keys,state),b=auditParent(g,root.b,keys,state),output=combineAudit(root,a,b),noA=combineAudit(root,auditNeutral(state,a),b),noB=combineAudit(root,a,auditNeutral(state,b)),audit=auditResult(output,noA,noB),s=candidateScore(g,audit,output.color,rejected,model);if(s>score){score=s;best={...g,audit};}}onSelected(best,index,groups.length);onProgress(`Checking both parents: ${index+1} / ${groups.length}`);return best;});}
 // Keep parent rasters at least 192px for audit antialiasing; graph work follows the requested preview size.
 // referencePreview retains a 512px graph/source path for engineering comparisons.
 export function renderHybrid(g,size=420,onProgress=()=>{},options={}){const n=options.nativeResolution?size:options.referencePreview?512:Math.min(size,512),bundle=evaluateGraph(g,n,onProgress,options),out=new Uint8ClampedArray(size*size*4);for(let y=0;y<size;y++)for(let x=0;x<size;x++){const i=(y*size+x)*4;for(let c=0;c<3;c++)out[i+c]=clamp(options.nativeResolution?bundle.color[(y*n+x)*3+c]:rgbSample(bundle.color,n,x/size*n,y/size*n,c))*255;out[i+3]=255}return out}
@@ -151,8 +151,8 @@ export async function evaluateGraphAsync(g,n=420,onProgress=()=>{},options={}){
  return visit(graph.root);
 }
 async function auditParentAsync(g,id,keys,state){const key=keys.get(id),hit=cached(state.parents,key);if(hit)return hit;const value=await evaluateGraphAsync({...g,graph:{...g.graph,root:id}},96);return retainAuditParent(state,key,value);}
-export async function chooseAuditedAsync(groups,onProgress=()=>{},rejected=[],model=null){
- const selected=[];for(const [index,group] of groups.entries()){const state=auditPreparation();let best=null,score=-Infinity;for(const g of group){const {root,keys}=auditPlan(g),a=await auditParentAsync(g,root.a,keys,state),b=await auditParentAsync(g,root.b,keys,state),out=await combineAsync(root,a,b),noA=await combineAsync(root,auditNeutral(state,a),b),noB=await combineAsync(root,a,auditNeutral(state,b)),audit=auditResult(out,noA,noB),s=candidateScore(g,audit,out.color,rejected,model);if(s>score){score=s;best={...g,audit};}}selected.push(best);onProgress(`Checking both parents: ${index+1} / ${groups.length}`);}return selected;
+export async function chooseAuditedAsync(groups,onProgress=()=>{},rejected=[],model=null,onSelected=()=>{}){
+ const selected=[];for(const [index,group] of groups.entries()){const state=auditPreparation();let best=null,score=-Infinity;for(const g of group){const {root,keys}=auditPlan(g),a=await auditParentAsync(g,root.a,keys,state),b=await auditParentAsync(g,root.b,keys,state),out=await combineAsync(root,a,b),noA=await combineAsync(root,auditNeutral(state,a),b),noB=await combineAsync(root,a,auditNeutral(state,b)),audit=auditResult(out,noA,noB),s=candidateScore(g,audit,out.color,rejected,model);if(s>score){score=s;best={...g,audit};}}selected.push(best);onSelected(best,index,groups.length);onProgress(`Checking both parents: ${index+1} / ${groups.length}`);}return selected;
 }
 export async function renderHybridAsync(g,size=420,onProgress=()=>{},options={}){
  const accelerated=residentHybrid(g,size,onProgress,options,channel);if(accelerated)return accelerated;

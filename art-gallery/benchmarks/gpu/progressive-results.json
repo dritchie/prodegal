@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "checks": [
+    "first selected preview appears before audit batch finishes",
+    "partial collection is not committed",
+    "early result can be favorited",
+    "duplicate selection message does not duplicate card",
+    "failed audit is never displayed",
+    "completed collection contains twelve cards",
+    "DOM order equals committed collection order",
+    "generation commits once",
+    "streamed card survives completion without rebuilding",
+    "gallery leaves busy state",
+    "navigation ignores stale streamed results",
+    "cancelled collection is not saved",
+    "audit failure restores previous collection",
+    "audit failure does not commit partial collection",
+    "audit failure explains recovery",
+    "generation without likes needs no audit worker job",
+    "generation without likes completes twelve previews"
+  ]
+}

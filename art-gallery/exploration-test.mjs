@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeGenome,rng} from './dist/genetics.js?v=audit-1';
-import {makeHybrid,id,validateProgram} from './dist/hybrid-genome.js?v=audit-1';
-import {speculativePlan,likedVariations} from './dist/exploration.js?v=audit-1';
+import {makeGenome,rng} from './dist/genetics.js?v=integrated-1';
+import {makeHybrid,id,validateProgram} from './dist/hybrid-genome.js?v=integrated-1';
+import {speculativePlan,likedVariations} from './dist/exploration.js?v=integrated-1';
 const a=makeGenome(rng(34)),b=makeGenome(rng(78)),h=makeHybrid(a,b,'mask',rng(90));
 for(const likes of [[a],[a,b],[h],[a,h]])test(`every slot descends from likes ${likes.map(id)}`,()=>{
  const feedback=[...likes.map(g=>({g,vote:1})),{g:makeGenome(rng(91)),vote:-1}];

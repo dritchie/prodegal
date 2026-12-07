@@ -1,5 +1,5 @@
-import {rng} from './genetics.js?v=audit-1';
-import {normalized} from './gpu-resident.js?v=audit-1';
+import {rng} from './genetics.js?v=integrated-1';
+import {normalized} from './gpu-resident.js?v=integrated-1';
 // Frozen 96px simulation, identical seeded drops and 80 synchronous updates.
 // State packs water, mobile pigment, and accumulated pigment in RGB; every
 // timestep reads only the previous target. No simulation fields cross to CPU.

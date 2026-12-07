@@ -182,3 +182,10 @@ Serve with `--baseline` pointing to the unchanged `cpu-1` app (Site source `2620
 ## Candidate audit preparation
 
 Run the server with `--baseline` set to the unchanged `flame-1` app from Site source `9c8bb24975621e7c2a58994762f94797a1fe757c`, then open `audit.html` and select Compare audits. Three fresh-worker trials alternate version order and compare six groups. Each group is timed before separately checking each candidate's contribution metrics; those checks can warm the worker caches before the next group, identically on both sides. Reports include full raw times, selected roots, candidate metrics, and GPU diagnostics. Group fixtures cover nested parents beyond the six-entry global cache, same-ID edits, stacks, reversed roles, weak contributions, chemistry, and ties. Baseline imports use `?v=flame-1`; current imports use `?v=audit-1`. No audit threshold or image tolerance was relaxed.
+
+
+## Progressive generation
+
+Serve with `--baseline` pointing to the completed `preview-quality-1` app (`eec259988b3961100c006a8e00702d62bfa72350`). `progressive-live.html` runs three alternating-order full-app comparisons with real workers, isolated frame storage, deterministic proposal randomness, and naming disabled. It polls visible canvases at approximately 10ms intervals and checks exact final program IDs and audit metrics. `progressive-live-results.json` retains first-preview, audit-completion, and full-collection timings. GPU/browser caches may be warm. This fixture starts with two simple liked programs and generates twelve artworks; it is not a workload distribution estimate.
+
+`progressive.html` exercises the actual app in isolated frames with controllable worker messages for cancellation/error/streaming checks; `progressive-results.json` records the checks. Mock-worker timings are not used for performance claims.

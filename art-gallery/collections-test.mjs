@@ -1,8 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {initCollections,moveFavorite,deleteCollection,collectionItems} from './dist/collections.js?v=audit-1';
-import {packState,unpackState} from './dist/exploration.js?v=audit-1';
-import {resetFeedback,toggleFavorite} from './dist/choices.js?v=audit-1';
-import {makeGenome,rng} from './dist/genetics.js?v=audit-1';import {id,makeHybrid} from './dist/hybrid-genome.js?v=audit-1';
+import {initCollections,moveFavorite,deleteCollection,collectionItems} from './dist/collections.js?v=integrated-1';
+import {packState,unpackState} from './dist/exploration.js?v=integrated-1';
+import {resetFeedback,toggleFavorite} from './dist/choices.js?v=integrated-1';
+import {makeGenome,rng} from './dist/genetics.js?v=integrated-1';import {id,makeHybrid} from './dist/hybrid-genome.js?v=integrated-1';
 const a=makeGenome(rng(4)),b=makeHybrid(a,makeGenome(rng(5)),'mask',rng(6));
 const initial=()=>({rounds:[[a]],votes:{},favorites:{[id(a)]:a,[id(b)]:b},generation:1,descriptors:{}});
 test('old saves retain every favorite when collections are initialized',()=>{const old=initial(),loaded=unpackState(packState(old));initCollections(loaded);assert.deepEqual(loaded.favorites,old.favorites);assert.equal(collectionItems(loaded,'').length,2)});

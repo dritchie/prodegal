@@ -42,7 +42,7 @@ The existing source engine remains available: nine scalar primitives (reaction�
 
 Two workers handle rendering and contribution checks. Parent bundles and source renders are cached in bounded LRUs. DAGs are limited to 48 unique nodes and eight nested hybrid levels. When a proposed ancestry exceeds that budget, automatic exploration uses mutations of liked designs instead of blocking the user or silently flattening their program.
 
-Source simulations remain 96×96. Gallery previews use 192×192 scalar fields and canonical 512×512 hybrid composition; the 96×96 contribution audit uses antialiased reductions of canonical parent colors. Detail views and PNG exports instead evaluate all non-simulation stages at 900×900 and 1600×1600, respectively. Both v2 source artwork and v3 hybrid graphs support this native path.
+Source simulations remain 96×96. Gallery previews evaluate scalar fields and hybrid composition at their requested display size (420×420 for cards, with a 192px field minimum for small audits); the 96×96 contribution audit uses antialiased reductions of canonical parent colors. Detail views and PNG exports instead evaluate all non-simulation stages at 900×900 and 1600×1600, respectively. Both v2 source artwork and v3 hybrid graphs support this native path.
 
 State is stored under `prodegal-v4`. Existing v3/v2 feedback and collection history migrate, but the new explicit Favorites collection starts empty. Previous storage keys remain untouched as a backup of formerly automatic favorites. The oldest fixed-family favorites remain viewable but cannot breed. A normalized catalog stores shared ancestors once across favorites/history rather than repeatedly embedding them. Twenty recent rounds are retained. Saved JSON includes the complete graph. There is no program-import UI.
 
@@ -126,7 +126,7 @@ Research references: [differential growth](https://github.com/inconvergent/diffe
 
 ## Preview rendering performance
 
-Hybrid previews now evaluate the graph at the requested size, up to 512 pixels (gallery cards use 420). Parent color rasters use that size with a 192-pixel minimum to retain antialiasing for 96-pixel evolutionary audits. Source fields stay at 192 pixels and simulations retain their existing iteration counts and 96-pixel grids. Filament steps scale with parent raster size to preserve their reference-space trajectories. Fine detail, derived channels, and audit rankings can differ from the previous fixed-512 preview path.
+Hybrid previews now evaluate the graph at the requested size, up to 512 pixels (gallery cards use 420). Parent color rasters use that size with a 192-pixel minimum to retain antialiasing for 96-pixel evolutionary audits. Source fields now follow the requested preview raster size, with a 192-pixel minimum; simulations retain their existing iteration counts and 96-pixel grids. Filament steps scale with parent raster size to preserve their reference-space trajectories. Fine detail, derived channels, and audit rankings can differ from the previous fixed-512 preview path.
 
 Candidate scoring reuses the ordinary audit render instead of composing it a fourth time. Each worker retains up to 32 immutable simulation results, keyed by the full simulation parameters and relevant grid/mode, and six parent field contexts. Source color and graph caches refresh recency on reads. Parent fields, flow, and chemistry reuse the source rendering context instead of starting another simulation pass. These caches are worker-local and are released with the worker.
 
@@ -334,3 +334,30 @@ The main gain is avoiding parent reconstruction when nested graphs exceed the ex
 See `benchmarks/gpu/audit.html` and `audit-results.json`. The Node reference fixture `benchmarks/audit-reference.json` was generated from the preceding renderer; `audit-preparation-test.mjs` checks synchronous and asynchronous CPU evaluation against it, including genome immutability.
 
 All eighteen Node test files pass after the candidate-audit preparation change.
+
+## Preview field quality
+
+Preview scalar fields now use the output raster size (420px for gallery cards), with a 192px minimum for small scoring/audit renders. CPU and GPU source rendering and hybrid parents use the same policy. Source-context caches include the field size. Relief derivatives retain their 192-unit artwork footprint at every sampling size; simulation grids and particle control grids retain their established reference resolutions.
+
+The saved terrace/fold/relief program `fixtures/terrace-2104286127.json` reproduces the old coarse-grid aliasing. `preview-quality-test.mjs` verifies that its 420px preview equals native rendering at the same size and reduces common-display error against 900px by at least 40%. The browser comparison `benchmarks/preview-quality.html` checks CPU/GPU parity and displays old, improved and full-resolution renders. Measured RGB RMS fell from 0.06347 to 0.03158 (about 50%); remaining differences are ordinary resolution-dependent sampling.
+
+Validation runtime note: the existing exact-hash flame fixture for the custom transform with seed 4294967295 passes under the project's Node 18.7 runtime but differs under Node 24.22. The unmodified deployed implementation produces the same Node 24 mismatch; this preview change does not alter that histogram.
+
+
+## Progressive collection generation
+
+The audit worker now posts each completed group selection while continuing the remaining groups. Accepted selections append to the new gallery immediately and their 420px preview jobs take priority over queued non-priority work on the other worker. Existing cards are retained when generation completes; the full worker result remains the authoritative saved collection. All candidates, ablations, scoring rules, and final ordering are unchanged. Feedback/descriptors used for the generation are captured at its start, so interacting with an early result affects future generations rather than the in-flight selection process. Automatic naming still waits until rendering completes.
+
+A partial collection is not saved to round history. Early favorites and votes are saved normally. Navigation terminates outstanding work and rejects stale selection messages; an audit failure restores the preceding collection. Once all audits finish, the completed collection is saved even if remaining thumbnail work is subsequently interrupted. The UI reports audit progress and the number of ready previews, and early rendered cards can be inspected or favorited.
+
+A deterministic two-like, twelve-artwork real-worker fixture compared the completed `preview-quality-1` app (`eec259988b3961100c006a8e00702d62bfa72350`) against the integrated release in three alternating-order trials. Median time from Next collection to the first new canvas fell **916.5 → 199.4 ms (4.6× sooner)**. Entire-collection completion fell **1177.5 → 954.5 ms (19% less time)**. Audit-batch completion was essentially unchanged (**821.4 → 842.4 ms**): preview work overlaps it. Every final program ID, ordering, and audit metric matched exactly in all trials. These measurements include the real app, both workers, proposals, GPU preparation, audit work, and visible canvas updates; automatic naming is disabled. They are a single fixture's responsiveness results, not a gallery-wide speed guarantee.
+
+`benchmarks/gpu/progressive-live.html` runs this comparison with isolated in-memory storage and seeded proposal randomness. `progressive.html` uses controlled worker messages against the actual app UI to check 17 behaviors, including early previews/favorites, duplicate messages, failed-candidate exclusion, unchanged final ordering, card retention, cancellation/stale messages, error recovery, and the no-likes path. Neither harness writes the user's browser library. `progressive-generation-test.mjs` checks synchronous/asynchronous selection callback ordering and unchanged results.
+
+## Preview field quality
+
+Preview scalar fields now use the output raster size (420px for gallery cards), with a 192px minimum for small scoring/audit renders. CPU and GPU source rendering and hybrid parents use the same policy. Source-context caches include the field size. Relief derivatives retain their 192-unit artwork footprint at every sampling size; simulation grids and particle control grids retain their established reference resolutions.
+
+The saved terrace/fold/relief program `fixtures/terrace-2104286127.json` reproduces the old coarse-grid aliasing. `preview-quality-test.mjs` verifies that its 420px preview equals native rendering at the same size and reduces common-display error against 900px by at least 40%. The browser comparison `benchmarks/preview-quality.html` checks CPU/GPU parity and displays old, improved and full-resolution renders. Measured RGB RMS fell from 0.06347 to 0.03158 (about 50%); remaining differences are ordinary resolution-dependent sampling.
+
+The integrated release includes both preview field quality and progressive generation. All twenty Node test files, seventeen UI lifecycle checks, the three-trial real-worker selection comparison, and CPU/GPU preview-quality checks pass.

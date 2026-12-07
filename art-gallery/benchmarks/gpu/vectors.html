@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>GPU vector symmetry checks</title><button id="run">Check vector symmetry</button><pre id="status">Ready</pre><script type="module">
-import {gpuRun,configureGpu,gpuDiagnostics} from '../../dist/gpu.js?v=audit-1';
-import {textureVectors} from '../../dist/gpu-spatial.js?v=audit-1';
-import {mapSpace,transformVectors} from '../../dist/spatial.js?v=audit-1';
+import {gpuRun,configureGpu,gpuDiagnostics} from '../../dist/gpu.js?v=integrated-1';
+import {textureVectors} from '../../dist/gpu-spatial.js?v=integrated-1';
+import {mapSpace,transformVectors} from '../../dist/spatial.js?v=integrated-1';
 configureGpu(true);document.querySelector('#run').onclick=async()=>{const results=[];for(const n of [17,193,420]){const u=Float32Array.from({length:n*n},(_,i)=>Math.sin(i%n*.03)+.3),v=Float32Array.from(u,(_,i)=>Math.cos(Math.floor(i/n)*.02)+.1);for(const mode of ['mirrorX','mirrorY','mirrorXY','tile','brick','glide','rotate','dihedral'])for(const count of [3,4,6,8])for(const angle of [0,.3]){const s={mode,count,rows:3,angle},expected=transformVectors(u,v,n,s),actual=gpuRun('vectorCheck',gpu=>{const result=textureVectors(gpu,gpu.upload(u,n),gpu.upload(v,n),s,mapSpace);return {u:gpu.read(result.u,1),v:gpu.read(result.v,1)};});let sum=0,max=0;for(const key of ['u','v'])for(let i=0;i<u.length;i++){const d=Math.abs(actual?.[key][i]-expected[key][i]);sum+=d*d;max=Math.max(max,d);}results.push({n,mode,count,angle,rms:Math.sqrt(sum/(u.length*2)),max});}}
 const failures=results.filter(x=>!Number.isFinite(x.rms)||x.rms>=.005);const report={cases:results.length,failures,diagnostics:gpuDiagnostics()};document.querySelector('#status').textContent=JSON.stringify(report,null,2);await fetch('/benchmark-vector-results',{method:'POST',body:JSON.stringify(report)});};
 </script>

@@ -1,22 +1,22 @@
-import {residentNodeSupported} from './gpu-plan.js?v=audit-1';
+import {residentNodeSupported} from './gpu-plan.js?v=integrated-1';
 // A render-scoped GPU graph. Only CPU consumers cross the texture boundary;
 // transient targets release after rendering; bounded preview bundles may be pinned.
-import {GPU_CACHE_BYTES,GPU_CACHE_ENTRIES,textureBytes} from './gpu-cache.js?v=audit-1';
-import {gpuRun,gpuAvailable} from './gpu.js?v=audit-1';
-import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=audit-1';
-import {sample} from './simulation.js?v=audit-1';
-import {textureGuided} from './gpu-guided.js?v=audit-1';
-import {textureCoupled} from './gpu-chemistry.js?v=audit-1';
-import {textureDeposition} from './gpu-deposition.js?v=audit-1';
-import {gpuGeometry} from './gpu-raster.js?v=audit-1';
-import {gpuLayers} from './gpu-layers.js?v=audit-1';
-import {normalized} from './gpu-resident.js?v=audit-1';
-import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=audit-1';
-import {textureBlur,gpuPostprocess} from './gpu-rendering.js?v=audit-1';
-import {context,field,getFlow,geometryModel,simulationField} from './fields.js?v=audit-1';
-import {transformVectors,mapSpace} from './spatial.js?v=audit-1';
-import {rng,walk,palettes} from './genetics.js?v=audit-1';
-import {validateProgram} from './hybrid-genome.js?v=audit-1';
+import {GPU_CACHE_BYTES,GPU_CACHE_ENTRIES,textureBytes} from './gpu-cache.js?v=integrated-1';
+import {gpuRun,gpuAvailable} from './gpu.js?v=integrated-1';
+import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=integrated-1';
+import {sample} from './simulation.js?v=integrated-1';
+import {textureGuided} from './gpu-guided.js?v=integrated-1';
+import {textureCoupled} from './gpu-chemistry.js?v=integrated-1';
+import {textureDeposition} from './gpu-deposition.js?v=integrated-1';
+import {gpuGeometry} from './gpu-raster.js?v=integrated-1';
+import {gpuLayers} from './gpu-layers.js?v=integrated-1';
+import {normalized} from './gpu-resident.js?v=integrated-1';
+import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=integrated-1';
+import {textureBlur,gpuPostprocess} from './gpu-rendering.js?v=integrated-1';
+import {context,field,getFlow,geometryModel,simulationField} from './fields.js?v=integrated-1';
+import {transformVectors,mapSpace} from './spatial.js?v=integrated-1';
+import {rng,walk,palettes} from './genetics.js?v=integrated-1';
+import {validateProgram} from './hybrid-genome.js?v=integrated-1';
 const colors=palettes.map(p=>p.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)));
 // Finished pixels and reusable preview bundles have separate bounded caches.
 const previews=new Map();let previewBytes=0;
@@ -31,7 +31,7 @@ function scaled(gpu,t,factor){return draw(gpu,t.n,'result=vec4(at(source,q).r*fa
 function average(gpu,a,b){return a===b?a:draw(gpu,a.n,'result=(at(a,q)+at(b,q))*.5;',{a,b});}
 function mergeStructures(a,b){if(!a)return b;if(!b)return a;return {kind:'composite',segments:[...a.segments.map(s=>({...s,referenceResolution:s.referenceResolution??a.referenceResolution??192})),...b.segments.map(s=>({...s,referenceResolution:s.referenceResolution??b.referenceResolution??192}))].slice(0,20000)};}
 function sourceBundle(gpu,g,n,native,onProgress){
- const ctx=context(native?n:192);ctx.nativeResolution=native;
+ const ctx=context(native?n:Math.max(192,n));ctx.nativeResolution=native;
  const source=gpuLayers(g,n,onProgress,null,{nativeResolution:native,residentBundle:true,referenceSize:420,scaleStrokes:true},ctx,field,getFlow,colors,geometryModel,simulationField);
  if(!source)return null;
  const b={n,nativeResolution:native,color:resize(gpu,source.color,n,0,false),height:textureSymmetry(gpu,resize(gpu,source.height,n),g.symmetry),coverage:source.coverage,derived:new Map()};

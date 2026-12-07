@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>Progressive generation verification</title><style>body{font:16px system-ui}iframe{width:100%;height:650px}pre{white-space:pre-wrap}</style><h1>Progressive generation verification</h1><button id="run">Verify progressive generation</button><pre id="status">Ready</pre><div id="host"></div><script type="module">
+import {makeGenome,rng} from '../../dist/genetics.js?v=integrated-1';
+import {id} from '../../dist/hybrid-genome.js?v=integrated-1';
+const status=document.querySelector('#status'),host=document.querySelector('#host'),checks=[];
+function check(name,value){if(!value)throw new Error(name);checks.push(name);status.textContent=checks.join('\n');}
+async function until(fn){const start=performance.now();while(!fn()){if(performance.now()-start>15000)throw new Error('Timed out waiting for test state');await new Promise(r=>setTimeout(r,20));}}
+async function app(noLikes=false){
+ const gs=[makeGenome(rng(34)),makeGenome(rng(78))],initial={rounds:[gs],votes:Object.fromEntries(gs.map((g,i)=>[id(g),{g,vote:1,reviewedAt:i+1}])),favorites:{},generation:1};
+ if(noLikes)initial.votes={};
+ const html=await(await fetch('../../dist/index.html')).text(),frame=document.createElement('iframe');
+ const setup=`<base href="/dist/"><script>
+ const data=new Map([['prodegal-v4',${JSON.stringify(JSON.stringify(initial))}],['prodegal-title-settings-v1','{"namingMode":"none"}']]);
+ window.testStorage=data;Object.defineProperty(window,'localStorage',{value:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)}});
+ window.Worker=class{constructor(){this.dead=false;}terminate(){this.dead=true;}postMessage(task){if(task.groups){window.testAudit={worker:this,task,genomes:task.groups.map((group,i)=>({...group[0],audit:{passed:i%3!==1,a:.2,b:.2,minimum:.2,balanced:1,threshold:.02,resolution:96}}))};return;}setTimeout(()=>{if(!this.dead)this.onmessage?.({data:{job:task.job,pixels:new Uint8ClampedArray(task.size*task.size*4),size:task.size,descriptor:[.5,.2,.3]}})},30);}};
+ window.emitSelection=i=>{const a=window.testAudit;a.worker.onmessage?.({data:{job:a.task.job,selection:{genome:a.genomes[i],index:i,total:a.genomes.length}}});};
+ window.finishAudit=()=>{const a=window.testAudit;a.worker.onmessage?.({data:{job:a.task.job,genomes:a.genomes}});};
+ window.failAudit=()=>{const a=window.testAudit;a.worker.onmessage?.({data:{job:a.task.job,error:'Injected audit failure'}});};
+ <\/script>`;
+ frame.srcdoc=html.replace('<head>','<head>'+setup);host.replaceChildren(frame);await until(()=>frame.contentDocument?.querySelector('#generate')&&!frame.contentDocument.querySelector('#generate').disabled&&frame.contentDocument.querySelectorAll('#gallery canvas').length===2);return {w:frame.contentWindow,d:frame.contentDocument};
+}
+document.querySelector('#run').onclick=async()=>{checks.length=0;try{
+ let {w,d}=await app();d.querySelector('#generate').click();await until(()=>w.testAudit);const before=JSON.parse(w.testStorage.get('prodegal-v4')).generation;
+ w.emitSelection(0);await until(()=>d.querySelector('#gallery canvas'));check('first selected preview appears before audit batch finishes',d.querySelector('#generate').disabled);check('partial collection is not committed',JSON.parse(w.testStorage.get('prodegal-v4')).generation===before);
+ const first=d.querySelector('#gallery .card');first.querySelector('.favorite').click();check('early result can be favorited',JSON.parse(w.testStorage.get('prodegal-v4')).favorites.length===1);
+ w.emitSelection(0);check('duplicate selection message does not duplicate card',d.querySelectorAll('#gallery .card').length===1);
+ w.emitSelection(1);check('failed audit is never displayed',d.querySelectorAll('#gallery .card').length===1);
+ for(let i=2;i<w.testAudit.genomes.length;i++)w.emitSelection(i);w.finishAudit();await until(()=>!d.querySelector('#generate').disabled);
+ let saved=JSON.parse(w.testStorage.get('prodegal-v4')),ids=[...d.querySelectorAll('#gallery .card')].map(x=>x.dataset.artId);check('completed collection contains twelve cards',ids.length===12);check('DOM order equals committed collection order',JSON.stringify(ids)===JSON.stringify(saved.rounds.at(-1)));check('generation commits once',saved.generation===before+1);check('streamed card survives completion without rebuilding',d.querySelector('#gallery .card')===first);check('gallery leaves busy state',d.querySelector('#gallery').getAttribute('aria-busy')==='false');
+ ({w,d}=await app());d.querySelector('#generate').click();await until(()=>w.testAudit);w.emitSelection(0);await until(()=>d.querySelector('#gallery canvas'));const stale=w.testAudit.worker.onmessage,job=w.testAudit.task.job,genome=w.testAudit.genomes[2];d.querySelector('#saved').click();await until(()=>!d.querySelector('#generate').disabled);stale?.({data:{job,selection:{genome,index:2,total:8}}});check('navigation ignores stale streamed results',d.querySelectorAll('#gallery .card').length===0);check('cancelled collection is not saved',JSON.parse(w.testStorage.get('prodegal-v4')).generation===1);
+ ({w,d}=await app());d.querySelector('#generate').click();await until(()=>w.testAudit);w.emitSelection(0);await until(()=>d.querySelector('#gallery canvas'));w.failAudit();await until(()=>!d.querySelector('#generate').disabled);check('audit failure restores previous collection',d.querySelectorAll('#gallery .card').length===2);check('audit failure does not commit partial collection',JSON.parse(w.testStorage.get('prodegal-v4')).generation===1);check('audit failure explains recovery',d.querySelector('#toast').textContent.includes('Could not finish'));
+ ({w,d}=await app(true));d.querySelector('#generate').click();await until(()=>!d.querySelector('#generate').disabled);check('generation without likes needs no audit worker job',!w.testAudit);check('generation without likes completes twelve previews',d.querySelectorAll('#gallery canvas').length===12);
+ const report={passed:true,checks};status.textContent=JSON.stringify(report,null,2);await fetch('/benchmark-progressive-results',{method:'POST',body:JSON.stringify(report)});
+ }catch(error){status.textContent=JSON.stringify({passed:false,checks,error:error.stack},null,2);}};
+</script>

@@ -1,4 +1,4 @@
-import {configureGpu,gpuDiagnostics} from '../../dist/gpu.js?v=audit-1';
-import {prepareGpuSimulations,computeDiagnostics} from '../../dist/gpu-prepare.js?v=audit-1';
-import {renderPixels} from '../../dist/engine.js?v=audit-1';
+import {configureGpu,gpuDiagnostics} from '../../dist/gpu.js?v=integrated-1';
+import {prepareGpuSimulations,computeDiagnostics} from '../../dist/gpu-prepare.js?v=integrated-1';
+import {renderPixels} from '../../dist/engine.js?v=integrated-1';
 self.onmessage=async({data})=>{try{const g=await (await fetch('./export-fixture.json')).json();configureGpu(data.gpu);const start=performance.now(),stages=[];const progress=message=>{const elapsed=performance.now()-start;stages.push({message,elapsed});self.postMessage({progress:message,elapsed});};if(data.gpu)await prepareGpuSimulations([g],progress);const pixels=renderPixels(g,1600,progress,null,{nativeResolution:true});self.postMessage({ms:performance.now()-start,stages,pixels,diagnostics:gpuDiagnostics(),compute:computeDiagnostics()},[pixels.buffer]);}catch(error){self.postMessage({error:error.stack})}};
