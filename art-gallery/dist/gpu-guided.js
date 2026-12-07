@@ -1,7 +1,7 @@
-import {gradient} from './resolution.js?v=flame-1';
-import {rng} from './genetics.js?v=flame-1';
-import {sample} from './simulation.js?v=flame-1';
-import {sampling,gpuRun,gpuAvailable} from './gpu.js?v=flame-1';
+import {gradient} from './resolution.js?v=audit-1';
+import {rng} from './genetics.js?v=audit-1';
+import {sample} from './simulation.js?v=audit-1';
+import {sampling,gpuRun,gpuAvailable} from './gpu.js?v=audit-1';
 // Keep the seeded trajectory order and double-precision integration. The four
 // frozen drivers share one bilinear coordinate calculation per step.
 export function guidedPositions(node,n,native,density,drivers){

@@ -1,11 +1,11 @@
-import {STRUCTURES} from './structures.js?v=flame-1';
-import {WARP_TYPES,WARP_LABELS} from './coordinate-warps.js?v=flame-1';
-import {poeticName} from './names.js?v=flame-1';
-import {SHAPES,randomSymmetry} from './spatial.js?v=flame-1';
+import {STRUCTURES} from './structures.js?v=audit-1';
+import {WARP_TYPES,WARP_LABELS} from './coordinate-warps.js?v=audit-1';
+import {poeticName} from './names.js?v=audit-1';
+import {SHAPES,randomSymmetry} from './spatial.js?v=audit-1';
 // Bounded, typed genetic programs. Every field node produces a scalar texture;
 // vector fields are explicit inputs to advection and streamline renderers.
-export {rng, palettes} from './legacy-engine.js?v=flame-1';
-import {rng,palettes} from './legacy-engine.js?v=flame-1';
+export {rng, palettes} from './legacy-engine.js?v=audit-1';
+import {rng,palettes} from './legacy-engine.js?v=audit-1';
 export const SOURCES=['reaction','fluid','fbm','ridged','cells','waves','gyroid','shapes','julia',...STRUCTURES];
 export const OPERATORS=['mix','multiply','difference','warp','advect','fold','terrace','symmetry'];
 export const TREATMENTS=['pigment','contours','relief','ink','filaments','stipple','iridescent','glaze'];

@@ -1,0 +1,7 @@
+import {measureAudits} from '../audit-workload.js';
+self.onmessage=async({data})=>{try{
+ const base=data.baseline?'/baseline/dist/':'../../dist/',version=data.baseline?'?v=flame-1':'?v=audit-1';
+ const {configureGpu,gpuDiagnostics}=await import(base+'gpu.js'+version);configureGpu(true);
+ const modules={...await import(base+'hybrid-renderer.js'+version),...await import(base+'hybrid-genome.js'+version),...await import(base+'genetics.js'+version)};
+ const results=await measureAudits(modules,progress=>self.postMessage({progress}));self.postMessage({results,diagnostics:gpuDiagnostics()});
+}catch(error){self.postMessage({error:error.stack});}};

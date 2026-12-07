@@ -314,3 +314,23 @@ Against deployed `cpu-1` source `2620d84caade006d65246828831331c95323b9aa`, thre
 The corrected three-trial full-render comparison (`flame-preview.html`, `flame-preview-results.json`) uses matching module versions for each side's GPU configuration. All nine comparisons are byte-identical with no backend errors. Median first renders: structural recursive 420px **178.6 → 157.4 ms**, nested recursive 420px **211.4 → 201.5 ms**, and structural recursive native 900px **328.1 → 317.9 ms**. Cached preview repeats remain near the timer floor; no cached-render speedup is claimed. These selected fixtures are not a gallery-wide average.
 
 All seventeen Node test files pass, including the new flame reference cases.
+
+## Candidate audit preparation
+
+Each candidate group now retains its evaluated 96px parent bundles and their neutralized counterparts while evaluating the normal, A-neutralized, and B-neutralized roots. Parent keys include dependency content, so edited graphs with reused IDs remain distinct. A group-local 12-entry LRU bounds retained parent roots, and a WeakMap associates neutralizations with those roots; this state is released after the group. The existing worker-wide caches remain unchanged. Parents are resolved lazily as candidates are visited. Every root composition, stack, symmetry operation, and simulation still runs independently for each ablation; audit thresholds, resolution, scoring, candidate order, and first-wins tie behavior are unchanged. This implements shared preparation, not field-demand pruning.
+
+Three alternating-order fresh-worker browser comparisons against deployed `flame-1` (`9c8bb24975621e7c2a58994762f94797a1fe757c`) measured these median group times:
+
+| Candidate group | Before | Prepared | Speedup |
+| --- | ---: | ---: | ---: |
+| Three guided candidates | 316.2 ms | 318.1 ms | Essentially unchanged |
+| Three candidates with nested parents | 1201.2 ms | 191.6 ms | 6.3× |
+| Three candidates with same-ID parent edits | 1209.0 ms | 323.1 ms | 3.7× |
+| Stacks and weak contributions | 188.5 ms | 187.3 ms | Essentially unchanged |
+| Three coupled-chemistry candidates | 121.0 ms | 110.6 ms | 1.1× |
+
+The main gain is avoiding parent reconstruction when nested graphs exceed the existing six-entry worker cache. Simple simulation-dominated groups gain little. These are audit-group fixtures, not an average gallery generation speedup. The benchmark also verifies a two-candidate exact tie (753.7 → 149.4 ms). Every candidate's contribution metrics and every selected root match exactly across all three trials, with no GPU backend errors. Source preparation outside `chooseAuditedAsync`, preview rendering, and title inference are not included in timings.
+
+See `benchmarks/gpu/audit.html` and `audit-results.json`. The Node reference fixture `benchmarks/audit-reference.json` was generated from the preceding renderer; `audit-preparation-test.mjs` checks synchronous and asynchronous CPU evaluation against it, including genome immutability.
+
+All eighteen Node test files pass after the candidate-audit preparation change.
