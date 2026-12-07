@@ -1,0 +1,287 @@
+{
+  "baselineVersion": "resolution-1",
+  "currentVersion": "gpu-cache-1",
+  "validation": [
+    {
+      "checks": [
+        "different offspring reuse parent fields",
+        "shared sources are not rerendered",
+        "cached and uncached previews are byte-identical",
+        "bounded cache after reuse",
+        "equivalent graphs with new IDs reuse bundles",
+        "edited fixture actually changes its image",
+        "same-ID content edits invalidate ancestors",
+        "resolution/mode isolation 193 false",
+        "bounded at 193",
+        "resolution/mode isolation 420 true",
+        "bounded at 420",
+        "resolution/mode isolation 512 false",
+        "bounded at 512",
+        "native exports do not read or populate cache",
+        "native output is unchanged",
+        "cached structural metadata age",
+        "cached structural metadata region",
+        "cached structural metadata thickness",
+        "bounded eviction 0",
+        "bounded eviction 1",
+        "bounded eviction 2",
+        "bounded eviction 3",
+        "bounded eviction 4",
+        "bounded eviction 5",
+        "bounded eviction 6",
+        "bounded eviction 7",
+        "bounded eviction 8",
+        "bounded eviction 9",
+        "LRU evicts old bundles",
+        "evicted parent can be recomputed",
+        "explicit clear releases all retained bundles",
+        "GPU disable clears retained bundles"
+      ],
+      "diagnostics": {
+        "backend": "webgl2",
+        "calls": {
+          "field": 61,
+          "shade": 61,
+          "postprocess": 61,
+          "layerPipeline": 61,
+          "residentHybrid": 34
+        },
+        "milliseconds": {
+          "field": 7.400003433227539,
+          "shade": 21.199996948242188,
+          "postprocess": 0.09999942779541016,
+          "layerPipeline": 87.20000076293945,
+          "residentHybrid": 809.0999984741211
+        },
+        "error": null,
+        "uploads": 24,
+        "readbacks": 46,
+        "uploadBytes": 7625376,
+        "readbackBytes": 37099144,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 10,
+          "misses": 64,
+          "evictions": 54
+        }
+      },
+      "passed": true
+    },
+    {
+      "checks": [
+        "cache populated before failure",
+        "injected partial render failed as expected",
+        "failed render drops retained bundles",
+        "CPU fallback still renders"
+      ],
+      "passed": true
+    },
+    {
+      "checks": [
+        "context loss clears cache",
+        "context loss enables fallback"
+      ],
+      "passed": true
+    }
+  ],
+  "results": [
+    {
+      "offspring": 0,
+      "beforeMs": 73.5,
+      "afterMs": 73.39999961853027,
+      "rms": 0,
+      "max": 0
+    },
+    {
+      "offspring": 1,
+      "beforeMs": 67.59999942779541,
+      "afterMs": 71,
+      "rms": 0,
+      "max": 0
+    },
+    {
+      "offspring": 2,
+      "beforeMs": 27,
+      "afterMs": 17.100000381469727,
+      "rms": 0,
+      "max": 0
+    },
+    {
+      "offspring": 3,
+      "beforeMs": 24,
+      "afterMs": 10.399999618530273,
+      "rms": 0,
+      "max": 0
+    },
+    {
+      "offspring": 4,
+      "beforeMs": 22.899999618530273,
+      "afterMs": 6.199999809265137,
+      "rms": 0,
+      "max": 0
+    },
+    {
+      "offspring": 5,
+      "beforeMs": 25.300000190734863,
+      "afterMs": 17.199999809265137,
+      "rms": 0,
+      "max": 0
+    },
+    {
+      "offspring": 6,
+      "beforeMs": 22.899999618530273,
+      "afterMs": 4.699999809265137,
+      "rms": 0,
+      "max": 0
+    },
+    {
+      "offspring": 7,
+      "beforeMs": 21.299999237060547,
+      "afterMs": 3.3000001907348633,
+      "rms": 0,
+      "max": 0
+    },
+    {
+      "offspring": 8,
+      "beforeMs": 28.200000762939453,
+      "afterMs": 8.199999809265137,
+      "rms": 0,
+      "max": 0
+    },
+    {
+      "offspring": 9,
+      "beforeMs": 23.40000057220459,
+      "afterMs": 2.799999237060547,
+      "rms": 0,
+      "max": 0
+    },
+    {
+      "offspring": 10,
+      "beforeMs": 23.40000057220459,
+      "afterMs": 1.6999998092651367,
+      "rms": 0,
+      "max": 0
+    },
+    {
+      "offspring": 11,
+      "beforeMs": 27.800000190734863,
+      "afterMs": 8.100000381469727,
+      "rms": 0,
+      "max": 0
+    }
+  ],
+  "before": [
+    {
+      "backend": "webgl2",
+      "calls": {
+        "field": 12,
+        "shade": 12,
+        "postprocess": 12,
+        "layerPipeline": 12,
+        "residentHybrid": 6
+      },
+      "milliseconds": {
+        "field": 3.4999990463256836,
+        "shade": 3.0000009536743164,
+        "postprocess": 0.09999942779541016,
+        "layerPipeline": 22.5,
+        "residentHybrid": 196
+      },
+      "error": null,
+      "uploads": 4,
+      "readbacks": 6,
+      "uploadBytes": 147456,
+      "readbackBytes": 4233600
+    },
+    {
+      "backend": "webgl2",
+      "calls": {
+        "field": 12,
+        "shade": 12,
+        "postprocess": 12,
+        "layerPipeline": 12,
+        "residentHybrid": 6
+      },
+      "milliseconds": {
+        "field": 3.3000001907348633,
+        "shade": 3.2999982833862305,
+        "postprocess": 0.10000038146972656,
+        "layerPipeline": 22.599998474121094,
+        "residentHybrid": 187.80000114440918
+      },
+      "error": null,
+      "uploads": 4,
+      "readbacks": 6,
+      "uploadBytes": 147456,
+      "readbackBytes": 4233600
+    }
+  ],
+  "after": [
+    {
+      "backend": "webgl2",
+      "calls": {
+        "field": 2,
+        "shade": 2,
+        "postprocess": 2,
+        "layerPipeline": 2,
+        "residentHybrid": 6
+      },
+      "milliseconds": {
+        "field": 2.700000762939453,
+        "shade": 2.8000001907348633,
+        "postprocess": 0.09999942779541016,
+        "layerPipeline": 21.300000190734863,
+        "residentHybrid": 109.39999961853027
+      },
+      "error": null,
+      "uploads": 4,
+      "readbacks": 6,
+      "uploadBytes": 147456,
+      "readbackBytes": 4233600,
+      "parentCache": {
+        "entries": 6,
+        "bytes": 44452800,
+        "maxBytes": 50331648,
+        "maxEntries": 6,
+        "hits": 10,
+        "misses": 9,
+        "evictions": 3
+      }
+    },
+    {
+      "backend": "webgl2",
+      "calls": {
+        "field": 2,
+        "shade": 2,
+        "postprocess": 2,
+        "layerPipeline": 2,
+        "residentHybrid": 6
+      },
+      "milliseconds": {
+        "field": 2.8000001907348633,
+        "shade": 2.6999998092651367,
+        "postprocess": 0.10000038146972656,
+        "layerPipeline": 21.59999942779541,
+        "residentHybrid": 111.59999752044678
+      },
+      "error": null,
+      "uploads": 4,
+      "readbacks": 6,
+      "uploadBytes": 147456,
+      "readbackBytes": 4233600,
+      "parentCache": {
+        "entries": 6,
+        "bytes": 44452800,
+        "maxBytes": 50331648,
+        "maxEntries": 6,
+        "hits": 10,
+        "misses": 9,
+        "evictions": 3
+      }
+    }
+  ],
+  "passed": true
+}

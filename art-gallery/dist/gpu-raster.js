@@ -1,5 +1,5 @@
-import {geometryRasterSpec} from './structures.js?v=resolution-1';
-import {gpuRun,gpuAvailable} from './gpu.js?v=resolution-1';
+import {geometryRasterSpec} from './structures.js?v=gpu-cache-1';
+import {gpuRun,gpuAvailable} from './gpu.js?v=gpu-cache-1';
 const vertex=`#version 300 es
 precision highp float;precision highp int;uniform sampler2D stamps;uniform float size,edgeScale;flat out vec4 stamp;flat out vec4 color;
 vec4 item(int i){int n=textureSize(stamps,0).x;return texelFetch(stamps,ivec2(i%n,i/n),0);}

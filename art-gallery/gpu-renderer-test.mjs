@@ -1,13 +1,13 @@
 import test from 'node:test';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
-import {configureGpu,gpuDiagnostics} from './dist/gpu.js?v=resolution-1';
-import {gpuShade,gpuPostprocess} from './dist/gpu-rendering.js?v=resolution-1';
-import {prepareGpuSimulations} from './dist/gpu-prepare.js?v=resolution-1';
-import {renderPixels} from './dist/engine.js?v=resolution-1';
-import {channel,renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync,evaluateGraphAsync} from './dist/hybrid-renderer.js?v=resolution-1';
-import {makeHybrid} from './dist/hybrid-genome.js?v=resolution-1';
-import {rng} from './dist/genetics.js?v=resolution-1';
+import {configureGpu,gpuDiagnostics} from './dist/gpu.js?v=gpu-cache-1';
+import {gpuShade,gpuPostprocess} from './dist/gpu-rendering.js?v=gpu-cache-1';
+import {prepareGpuSimulations} from './dist/gpu-prepare.js?v=gpu-cache-1';
+import {renderPixels} from './dist/engine.js?v=gpu-cache-1';
+import {channel,renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync,evaluateGraphAsync} from './dist/hybrid-renderer.js?v=gpu-cache-1';
+import {makeHybrid} from './dist/hybrid-genome.js?v=gpu-cache-1';
+import {rng} from './dist/genetics.js?v=gpu-cache-1';
 const source=seed=>({version:2,seed,layers:[{field:{op:'reaction',seed,scale:.2,detail:.4,bias:.3},mask:null,treatment:'relief',blend:'normal',opacity:1,palette:seed%8,frequency:.3,light:.4}],effects:[],lineage:{kind:'discovery',parents:[]}});
 test('no GPU platform leaves the CPU renderer intact',async()=>{
  configureGpu(true);
@@ -51,10 +51,22 @@ test('distance transforms retain pre-optimization Float32 results',()=>{
 });
 
 test('packed guided sampling preserves seeded reference trajectories',async()=>{
- const {guidedPositions}=await import('./dist/gpu-guided.js?v=resolution-1'),{sample}=await import('./dist/simulation.js?v=resolution-1');
+ const {guidedPositions}=await import('./dist/gpu-guided.js?v=gpu-cache-1'),{sample}=await import('./dist/simulation.js?v=gpu-cache-1');
  for(const [n,native,variant] of [[37,false,0],[37,true,1],[193,false,1],[193,true,0]]){
   const density=Float32Array.from({length:n*n},(_,i)=>.5+.45*Math.sin(i*.07)),channels=Array.from({length:4},(_,c)=>Float32Array.from(density,(v,i)=>Math.sin(i*.03+c)*.03)),packed=new Float32Array(n*n*4),node={seed:51,variant,amount:.65};for(let i=0;i<n*n;i++)for(let c=0;c<4;c++)packed[i*4+c]=channels[c][i];
   const expected=[],r=rng(node.seed);for(let k=0;k<1200;k++){let x=r()*n,y=r()*n;if(r()>sample(density,n,x,y)*.8+.2)continue;for(let t=0;t<70;t++){const [gx,gy,u,v]=channels.map(a=>sample(a,n,x,y));let vx=(variant%2?-gx:-gy)*28+u*(1-node.amount),vy=(variant%2?-gy:gx)*28+v*(1-node.amount),speed=Math.hypot(vx,vy)||1;vx/=speed;vy/=speed;expected.push(x,y,0,0);x+=vx*n/420*1.3;y+=vy*n/420*1.3;if(x<0||y<0||x>=n||y>=n)break;}}
   assert.deepEqual(guidedPositions(node,n,native,density,packed),new Float32Array(expected));
  }
+});
+
+test('GPU bundle cache bounds memory and pins shared textures before eviction',async()=>{
+ const {GpuBundleCache}=await import('./dist/gpu-cache.js?v=gpu-cache-1');
+ const targets=new Set(),pins=new Map(),gpu={targets,pin(t){assert.ok(targets.has(t));pins.set(t,(pins.get(t)??0)+1);},unpin(t){const n=pins.get(t)-1;if(n)pins.set(t,n);else{pins.delete(t);targets.delete(t);}}};
+ const a={n:2},b={n:2};targets.add(a);targets.add(b);const cache=new GpuBundleCache(gpu,128,2);
+ cache.commit([['a',1,[a]],['b',2,[b]]]);assert.equal(cache.get('a'),1);
+ cache.commit([['c',3,[b]]]);assert.equal(cache.get('b'),undefined);assert.equal(cache.get('c'),3);assert.ok(targets.has(b));assert.equal(pins.get(b),1);assert.equal(cache.diagnostics().bytes,128);
+ cache.commit([['c',4,[b]]]);assert.equal(cache.get('c'),4);assert.ok(targets.has(b));
+ const bad={n:2};assert.throws(()=>cache.commit([['bad',5,[bad]]]),/expired/);assert.equal(cache.get('c'),4);assert.equal(pins.get(b),1);
+ const huge={n:100};targets.add(huge);cache.commit([['huge',6,[huge]]]);assert.equal(cache.get('huge'),undefined);assert.equal(cache.diagnostics().entries,2);assert.ok(!pins.has(huge));
+ cache.clear();assert.equal(pins.size,0);assert.equal(cache.diagnostics().bytes,0);assert.equal(cache.diagnostics().entries,0);
 });

@@ -1,20 +1,20 @@
-import {textureGuided} from '../../dist/gpu-guided.js?v=resolution-1';
-import {textureCoupled} from '../../dist/gpu-chemistry.js?v=resolution-1';
-import {textureDeposition} from '../../dist/gpu-deposition.js?v=resolution-1';
-import {sample,reaction} from '../../dist/simulation.js?v=resolution-1';
-import {gpuRun} from '../../dist/gpu.js?v=resolution-1';
-import {gpuGeometry} from '../../dist/gpu-raster.js?v=resolution-1';
-import {geometry,rasterizeGeometry,simulateStructure} from '../../dist/structures.js?v=resolution-1';
-import {configureGpu,gpuDiagnostics} from '../../dist/gpu.js?v=resolution-1';
-import {prepareGpuSimulations,computeDiagnostics} from '../../dist/gpu-prepare.js?v=resolution-1';
-import {field,context,getFlow} from '../../dist/fields.js?v=resolution-1';
-import {renderPixels,postprocess} from '../../dist/engine.js?v=resolution-1';
-import {makeGenome,rng} from '../../dist/genetics.js?v=resolution-1';
-import {makeHybrid,METHODS} from '../../dist/hybrid-genome.js?v=resolution-1';
-import {compose,renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync} from '../../dist/hybrid-renderer.js?v=resolution-1';
-import {textureVectors} from '../../dist/gpu-spatial.js?v=resolution-1';
-import {mapSpace,transformVectors,transformImage} from '../../dist/spatial.js?v=resolution-1';
-import {SHAPES} from '../../dist/spatial.js?v=resolution-1';
+import {textureGuided} from '../../dist/gpu-guided.js?v=gpu-cache-1';
+import {textureCoupled} from '../../dist/gpu-chemistry.js?v=gpu-cache-1';
+import {textureDeposition} from '../../dist/gpu-deposition.js?v=gpu-cache-1';
+import {sample,reaction} from '../../dist/simulation.js?v=gpu-cache-1';
+import {gpuRun} from '../../dist/gpu.js?v=gpu-cache-1';
+import {gpuGeometry} from '../../dist/gpu-raster.js?v=gpu-cache-1';
+import {geometry,rasterizeGeometry,simulateStructure} from '../../dist/structures.js?v=gpu-cache-1';
+import {configureGpu,gpuDiagnostics} from '../../dist/gpu.js?v=gpu-cache-1';
+import {prepareGpuSimulations,computeDiagnostics} from '../../dist/gpu-prepare.js?v=gpu-cache-1';
+import {field,context,getFlow} from '../../dist/fields.js?v=gpu-cache-1';
+import {renderPixels,postprocess} from '../../dist/engine.js?v=gpu-cache-1';
+import {makeGenome,rng} from '../../dist/genetics.js?v=gpu-cache-1';
+import {makeHybrid,METHODS} from '../../dist/hybrid-genome.js?v=gpu-cache-1';
+import {compose,renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync} from '../../dist/hybrid-renderer.js?v=gpu-cache-1';
+import {textureVectors} from '../../dist/gpu-spatial.js?v=gpu-cache-1';
+import {mapSpace,transformVectors,transformImage} from '../../dist/spatial.js?v=gpu-cache-1';
+import {SHAPES} from '../../dist/spatial.js?v=gpu-cache-1';
 const simple=seed=>({version:2,seed,layers:[{field:{op:'waves',seed,scale:.3,detail:.4,bias:.5},mask:null,treatment:'relief',blend:'normal',opacity:1,palette:seed%8,frequency:.4,light:.3}],effects:[],lineage:{kind:'discovery',parents:[]}});
 self.onmessage=async({data})=>{try{
  configureGpu(data.gpu);const results=[];
@@ -57,7 +57,9 @@ self.onmessage=async({data})=>{try{
   const first=makeHybrid(simple(1801),simple(1802),'material',rng(1851)),middle=makeHybrid(first,simple(1803),'guided',rng(1861+i),{reverse:!!(i%2)}),g=makeHybrid(middle,first,'material',rng(1871+i));
   g.graph.nodes[first.graph.root].materialChannel='height';g.graph.nodes[middle.graph.root].guideChannel=key;g.graph.nodes[middle.graph.root].variant=i%2;g.graph.nodes[middle.graph.root].symmetry={mode:'mirrorXY'};g.graph.nodes[g.graph.root].materialChannel='density';g.graph.nodes[g.graph.root].symmetry=null;
   const before=gpuDiagnostics(),pixels=await (data.gpu?renderHybridAsync:renderHybrid)(g,n,()=>{},{nativeResolution:n===900}),after=gpuDiagnostics();const resident=['height','distance'].includes(key);
-  if(data.gpu&&((after.calls.residentHybrid??0)-(before.calls.residentHybrid??0)!==(resident?1:0)||resident&&after.readbacks-before.readbacks!==(key==='distance'?4:3)||!resident&&(after.calls.guidedRaster??0)-(before.calls.guidedRaster??0)!==1))throw new Error('Guided graph used the wrong acceleration boundary');
+  // Native graphs also compose a canonical 420px reference bundle. Guided
+  // drivers are read for both outputs; the exact distance guide is shared.
+  if(data.gpu&&((after.calls.residentHybrid??0)-(before.calls.residentHybrid??0)!==(resident?1:0)||resident&&after.readbacks-before.readbacks!==((n===900?5:3)+(key==='distance'?1:0))||!resident&&(after.calls.guidedRaster??0)-(before.calls.guidedRaster??0)!==(n===900?2:1)))throw new Error('Guided graph used the wrong acceleration boundary: '+JSON.stringify({key,n,readbacks:after.readbacks-before.readbacks,resident:(after.calls.residentHybrid??0)-(before.calls.residentHybrid??0),guided:(after.calls.guidedRaster??0)-(before.calls.guidedRaster??0)}));
   // Edge/density/distance trajectories already differ between the old CPU and
   // GPU parent evaluators. Compare each with its established backend here;
   // the separate previous-deployment suite checks the actual image change.
@@ -91,7 +93,7 @@ self.onmessage=async({data})=>{try{
  for(const [i,method] of ['fracture','deposit','recursive'].entries())await measure('structural selective readback '+method,async()=>{
   const g=makeHybrid(simple(1501),simple(1502),method,rng(1551+i));g.graph.nodes[g.graph.root].symmetry=null;g.graph.nodes[g.graph.root].variant=0;
   const before=gpuDiagnostics(),pixels=await (data.gpu?renderHybridAsync:renderHybrid)(g,420,()=>{},{nativeResolution:true}),after=gpuDiagnostics();
-  if(data.gpu&&after.readbacks-before.readbacks!==(method==='deposit'?1:2))throw new Error('Structural graph read unnecessary parent channels');return {field:pixels,u:pixels};
+  if(data.gpu&&after.readbacks-before.readbacks!==(method==='deposit'?1:3))throw new Error('Structural graph read unnecessary parent channels');return {field:pixels,u:pixels};
  });
  await measure('hybrid coupled mixed graph',async()=>{const first=makeHybrid(simple(1201),simple(1202),'material',rng(1251)),g=makeHybrid(first,simple(1203),'coupled',rng(1252));const before=gpuDiagnostics(),pixels=await (data.gpu?renderHybridAsync:renderHybrid)(g,420),after=gpuDiagnostics();if(data.gpu&&(after.calls.residentHybrid??0)-(before.calls.residentHybrid??0)!==1)throw new Error('Coupled graph left resident path');return {field:pixels,u:pixels};});
 

@@ -1,17 +1,17 @@
-import {gradient as grad,normalizeGrid} from './resolution.js?v=resolution-1';
-import {gpuGuided,guidedPositions} from './gpu-guided.js?v=resolution-1';
-import {residentHybrid} from './gpu-graph.js?v=resolution-1';
-import {gpuReactionResult} from './gpu-prepare.js?v=resolution-1';
-import {gpuAdvect} from './gpu-hybrid.js?v=resolution-1';
-import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=resolution-1';
-import {thinFilm} from './materials.js?v=resolution-1';
-import {pixelColors,preferenceScore} from './preferences.js?v=resolution-1';
-import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=resolution-1';
-import {renderPixels as renderSource,blur,postprocess} from './engine.js?v=resolution-1';
-import {context,field,getFlow,fbm} from './fields.js?v=resolution-1';
-import {reaction,sample} from './simulation.js?v=resolution-1';
-import {rng,clamp,walk,palettes} from './genetics.js?v=resolution-1';
-import {METHODS,validateProgram} from './hybrid-genome.js?v=resolution-1';
+import {gradient as grad,normalizeGrid} from './resolution.js?v=gpu-cache-1';
+import {gpuGuided,guidedPositions} from './gpu-guided.js?v=gpu-cache-1';
+import {residentHybrid} from './gpu-graph.js?v=gpu-cache-1';
+import {gpuReactionResult} from './gpu-prepare.js?v=gpu-cache-1';
+import {gpuAdvect} from './gpu-hybrid.js?v=gpu-cache-1';
+import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=gpu-cache-1';
+import {thinFilm} from './materials.js?v=gpu-cache-1';
+import {pixelColors,preferenceScore} from './preferences.js?v=gpu-cache-1';
+import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=gpu-cache-1';
+import {renderPixels as renderSource,blur,postprocess} from './engine.js?v=gpu-cache-1';
+import {context,field,getFlow,fbm} from './fields.js?v=gpu-cache-1';
+import {reaction,sample} from './simulation.js?v=gpu-cache-1';
+import {rng,clamp,walk,palettes} from './genetics.js?v=gpu-cache-1';
+import {METHODS,validateProgram} from './hybrid-genome.js?v=gpu-cache-1';
 // Parent bundles retain color, geometry, coverage, velocity and chemistry.
 // Derived channels are computed lazily; the bounded LRU also shares unchanged
 // parent simulations between speculative offspring in the same worker.

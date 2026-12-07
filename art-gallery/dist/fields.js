@@ -1,12 +1,12 @@
-import {normalizeGrid,resizeScalar} from './resolution.js?v=resolution-1';
-import {residentField,residentShade} from './gpu-resident.js?v=resolution-1';
-import {gpuShape} from './gpu-shapes.js?v=resolution-1';
-import {gpuLeaf,gpuOperator,gpuGabor} from './gpu-fields.js?v=resolution-1';
-import {STRUCTURES,geometry,rasterizeGeometry,simulateStructure,flame,gabor} from './structures.js?v=resolution-1';
-import {coordinateMapper} from './coordinate-warps.js?v=resolution-1';
-import {sdf,transformScalar,transformVectors} from './spatial.js?v=resolution-1';
-import {rng,clamp} from './genetics.js?v=resolution-1';
-import {reaction,fluid,sample,normalize} from './simulation.js?v=resolution-1';
+import {normalizeGrid,resizeScalar} from './resolution.js?v=gpu-cache-1';
+import {residentField,residentShade} from './gpu-resident.js?v=gpu-cache-1';
+import {gpuShape} from './gpu-shapes.js?v=gpu-cache-1';
+import {gpuLeaf,gpuOperator,gpuGabor} from './gpu-fields.js?v=gpu-cache-1';
+import {STRUCTURES,geometry,rasterizeGeometry,simulateStructure,flame,gabor} from './structures.js?v=gpu-cache-1';
+import {coordinateMapper} from './coordinate-warps.js?v=gpu-cache-1';
+import {sdf,transformScalar,transformVectors} from './spatial.js?v=gpu-cache-1';
+import {rng,clamp} from './genetics.js?v=gpu-cache-1';
+import {reaction,fluid,sample,normalize} from './simulation.js?v=gpu-cache-1';
 function hash(x,y,seed){let h=Math.imul(x,374761393)+Math.imul(y,668265263)+seed;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295}
 export function noise(x,y,seed){const ix=Math.floor(x),iy=Math.floor(y);let fx=x-ix,fy=y-iy;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);return (hash(ix,iy,seed)*(1-fx)+hash(ix+1,iy,seed)*fx)*(1-fy)+(hash(ix,iy+1,seed)*(1-fx)+hash(ix+1,iy+1,seed)*fx)*fy}
 export function fbm(x,y,seed){let a=.5,sum=0;for(let k=0;k<5;k++){sum+=noise(x,y,seed+k*37)*a;x=x*2.03+5.2;y=y*2.03+1.7;a*=.5}return sum}

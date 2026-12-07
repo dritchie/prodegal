@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {STRUCTURES,geometry,rasterizeGeometry,simulateStructure,flame} from './dist/structures.js?v=resolution-1';
-import {field,context} from './dist/fields.js?v=resolution-1';
-import {leaf,rng,makeGenome,mutate,walk} from './dist/genetics.js?v=resolution-1';
-import {preferenceFeatures} from './dist/preferences.js?v=resolution-1';
-import {thinFilm,compositionMask} from './dist/materials.js?v=resolution-1';
+import {STRUCTURES,geometry,rasterizeGeometry,simulateStructure,flame} from './dist/structures.js?v=gpu-cache-1';
+import {field,context} from './dist/fields.js?v=gpu-cache-1';
+import {leaf,rng,makeGenome,mutate,walk} from './dist/genetics.js?v=gpu-cache-1';
+import {preferenceFeatures} from './dist/preferences.js?v=gpu-cache-1';
+import {thinFilm,compositionMask} from './dist/materials.js?v=gpu-cache-1';
 const spec=op=>({op,seed:1234,scale:.5,detail:.6,bias:.4});
 test('fracture region boundaries follow native geometry across preview and export sizes',()=>{
  const model={kind:'fracture',segments:[{a:[0,0],b:[1,1],width:.002,age:0,region:0}]};

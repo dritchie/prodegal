@@ -1,0 +1,301 @@
+{
+  "diagnostics": {
+    "backend": "webgl2",
+    "calls": {
+      "geometryRaster": 15,
+      "geometryValidation": 16
+    },
+    "milliseconds": {
+      "geometryRaster": 10.89999771118164,
+      "geometryValidation": 418.0999975204468
+    },
+    "error": null,
+    "uploads": 0,
+    "readbacks": 15,
+    "uploadBytes": 0,
+    "readbackBytes": 153600000
+  },
+  "compute": {
+    "backend": "cpu",
+    "reaction": 0,
+    "fluid": 0,
+    "error": null
+  },
+  "results": [
+    {
+      "kind": "rasterNative growth density",
+      "cpuMs": 61.29999923706055,
+      "gpuMs": 38.60000038146973,
+      "fieldError": {
+        "rms": 9.437683084173975e-07,
+        "max": 1.0311603546142578e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 9.437683084173975e-07,
+        "max": 1.0311603546142578e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative growth age",
+      "cpuMs": 64.20000076293945,
+      "gpuMs": 26.899999618530273,
+      "fieldError": {
+        "rms": 9.385279855281601e-07,
+        "max": 1.0192394256591797e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 9.385279855281601e-07,
+        "max": 1.0192394256591797e-05,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative growth region",
+      "cpuMs": 69.10000038146973,
+      "gpuMs": 27.40000057220459,
+      "fieldError": {
+        "rms": 8.510168008164995e-08,
+        "max": 9.238719940185547e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 8.510168008164995e-08,
+        "max": 9.238719940185547e-07,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative growth thickness",
+      "cpuMs": 67.80000019073486,
+      "gpuMs": 27.399999618530273,
+      "fieldError": {
+        "rms": 1.8876623950290326e-07,
+        "max": 2.0563602447509766e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 1.8876623950290326e-07,
+        "max": 2.0563602447509766e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative branches density",
+      "cpuMs": 47.80000019073486,
+      "gpuMs": 27.399999618530273,
+      "fieldError": {
+        "rms": 8.316705310288208e-07,
+        "max": 9.238719940185547e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 8.316705310288208e-07,
+        "max": 9.238719940185547e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative branches age",
+      "cpuMs": 47.69999980926514,
+      "gpuMs": 26.199999809265137,
+      "fieldError": {
+        "rms": 0.000988895861790111,
+        "max": 0.12930774688720703,
+        "fractionAboveThreshold": 0.002030078125,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0.000988895861790111,
+        "max": 0.12930774688720703,
+        "fractionAboveThreshold": 0.002030078125,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative branches region",
+      "cpuMs": 88.40000057220459,
+      "gpuMs": 28.40000057220459,
+      "fieldError": {
+        "rms": 0.016352987734690877,
+        "max": 0.9332927726209164,
+        "fractionAboveThreshold": 0.003983984375,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0.016352987734690877,
+        "max": 0.9332927726209164,
+        "fractionAboveThreshold": 0.003983984375,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative branches thickness",
+      "cpuMs": 36.30000019073486,
+      "gpuMs": 26.399999618530273,
+      "fieldError": {
+        "rms": 0.0019493319787704366,
+        "max": 0.3103043735027313,
+        "fractionAboveThreshold": 0.00121484375,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0.0019493319787704366,
+        "max": 0.3103043735027313,
+        "fractionAboveThreshold": 0.00121484375,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative fracture density",
+      "cpuMs": 62.10000038146973,
+      "gpuMs": 28,
+      "fieldError": {
+        "rms": 9.302751604845684e-07,
+        "max": 9.834766387939453e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 9.302751604845684e-07,
+        "max": 9.834766387939453e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative fracture age",
+      "cpuMs": 61.19999980926514,
+      "gpuMs": 27.199999809265137,
+      "fieldError": {
+        "rms": 0.0007713723577312933,
+        "max": 0.19207724928855896,
+        "fractionAboveThreshold": 7.8125e-07,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0.0007713723577312933,
+        "max": 0.19207724928855896,
+        "fractionAboveThreshold": 7.8125e-07,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative fracture region",
+      "cpuMs": 48.89999961853027,
+      "gpuMs": 51.5,
+      "fieldError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0,
+        "max": 0,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative fracture thickness",
+      "cpuMs": 61.10000038146973,
+      "gpuMs": 26.799999237060547,
+      "fieldError": {
+        "rms": 1.6746537081664724e-07,
+        "max": 1.773238182067871e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 1.6746537081664724e-07,
+        "max": 1.773238182067871e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative tiles density",
+      "cpuMs": 44.09999942779541,
+      "gpuMs": 27.5,
+      "fieldError": {
+        "rms": 7.845868907796243e-07,
+        "max": 9.5367431640625e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 7.845868907796243e-07,
+        "max": 9.5367431640625e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative tiles age",
+      "cpuMs": 44.19999980926514,
+      "gpuMs": 27,
+      "fieldError": {
+        "rms": 0.011427329093349438,
+        "max": 0.9083095788955688,
+        "fractionAboveThreshold": 0.0108703125,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0.011427329093349438,
+        "max": 0.9083095788955688,
+        "fractionAboveThreshold": 0.0108703125,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative tiles region",
+      "cpuMs": 47,
+      "gpuMs": 27.199999809265137,
+      "fieldError": {
+        "rms": 0.007229217838470823,
+        "max": 0.9356631152331829,
+        "fractionAboveThreshold": 0.00069765625,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 0.007229217838470823,
+        "max": 0.9356631152331829,
+        "fractionAboveThreshold": 0.00069765625,
+        "threshold": 0.01
+      }
+    },
+    {
+      "kind": "rasterNative tiles thickness",
+      "cpuMs": 36.80000019073486,
+      "gpuMs": 26.299999237060547,
+      "fieldError": {
+        "rms": 3.9229344538981216e-07,
+        "max": 4.76837158203125e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      },
+      "velocityError": {
+        "rms": 3.9229344538981216e-07,
+        "max": 4.76837158203125e-06,
+        "fractionAboveThreshold": 0,
+        "threshold": 0.01
+      }
+    }
+  ],
+  "passed": false,
+  "baselineVersion": "resolution-1",
+  "note": "Focused native raster subset; all error metrics match the current full regression run exactly. Unrelated to shared GPU parent caching."
+}

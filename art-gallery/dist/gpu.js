@@ -1,10 +1,12 @@
+import {GpuBundleCache} from './gpu-cache.js?v=gpu-cache-1';
 // A worker-local WebGL2 compute backend. CPU code remains the reference/fallback.
 // Float targets, nearest texel access, explicit bilinear sampling and no blending.
 let enabled=false,backend=null,failed=false,depth=0;
 const stats={backend:'cpu',calls:{},milliseconds:{},error:null,uploads:0,readbacks:0,uploadBytes:0,readbackBytes:0};
-export function configureGpu(value=true){enabled=value;}
+export function configureGpu(value=true){enabled=value;if(!value&&!depth)backend?.cache.clear();}
+export function clearGpuCache(){if(depth)throw new Error('Clear GPU cache only between renders');backend?.cache.clear();}
 export function gpuAvailable(){return enabled&&!failed&&typeof OffscreenCanvas!=='undefined';}
-export function gpuDiagnostics(){return {...stats,calls:{...stats.calls},milliseconds:{...stats.milliseconds}};}
+export function gpuDiagnostics(){return {...stats,calls:{...stats.calls},milliseconds:{...stats.milliseconds},parentCache:backend?.cache.diagnostics()??null};}
 const vertex=`#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.0-1.0,0,1);}`;
 export const sampling=`
@@ -18,9 +20,9 @@ class Compute {
  constructor(){
   const canvas=new OffscreenCanvas(1,1),gl=canvas.getContext('webgl2',{antialias:false,depth:false,stencil:false,alpha:false,preserveDrawingBuffer:false});
   if(!gl||!gl.getExtension('EXT_color_buffer_float'))throw new Error('Floating-point WebGL2 unavailable');
-  this.gl=gl;this.programs=new Map();this.targets=new Set();this.pool=[];this.poolBytes=0;this.framebuffer=gl.createFramebuffer();
+  this.gl=gl;this.programs=new Map();this.targets=new Set();this.pins=new Map();this.cache=new GpuBundleCache(this);this.pool=[];this.poolBytes=0;this.framebuffer=gl.createFramebuffer();
   gl.bindFramebuffer(gl.FRAMEBUFFER,this.framebuffer);gl.disable(gl.DITHER);gl.disable(gl.BLEND);
-  canvas.addEventListener('webglcontextlost',()=>{failed=true;stats.backend='cpu';stats.error='GPU context lost; using CPU';});
+  canvas.addEventListener('webglcontextlost',()=>{failed=true;stats.backend='cpu';stats.error='GPU context lost; using CPU';this.cache.clear();this.release();});
  }
  program(body,vertexSource=vertex){
   const gl=this.gl,key=body+vertexSource;if(this.programs.has(key))return this.programs.get(key);
@@ -59,12 +61,14 @@ class Compute {
   const packed=this.texture(Math.ceil(t.n/2));this.draw(`uniform sampler2D source;uniform float width;void main(){int n=textureSize(source,0).x,k=(int(gl_FragCoord.y)*int(width)+int(gl_FragCoord.x))*4;vec4 values=vec4(0);for(int c=0;c<4;c++){int i=k+c;if(i<n*n)values[c]=texelFetch(source,ivec2(i%n,i/n),0).r;}result=values;}`,packed,{source:t},{width:packed.n});try{return this.read(packed).subarray(0,t.n*t.n);}finally{this.free(packed);}
  }if(t.scalar){const rgba=this.texture(t.n);this.draw('uniform sampler2D source;void main(){result=at(source,ivec2(gl_FragCoord.xy));}',rgba,{source:t});try{return this.read(rgba,channels);}finally{this.free(rgba);}}stats.readbacks++;stats.readbackBytes+=t.n*t.n*16;const gl=this.gl,data=new Float32Array(t.n*t.n*4);gl.bindFramebuffer(gl.FRAMEBUFFER,this.framebuffer);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t.texture,0);gl.readPixels(0,0,t.n,t.n,gl.RGBA,gl.FLOAT,data);if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw new Error('GPU readback failed');if(!data.every(Number.isFinite))throw new Error('Nonfinite GPU result');if(channels===4)return data;const out=new Float32Array(t.n*t.n*channels);for(let i=0;i<t.n*t.n;i++)for(let c=0;c<channels;c++)out[i*channels+c]=data[i*4+c];return out;}
  readBytes(t){const gl=this.gl,out=this.texture(t.n,null,true);this.draw('uniform sampler2D source;void main(){result=vec4(clamp(at(source,ivec2(gl_FragCoord.xy)).rgb,0.,1.),1.);}',out,{source:t});const pixels=new Uint8ClampedArray(t.n*t.n*4);gl.readPixels(0,0,t.n,t.n,gl.RGBA,gl.UNSIGNED_BYTE,pixels);stats.readbacks++;stats.readbackBytes+=pixels.byteLength;if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw new Error('GPU byte readback failed');this.free(out);return pixels;}
- free(t){if(!this.targets.delete(t))return;const bytes=t.n*t.n*(t.bytes||t.scalar?4:16);if(this.poolBytes+bytes<=32*1024*1024){this.pool.push(t);this.poolBytes+=bytes;}else this.gl.deleteTexture(t.texture);}
+ pin(t){if(!this.targets.has(t))throw new Error('Cannot pin expired GPU texture');this.pins.set(t,(this.pins.get(t)??0)+1);}
+ unpin(t){const count=this.pins.get(t);if(!count)return;if(count>1)this.pins.set(t,count-1);else{this.pins.delete(t);this.free(t);}}
+ free(t){if(this.pins.has(t)||!this.targets.delete(t))return;const bytes=t.n*t.n*(t.bytes||t.scalar?4:16);if(this.poolBytes+bytes<=32*1024*1024){this.pool.push(t);this.poolBytes+=bytes;}else this.gl.deleteTexture(t.texture);}
  release(){for(const t of [...this.targets])this.free(t);}
 }
 export function gpuRun(name,compute){
  if(!enabled||failed||typeof OffscreenCanvas==='undefined')return null;
  const nested=depth++>0,start=performance.now();try{backend??=new Compute();const result=compute(backend);stats.backend='webgl2';stats.calls[name]=(stats.calls[name]??0)+1;stats.milliseconds[name]=(stats.milliseconds[name]??0)+performance.now()-start;return result;}
- catch(error){if(nested)throw error;failed=true;stats.backend='cpu';stats.error=name+': '+String(error.message??error);console.warn('GPU renderer fell back to CPU:',stats.error);return null;}
- finally{if(--depth===0)backend?.release();}
+ catch(error){if(nested)throw error;backend?.cache.clear();failed=true;stats.backend='cpu';stats.error=name+': '+String(error.message??error);console.warn('GPU renderer fell back to CPU:',stats.error);return null;}
+ finally{if(--depth===0){if(!enabled)backend?.cache.clear();backend?.release();}}
 }
