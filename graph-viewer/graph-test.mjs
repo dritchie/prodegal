@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {buildGraph} from './graph.js';
+import {examples} from './examples.js';
+import {renderPreview} from './dist/preview.js';
+import {renderPixels} from './dist/engine/engine.js';
+import {makeHybrid} from './dist/engine/hybrid-genome.js';
+import {rng} from './dist/engine/genetics.js';
+import {renderHybrid} from './dist/engine/hybrid-renderer.js';
+for(const {name,program} of examples)test(name+': all selectable nodes render finite output',()=>{
+ const model=buildGraph(program);const ids=new Set(model.nodes.map(n=>n.id));
+ for(const e of model.edges){assert(ids.has(e.source));assert(ids.has(e.target));}
+ for(const n of model.nodes){const pixels=renderPreview(n.preview,48);assert.equal(pixels.length,48*48*4);assert(pixels.some((v,i)=>i%4!==3&&v>0),n.label+' is blank');}
+ assert.deepEqual(renderPreview(model.nodes.at(-1).preview,48),renderPixels(program,48));
+});
+test('hybrid nodes preserve shared parents and mask bindings',()=>{
+ const a=examples[0].program,b=examples[2].program,g=makeHybrid(a,b,'mask',rng(42));g.graph.nodes[g.graph.root].mask={op:'channel',parent:'a',channel:'height'};
+ const model=buildGraph(g);for(const n of model.nodes)assert.equal(renderPreview(n.preview,32).length,32*32*4);
+ assert.deepEqual(renderPreview(model.nodes.at(-1).preview,32),renderHybrid(g,32));
+ const root=model.nodes.find(n=>n.op==='mask');assert.equal(root.inputs.length,3);
+});
+test('viewer does not mutate its input',()=>{const g=structuredClone(examples[0].program),before=JSON.stringify(g);buildGraph(g);assert.equal(JSON.stringify(g),before);});
+test('deformations and image-stage masks render at every node',()=>{
+ const g=structuredClone(examples[0].program);g.layers[0].field={op:'deform',a:g.layers[0].field,warps:[{type:'twist',amount:.4,frequency:.5,phase:.3,angle:.2,cx:0,cy:0,seed:2}]};g.pipeline=[{op:'bloom',amount:.2,mask:{op:'channel',parent:'self',channel:'height'}}];
+ const model=buildGraph(g);for(const n of model.nodes)assert.equal(renderPreview(n.preview,32).length,32*32*4,n.label);
+ assert.deepEqual(renderPreview(model.nodes.at(-1).preview,32),renderPixels(g,32));
+});
+test('automatic rendering falls back without GPU and CPU mode matches the reference',async()=>{
+ const {renderPreviewAsync}=await import('./dist/preview.js');
+ for(const program of [examples[0].program,makeHybrid(examples[0].program,examples[2].program,'mask',rng(83))]){
+  const descriptor={type:'program',program};
+  assert.deepEqual(await renderPreviewAsync(descriptor,32,{renderer:'cpu'}),renderPreview(descriptor,32));
+  assert.deepEqual(await renderPreviewAsync(descriptor,32),renderPreview(descriptor,32));
+ }
+ const scalar={type:'field',expr:examples[1].program.layers[0].field};
+ assert.deepEqual(await renderPreviewAsync(scalar,32),renderPreview(scalar,32));
+});
+test('renderer preference persists and tolerates unavailable or invalid storage',async()=>{
+ const {readSettings,saveSettings,backendLabel}=await import('./settings.js');let value=null;const storage={getItem:()=>value,setItem:(_,v)=>value=v};
+ assert.equal(readSettings(storage).renderer,'auto');saveSettings(storage,{renderer:'cpu'});assert.equal(readSettings(storage).renderer,'cpu');
+ value='invalid';assert.equal(readSettings(storage).renderer,'auto');assert.equal(readSettings(undefined).renderer,'auto');assert.doesNotThrow(()=>saveSettings(undefined,{renderer:'cpu'}));
+ assert.equal(backendLabel({backend:{render:{backend:'cpu'},simulation:{backend:'cpu'}}},'auto'),'CPU · automatic fallback');
+});
+test('inspector pairs each connected parameter with its exact edge and displays palette colors',async()=>{
+ const {parameterRows,inputLabel}=await import('./inspector.js');const {palettes}=await import('./dist/engine/genetics.js');const model=buildGraph(examples[0].program),warp=model.nodes.find(n=>n.op==='warp');
+ const rows=parameterRows(warp,model,palettes),connected=rows.filter(row=>row.edge!==undefined);assert.equal(connected.length,2);assert.deepEqual(connected.map(row=>row.label),['Input A','Warp field']);
+ for(const row of connected){const edge=model.edges[row.edge];assert.equal(edge.target,warp.id);assert.equal(row.source,model.nodes.find(n=>n.id===edge.source).label);}
+ assert(rows.some(row=>row.label==='Amount'&&row.value==='0.48'));
+ const pigment=model.nodes.find(n=>n.op==='pigment');assert.deepEqual(parameterRows(pigment,model,palettes).find(row=>row.label==='Palette').colors,palettes[pigment.params.palette]);
+ const colors=['#112233','#445566'];assert.deepEqual(parameterRows({...pigment,params:{...pigment.params,colors}},model,palettes).find(row=>row.label==='Palette').colors,colors);
+ assert.equal(inputLabel(warp,'warps.1.driver'),'Warp 2 field');
+});

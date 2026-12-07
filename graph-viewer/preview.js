@@ -1,0 +1,39 @@
+// Match the gallery's module URLs: GPU flags and simulation caches are singletons.
+import {context,field,getFlow,bindingKey} from './engine/fields.js?v=composable-fast-1';
+import {renderPixels,VECTOR_OPS} from './engine/engine.js?v=composable-fast-1';
+import {renderHybrid,renderHybridAsync,evaluateArtwork,evaluateGraphAsync,channel,maskField} from './engine/hybrid-renderer.js?v=composable-fast-1';
+import {sample} from './engine/simulation.js?v=composable-fast-1';
+import {configureGpu,gpuDiagnostics} from './engine/gpu.js?v=composable-fast-1';
+import {prepareGpuSimulations,prepareScalarSimulations,computeDiagnostics} from './engine/gpu-prepare.js?v=composable-fast-1';
+function bind(ctx,a,b){Object.assign(ctx,{bindingKey:bindingKey(a)+bindingKey(b),resolveBundle:p=>p==='a'?a:b,resolveChannel:(p,k)=>channel(p==='a'?a:b,k)});}
+function scalarPreview(descriptor,size,ctx,a,b){
+ const expr=descriptor.expr,vector=VECTOR_OPS.includes(expr.op);let values;
+ if(vector){const f=getFlow(expr,ctx);values=Float32Array.from({length:size*size},(_,i)=>Math.hypot(sample(f.u,f.n,(i%size)/size*f.n,Math.floor(i/size)/size*f.n),sample(f.v,f.n,(i%size)/size*f.n,Math.floor(i/size)/size*f.n)));let max=0;for(const v of values)max=Math.max(max,v);if(max)values=values.map(v=>v/max);}
+ else values=descriptor.type==='mask'?maskField(expr,a,b):field(expr,ctx);
+ const pixels=new Uint8ClampedArray(size*size*4);for(let i=0;i<values.length;i++){const v=Math.max(0,Math.min(1,values[i]))*255;pixels[i*4]=pixels[i*4+1]=pixels[i*4+2]=v;pixels[i*4+3]=255;}return pixels;
+}
+// Synchronous reference entry point, retained for engine parity checks.
+export function renderPreview(descriptor,size=420){
+ if(descriptor.type==='program')return descriptor.program.version===3?renderHybrid(descriptor.program,size):renderPixels(descriptor.program,size);
+ const ctx=context(size);let a,b;
+ if(descriptor.binding){a=evaluateArtwork(descriptor.binding.a,size);b=evaluateArtwork(descriptor.binding.b,size);bind(ctx,a,b);}
+ return scalarPreview(descriptor,size,ctx,a,b);
+}
+export async function renderPreviewAsync(descriptor,size=420,{renderer='auto',onProgress=()=>{}}={}){
+ const accelerated=renderer!=='cpu';configureGpu(accelerated);
+ if(!accelerated)return renderPreview(descriptor,size);
+ if(descriptor.type==='program'){
+  await prepareGpuSimulations([descriptor.program],onProgress);
+  return descriptor.program.version===3?renderHybridAsync(descriptor.program,size,onProgress):renderPixels(descriptor.program,size,onProgress);
+ }
+ // A scalar/vector root needs the same simulation preparation as a layer field.
+ await prepareGpuSimulations([{version:2,layers:[{field:descriptor.expr} ]},...Object.values(descriptor.binding??{})],onProgress);
+ const ctx=context(size);let a,b;
+ if(descriptor.binding){
+  const evaluate=g=>g.version===3?evaluateGraphAsync(g,size,onProgress):evaluateArtwork(g,size);
+  a=await evaluate(descriptor.binding.a);b=await evaluate(descriptor.binding.b);bind(ctx,a,b);
+ }
+ await prepareScalarSimulations(descriptor.expr,ctx);
+ return scalarPreview(descriptor,size,ctx,a,b);
+}
+export function previewDiagnostics(){return {render:gpuDiagnostics(),simulation:computeDiagnostics()};}

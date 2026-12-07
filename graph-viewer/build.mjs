@@ -1,0 +1,10 @@
+import {mkdir,copyFile,readdir,rm,access} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('.',import.meta.url));
+await rm(root+'dist',{recursive:true,force:true});
+await mkdir(root+'dist/engine',{recursive:true});
+for(const name of ['index.html','style.css','app.js','graph.js','preview.js','worker.js','examples.js','settings.js','splitter.js','inspector.js'])await copyFile(root+name,root+'dist/'+name);
+// Use the gallery's actual engine, with no changes to its source or UI.
+let engine=root+'../art-gallery/dist';
+try{await access(engine);}catch{engine=root+'../dist';}
+for(const name of await readdir(engine))if(name.endsWith('.js'))await copyFile(engine+'/'+name,root+'dist/engine/'+name);
