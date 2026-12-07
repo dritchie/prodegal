@@ -1,3 +1,4 @@
+import {createStorage,loadSession,storageMessage} from './storage.js?v=indexeddb-1';
 import {DEFAULT_TITLE_PROMPTS,loadTitlePrompts,saveTitlePrompts,loadNamingMode} from './title-settings.js?v=terrace-levels-1';
 import {NameService} from './name-service.js?v=terrace-levels-1';
 import {initTitles,titleFor,titleJobs,acceptTitle,pruneTitles,automaticTitleJobs} from './title-state.js?v=terrace-levels-1';
@@ -9,9 +10,18 @@ import {id,ingredients,METHODS,isProgram} from './hybrid-genome.js?v=terrace-lev
 import {speculativePlan,likedVariations,packState,unpackState} from './exploration.js?v=terrace-levels-1';
 import {toggleVote,toggleFavorite,resetFeedback,migrateChoices} from './choices.js?v=terrace-levels-1';
 import {render as legacyRender,families} from './legacy-engine.js?v=terrace-levels-1';
-const $=s=>document.querySelector(s),storageKey='prodegal-v4';
+const $=s=>document.querySelector(s),storage=createStorage();
 let state;
-try{const saved=JSON.parse(localStorage.getItem(storageKey));if(saved)state=unpackState(saved);else{const previous=JSON.parse(localStorage.getItem('prodegal-v3'))??JSON.parse(localStorage.getItem('prodegal-v2'));if(previous)state=migrateChoices(unpackState(previous))}if(!state?.rounds?.length||!state.votes||!state.favorites)state=null}catch{}
+try{
+ state=await loadSession(storage,()=>localStorage,saved=>{
+  const decoded=unpackState(saved);
+  if(!decoded?.rounds?.length||!decoded.votes||!decoded.favorites)throw new Error('The saved session is invalid.');
+  return decoded;
+ },migrateChoices);
+}catch(error){
+ $('#render-status').textContent=`Could not load your saved session. Your stored data has not been changed. ${error.message} Reload to retry.`;
+ throw error;
+}
 if(!state)state={rounds:[nextBatch()],votes:{},favorites:{},generation:1};
 state.descriptors??={};initCollections(state);initTitles(state);let selectedFolder="all";
 let current=state.rounds.length-1,view='explore',historyFilter='all',busy=false,generationPending=false,selected=null,detailToken=0,galleryToken=0;
@@ -31,7 +41,9 @@ function refreshTitle(card,title,key){
  card.querySelector('canvas')?.setAttribute('aria-label',title);
 }
 function toast(message){$('#toast').textContent=message;$('#toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').style.display='none',5000)}
-function save(){pruneTitles(state);try{localStorage.setItem(storageKey,JSON.stringify(packState(state)))}catch{toast('Browser storage is unavailable or full. Save your favorite programs before leaving.')}}
+let pendingSaves=0,saveFailed=false;
+window.addEventListener('beforeunload',event=>{if(pendingSaves||saveFailed){event.preventDefault();event.returnValue=''}});
+async function save(){pendingSaves++;try{pruneTitles(state);await storage.save(packState(state));saveFailed=false;return true}catch(error){saveFailed=true;toast(storageMessage(error));return false}finally{pendingSaves--}}
 const feedback=()=>Object.values(state.votes).filter(f=>isProgram(f.g));
 // Two persistent workers keep simulations off the UI thread. Thumbnails are
 // bounded in memory; export re-evaluates the same deterministic program.
@@ -132,11 +144,11 @@ $('#export-library').onclick=()=>{downloadBlob(new Blob([JSON.stringify(exportLi
 $('#import-library').onclick=()=>$('#library-file').click();
 $('#library-file').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;$('#import-library').disabled=true;try{
  if(file.size>50*1024*1024)throw new Error('This backup exceeds the 50 MB import limit.');
- const text=await file.text(),result=importLibrary(state,text);
+ const text=await file.text();cancelRendering();document.body.inert=true;pendingSaves++;const result=importLibrary(state,text);
  // Commit storage before changing the current library, so quota failures are atomic.
- localStorage.setItem(storageKey,JSON.stringify(packState(result.state)));
+ await storage.save(packState(result.state));
  cancelRendering();state=result.state;initTitles(state);selectedFolder='all';view='saved';showGallery();toast(`Imported ${result.added} favorites; ${result.duplicates} already saved. Existing favorites and feedback were kept.`);
- }catch(error){toast(`Import failed. Your library is unchanged. ${error.message}`)}finally{$('#import-library').disabled=false}};
+ }catch(error){toast(`Import failed. Your library is unchanged. ${error.message}`)}finally{if(document.body.inert)pendingSaves--;document.body.inert=false;$('#import-library').disabled=false}};
 $('#create-collection').onsubmit=e=>{e.preventDefault();const input=$('#collection-name'),name=input.value.trim();if(!name)return;const key=crypto.randomUUID();state.collections[key]={name};input.value='';save();openFolder(key)};
 $('#rename-collection').onclick=()=>{const folder=state.collections[selectedFolder];if(!folder)return;const name=prompt('Collection name',folder.name)?.trim();if(!name)return;folder.name=name.slice(0,80);save();openFolder(selectedFolder)};
 $('#delete-collection').onclick=()=>{if(!state.collections[selectedFolder])return;if(!confirm('Delete this collection? All of its favorites will be kept in Unfiled.'))return;deleteCollection(state,selectedFolder);save();openFolder('')};

@@ -397,3 +397,11 @@ Against release `4a71f8db705bda56132e1166664959e067d6c2d8`, the final five-trial
 Combined savings were about **8%** for the fixtures and **10%** for the generated audit workload. Several trials had large scheduling outliers, retained in the raw report; small differences between scheduling variants should not be treated as precise standalone speedups. Skipped-check counts were deterministic. All configurations preserved exact winner identities and metrics.
 
 The final three-trial real-app comparison retained all selected program IDs, order and metrics. Median audit time was **755.1 → 629.2 ms (17% less)**; complete twelve-card generation was **870.3 → 740.7 ms (15% less)**; first preview was **186.6 → 167.8 ms**. These are workload-specific incremental improvements over the previous early-rejection release, not a universal renderer speedup.
+
+### Browser persistence
+
+The gallery saves its packed session in IndexedDB (`prodegal`, `sessions`, `current`). Each asynchronous transaction commits an entire structured snapshot atomically, and writes are serialized to preserve edit order. Favorites, feedback, collection history, titles, and descriptors are included. Small UI settings still use localStorage.
+
+On first launch, existing `prodegal-v4` (or v3/v2) localStorage data is loaded and saved to IndexedDB; legacy keys remain untouched as a migration fallback. Subsequent launches prefer IndexedDB. A failed read stops startup instead of replacing saved data. Failed writes leave the previous committed session intact and prompt the user to export their library. Library exports contain favorites, collections, and titles, not voting history. Browser data remains device-local.
+
+`storage-test.mjs` checks migration precedence, queued snapshots, transaction aborts, retries, and reopening with a transaction test double. Browser benchmark frames use isolated IndexedDB names to avoid touching a real library.
