@@ -1,20 +1,20 @@
-import {auditMetrics,auditScore,auditScoreUpperBound} from './audit-scoring.js?v=rejection-1';
-import {mixedGraphBoundaries} from './gpu-plan.js?v=rejection-1';
-import {gpuAvailable} from './gpu.js?v=rejection-1';
-import {gradient as grad,normalizeGrid} from './resolution.js?v=rejection-1';
-import {gpuGuided,guidedPositions} from './gpu-guided.js?v=rejection-1';
-import {residentHybrid} from './gpu-graph.js?v=rejection-1';
-import {gpuReactionResult} from './gpu-prepare.js?v=rejection-1';
-import {gpuAdvect} from './gpu-hybrid.js?v=rejection-1';
-import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=rejection-1';
-import {thinFilm} from './materials.js?v=rejection-1';
-import {pixelColors,preferenceScore} from './preferences.js?v=rejection-1';
-import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=rejection-1';
-import {renderPixels as renderSource,blur,postprocess} from './engine.js?v=rejection-1';
-import {context,field,getFlow,fbm} from './fields.js?v=rejection-1';
-import {reaction,sample} from './simulation.js?v=rejection-1';
-import {rng,clamp,walk,palettes} from './genetics.js?v=rejection-1';
-import {METHODS,validateProgram} from './hybrid-genome.js?v=rejection-1';
+import {auditMetrics,auditScore,auditScoreUpperBound} from './audit-scoring.js?v=exact-audit-1';
+import {mixedGraphBoundaries} from './gpu-plan.js?v=exact-audit-1';
+import {gpuAvailable} from './gpu.js?v=exact-audit-1';
+import {gradient as grad,normalizeGrid} from './resolution.js?v=exact-audit-1';
+import {gpuGuided,guidedPositions} from './gpu-guided.js?v=exact-audit-1';
+import {residentHybrid} from './gpu-graph.js?v=exact-audit-1';
+import {gpuReactionResult} from './gpu-prepare.js?v=exact-audit-1';
+import {gpuAdvect} from './gpu-hybrid.js?v=exact-audit-1';
+import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=exact-audit-1';
+import {thinFilm} from './materials.js?v=exact-audit-1';
+import {pixelColors,preferenceScore} from './preferences.js?v=exact-audit-1';
+import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=exact-audit-1';
+import {renderPixels as renderSource,blur,postprocess} from './engine.js?v=exact-audit-1';
+import {context,field,getFlow,fbm} from './fields.js?v=exact-audit-1';
+import {reaction,sample} from './simulation.js?v=exact-audit-1';
+import {rng,clamp,walk,palettes} from './genetics.js?v=exact-audit-1';
+import {METHODS,validateProgram} from './hybrid-genome.js?v=exact-audit-1';
 // Parent bundles retain color, geometry, coverage, velocity and chemistry.
 // Derived channels are computed lazily; the bounded LRU also shares unchanged
 // parent simulations between speculative offspring in the same worker.
@@ -59,16 +59,24 @@ function nativeBaseBundle(g,n){
  if(flowNode){const f=getFlow(flowNode,ctx),owner=g.layers.find(l=>l.flow===flowNode||walk(l.field).includes(flowNode)),vectors=transformVectors(f.u,f.v,f.n,owner?.symmetry),final=transformVectors(vectors.u,vectors.v,f.n,g.symmetry);bundle.u=scalarResize(final.u,f.n,n);bundle.v=scalarResize(final.v,f.n,n)}else{const gr=grad(height,n);bundle.u=mapFloat32(gr.y,v=>v*30);bundle.v=mapFloat32(gr.x,v=>-v*30)}
  const chemistry=[...ctx.simCache.values()].find(x=>x.field&&x.u&&x.v);if(chemistry){bundle.chemA=scalarResize(chemistry.u,ctx.simN,n);bundle.chemB=scalarResize(chemistry.v,ctx.simN,n)}if(ctx.structures?.size)bundle.structure=mergeStructures([...ctx.structures.values()]);bundle.reference=baseBundle(g,420,false,420);return bundle;
 }
-export function neutralize(b){const out={n:b.n,color:new Float32Array(b.color.length)};for(let c=0;c<3;c++){let m=0;for(let i=c;i<b.color.length;i+=3)m+=b.color[i];m/=b.n*b.n;for(let i=c;i<b.color.length;i+=3)out.color[i]=m}for(const key of ['height','density','coverage','chemA','chemB'])out[key]=constant(b.n,mean(b[key]));out.u=array(b.n);out.v=array(b.n);return out}
+export function neutralize(b,lazy=false){const out={n:b.n,color:new Float32Array(b.color.length)};for(let c=0;c<3;c++){let m=0;for(let i=c;i<b.color.length;i+=3)m+=b.color[i];m/=b.n*b.n;for(let i=c;i<b.color.length;i+=3)out.color[i]=m}for(const key of ['height','density','coverage','chemA','chemB']){if(lazy)lazyField(out,key,()=>constant(b.n,mean(b[key])));else out[key]=constant(b.n,mean(b[key]));}for(const key of ['u','v']){if(lazy)lazyField(out,key,()=>array(b.n));else out[key]=array(b.n);}return out}
 export function maskField(expr,a,b){const n=a.n,len=n*n;if(expr.op==='channel')return channel(expr.parent==='a'?a:b,expr.channel);if(['noise','cells','waves','radial'].includes(expr.op)){const out=array(n),r=rng(expr.seed),cx=r(),cy=r(),phase=r()*6.28;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=x/n,v=y/n;let value;if(expr.op==='noise')value=fbm(u*expr.scale+2,v*expr.scale+2,expr.seed);if(expr.op==='waves')value=.5+.5*Math.sin((u*Math.cos(phase)+v*Math.sin(phase))*expr.scale*3);if(expr.op==='radial')value=.5+.5*Math.sin(Math.hypot(u-cx,v-cy)*expr.scale*8);if(expr.op==='cells')value=1-Math.abs(Math.sin(u*expr.scale+Math.sin(v*5))*Math.cos(v*expr.scale));out[y*n+x]=value}return out}
 const x=maskField(expr.a,a,b),y=expr.b?maskField(expr.b,a,b):null,out=array(n),m=expr.amount;for(let i=0;i<len;i++){switch(expr.op){case'mix':out[i]=x[i]*(1-m)+y[i]*m;break;case'multiply':out[i]=x[i]*y[i];break;case'difference':out[i]=Math.abs(x[i]-y[i]);break;case'invert':out[i]=1-x[i];break;case'ridge':out[i]=1-Math.abs(x[i]*2-1);break;case'threshold':out[i]=1/(1+Math.exp(-(x[i]-m)*16));break;case'warp':out[i]=sample(x,n,i%n+(y[i]-.5)*n*m*.3,Math.floor(i/n)+(sample(y,n,i%n,Math.floor(i/n)+11*n/420)-.5)*n*m*.3);break;default:throw new Error(`Unknown expression ${expr.op}`)}}return normalize(out)}
-function resultBundle(a,b,color,height=null){const n=a.n,out={n,nativeResolution:a.nativeResolution,structure:mergeStructures([a.structure,b.structure]),color,height:height??mapFloat32(a.height,(v,i)=>(v+b.height[i])*.5)};for(const k of ['density','coverage','u','v','chemA','chemB'])out[k]=mapFloat32(a[k],(v,i)=>(v+b[k][i])*.5);return out}
+// Audit stacks demand fields through normal property access. Cache each exact
+// Float32 result on first use; overrides never allocate the unused average.
+function lazyField(out,key,compute){const save=value=>Object.defineProperty(out,key,{value,writable:true,enumerable:true,configurable:true});Object.defineProperty(out,key,{enumerable:true,configurable:true,get(){const value=compute();save(value);return value;},set:save});}
+function resultBundle(a,b,color,height=null,lazy=false){
+ const n=a.n,out={n,nativeResolution:a.nativeResolution,color};
+ const field=(key,compute)=>{if(lazy)lazyField(out,key,compute);else out[key]=compute();};
+ field('structure',()=>mergeStructures([a.structure,b.structure]));field('height',()=>height??mapFloat32(a.height,(v,i)=>(v+b.height[i])*.5));
+ for(const k of ['density','coverage','u','v','chemA','chemB'])field(k,()=>mapFloat32(a[k],(v,i)=>(v+b[k][i])*.5));return out;
+}
 function scalarBlur(a,n,r){const rgb=new Float32Array(a.length*3);for(let i=0;i<a.length;i++)rgb[i*3]=rgb[i*3+1]=rgb[i*3+2]=a[i];const soft=blur(rgb,n,r);return mapFloat32(a,(_,i)=>soft[i*3])}
 function drawStroke(color,density,n,x,y,col,alpha,width){const rad=Math.max(.7*n/420,width);for(let yy=Math.max(0,Math.floor(y-rad));yy<=Math.min(n-1,Math.ceil(y+rad));yy++)for(let xx=Math.max(0,Math.floor(x-rad));xx<=Math.min(n-1,Math.ceil(x+rad));xx++){const weight=clamp(1-Math.hypot(xx-x,yy-y)/rad)*alpha,i=yy*n+xx;density[i]=Math.max(density[i],weight);for(let c=0;c<3;c++)color[i*3+c]=color[i*3+c]*(1-weight)+col[c]*weight}}
 function balancedMask(values){let lo=Infinity,hi=-Infinity;for(const v of values){lo=Math.min(lo,v);hi=Math.max(hi,v)}if(hi-lo<1e-6)return mapFloat32(values,()=>.5);const histogram=new Uint32Array(256),cdf=new Float32Array(256);const n=Math.sqrt(values.length),sn=Math.min(n,420);for(let y=0;y<sn;y++)for(let x=0;x<sn;x++)histogram[Math.floor(clamp(sample(values,n,x/sn*n,y/sn*n))*255)]++;let cumulative=0;for(let i=0;i<256;i++){cdf[i]=(cumulative+histogram[i]*.5)/(sn*sn);cumulative+=histogram[i]}return mapFloat32(values,v=>cdf[Math.floor(clamp(v)*255)])}
-export function compose(node,inputA,inputB,method=node.method,preparedChemistry=null){let a=node.reverse?inputB:inputA,b=node.reverse?inputA:inputB;const ca=a.reference??a,cb=b.reference??b,n=a.n,len=n*n,m=node.amount,color=new Float32Array(len*3),r=rng(node.seed),mask=['mask','effects'].includes(method)?normalize(maskField(node.mask,a,b)):null;let height=null,density=null,chemistry=null;
-if(method==='mask'){const spatial=balancedMask(mask);for(let i=0;i<len;i++){let alpha=clamp((spatial[i]-.5)*(2+node.detail*8)+.5,.03,.97);if(node.variant===1)alpha=clamp(alpha+.25*(channel(a,'edge')[i]-channel(b,'edge')[i]));if(node.variant===2)alpha=.5+.47*Math.sin(spatial[i]*(3+node.detail*15)*Math.PI);for(let c=0;c<3;c++)color[i*3+c]=a.color[i*3+c]*alpha+b.color[i*3+c]*(1-alpha)}height=mapFloat32(a.height,(v,i)=>v*mask[i]+b.height[i]*(1-mask[i]))}
-else if(method==='material'){const geometry=normalize(mapFloat32(channel(a,node.materialChannel),(v,i)=>v*.25+a.density[i]*.75)),broad=blur(b.color,n,n*.015);for(let i=0;i<len;i++){const v=geometry[i],light=.16+1.15*Math.pow(v,.5+node.detail*1.7);for(let c=0;c<3;c++){const material=b.color[i*3+c]*(.4+m*.5)+broad[i*3+c]*(.6-m*.5);color[i*3+c]=material*light+a.color[i*3+c]*.12*(1-m)}}height=mapFloat32(a.height,(v,i)=>v*.8+b.height[i]*.2);density=a.density.slice()}
+export function compose(node,inputA,inputB,method=node.method,preparedChemistry=null,colorOnly=false,lazyFields=false){let a=node.reverse?inputB:inputA,b=node.reverse?inputA:inputB;const ca=a.reference??a,cb=b.reference??b,n=a.n,len=n*n,m=node.amount,color=new Float32Array(len*3),r=rng(node.seed),mask=['mask','effects'].includes(method)?normalize(maskField(node.mask,a,b)):null;let height=null,density=null,chemistry=null;
+if(method==='mask'){const spatial=balancedMask(mask);for(let i=0;i<len;i++){let alpha=clamp((spatial[i]-.5)*(2+node.detail*8)+.5,.03,.97);if(node.variant===1)alpha=clamp(alpha+.25*(channel(a,'edge')[i]-channel(b,'edge')[i]));if(node.variant===2)alpha=.5+.47*Math.sin(spatial[i]*(3+node.detail*15)*Math.PI);for(let c=0;c<3;c++)color[i*3+c]=a.color[i*3+c]*alpha+b.color[i*3+c]*(1-alpha)}if(!colorOnly)height=mapFloat32(a.height,(v,i)=>v*mask[i]+b.height[i]*(1-mask[i]))}
+else if(method==='material'){const geometry=normalize(mapFloat32(channel(a,node.materialChannel),(v,i)=>v*.25+a.density[i]*.75)),broad=blur(b.color,n,n*.015);for(let i=0;i<len;i++){const v=geometry[i],light=.16+1.15*Math.pow(v,.5+node.detail*1.7);for(let c=0;c<3;c++){const material=b.color[i*3+c]*(.4+m*.5)+broad[i*3+c]*(.6-m*.5);color[i*3+c]=material*light+a.color[i*3+c]*.12*(1-m)}}if(!colorOnly){height=mapFloat32(a.height,(v,i)=>v*.8+b.height[i]*.2);density=a.density.slice()}}
 else if(method==='guided'){const guideValues=channel(cb,node.guideChannel),accelerated=gpuGuided(node,a,b,guideValues);if(accelerated){color.set(accelerated.color);density=accelerated.density;}else{
  for(let i=0;i<color.length;i++)color[i]=b.color[i]*(.18+node.detail*.2)+a.color[i]*.12;density=array(n);
  const guide=grad(guideValues,cb.n),cn=ca.n,drivers=new Float32Array(cn*cn*4);
@@ -78,20 +86,20 @@ else if(method==='guided'){const guideValues=channel(cb,node.guideChannel),accel
 }}
 else if(method==='advect'){const accelerated=gpuAdvect(a,b,m);if(accelerated){color.set(accelerated.color);height=accelerated.height;}else{height=array(n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){let xx=x,yy=y;for(let t=0;t<14;t++){const u=sample(a.u,n,xx,yy),v=sample(a.v,n,xx,yy),factor=n/96*(.3+m*1.3);xx-=u*factor;yy-=v*factor}const i=y*n+x;for(let c=0;c<3;c++)color[i*3+c]=rgbSample(b.color,n,xx,yy,c)*.87+a.color[i*3+c]*.13;height[i]=sample(b.height,n,xx,yy)}}}
 else if(method==='relief'){const relief=channel(a,node.variant%2?'distance':'density'),sign=node.variant<2?1:-1;height=mapFloat32(b.height,(v,i)=>v+sign*(relief[i]-.5)*m*.65);const normal=grad(height,n),angle=node.detail*6.283;for(let i=0;i<len;i++){const dx=normal.x[i]*420*.13,dy=normal.y[i]*420*.13,light=clamp((dx*Math.cos(angle)+dy*Math.sin(angle)+.8)/Math.sqrt(1+dx*dx+dy*dy));for(let c=0;c<3;c++)color[i*3+c]=(b.color[i*3+c]*.88+a.color[i*3+c]*.12)*(.25+light*1.1)+Math.pow(light,14)*.3}}
-else if(method==='multiscale'){const radius=n*(.004+node.detail*.025),lowA=blur(a.color,n,radius),lowB=blur(b.color,n,radius*1.5);for(let i=0;i<color.length;i++){const detail=a.color[i]-lowA[i];color[i]=lowB[i]*(.45+m*.2)+b.color[i]*.25+detail*(.8+m*1.3)+a.color[i]*.12}const lowH=scalarBlur(a.height,n,radius);height=mapFloat32(b.height,(v,i)=>v+(a.height[i]-lowH[i])*m)}
-else if(method==='coupled'){const sn=96,seed=scalarResize(ca.density,ca.n,sn),feed=scalarResize(channel(cb,node.guideChannel),cb.n,sn);chemistry=preparedChemistry??reaction(sn,{seed:node.seed,scale:.5,detail:node.detail,bias:.5},380,{seed,feed});const growth=scalarResize(chemistry.field,sn,n);height=mapFloat32(b.height,(v,i)=>v*.5+growth[i]*.5);density=growth;for(let i=0;i<len;i++){const t=clamp(growth[i]*1.4);for(let c=0;c<3;c++)color[i*3+c]=b.color[i*3+c]*(.35+t*.5)+a.color[i*3+c]*(1-t)*.55+Math.pow(t,4)*(.12+c*.03)}}
+else if(method==='multiscale'){const radius=n*(.004+node.detail*.025),lowA=blur(a.color,n,radius),lowB=blur(b.color,n,radius*1.5);for(let i=0;i<color.length;i++){const detail=a.color[i]-lowA[i];color[i]=lowB[i]*(.45+m*.2)+b.color[i]*.25+detail*(.8+m*1.3)+a.color[i]*.12}if(!colorOnly){const lowH=scalarBlur(a.height,n,radius);height=mapFloat32(b.height,(v,i)=>v+(a.height[i]-lowH[i])*m)}}
+else if(method==='coupled'){const sn=96,seed=scalarResize(ca.density,ca.n,sn),feed=scalarResize(channel(cb,node.guideChannel),cb.n,sn);chemistry=preparedChemistry??reaction(sn,{seed:node.seed,scale:.5,detail:node.detail,bias:.5},380,{seed,feed});const growth=scalarResize(chemistry.field,sn,n);if(!colorOnly)height=mapFloat32(b.height,(v,i)=>v*.5+growth[i]*.5);density=growth;for(let i=0;i<len;i++){const t=clamp(growth[i]*1.4);for(let c=0;c<3;c++)color[i*3+c]=b.color[i*3+c]*(.35+t*.5)+a.color[i*3+c]*(1-t)*.55+Math.pow(t,4)*(.12+c*.03)}}
 else if(method==='effects'){const affected=postprocess(b.color,n,[{op:node.effect,amount:.55+m*.4,angle:node.detail}],node.seed);const orientation=channel(a,'orientation');for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,t=clamp(mask[i]*1.5);for(let c=0;c<3;c++){let fx=affected[i*3+c];if(node.variant%2){const angle=orientation[i]*6.283,dx=Math.cos(angle)*n*m*.025,dy=Math.sin(angle)*n*m*.025;fx=(fx+rgbSample(affected,n,x+dx,y+dy,c)+rgbSample(affected,n,x-dx,y-dy,c))/3}color[i*3+c]=b.color[i*3+c]*(1-t)+fx*t+a.color[i*3+c]*.18*t}}}
 else if(['grow','fracture','deposit','recursive'].includes(method)){
  const guide=(u,v)=>sample(ca.density,ca.n,u*ca.n,v*ca.n),velocity=(u,v)=>[sample(cb.u,cb.n,u*cb.n,v*cb.n),sample(cb.v,cb.n,u*cb.n,v*cb.n)],spec={op:method==='fracture'?'fracture':method==='deposit'?'deposition':method==='recursive'?'flame':node.structure??'branches',seed:node.seed,detail:node.detail,bias:m,scale:m};let pattern,model;
  if(['physarum','deposition'].includes(spec.op))pattern=scalarResize(simulateStructure(spec,guide,velocity),96,n);else if(spec.op==='flame')pattern=scalarResize(flame(spec,420,guide),420,n);else{model=geometry(spec,guide,velocity);model.referenceResolution=420;pattern=rasterizeGeometry(model,n);}
- density=pattern;height=mapFloat32(b.height,(v,i)=>method==='fracture'?v-pattern[i]*m:v*.45+pattern[i]*.55);
+ density=pattern;if(!colorOnly)height=mapFloat32(b.height,(v,i)=>method==='fracture'?v-pattern[i]*m:v*.45+pattern[i]*.55);
  for(let i=0;i<len;i++){const t=clamp(pattern[i]*(1+m));for(let c=0;c<3;c++){const k=i*3+c;color[k]=method==='deposit'?b.color[k]*Math.exp(-(1-a.color[k])*t*3):b.color[k]*(1-t)+a.color[k]*t;}}
  // Retain curves for subsequent structural consumers and native rerasterization.
  if(model){nodeModels.set(color,model);if(method==='fracture'&&node.variant%2){const regions=rasterizeGeometry(model,n,'region');for(let i=0;i<len;i++)for(let c=0;c<3;c++)color[i*3+c]*=.7+regions[i]*.5;}}
 }else if(method==='iridescent'){height=a.height.slice();const normal=grad(height,n);for(let i=0;i<len;i++){const col=thinFilm([b.color[i*3],b.color[i*3+1],b.color[i*3+2]],a.density[i],normal.x[i]*420*.1,normal.y[i]*420*.1,m);for(let c=0;c<3;c++)color[i*3+c]=col[c];}}
 else throw new Error(`Unknown combination ${method}`);
-for(let i=0;i<color.length;i++)color[i]=clamp(color[i]);const out=resultBundle(a,b,color,height);if(nodeModels.has(color))out.structure=mergeStructures([out.structure,nodeModels.get(color)]);if(density)out.density=density;if(chemistry){out.chemA=scalarResize(chemistry.u,96,n);out.chemB=scalarResize(chemistry.v,96,n)}if(a.reference&&b.reference)out.reference=compose({...node,reverse:false},a.reference,b.reference,method);return out}
-function symmetrizeBundle(bundle,s){if(!s)return bundle;const n=bundle.n,out={n,nativeResolution:bundle.nativeResolution,color:transformImage(bundle.color,null,n,s,recolor(bundle.color,palettes[(s.paletteOffset??1)%palettes.length])).rgb};for(const k of ['height','density','coverage','chemA','chemB'])out[k]=transformScalar(bundle[k],n,s);Object.assign(out,transformVectors(bundle.u,bundle.v,n,s));if(bundle.reference)out.reference=symmetrizeBundle(bundle.reference,s);return out}
+for(let i=0;i<color.length;i++)color[i]=clamp(color[i]);if(colorOnly)return {n,nativeResolution:a.nativeResolution,color};const out=resultBundle(a,b,color,height,lazyFields);if(nodeModels.has(color))out.structure=mergeStructures([out.structure,nodeModels.get(color)]);if(density)out.density=density;if(chemistry){out.chemA=scalarResize(chemistry.u,96,n);out.chemB=scalarResize(chemistry.v,96,n)}if(a.reference&&b.reference)out.reference=compose({...node,reverse:false},a.reference,b.reference,method);return out}
+function symmetrizeBundle(bundle,s,colorOnly=false){if(!s)return bundle;const n=bundle.n,out={n,nativeResolution:bundle.nativeResolution,color:transformImage(bundle.color,null,n,s,recolor(bundle.color,palettes[(s.paletteOffset??1)%palettes.length])).rgb};if(colorOnly)return out;for(const k of ['height','density','coverage','chemA','chemB'])out[k]=transformScalar(bundle[k],n,s);Object.assign(out,transformVectors(bundle.u,bundle.v,n,s));if(bundle.reference)out.reference=symmetrizeBundle(bundle.reference,s);return out}
 export function evaluateGraph(g,n=420,onProgress=()=>{},options={}){if(options.nativeResolution)return evaluateNativeGraph(g,n,onProgress);validateProgram(g);const graph=g.graph,keys=graphCacheKeys(graph);const active=new Set();function visit(key){const cacheKey=`${keys.get(key)}:${n}:${options.referencePreview?512:Math.max(192,n)}`;const hit=cached(bundleCache,cacheKey);if(hit)return hit;if(active.has(key))throw new Error('Cyclic program graph');active.add(key);const node=graph.nodes[key];let result;if(node.kind==='source'){onProgress('Reusing parent geometry, material, and simulation fields');result=baseBundle(node.genome,n,false,options.referencePreview?512:Math.max(192,n))}else{const a=visit(node.a),b=visit(node.b);onProgress(`Combining: ${METHODS[node.method]}`);result=compose(node,a,b);for(const method of node.stack)result=compose({...node,reverse:false},result,b,method);result=symmetrizeBundle(result,node.symmetry)}active.delete(key);return remember(cacheKey,result)}return visit(graph.root)}
 // Native bundles live only for this render. Release each DAG parent after its
 // final consumer; never retain large export arrays in the thumbnail caches.
@@ -115,21 +123,42 @@ function candidateScoreTerms(g,candidate,rejected,model){
 }
 // A group owns its prepared parents and neutralizations. Content keys protect
 // edited same-ID graphs; the small local LRU bounds unusually large groups.
-function auditPreparation(){return {parents:new Map(),neutral:new WeakMap()};}
+function auditPreparation(lazy=false){return {lazy,parents:new Map(),neutral:new WeakMap()};}
 function auditPlan(g){validateProgram(g);const root=g.graph.nodes[g.graph.root],keys=graphCacheKeys(g.graph);return {root,keys};}
 function auditParent(g,id,keys,state){const key=keys.get(id),hit=cached(state.parents,key);if(hit)return hit;const value=evaluateGraph({...g,graph:{...g.graph,root:id}},96);return retainAuditParent(state,key,value);}
 function retainAuditParent(state,key,value){state.parents.set(key,value);while(state.parents.size>12)state.parents.delete(state.parents.keys().next().value);return value;}
-function auditNeutral(state,parent){let value=state.neutral.get(parent);if(!value){value=neutralize(parent);state.neutral.set(parent,value);}return value;}
-function combineAudit(root,a,b){let out=compose(root,a,b);for(const method of root.stack)out=compose({...root,reverse:false},out,b,method);return symmetrizeBundle(out,root.symmetry);}
-export function chooseAudited(groups,onProgress=()=>{},rejected=[],model=null,onSelected=()=>{},options={}){return groups.map((group,index)=>{const state=auditPreparation();let best=null,score=-Infinity;for(const g of group){
- const {root,keys}=auditPlan(g),a=auditParent(g,root.a,keys,state),b=auditParent(g,root.b,keys,state),out=combineAudit(root,a,b),noA=combineAudit(root,auditNeutral(state,a),b),contribution=rms(out.color,noA.color),terms=candidateScoreTerms(g,out.color,rejected,model);
- if(skipSecondAudit(contribution,terms,score,options))continue;
- const noB=combineAudit(root,a,auditNeutral(state,b)),audit=auditMetrics(contribution,rms(out.color,noB.color)),s=auditScore(audit,terms);if(s>score){score=s;best={...g,audit};}
- }onSelected(best,index,groups.length);onProgress(`Checking both parents: ${index+1} / ${groups.length}`);return best;});}
-function skipSecondAudit(contribution,terms,bestScore,options){
- const skip=options.earlyReject!==false&&Number.isFinite(bestScore)&&auditScoreUpperBound(contribution,terms)<=bestScore;
+function auditNeutral(state,parent){let value=state.neutral.get(parent);if(!value){value=neutralize(parent,state.lazy);state.neutral.set(parent,value);}return value;}
+function combineAudit(root,a,b,colorOnly=false){let out=compose(root,a,b,root.method,null,colorOnly&&!root.stack.length,colorOnly);for(const [i,method] of root.stack.entries())out=compose({...root,reverse:false},out,b,method,null,colorOnly&&i===root.stack.length-1,colorOnly);return symmetrizeBundle(out,root.symmetry,colorOnly);}
+// The first candidate establishes an incumbent and measured parent-contribution
+// hints. Finish the remainder in descending exact upper-bound order, retaining
+// original ordinals for ties. Hints affect work order, never the score.
+function orderAudits(entries,options){return options.orderCandidates===false?entries:entries.sort((a,b)=>b.bound-a.bound||a.ordinal-b.ordinal);}
+function auditHistoryKey(root){return JSON.stringify([root.method,root.reverse,root.stack]);}
+function auditSide(root,history,options){if(options.adaptiveSide===false)return false;const hint=history.get(auditHistoryKey(root));return hint?hint.b<hint.a:false;}
+function recordAudit(root,audit,history){const key=auditHistoryKey(root),old=history.get(key);history.set(key,{a:old?(old.a+audit.a)*.5:audit.a,b:old?(old.b+audit.b)*.5:audit.b});}
+function skipSecondAudit(contribution,terms,bestScore,options,ordinal,bestIndex){
+ const bound=auditScoreUpperBound(contribution,terms),skip=options.earlyReject!==false&&Number.isFinite(bestScore)&&(bound<bestScore||bound===bestScore&&ordinal>bestIndex);
  if(options.stats){options.stats.candidates=(options.stats.candidates??0)+1;const key=skip?'secondAblationsSkipped':'fullAudits';options.stats[key]=(options.stats[key]??0)+1;}
  return skip;
+}
+export function chooseAudited(groups,onProgress=()=>{},rejected=[],model=null,onSelected=()=>{},options={}){
+ const history=new Map(),selected=[];
+ for(const [index,group] of groups.entries()){
+  const state=auditPreparation(options.pruneFields!==false),prepared=[],only=options.pruneFields!==false;let best=null,score=-Infinity,bestIndex=Infinity;
+  function prepare(g,ordinal){
+   const {root,keys}=auditPlan(g),a=auditParent(g,root.a,keys,state),b=auditParent(g,root.b,keys,state),side=auditSide(root,history,options),out=combineAudit(root,a,b,only),first=combineAudit(root,side?a:auditNeutral(state,a),side?auditNeutral(state,b):b,only),contribution=rms(out.color,first.color),terms=candidateScoreTerms(g,out.color,rejected,model);
+   return {g,ordinal,root,a,b,side,out,contribution,terms,bound:auditScoreUpperBound(contribution,terms)};
+  }
+  function finish(entry){
+   const {g,ordinal,root,a,b,side,out,contribution,terms}=entry;
+   if(skipSecondAudit(contribution,terms,score,options,ordinal,bestIndex))return;
+   const second=combineAudit(root,side?auditNeutral(state,a):a,side?b:auditNeutral(state,b),only),other=rms(out.color,second.color),audit=auditMetrics(side?other:contribution,side?contribution:other),s=auditScore(audit,terms);recordAudit(root,audit,history);
+   if(s>score||s===score&&ordinal<bestIndex){score=s;bestIndex=ordinal;best={...g,audit};}
+  }
+  for(const [ordinal,g] of group.entries()){const entry=prepare(g,ordinal);if(options.orderCandidates===false||ordinal===0)finish(entry);else prepared.push(entry);}
+  for(const entry of orderAudits(prepared,options))finish(entry);
+  selected.push(best);onSelected(best,index,groups.length);onProgress(`Checking both parents: ${index+1} / ${groups.length}`);
+ }return selected;
 }
 // Keep parent rasters at least 192px for audit antialiasing; graph work follows the requested preview size.
 // referencePreview retains a 512px graph/source path for engineering comparisons.
@@ -138,15 +167,15 @@ export function visualDescriptor(pixels,n){let lum=0,edge=0,saturation=0;for(let
 
 // Asynchronous graph execution lets coupled chemistry stay on WebGPU too,
 // including both parent ablations. Other operators keep the same implementation.
-async function composeAsync(node,a,b,method=node.method){
+async function composeAsync(node,a,b,method=node.method,colorOnly=false,lazyFields=false){
  let chemistry=null;
  if(method==='coupled'){
   const aa=(node.reverse?b:a).reference??(node.reverse?b:a),bb=(node.reverse?a:b).reference??(node.reverse?a:b),n=aa.n;
   chemistry=await gpuReactionResult(96,{seed:node.seed,scale:.5,detail:node.detail,bias:.5},380,{seed:scalarResize(aa.density,n,96),feed:scalarResize(channel(bb,node.guideChannel),n,96)});
  }
- return compose(node,a,b,method,chemistry);
+ return compose(node,a,b,method,chemistry,colorOnly,lazyFields);
 }
-async function combineAsync(node,a,b){let result=await composeAsync(node,a,b);for(const method of node.stack)result=await composeAsync({...node,reverse:false},result,b,method);return symmetrizeBundle(result,node.symmetry);}
+async function combineAsync(node,a,b,colorOnly=false){let result=await composeAsync(node,a,b,node.method,colorOnly&&!node.stack.length,colorOnly);for(const [i,method] of node.stack.entries())result=await composeAsync({...node,reverse:false},result,b,method,colorOnly&&i===node.stack.length-1,colorOnly);return symmetrizeBundle(result,node.symmetry,colorOnly);}
 export async function evaluateGraphAsync(g,n=420,onProgress=()=>{},options={}){
  validateProgram(g);const graph=g.graph,keys=graphCacheKeys(graph),local=new Map(),uses=new Map(),seen=new Set(),native=!!options.nativeResolution;
  function count(key){if(seen.has(key))return;seen.add(key);const node=graph.nodes[key];if(node.kind!=='source')for(const parent of [node.a,node.b]){uses.set(parent,(uses.get(parent)??0)+1);count(parent);}}count(graph.root);
@@ -162,11 +191,23 @@ export async function evaluateGraphAsync(g,n=420,onProgress=()=>{},options={}){
 }
 async function auditParentAsync(g,id,keys,state){const key=keys.get(id),hit=cached(state.parents,key);if(hit)return hit;const value=await evaluateGraphAsync({...g,graph:{...g.graph,root:id}},96);return retainAuditParent(state,key,value);}
 export async function chooseAuditedAsync(groups,onProgress=()=>{},rejected=[],model=null,onSelected=()=>{},options={}){
- const selected=[];for(const [index,group] of groups.entries()){const state=auditPreparation();let best=null,score=-Infinity;for(const g of group){
- const {root,keys}=auditPlan(g),a=await auditParentAsync(g,root.a,keys,state),b=await auditParentAsync(g,root.b,keys,state),out=await combineAsync(root,a,b),noA=await combineAsync(root,auditNeutral(state,a),b),contribution=rms(out.color,noA.color),terms=candidateScoreTerms(g,out.color,rejected,model);
- if(skipSecondAudit(contribution,terms,score,options))continue;
- const noB=await combineAsync(root,a,auditNeutral(state,b)),audit=auditMetrics(contribution,rms(out.color,noB.color)),s=auditScore(audit,terms);if(s>score){score=s;best={...g,audit};}
- }selected.push(best);onSelected(best,index,groups.length);onProgress(`Checking both parents: ${index+1} / ${groups.length}`);}return selected;
+ const history=new Map(),selected=[];
+ for(const [index,group] of groups.entries()){
+  const state=auditPreparation(options.pruneFields!==false),prepared=[],only=options.pruneFields!==false;let best=null,score=-Infinity,bestIndex=Infinity;
+  async function prepare(g,ordinal){
+   const {root,keys}=auditPlan(g),a=await auditParentAsync(g,root.a,keys,state),b=await auditParentAsync(g,root.b,keys,state),side=auditSide(root,history,options),out=await combineAsync(root,a,b,only),first=await combineAsync(root,side?a:auditNeutral(state,a),side?auditNeutral(state,b):b,only),contribution=rms(out.color,first.color),terms=candidateScoreTerms(g,out.color,rejected,model);
+   return {g,ordinal,root,a,b,side,out,contribution,terms,bound:auditScoreUpperBound(contribution,terms)};
+  }
+  async function finish(entry){
+   const {g,ordinal,root,a,b,side,out,contribution,terms}=entry;
+   if(skipSecondAudit(contribution,terms,score,options,ordinal,bestIndex))return;
+   const second=await combineAsync(root,side?auditNeutral(state,a):a,side?b:auditNeutral(state,b),only),other=rms(out.color,second.color),audit=auditMetrics(side?other:contribution,side?contribution:other),s=auditScore(audit,terms);recordAudit(root,audit,history);
+   if(s>score||s===score&&ordinal<bestIndex){score=s;bestIndex=ordinal;best={...g,audit};}
+  }
+  for(const [ordinal,g] of group.entries()){const entry=await prepare(g,ordinal);if(options.orderCandidates===false||ordinal===0)await finish(entry);else prepared.push(entry);}
+  for(const entry of orderAudits(prepared,options))await finish(entry);
+  selected.push(best);onSelected(best,index,groups.length);onProgress(`Checking both parents: ${index+1} / ${groups.length}`);
+ }return selected;
 }
 export async function renderHybridAsync(g,size=420,onProgress=()=>{},options={}){
  const accelerated=residentHybrid(g,size,onProgress,options,channel);if(accelerated)return accelerated;

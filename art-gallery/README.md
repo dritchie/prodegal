@@ -373,3 +373,27 @@ Three alternating-order fresh-worker browser trials against integrated source `a
 `audit-rejection-test.mjs` verifies the upper bound against completed scores across threshold-adjacent values, zeros, wide contribution ranges, penalties, and preference adjustments. It also compares pruned/exhaustive synchronous and asynchronous selectors with and without personalized scoring, including streamed winner order. Existing audit-reference fixtures continue to check against the preceding implementation.
 
 The real twelve-artwork collection fixture, with progressive generation already enabled on both sides, also preserved every final program ID, ordering, and selected audit metric in three trials. Median audit-batch time fell **837.8 → 743.3 ms (11% less time)**; full collection completion fell **944.0 → 856.6 ms (9% less time)**; first preview was **192.6 → 183.9 ms**. The first-preview difference is small relative to browser timing variability. See `rejection-live-results.json`. All twenty-one Node test files pass, including exhaustive-versus-pruned personalized scoring and bound checks. The sharper preview fields and progressive UI remain enabled.
+
+## Exact audit scheduling and demanded fields
+
+Audit selection now fully checks the first candidate to establish an incumbent and measured contribution hints. Later candidates check the historically weaker parent first (separately for each operator, role reversal and stack). Their exact optimistic score bounds determine the order in which remaining checks finish. Original candidate ordinals break score ties, including an equal-bound candidate that appeared before the incumbent. Groups still stream one final winner in original group order.
+
+Audits request only color from the final composition and symmetry stage. Height calculations used by relief/iridescence and simulation inputs remain intact; unused bundle-field averages, final symmetry transforms, and independent output-height calculations are omitted. Some GPU kernels still produce auxiliary outputs alongside color. Intermediate stack bundles and neutralized parents materialize auxiliary fields lazily on first demand, caching the original Float32 calculation. Parent graph caches still contain full bundles, and preview/export rendering continues to request full outputs. This is exact dependency-based work elimination, with unchanged audit resolution, thresholds, simulation steps and scoring.
+
+The sixth selector argument accepts independent engineering switches `adaptiveSide:false`, `orderCandidates:false`, and `pruneFields:false`. Together they restore the preceding release's scheduling and fields. `earlyReject:false` additionally disables score-bound rejection. These switches are used for incremental timing and exhaustive equivalence tests, not user-facing quality settings.
+
+`benchmarks/gpu/exact.html` compares the unchanged previous release with side selection, side selection plus bound ordering, fields alone, and all three. It uses five alternating-order fresh-worker trials, both the nested/edited/stacked fixture suite and a generated eight-group collection, and verifies exact winners and labeled metrics in every configuration. `exact-live.html` measures the real twelve-card app flow with isolated test storage. Run `benchmarks/gpu/serve.py --baseline <previous-source-checkout> --port 5179` to reproduce. Saved reports are `exact-results.json` and `exact-live-results.json`.
+
+Against release `4a71f8db705bda56132e1166664959e067d6c2d8`, the final five-trial browser medians were:
+
+| Configuration | 17-candidate fixtures | 24-candidate generated collection | Second checks skipped (generated) |
+| --- | ---: | ---: | ---: |
+| Previous release | 1,220.0 ms | 2,701.6 ms | 4 |
+| Adaptive parent side | 1,184.0 ms | 2,682.3 ms | 6 |
+| Side + bound ordering | 1,224.1 ms | 2,643.3 ms | 7 |
+| Demanded fields alone | 1,114.1 ms | 2,563.7 ms | 4 |
+| All three | 1,122.4 ms | 2,420.6 ms | 7 |
+
+Combined savings were about **8%** for the fixtures and **10%** for the generated audit workload. Several trials had large scheduling outliers, retained in the raw report; small differences between scheduling variants should not be treated as precise standalone speedups. Skipped-check counts were deterministic. All configurations preserved exact winner identities and metrics.
+
+The final three-trial real-app comparison retained all selected program IDs, order and metrics. Median audit time was **755.1 → 629.2 ms (17% less)**; complete twelve-card generation was **870.3 → 740.7 ms (15% less)**; first preview was **186.6 → 167.8 ms**. These are workload-specific incremental improvements over the previous early-rejection release, not a universal renderer speedup.

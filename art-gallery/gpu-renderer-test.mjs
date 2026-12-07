@@ -1,13 +1,13 @@
 import test from 'node:test';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
-import {configureGpu,gpuDiagnostics} from './dist/gpu.js?v=rejection-1';
-import {gpuShade,gpuPostprocess} from './dist/gpu-rendering.js?v=rejection-1';
-import {prepareGpuSimulations} from './dist/gpu-prepare.js?v=rejection-1';
-import {renderPixels} from './dist/engine.js?v=rejection-1';
-import {channel,renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync,evaluateGraphAsync} from './dist/hybrid-renderer.js?v=rejection-1';
-import {makeHybrid} from './dist/hybrid-genome.js?v=rejection-1';
-import {rng} from './dist/genetics.js?v=rejection-1';
+import {configureGpu,gpuDiagnostics} from './dist/gpu.js?v=exact-audit-1';
+import {gpuShade,gpuPostprocess} from './dist/gpu-rendering.js?v=exact-audit-1';
+import {prepareGpuSimulations} from './dist/gpu-prepare.js?v=exact-audit-1';
+import {renderPixels} from './dist/engine.js?v=exact-audit-1';
+import {channel,renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync,evaluateGraphAsync} from './dist/hybrid-renderer.js?v=exact-audit-1';
+import {makeHybrid} from './dist/hybrid-genome.js?v=exact-audit-1';
+import {rng} from './dist/genetics.js?v=exact-audit-1';
 const source=seed=>({version:2,seed,layers:[{field:{op:'reaction',seed,scale:.2,detail:.4,bias:.3},mask:null,treatment:'relief',blend:'normal',opacity:1,palette:seed%8,frequency:.3,light:.4}],effects:[],lineage:{kind:'discovery',parents:[]}});
 test('no GPU platform leaves the CPU renderer intact',async()=>{
  configureGpu(true);
@@ -51,7 +51,7 @@ test('distance transforms retain pre-optimization Float32 results',()=>{
 });
 
 test('packed guided sampling preserves seeded reference trajectories',async()=>{
- const {guidedPositions}=await import('./dist/gpu-guided.js?v=rejection-1'),{sample}=await import('./dist/simulation.js?v=rejection-1');
+ const {guidedPositions}=await import('./dist/gpu-guided.js?v=exact-audit-1'),{sample}=await import('./dist/simulation.js?v=exact-audit-1');
  for(const [n,native,variant] of [[37,false,0],[37,true,1],[193,false,1],[193,true,0]]){
   const density=Float32Array.from({length:n*n},(_,i)=>.5+.45*Math.sin(i*.07)),channels=Array.from({length:4},(_,c)=>Float32Array.from(density,(v,i)=>Math.sin(i*.03+c)*.03)),packed=new Float32Array(n*n*4),node={seed:51,variant,amount:.65};for(let i=0;i<n*n;i++)for(let c=0;c<4;c++)packed[i*4+c]=channels[c][i];
   const expected=[],r=rng(node.seed);for(let k=0;k<1200;k++){let x=r()*n,y=r()*n;if(r()>sample(density,n,x,y)*.8+.2)continue;for(let t=0;t<70;t++){const [gx,gy,u,v]=channels.map(a=>sample(a,n,x,y));let vx=(variant%2?-gx:-gy)*28+u*(1-node.amount),vy=(variant%2?-gy:gx)*28+v*(1-node.amount),speed=Math.hypot(vx,vy)||1;vx/=speed;vy/=speed;expected.push(x,y,0,0);x+=vx*n/420*1.3;y+=vy*n/420*1.3;if(x<0||y<0||x>=n||y>=n)break;}}
@@ -60,7 +60,7 @@ test('packed guided sampling preserves seeded reference trajectories',async()=>{
 });
 
 test('GPU bundle cache bounds memory and pins shared textures before eviction',async()=>{
- const {GpuBundleCache}=await import('./dist/gpu-cache.js?v=rejection-1');
+ const {GpuBundleCache}=await import('./dist/gpu-cache.js?v=exact-audit-1');
  const targets=new Set(),pins=new Map(),gpu={targets,pin(t){assert.ok(targets.has(t));pins.set(t,(pins.get(t)??0)+1);},unpin(t){const n=pins.get(t)-1;if(n)pins.set(t,n);else{pins.delete(t);targets.delete(t);}}};
  const a={n:2},b={n:2};targets.add(a);targets.add(b);const cache=new GpuBundleCache(gpu,128,2);
  cache.commit([['a',1,[a]],['b',2,[b]]]);assert.equal(cache.get('a'),1);
@@ -72,7 +72,7 @@ test('GPU bundle cache bounds memory and pins shared textures before eviction',a
 });
 
 test('mixed graph boundaries protect complete simulation inputs and stacks',async()=>{
- const {mixedGraphBoundaries}=await import('./dist/gpu-plan.js?v=rejection-1');
+ const {mixedGraphBoundaries}=await import('./dist/gpu-plan.js?v=exact-audit-1');
  const source={kind:'source',genome:{effects:[]}},node=(method,a,b,extra={})=>({kind:'hybrid',method,a,b,stack:[],detail:.4,...extra});
  const nodes={a:source,b:source,material:node('material','a','b'),sensitive:node('guided','material','b',{guideChannel:'edge'}),root:node('material','sensitive','material')};
  const graph={root:'root',nodes};assert.deepEqual([...mixedGraphBoundaries(graph,420)],['sensitive']);assert.equal(mixedGraphBoundaries(graph,96),null);

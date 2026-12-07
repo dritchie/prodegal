@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeGenome,rng} from './dist/genetics.js?v=rejection-1';
-import {makeHybrid,METHODS,mutateHybrid,id,validateProgram,graphDepth} from './dist/hybrid-genome.js?v=rejection-1';
-import {auditHybrid,renderHybrid,evaluateGraph,maskField,neutralize,channel} from './dist/hybrid-renderer.js?v=rejection-1';
-import {speculativePlan,packState,unpackState} from './dist/exploration.js?v=rejection-1';
+import {makeGenome,rng} from './dist/genetics.js?v=exact-audit-1';
+import {makeHybrid,METHODS,mutateHybrid,id,validateProgram,graphDepth} from './dist/hybrid-genome.js?v=exact-audit-1';
+import {auditHybrid,renderHybrid,evaluateGraph,maskField,neutralize,channel} from './dist/hybrid-renderer.js?v=exact-audit-1';
+import {speculativePlan,packState,unpackState} from './dist/exploration.js?v=exact-audit-1';
 const a=makeGenome(rng(34)),b=makeGenome(rng(78));
 export const fixtureA={version:2,seed:702,layers:[{field:{op:'fbm',seed:12,scale:.5,detail:.6,bias:.5},flow:{op:'fluid',seed:72,scale:.6,detail:.5,bias:.4},mask:null,treatment:'filaments',blend:'normal',opacity:1,palette:4,frequency:.5,light:.2}],effects:[{op:'chromatic',amount:.3,angle:.2}],lineage:{kind:'discovery',parents:[]}};
 export const fixtureB={version:2,seed:908,layers:[{field:{op:'mix',amount:.45,a:{op:'ridged',seed:781,scale:.55,detail:.5,bias:.5},b:{op:'cells',seed:32,scale:.4,detail:.7,bias:.6}},flow:{op:'fluid',seed:832,scale:.6,detail:.5,bias:.4},mask:null,treatment:'relief',blend:'normal',opacity:1,palette:0,frequency:.4,light:.24}],effects:[{op:'bloom',amount:.6,angle:.2}],lineage:{kind:'discovery',parents:[]}};
