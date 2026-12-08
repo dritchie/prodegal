@@ -63,3 +63,5 @@ button:disabled{opacity:.5;cursor:default}
 .parameter-section dl{display:block;margin:0;padding-left:calc(var(--disclosure-gutter) + 20px)}
 #parameters .plain-parameters{display:block;margin:0;padding-left:var(--disclosure-gutter)}
 #parameters summary.highlighted{color:#ffce7a}
+
+#parameters .parameter.disabled dt,#parameters .parameter.disabled dd{color:#6f7782}

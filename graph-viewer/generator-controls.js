@@ -12,8 +12,8 @@ export function generatorControls(node){
  case 'waves':keys=mask?['seed','scale']:['seed','scale','detail'];break;
  case 'gyroid':keys=['seed','scale'];break;
  case 'julia':keys=['seed','detail','bias'];break;
- case 'reaction':keys=[...(!p.seedField?['seed','scale']:[]),'detail','bias'];break;
- case 'fluid':keys=['seed','scale','detail','bias','symmetry'];break;
+ case 'reaction':keys=['seed','scale','feedRate','killRate','bias'];break;
+ case 'fluid':keys=['seed','vortexCount','dyeFrequencyX','dyeFrequencyY','viscosity','symmetry'];break;
  case 'growth':keys=['seed','scale','detail','bias','channel'];break;
  case 'branches':keys=['seed',...(p.flow?['bias']:[]),'channel'];break;
  case 'fracture':keys=['seed','scale','detail',...(p.driver?['bias']:[]),'channel'];break;
@@ -38,8 +38,8 @@ const specs={
  waves:{scale:entry('Frequency','Base frequency shared by the wave components.',v=>2+v*12),detail:entry('Wave modulation','Strength of the cross-wave modulation.')},
  gyroid:{scale:entry('Frequency','Frequency of the gyroid slice.',v=>2+v*12)},
  julia:{detail:entry('Julia constant · Real','Real component of the Julia iteration constant.',v=>-.8+v*.5),bias:entry('Julia constant · Imaginary','Imaginary component of the Julia iteration constant.',v=>.1+v*.45)},
- reaction:{scale:entry('Initial spots','Number of randomly seeded spots; unused when a seed field is connected.',v=>Math.ceil(25+v*60)),detail:entry('Reaction regime','Selects the Gray–Scott feed and kill rates.',v=>{const [f,k]=[[.0367,.0649],[.026,.055],[.042,.061],[.022,.051],[.03,.062],[.0545,.062]][Math.min(5,Math.floor(v*6))];return `Feed ${f} · Kill ${k}`;}),bias:entry('Feed variation','Signed amplitude of the horizontal sinusoidal feed-rate variation.',v=>(v-.5)*.003)},
- fluid:{scale:entry('Horizontal dye frequency','Frequency of the initial horizontal dye pattern.',v=>12+v*30),detail:entry('Vortex count','Number of initial vortices.',v=>5+Math.floor(v*8)),bias:entry('Dye / viscosity / output','Legacy coupled control: vertical dye frequency = 8 + 20v; viscosity = 0.015 + 0.06v; selects dye below 0.34, vorticity below 0.67, otherwise speed.')},
+ reaction:{seed:entry('Random Seed','Seed for random initial chemical spots; unused when an initial chemical pattern is connected.'),scale:entry('Num Random Initial Spots','Number of randomly seeded spots; unused when a seed field is connected.',v=>Math.ceil(25+v*60)),feedRate:entry('Feed rate','Rate at which chemical A is replenished.'),killRate:entry('Kill rate','Additional removal rate for chemical B, beyond the feed rate.'),bias:entry('Feed variation','Signed amplitude of the horizontal sinusoidal feed-rate variation.',v=>(v-.5)*.003)},
+ fluid:{vortexCount:entry('Vortex count','Number of vortices used to initialize the velocity field.'),dyeFrequencyX:entry('Horizontal dye frequency','Angular frequency of the initial horizontal dye pattern, in radians per image width.'),dyeFrequencyY:entry('Vertical dye frequency','Angular frequency of the initial vertical dye pattern, in radians per image height.'),viscosity:entry('Viscosity','Diffuses velocity during the fluid simulation; higher values smooth the flow more strongly.'),output:entry('Output','Scalar field returned by this node. Changing it does not change the simulation or its velocity output.',v=>({dye:'Dye',vorticity:'Vorticity',speed:'Speed'}[v]??v))},
  growth:{scale:entry('Subdivision spacing','Edge length threshold for inserting a vertex.',v=>.012+v*.01),detail:entry('Spacing / stroke width','Controls preferred neighbor spacing and the stroke width together.'),bias:entry('Growth history','Whether intermediate growth outlines are retained.',v=>v>.5?'Retain intermediate outlines':'Final outline only')},
  branches:{bias:entry('Flow influence','Strength of the connected velocity field when steering branches.')},
  fracture:{scale:entry('Crack width','Width of the crack strokes.',v=>.001+v*.002),detail:entry('Initial cracks','Number of initial crack tips.',v=>5+Math.floor(v*12)),bias:entry('Guide influence','Strength of steering from the guide gradient.')},

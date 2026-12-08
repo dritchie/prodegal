@@ -66,7 +66,7 @@ const variantLabels={
  fracture:{label:'Fragment shading',values:['Uniform','Varied by region','Uniform','Varied by region']}
 };
 const enumKeys=new Set(['blend','treatment','effect','channel','materialChannel','guideChannel','shape','profile','mode','type','structure','boundary','variation','variant','view','direction','material','parent']);
-const enumNames={radialFade:'Radial Fade',radialCutout:'Radial Cutout',angledBand:'Angled Band',multipleSpots:'Multiple Spots',normal:'Normal',mirrorX:'Horizontal mirror',mirrorY:'Vertical mirror',mirrorXY:'Horizontal and vertical mirror',rotate:'Rotational symmetry',dihedral:'Dihedral symmetry',kelvin:'Circle inversion',mobius:'Möbius mapping',logPolar:'Log-polar mapping',wallpaper:'Wallpaper symmetry',hyperbolic:'Hyperbolic symmetry',joukowski:'Joukowski mapping',sequence:'Transform sequence',disk:'Disk',plane:'Plane',halfPlane:'Half-plane',strip:'Strip',chemA:'Chemical A',chemB:'Chemical B',edge:'Edges',chromatic:'Chromatic dispersion',directional:'Directional blur',soften:'Soft diffusion',fbm:'Fractal noise',growth:'Differential growth',branches:'Branching veins',physarum:'Chemotactic networks',tiles:'Tile grammar',deposition:'Pigment deposition',flame:'Fractal flame',gabor:'Gabor fibers',alternate:'Alternating',none:'None',self:'Current result',a:'Primary source',b:'Secondary source'};
+const enumNames={radialFade:'Radial Fade',radialCutout:'Radial Cutout',angledBand:'Angled Band',multipleSpots:'Multiple Spots',normal:'Normal',mirrorX:'Horizontal mirror',mirrorY:'Vertical mirror',mirrorXY:'Horizontal and vertical mirror',rotate:'Rotational symmetry',dihedral:'Dihedral symmetry',kelvin:'Circle inversion',mobius:'Möbius mapping',logPolar:'Log-polar mapping',wallpaper:'Wallpaper symmetry',hyperbolic:'Hyperbolic symmetry',joukowski:'Joukowski mapping',sequence:'Transform sequence',disk:'Disk',plane:'Plane',halfPlane:'Half-plane',strip:'Strip',chemA:'Chemical A',chemB:'Chemical B',edge:'Edges',chromatic:'Chromatic dispersion',directional:'Directional blur',soften:'Soft diffusion',fbm:'Fractal noise',growth:'Differential Curve Growth',branches:'Branching veins',physarum:'Chemotactic networks',tiles:'Tile grammar',deposition:'Pigment deposition',flame:'Fractal flame',gabor:'Gabor fibers',alternate:'Alternating',none:'None',self:'Current result',a:'Primary source',b:'Secondary source'};
 export function displayParameter(node,key,value){
  const spec=generatorSpec(node,key);if(spec){const v=spec.value(value);return {label:spec.label,value:typeof v==='number'?Number(v.toFixed(6)).toString():String(v)};}
  if(node.op==='legacyGuidedComposite'&&['maskGain','guideContribution'].includes(key))return {label:key==='maskGain'?'Mask gain':'Guide contribution',value:String(value)};
@@ -95,6 +95,21 @@ export function parameterRows(node,model,palettes){
   groups.get(edge.source).push({description:fieldDescription(node,edge.port,inputLabel(node,edge.port),true),label:inputLabel(node,edge.port),source:model.nodes.find(n=>n.id===edge.source).label+(edge.output?' · '+outputLabel(edge.output):''),edge:edge.connection??index});
  }
  const rows=[...groups.values()].flat();
+ if(node.op==='growth'){
+  const defaults=[['driver',String(node.params.growthBias??.5),'Uniform bias controlling preferred point spacing and outward growth.'],['flow',`(${(node.params.growthVelocity??[0,0]).join(', ')})`,'Uniform external velocity added to growth motion. (0, 0) adds no external motion.']];
+  const ordered=defaults.map(([port,value,description])=>{const label=inputLabel(node,port),index=rows.findIndex(row=>row.label===label);return index>=0?rows.splice(index,1)[0]:{label,value,description};});rows.unshift(...ordered);
+ }
+ if(node.op==='reaction'){
+  // Optional inputs have explicit fallback values, rather than disappearing.
+  const inputs=[['seedField','Random spots'],['feedField','None']];
+  const ordered=inputs.map(([port,value])=>{
+   const label=inputLabel(node,port),index=rows.findIndex(row=>row.label===label);
+   return index>=0?rows.splice(index,1)[0]:{label,value,description:port==='seedField'
+    ?'Uses randomly seeded spots when no field is connected. A connected field replaces them; Seed and Initial spots then have no effect.'
+    :'No external feed modulation. A connected field adds a spatial adjustment to the feed rate, in addition to Feed variation.'};
+  });
+  rows.unshift(...ordered);
+ }
  const driven=new Set(node.inputs.map(([port])=>port));
  for(const [key,value] of Object.entries(inspectorControls(node))){
   if(['op','kind','treatment','a','b','stack','colors','_compose','coordinateSpace'].includes(key)||driven.has(key)||value==null)continue;
@@ -111,7 +126,9 @@ export function parameterRows(node,model,palettes){
    if(key==='steps'&&node.params.mode==='sequence')for(const [i,step] of value.entries())mapping(step,`Mapping ${i+1}`);
    continue;
   }
-  const row=displayParameter(node,key,value);rows.push({...row,description:fieldDescription(node,key,row.label)});
+  const row=displayParameter(node,key,value);
+  const disabled=node.op==='reaction'&&!!node.params.seedField&&['seed','scale'].includes(key);
+  rows.push({...row,...(disabled?{value:'---',disabled:true}:{}),description:disabled?'Unused because an initial chemical pattern is connected.':fieldDescription(node,key,row.label)});
  }
  if(node.params.colors&&!('palette' in node.params))rows.push({label:'Palette',colors:node.params.colors,description:fieldDescription(node,'palette','Palette')});
  return rows;

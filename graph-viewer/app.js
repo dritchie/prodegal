@@ -57,8 +57,8 @@ function renderNode(n,request,cacheKey=n.id){
 } 
 function select(id,output=null){
  hideInspectorTooltip();
- selected=id;const original=model.nodes.find(n=>n.id===id),n=output===null?original:{...original,label:original.label+' · '+outputLabel(output),preview:original.channelPreviews?.[output]??{type:'field',expr:{op:'artworkChannel',artwork:original.preview.program,channel:output}}},cacheKey=id+':'+(output??'node');for(const [key,button] of buttons)button.setAttribute('aria-pressed',String(key===id));for(const edge of $('#links').children)edge.classList.toggle('active',edge.dataset.target===id||edge.dataset.source===id);
- const channelSelect=$('#preview-channel');channelSelect.replaceChildren(new Option('Preview',''));for(const key of original.outputs)channelSelect.add(new Option(outputLabel(key),key));channelSelect.value=output??'';channelSelect.hidden=original.outputs.length<2;$('#selection').textContent=n.label;$('#selection').dataset.help=nodeDescription(original);canvas.setAttribute('aria-label',n.label+' output');$('#parameters').replaceChildren();
+ selected=id;const original=model.nodes.find(n=>n.id===id);output=original.outputs.includes(output)?output:original.outputs.includes('color')?'color':original.outputs[0]??null;const n=output===null?original:{...original,label:original.label,preview:original.channelPreviews?.[output]??{type:'field',expr:{op:'artworkChannel',artwork:original.preview.program,channel:output}}},cacheKey=id+':'+(output??'node');for(const [key,button] of buttons)button.setAttribute('aria-pressed',String(key===id));for(const edge of $('#links').children)edge.classList.toggle('active',edge.dataset.target===id||edge.dataset.source===id);
+ const channelSelect=$('#preview-channel');channelSelect.replaceChildren();for(const key of original.outputs)channelSelect.add(new Option(outputLabel(key),key));channelSelect.value=output??'';channelSelect.hidden=original.outputs.length<2;$('#selection').textContent=n.label;$('#selection').dataset.help=nodeDescription(original);canvas.setAttribute('aria-label',n.label+' output');$('#parameters').replaceChildren();
  clearEdgeHover();
  for(const section of parameterSections(n,model,palettes)){
   const list=document.createElement('dl');
@@ -69,7 +69,7 @@ function select(id,output=null){
    details.ontoggle=()=>{sectionState.set(key,details.open);hideInspectorTooltip();clearEdgeHover();};
   }else{list.className='plain-parameters';$('#parameters').append(list);}
   for(const row of section.rows){
-  const item=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');item.className='parameter';item.dataset.help=row.description;item.tabIndex=0;dt.textContent=row.label;
+  const item=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');item.className='parameter';if(row.disabled){item.classList.add('disabled');item.setAttribute('aria-disabled','true');}item.dataset.help=row.description;item.tabIndex=0;dt.textContent=row.label;
   if(row.edge!==undefined){item.classList.add('driven');item.dataset.edge=row.edge;item.tabIndex=0;dd.textContent='From '+row.source;item.onpointerenter=()=>highlightEdge(row.edge,item);item.onpointerleave=clearPointerHover;item.onfocus=()=>{focusedRow=item;refreshHighlights();};item.onblur=()=>{focusedRow=null;refreshHighlights();};}
   else if(row.colors){dd.className='palette-swatches';dd.setAttribute('aria-label','Palette: '+row.colors.join(', '));for(const color of row.colors){const swatch=document.createElement('span');swatch.style.backgroundColor=color;dd.append(swatch);}}
   else dd.textContent=row.value;

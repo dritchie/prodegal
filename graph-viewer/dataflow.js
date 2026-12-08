@@ -13,17 +13,19 @@ const hybridColor={
 };
 export function explicitDataflow(nodes,originalEdges){
  const byId=new Map(nodes.map(n=>[n.id,n])),incoming=id=>originalEdges.filter(e=>e.target===id),refs=new Map(),edges=[],edgeKeys=new Set(),hidden=new Set();
- for(const n of nodes){n.outputs=[];n.channelPreviews={};if(['channel','artworkChannel','vectorChannel'].includes(n.op)&&incoming(n.id).some(e=>e.port==='artwork'))hidden.add(n.id);}
+ for(const n of nodes){n.outputs=[];n.channelPreviews={};if(n.op==='fluidChannel')hidden.add(n.id);if(['channel','artworkChannel','vectorChannel'].includes(n.op)&&incoming(n.id).some(e=>e.port==='artwork'))hidden.add(n.id);}
  const link=(ref,target,port)=>{if(!ref||ref.id===target)return;const key=[ref.id,ref.output,target,port].join(':');if(edgeKeys.has(key))return;edgeKeys.add(key);edges.push({source:ref.id,output:ref.output,target,port});};
- const primary=n=>n.preview.type==='program'?'color':vectors.has(n.op)?'velocity':'field';
+ const primary=n=>n.op==='fluid'?'dye':n.op==='fluidChannel'?n.params.channel:n.preview.type==='program'?'color':vectors.has(n.op)?'velocity':'field';
  function resolve(id,key,preview){
   const node=byId.get(id);if(!node)return null;
   const cacheKey=id+':'+key;if(refs.has(cacheKey))return refs.get(cacheKey);
   const inputs=incoming(id),input=port=>inputs.find(e=>e.port===port)?.source;
   if(node.op==='field'&&input('field')){hidden.add(id);return resolve(input('field'),'field',node.preview);}
+  if(node.op==='fluidChannel')return resolve(input('source'),key==='velocity'?'velocity':node.params.channel);
   if(hidden.has(id))return resolve(input('artwork'),node.op==='vectorChannel'?'velocity':node.params.channel,node.preview);
   if(node.preview.type!=='program'){
    if((key==='height'||key==='color'))key='field';
+   if(node.op==='fluid'&&key==='field')key='dye';
    // Other scalar outputs are derived from this operation's own field.
   }
   const ref={id,output:key};refs.set(cacheKey,ref);if(!node.outputs.includes(key))node.outputs.push(key);
@@ -51,7 +53,7 @@ export function explicitDataflow(nodes,originalEdges){
   }else{
    for(const e of inputs){if(e.port==='artwork')continue;const parent=byId.get(e.source);let k=primary(parent);
     if(parent.preview.type==='program'&&e.port==='input')k=derived[key]?derived[key][0]:key;
-    if(e.port==='flow'||e.port.endsWith('.flow'))k='velocity';
+    if(e.port==='flow'||e.port.endsWith('.flow')||['vectorMix','vectorTransform'].includes(node.op)&&['a','b'].includes(e.port))k='velocity';
     link(resolve(e.source,k),id,e.port==='input'&&parent.preview.type==='program'?`input.${k}`:e.port);
    }
   }

@@ -1,3 +1,6 @@
+import {migrateGrowth} from './growth-format.js';
+import {migrateReaction} from './reaction-format.js';
+import {migrateFluid,encodeFluid} from './fluid-format.js';
 import {migrateNoise} from './noise-format.js';
 import {encodeGuidedComposites,decodeGuidedComposites} from './guided-composite-format.js';
 import {encodeDeformations,decodeDeformations} from './deformation-format.js?v=operation-names-1';
@@ -64,5 +67,5 @@ function transform(value,encode){
  }
  return visit(value);
 }
-export const encodePrograms=value=>encodeGuidedComposites(encodeDeformations(transform(migrateNoise(migrateFields(renameOperations(value))),true)));
-export const decodePrograms=value=>migrateNoise(migrateFields(transform(decodeDeformations(decodeGuidedComposites(renameOperations(value))),false)));
+export const encodePrograms=value=>encodeFluid(encodeGuidedComposites(encodeDeformations(transform(migrateNoise(migrateFields(migrateGrowth(migrateReaction(renameOperations(value))))),true))));
+export const decodePrograms=value=>migrateFluid(migrateNoise(migrateFields(transform(decodeDeformations(decodeGuidedComposites(migrateGrowth(migrateReaction(renameOperations(value))))),false))));

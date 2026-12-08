@@ -114,7 +114,7 @@ test('composited image bundles carry height and simulations expose their results
  assert(!model.nodes.some(n=>n.outputs.includes('all')||n.op==='field'));
  assert(pigment.outputs.includes('height'));
  assert.equal(renderPreview(pigment.channelPreviews.height,24).length,24*24*4);
- for(const op of ['reaction','fluid']){const m=buildGraph(examples.find(e=>e.program.layers?.[0].field.op===op).program),node=m.nodes.find(n=>n.op===op);for(const output of op==='reaction'?['field','chemA','chemB']:['field','dye','velocity','speed','vorticity']){assert(node.outputs.includes(output));assert.equal(renderPreview(node.channelPreviews[output],24).length,24*24*4);}}
+ for(const op of ['reaction','fluid']){const m=buildGraph(examples.find(e=>e.program.layers?.[0].field.op===op).program),node=m.nodes.find(n=>n.op===op);for(const output of op==='reaction'?['field','chemA','chemB']:['dye','velocity','speed','vorticity']){assert(node.outputs.includes(output));assert.equal(renderPreview(node.channelPreviews[output],24).length,24*24*4);}}
  for(const example of examples){const m=buildGraph(example.program);for(const e of m.edges){assert.notEqual(e.output,'all');assert(m.nodes.find(n=>n.id===e.source).outputs.includes(e.output));assert(m.nodes.findIndex(n=>n.id===e.source)<m.nodes.findIndex(n=>n.id===e.target),example.name+' has a backward dependency');}}
 });
 test('bundled connections preserve channel roles and share inspector highlights',async()=>{

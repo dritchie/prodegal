@@ -14,7 +14,7 @@ function advanceGrowth(px,py,nx,ny,count,detail,nearby,guide,velocity){
     const v=velocity(x,y);nx[i]=clamp(x+dx+v[0]*.001+(x-.5)*.001*g,.07,.93);ny[i]=clamp(y+dy+v[1]*.001+(y-.5)*.001*g,.07,.93);
    }
 }
-export function geometry(node,guide=()=>.5,velocity=()=>[0,0]){
+export function geometry(node,guide=()=>node.op==='growth'?node.growthBias??.5:.5,velocity=()=>node.op==='growth'?node.growthVelocity??[0,0]:[0,0]){
  const r=rng(node.seed),detail=node.detail??.5,bias=node.bias??.5,scale=node.scale??.5,segments=[];
  if(node.op==='growth'){
   const px=new Float64Array(420),py=new Float64Array(420),nx=new Float64Array(420),ny=new Float64Array(420);let count=32;

@@ -538,3 +538,17 @@ Legacy Guided Composite is not registered as a generation method. New spatial-ef
 `fbm` (Fractal Noise) and `ridged` accept `basis` (`value` or `perlin`), `frequency`, integer `octaves` (1–12), `lacunarity` (greater than 0, at most 8), and `persistence` (0–1), plus `seed`. One octave produces ordinary noise. CPU and resident GPU paths implement the same controls. Existing recipes retain value noise, five octaves, lacunarity 2.03, and persistence 0.5; field Scale becomes Frequency = 2 + 12 × Scale. The old `noise` alias becomes `fbm`. Hybrid-mask noise retains literal frequency and its unrotated coordinate convention using `coordinateSpace: "legacyMask"`. No existing recipe is switched to Perlin. Load/import backs up stored data before migrating; saved JSON contains the explicit controls.
 
 Generator inspector fields now follow their actual consumers. Ignored Scale/Detail/Bias fields and unused driver connections are omitted. Retained fields use operation-specific labels and derived values (e.g. Voronoi Site count, Julia constants, reaction feed/kill regime). Legacy parameters that control multiple behaviors remain clearly labeled as coupled controls; their rendering semantics are unchanged. Explicit flame transforms are inspectable. This audit covers field generators, structural generators, simulations, and the distinct legacy hybrid-mask generator implementations.
+
+### Independent Fluid controls
+
+Fluid recipes store `seed`, `vortexCount`, `dyeFrequencyX`, `dyeFrequencyY`, and `viscosity`. Dye frequencies are angular frequencies across the image. Each consuming connection selects Dye, Vorticity, Speed, or Velocity with a `fluidChannel` reference to the physical Fluid source. The viewer draws these as direct connections, without selector nodes or an Output setting. Compilation lowers channel references to the renderer’s internal sampling selector.
+
+Old recipes migrate exactly: `vortexCount = 5 + floor(8 * detail)`, `dyeFrequencyX = 12 + 30 * scale`, `dyeFrequencyY = 8 + 20 * bias`, and `viscosity = 0.015 + 0.06 * bias`. Bias below 0.34 selects Dye, below 0.67 selects Vorticity, otherwise Speed. Explicit controls override legacy values. CPU and GPU simulation preparation share the mapping, and new generation/mutation uses independent fields. Stored recipes are backed up before migration.
+
+### Independent reaction rates
+
+Reaction–diffusion stores `feedRate` and `killRate` independently. Old `detail` regime selectors migrate to their exact historical pair; explicit rates take precedence. CPU and GPU simulation use the same rate resolution. The inspector displays Feed rate and Kill rate separately, while Feed variation remains unchanged. Library migration backs up the previous data before saving.
+
+### Growth input defaults
+
+Differential Growth stores `growthBias` (default `0.5`) and `growthVelocity` (default `[0, 0]`). These uniform values are used only when `driver` and `flow`, respectively, are unconnected. Connected fields override the corresponding constant. The inspector always shows both inputs, displaying either the source or constant. Old artwork gains the historical defaults during backed-up library migration.

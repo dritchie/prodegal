@@ -6,7 +6,7 @@ const simulations=new Set(['reaction','fluid','growth','branches','fracture','ph
 const post=new Set(['bloom','soften','directional','chromatic','grain','vignette','effects','chromaticDispersion']);
 const generators=new Set(['fbm','ridged','noise','cells','waves','gyroid','shapes','julia','constant','gabor','tiles']);
 export function category(op){return spatial.has(op)?'spatial':simulations.has(op)?'simulation':post.has(op)?'post':generators.has(op)?'generator':['applyPalette','contours','relief','ink','filaments','stipple','iridescent','glaze'].includes(op)?'material':'operation'}
-export const title=op=>({chromaticDispersion:'Chromatic Dispersion',legacyGuidedComposite:'Legacy Guided Composite',relief:'Relief Lighting',applyPalette:'Apply Palette',fbm:'Fractal noise',ridged:'Ridged noise',reaction:'Reaction–diffusion',vectorMix:'Vector mix',vectorTransform:'Vector transform',artworkChannel:'Artwork channel',vectorChannel:'Vector channel'}[op]??op.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase()));
+export const title=op=>({growth:'Differential Curve Growth',chromaticDispersion:'Chromatic Dispersion',legacyGuidedComposite:'Legacy Guided Composite',relief:'Relief Lighting',applyPalette:'Apply Palette',fbm:'Fractal noise',ridged:'Ridged noise',reaction:'Reaction–diffusion',vectorMix:'Vector mix',vectorTransform:'Vector transform',artworkChannel:'Artwork channel',vectorChannel:'Vector channel'}[op]??op.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase()));
 // Only expose controls consumed by this hybrid stage, not its shared storage record.
 const hybridControls={chromaticDispersion:['amount','variant'],mask:['detail','variant'],shade:['amount','detail','materialChannel'],guided:['amount','detail','seed','guideChannel'],advect:['amount'],relief:['amount','detail','variant'],multiscale:['amount','detail'],coupled:['detail','seed','guideChannel'],effects:['amount','detail','variant','effect','seed'],grow:['amount','detail','seed','structure'],fracture:['amount','detail','seed','variant'],deposit:['amount','detail','seed'],recursive:['amount','detail','seed'],iridescent:['amount']};
 const hybridParams=(node,method)=>Object.fromEntries((hybridControls[method]??[]).filter(key=>node[key]!==undefined).map(key=>[key,node[key]]));
@@ -19,10 +19,16 @@ export function bundleConnections(edges){
 }
 export function buildGraph(program){
  program=decodePrograms(program);
- let nodes=[],edges=[];let serial=0;
+ let nodes=[],edges=[];let serial=0;const fluidSources=new Map();
  const add=(op,params,preview,inputs=[],label=title(op))=>{const id='n'+serial++,node={id,op,label,kind:category(op),params:{...params},preview,inputs};nodes.push(node);for(const [port,source] of inputs)if(source)edges.push({source,target:id,port});return id;};
  function scalar(expr,binding=null,mode='field',bindingNodes=null){
   if(!expr||typeof expr.op!=='string')throw new Error('Missing field operation');
+  if(expr.op==='fluid'){
+   const {output='dye',...physical}=expr,key=JSON.stringify(physical);let source=fluidSources.get(key);
+   if(!source){source=add('fluid',physical,{type:'field',expr:{...physical,output:'dye'},binding});fluidSources.set(key,source);}
+   return add('fluidChannel',{channel:output},{type:mode,expr,binding},[['source',source]]);
+  }
+
   const inputs=[];for(const key of ['a','b','field','flow','driver','seedField','feedField','x','y'])if(expr[key]?.op&&(generatorInputs(expr.op)===null||generatorInputs(expr.op).includes(key)))inputs.push([key,scalar(expr[key],binding,mode==='mask'&&key!=='field'?'mask':'field',bindingNodes)]);
   if(['channel','vectorChannel'].includes(expr.op)&&!expr.artwork&&bindingNodes?.[expr.parent??'self'])inputs.push(['artwork',bindingNodes[expr.parent??'self']]);
   if(expr.artwork)inputs.push(['artwork',artwork(expr.artwork)]);
