@@ -1,1 +1,13 @@
-{"name":"prodegal-graph-viewer","private":true,"type":"module","scripts":{"build":"node build.mjs","test":"node --test graph-test.mjs","start":"python3 -m http.server 5174 --directory dist"}}
+{
+  "name": "prodegal-graph-viewer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test graph-test.mjs layout-test.mjs",
+    "start": "python3 -m http.server 5174 --directory dist"
+  },
+  "dependencies": {
+    "elkjs": "0.12.2"
+  }
+}

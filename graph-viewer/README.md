@@ -14,7 +14,7 @@ Use **Settings → Renderer** to choose **Fastest available (GPU)** (the default
 
 Open or drop a JSON artwork (version 2 or 3, optionally wrapped in `genome` or `g`). The three included examples exercise fields, spatial operations, simulations, materials, and effects. Parameters are read-only. No gallery data is modified.
 
-`build.mjs` copies the existing gallery engine into the ignored `dist/engine/` directory. Rebuild after engine changes. There are no runtime dependencies or separate copies of engine source to maintain.
+`build.mjs` copies the existing gallery engine into the ignored `dist/engine/` directory. Rebuild after engine changes. The renderer shares the gallery engine source. Run `npm ci` before building to install the pinned ELK layout dependency.
 
 For deployment, build and copy `dist/` to `dist/graph-viewer/` in the separate temporary Site checkout after copying the reviewed gallery source. The hosted path is `/graph-viewer/`; the gallery UI remains separate. Never initialize a Git repository inside either app folder.
 
@@ -27,3 +27,5 @@ Node categories use full-body colors and distinct silhouettes: rounded teal gene
 Category stamps use the selected SVG artwork in `icons/`: pattern tile, arithmetic, move axes, cell growth, simplified brush-and-palette, and adjustment sliders. Output stays gray without a category stamp.
 
 Operation names match the gallery JSON: **Apply Palette** (`applyPalette`) and **Shade** (`shade`). Opening older JSON files translates their former names without changing the source file.
+
+Auto-layout uses [ELK Layered](https://eclipse.dev/elk/reference/algorithms/org-eclipse-elk-layered.html) through elkjs 0.12.2: crossing minimization, fixed center ports, and reserved routing lanes with clearance around nodes. Connectors use smooth cubic Béziers when the path is clear, with curved detours along the lanes when needed. Curve subdivision checks prevent smoothing from cutting through nodes. The self-hosted layout bundle runs in a dedicated worker. Long connections use routing lanes rather than passing behind intervening nodes. Auto-layout restores these positions and routes without changing pan, zoom, or selection; Fit includes the routed edges. Manual dragging adjusts the route endpoints; use Auto-layout to restore obstacle-free routing after moving nodes. Layout tests check all examples and a dense skip-edge graph for node overlaps, edge/node intersections, deterministic placement, port attachment, and restoration.

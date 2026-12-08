@@ -90,12 +90,6 @@ export function buildGraph(program){
  }
  const root=artwork(program);const output=add('output',{}, {type:'program',program},[['input',root]],'Output');
  ({nodes,edges}=explicitDataflow(nodes,edges));
- const depths=new Map(),columns=new Map();
- for(const n of nodes){n.depth=Math.max(0,...n.inputs.map(([,id])=>(depths.get(id)??-1)+1));depths.set(n.id,n.depth);const column=columns.get(n.depth)??[];column.push(n);columns.set(n.depth,column);}
- let columnX=0;for(const [,column] of [...columns.entries()].sort(([a],[b])=>a-b)){for(const n of column)n.x=columnX;columnX+=Math.max(...column.map(n=>n.width))+110;}
- const nodeHeight=n=>n.height;
- const columnHeight=column=>column.reduce((sum,n)=>sum+nodeHeight(n)+32,0);
- const height=Math.max(...[...columns.values()].map(columnHeight));
- for(const column of columns.values()){let y=(height-columnHeight(column))/2;for(const n of column){n.y=y;y+=nodeHeight(n)+32;}}
- return {nodes,edges,connections:bundleConnections(edges),root:output,width:Math.max(...nodes.map(n=>n.x+n.width)),height};
+ // Placement and edge routes are calculated together by ELK in the layout worker.
+ return {nodes,edges,connections:bundleConnections(edges),root:output};
 }
