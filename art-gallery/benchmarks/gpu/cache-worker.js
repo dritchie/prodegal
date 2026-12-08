@@ -3,7 +3,7 @@ self.onmessage=async({data})=>{try{
  const {configureGpu,gpuRun,gpuDiagnostics,clearGpuCache}=await import(base+'gpu.js'+version),{renderHybridAsync,renderHybrid}=await import(base+'hybrid-renderer.js'+version),{makeHybrid}=await import(base+'hybrid-genome.js'+version),{rng}=await import(base+'genetics.js'+version);configureGpu(true);
  const source=seed=>({version:2,seed,layers:[{field:{op:'waves',seed,scale:.3,detail:.4,bias:.5},mask:null,treatment:'relief',blend:'normal',opacity:1,palette:seed%8,frequency:.4,light:.3}],effects:[],lineage:{kind:'discovery',parents:[]}});
  const a=source(2101),b=source(2102),parent=makeHybrid(a,b,'coupled',rng(2151));parent.graph.nodes[parent.graph.root].guideChannel='height';
- const child=i=>{const g=makeHybrid(parent,b,['material','iridescent','deposit'][i%3],rng(2200+i));g.graph.nodes[g.graph.root].materialChannel='height';g.graph.nodes[g.graph.root].symmetry=null;return g;};
+ const child=i=>{const g=makeHybrid(parent,b,['shade','iridescent','deposit'][i%3],rng(2200+i));g.graph.nodes[g.graph.root].materialChannel='height';g.graph.nodes[g.graph.root].symmetry=null;return g;};
  const render=(g,n=420,options={})=>renderHybridAsync(g,n,()=>{},options);
  if(data.mode==='performance'){
   const results=[];for(let i=data.lane??0;i<12;i+=data.lanes??1){self.postMessage({progress:`${data.baseline?'Previous':'Cached'} offspring ${i+1}/12`});const start=performance.now(),pixels=await render(child(i));results.push({index:i,ms:performance.now()-start,pixels});}
@@ -14,8 +14,8 @@ self.onmessage=async({data})=>{try{
  const equal=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
  if(data.mode==='failure'){
   await render(child(0));check('cache populated before failure',gpuDiagnostics().parentCache.entries>0);
-  try{await renderHybridAsync(makeHybrid(source(2801),source(2802),'material',rng(2851)),420,message=>{if(message.includes('Combining'))throw new Error('injected verification failure');});}catch(error){check('injected partial render failed as expected',error.message.includes('injected'));}check('failed render drops retained bundles',gpuDiagnostics().parentCache.entries===0);
-  const fallback=makeHybrid(a,b,'material',rng(2501)),pixels=await render(fallback,64);check('CPU fallback still renders',equal(pixels,renderHybrid(fallback,64)));
+  try{await renderHybridAsync(makeHybrid(source(2801),source(2802),'shade',rng(2851)),420,message=>{if(message.includes('Combining'))throw new Error('injected verification failure');});}catch(error){check('injected partial render failed as expected',error.message.includes('injected'));}check('failed render drops retained bundles',gpuDiagnostics().parentCache.entries===0);
+  const fallback=makeHybrid(a,b,'shade',rng(2501)),pixels=await render(fallback,64);check('CPU fallback still renders',equal(pixels,renderHybrid(fallback,64)));
   self.postMessage({checks,passed:true});return;
  }
  if(data.mode==='loss'){
@@ -34,8 +34,8 @@ self.onmessage=async({data})=>{try{
  check('native exports do not read or populate cache',nativeBefore.hits===nativeAfter.hits&&nativeBefore.misses===nativeAfter.misses&&nativeBefore.bytes===nativeAfter.bytes&&nativeBefore.entries===nativeAfter.entries);
  check('native output is unchanged',equal(native,await render(g,900,{nativeResolution:true,gpuCache:false})));
  const structure=makeHybrid(a,b,'grow',rng(2901));structure.graph.nodes[structure.graph.root].structure='branches';structure.graph.nodes[structure.graph.root].symmetry=null;await render(structure);
- for(const [i,key]of ['age','region','thickness'].entries()){const g=makeHybrid(structure,b,'material',rng(2951+i));g.graph.nodes[g.graph.root].materialChannel=key;const hits=gpuDiagnostics().parentCache.hits;check('cached structural metadata '+key,equal(await render(g),await render(g,420,{gpuCache:false}))&&gpuDiagnostics().parentCache.hits>hits);}
- const evictions=gpuDiagnostics().parentCache.evictions;for(let i=0;i<10;i++){const x=makeHybrid(source(2600+i*2),source(2601+i*2),'material',rng(2700+i));x.graph.nodes[x.graph.root].materialChannel='height';await render(x);check('bounded eviction '+i,bounded());}
+ for(const [i,key]of ['age','region','thickness'].entries()){const g=makeHybrid(structure,b,'shade',rng(2951+i));g.graph.nodes[g.graph.root].materialChannel=key;const hits=gpuDiagnostics().parentCache.hits;check('cached structural metadata '+key,equal(await render(g),await render(g,420,{gpuCache:false}))&&gpuDiagnostics().parentCache.hits>hits);}
+ const evictions=gpuDiagnostics().parentCache.evictions;for(let i=0;i<10;i++){const x=makeHybrid(source(2600+i*2),source(2601+i*2),'shade',rng(2700+i));x.graph.nodes[x.graph.root].materialChannel='height';await render(x);check('bounded eviction '+i,bounded());}
  check('LRU evicts old bundles',gpuDiagnostics().parentCache.evictions>evictions);check('evicted parent can be recomputed',equal(await render(child(90)),await render(child(90),420,{gpuCache:false})));
  clearGpuCache();check('explicit clear releases all retained bundles',gpuDiagnostics().parentCache.entries===0&&gpuDiagnostics().parentCache.bytes===0);
  await render(child(91));configureGpu(false);check('GPU disable clears retained bundles',gpuDiagnostics().parentCache.entries===0);

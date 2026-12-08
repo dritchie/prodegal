@@ -1,8 +1,8 @@
-import {expressionKey} from './composition-schema.js?v=composable-fast-1';
-import {computeSimulation,computeDiagnostics} from './gpu-compute.js?v=composable-fast-1';
-import {reaction,fluidInitial,finishFluid,normalize} from './simulation.js?v=composable-fast-1';
-import {installSimulation,hasSimulation,context,reactionInputs} from './fields.js?v=composable-fast-1';
-import {transformScalar,transformVectors} from './spatial.js?v=composable-fast-1';
+import {expressionKey} from './composition-schema.js?v=operation-names-1';
+import {computeSimulation,computeDiagnostics} from './gpu-compute.js?v=operation-names-1';
+import {reaction,fluidInitial,finishFluid,normalize} from './simulation.js?v=operation-names-1';
+import {installSimulation,hasSimulation,context,reactionInputs} from './fields.js?v=operation-names-1';
+import {transformScalar,transformVectors} from './spatial.js?v=operation-names-1';
 export {computeDiagnostics};
 export async function gpuReactionResult(n,node,steps=520,coupling=null){
  const len=n*n,{u,v}=reaction(n,node,0,coupling),initial=new Float32Array(len*4),feeds=new Float32Array(len*4);

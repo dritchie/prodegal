@@ -1,4 +1,4 @@
-import {grammarCandidates} from './name-grammar.js?v=composable-fast-1';
+import {grammarCandidates} from './name-grammar.js?v=operation-names-1';
 // Ingredient vocabulary and deterministic candidate generation. The old grammar
 // remains solely to preserve the displayed titles of existing saved favorites.
 const lexicon={
@@ -43,14 +43,14 @@ const lexicon={
 for(const key in lexicon)lexicon[key]=lexicon[key].map(list=>list.split(',').map(s=>s.trim()));
 const fieldThemes={growth:'fold',branches:'fractal',fracture:'stone',flame:'fractal',tiles:'labyrinth',deposition:'ink',gabor:'lines',physarum:'growth',fluid:'water',reaction:'growth',fbm:'cloud',ridged:'stone',cells:'cells',waves:'waves',gyroid:'labyrinth',julia:'fractal',shapes:'geometry',advect:'water',fold:'fold',warp:'waves',terrace:'stone'};
 const shapeThemes={circle:'circle',ring:'circle',box:'geometry',roundedBox:'geometry',triangle:'polygon',pentagon:'polygon',hexagon:'polygon',octagon:'polygon',diamond:'polygon',star:'star',heart:'heart',crescent:'crescent',cross:'cross',capsule:'capsule'};
-const treatmentThemes={pigment:'spectrum',contours:'lines',filaments:'lines',ink:'ink',relief:'relief',stipple:'dots'};
+const treatmentThemes={applyPalette:'spectrum',contours:'lines',filaments:'lines',ink:'ink',relief:'relief',stipple:'dots'};
 const effectThemes={bloom:'glow',soften:'blur',directional:'streak',chromatic:'spectrum',grain:'dots',vignette:'shadow'};
 const paletteThemes=['sea','violet','green','rose','blue','monochrome','violet','earth'];
-const methodThemes={mask:'mask',material:'geometry',guided:'lines',advect:'water',relief:'relief',multiscale:'fractal',coupled:'growth',effects:'glow'};
+const methodThemes={mask:'mask',shade:'geometry',guided:'lines',advect:'water',relief:'relief',multiscale:'fractal',coupled:'growth',effects:'glow'};
 function collect(g,root=null){const themes=new Map(),seen=new Set();const add=(key,w=1)=>{if(key)themes.set(key,(themes.get(key)??0)+w)};
  const sym=s=>{if(!s)return;if(s.mode==='sequence'){for(const step of s.steps)sym(step);return;}const theme={kelvin:'circle',mobius:'water',logPolar:'fractal',wallpaper:'tile',hyperbolic:'fractal',joukowski:'lines'}[s.mode];if(theme){add(theme,2);return;}add(s.mode?.startsWith('mirror')?'mirror':['rotate','dihedral'].includes(s.mode)?'radial':'tile',2);if(s.variation==='alternate')add('spectrum',.8)};
  const field=n=>{if(!n)return;add(fieldThemes[n.op],n.shape?.length ? .5 : 1.6);add(shapeThemes[n.shape],3);sym(n.symmetry);field(n.driver);field(n.a);field(n.b);field(n.flow)};
- const source=s=>{sym(s.symmetry);if(!s.layers){add(['water','lines','cells','waves','circle','lines'][s.family]??'geometry',3);add(paletteThemes[s.palette],.8);return}for(const l of s.layers){field(l.field);if(l.mask){add('mask',.6);field(l.mask)}if(l.treatment==='filaments')field(l.flow);add(treatmentThemes[l.treatment],l.treatment==='pigment'?.3:2);add(paletteThemes[l.palette],.65);sym(l.symmetry)}for(const e of s.effects??[])add(effectThemes[e.op],.5+1.5*(e.amount??.5))};
+ const source=s=>{sym(s.symmetry);if(!s.layers){add(['water','lines','cells','waves','circle','lines'][s.family]??'geometry',3);add(paletteThemes[s.palette],.8);return}for(const l of s.layers){field(l.field);if(l.mask){add('mask',.6);field(l.mask)}if(l.treatment==='filaments')field(l.flow);add(treatmentThemes[l.treatment],l.treatment==='applyPalette'?.3:2);add(paletteThemes[l.palette],.65);sym(l.symmetry)}for(const e of s.effects??[])add(effectThemes[e.op],.5+1.5*(e.amount??.5))};
  if(g.version===3){const visit=key=>{if(seen.has(key))return;seen.add(key);const node=g.graph.nodes[key];if(!node)return;if(node.kind==='source')source(node.genome);else{add(methodThemes[node.method],1.5);for(const m of node.stack??[])add(methodThemes[m],1);if(node.method==='effects')add(effectThemes[node.effect],2);sym(node.symmetry);visit(node.a);visit(node.b)}};visit(root??g.graph.root)}else source(g);
  if(!themes.size)add('geometry');return [...themes].sort(([a],[b])=>a.localeCompare(b));
 }
@@ -60,7 +60,7 @@ function random(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(
 function weighted(r,themes,exclude){const choices=themes.filter(([k])=>k!==exclude);if(!choices.length)return themes[0][0];let v=r()*choices.reduce((s,[,w])=>s+Math.sqrt(w),0);for(const [key,w] of choices){v-=Math.sqrt(w);if(v<=0)return key}return choices.at(-1)[0]}
 const pick=(r,items)=>items[Math.floor(r()*items.length)];
 const frames=['study','nocturne','cartography','lullaby','reliquary','fugue','almanac','reverie','atlas','canticle','memory','portrait','ritual','letter','field notes','dream','sonata','parable','weather report','small mythology','ballad','inventory','meditation','chronicle','epilogue','ode','constellation','secret','elegy','fragment','conversation','blueprint'];
-const actions={mask:['behind','beneath','through','within'],material:['clothed in','cast in','wearing','made of'],guided:['traced through','threaded into','written in','stitched through'],advect:['carried by','adrift in','flowing through','swept into'],relief:['etched into','carved from','pressed into','embossed in'],multiscale:['nested in','echoing through','hidden within','unfolding inside'],coupled:['growing through','rooted in','blooming inside','taking root in'],effects:['illuminated by','refracted through','dissolving into','glimmering beneath']};
+const actions={mask:['behind','beneath','through','within'],shade:['clothed in','cast in','wearing','made of'],guided:['traced through','threaded into','written in','stitched through'],advect:['carried by','adrift in','flowing through','swept into'],relief:['etched into','carved from','pressed into','embossed in'],multiscale:['nested in','echoing through','hidden within','unfolding inside'],coupled:['growing through','rooted in','blooming inside','taking root in'],effects:['illuminated by','refracted through','dissolving into','glimmering beneath']};
 function titleCase(text){return text.split(' ').map((word,i)=>i&&['a','an','the','of','in','on','at','to','for','and','with','by','into','from','as','or'].includes(word)?word:word[0].toUpperCase()+word.slice(1)).join(' ')}
 export function legacyPoeticName(g){
  const themes=collect(g),root=g.version===3?g.graph.nodes[g.graph.root]:null;

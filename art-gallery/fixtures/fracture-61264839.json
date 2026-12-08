@@ -64,7 +64,7 @@
         "detail": 0.9156243139331263,
         "bias": 0.615979794428031
       },
-      "treatment": "pigment",
+      "treatment": "applyPalette",
       "blend": "normal",
       "opacity": 1,
       "palette": 2,

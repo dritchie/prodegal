@@ -3,13 +3,18 @@ const spatial=new Set(['transform','symmetry','deform','warp','fold','advect','v
 const simulations=new Set(['reaction','fluid','growth','branches','fracture','physarum','deposition','flame','coupled','guided','grow','deposit','recursive']);
 const post=new Set(['bloom','soften','directional','chromatic','grain','vignette','effects']);
 const generators=new Set(['fbm','ridged','noise','cells','waves','radial','gyroid','shapes','julia','constant','gabor','tiles']);
-export function category(op){return spatial.has(op)?'spatial':simulations.has(op)?'simulation':post.has(op)?'post':generators.has(op)?'generator':['pigment','contours','relief','ink','filaments','stipple','iridescent','glaze'].includes(op)?'material':'operation'}
-export const title=op=>({fbm:'Fractal noise',ridged:'Ridged noise',reaction:'Reaction–diffusion',vectorMix:'Vector mix',vectorTransform:'Vector transform',artworkChannel:'Artwork channel',vectorChannel:'Vector channel'}[op]??op.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase()));
+export function category(op){return spatial.has(op)?'spatial':simulations.has(op)?'simulation':post.has(op)?'post':generators.has(op)?'generator':['applyPalette','contours','relief','ink','filaments','stipple','iridescent','glaze'].includes(op)?'material':'operation'}
+export const title=op=>({applyPalette:'Apply Palette',fbm:'Fractal noise',ridged:'Ridged noise',reaction:'Reaction–diffusion',vectorMix:'Vector mix',vectorTransform:'Vector transform',artworkChannel:'Artwork channel',vectorChannel:'Vector channel'}[op]??op.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase()));
 // Only expose controls consumed by this hybrid stage, not its shared storage record.
-const hybridControls={mask:['detail','variant'],material:['amount','detail','materialChannel'],guided:['amount','detail','seed','guideChannel'],advect:['amount'],relief:['amount','detail','variant'],multiscale:['amount','detail'],coupled:['detail','seed','guideChannel'],effects:['amount','detail','variant','effect','seed'],grow:['amount','detail','seed','structure'],fracture:['amount','detail','seed','variant'],deposit:['amount','detail','seed'],recursive:['amount','detail','seed'],iridescent:['amount']};
+const hybridControls={mask:['detail','variant'],shade:['amount','detail','materialChannel'],guided:['amount','detail','seed','guideChannel'],advect:['amount'],relief:['amount','detail','variant'],multiscale:['amount','detail'],coupled:['detail','seed','guideChannel'],effects:['amount','detail','variant','effect','seed'],grow:['amount','detail','seed','structure'],fracture:['amount','detail','seed','variant'],deposit:['amount','detail','seed'],recursive:['amount','detail','seed'],iridescent:['amount']};
 const hybridParams=(node,method)=>Object.fromEntries((hybridControls[method]??[]).filter(key=>node[key]!==undefined).map(key=>[key,node[key]]));
 const hybridLabel=(node,method)=>method==='effects'?`Masked ${{chromatic:'chromatic dispersion',directional:'directional blur',soften:'soft diffusion'}[node.effect]??node.effect??'effects'}`:title(method);
 export const outputLabel=channel=>({edge:'Edges',chemA:'Chemical A',chemB:'Chemical B'}[channel]??title(channel));
+export function bundleConnections(edges){
+ const connections=[],pairs=new Map();
+ for(const edge of edges){const key=edge.source+':'+edge.target;let connection=pairs.get(key);if(!connection){connection={source:edge.source,target:edge.target,channels:[]};pairs.set(key,connection);connections.push(connection);}edge.connection=connections.indexOf(connection);connection.channels.push({port:edge.port,output:edge.output});}
+ return connections;
+}
 export function buildGraph(program){
  let nodes=[],edges=[];let serial=0;
  const add=(op,params,preview,inputs=[],label=title(op))=>{const id='n'+serial++,node={id,op,label,kind:category(op),params:{...params},preview,inputs};nodes.push(node);for(const [port,source] of inputs)if(source)edges.push({source,target:id,port});return id;};
@@ -92,5 +97,5 @@ export function buildGraph(program){
  const columnHeight=column=>column.reduce((sum,n)=>sum+nodeHeight(n)+32,0);
  const height=Math.max(...[...columns.values()].map(columnHeight));
  for(const column of columns.values()){let y=(height-columnHeight(column))/2;for(const n of column){n.y=y;y+=nodeHeight(n)+32;}}
- return {nodes,edges,root:output,width:Math.max(...nodes.map(n=>n.x+n.width)),height};
+ return {nodes,edges,connections:bundleConnections(edges),root:output,width:Math.max(...nodes.map(n=>n.x+n.width)),height};
 }

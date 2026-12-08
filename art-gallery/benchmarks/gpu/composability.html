@@ -2,11 +2,11 @@
 <style>body{font:16px system-ui;background:#191b20;color:#eee;margin:24px}#images{display:grid;grid-template-columns:repeat(3,240px);gap:20px}canvas{width:240px;height:240px}figure{margin:0}pre{white-space:pre-wrap}</style>
 <h1>Composable artwork operations</h1><pre id="status">Running…</pre><div id="images"></div>
 <script type="module">
-import {configureGpu,gpuDiagnostics} from '../../dist/gpu.js?v=composable-fast-1';
-import {renderPixels} from '../../dist/engine.js?v=composable-fast-1';
-import {renderHybridAsync} from '../../dist/hybrid-renderer.js?v=composable-fast-1';
-import {makeHybrid,withImageStages} from '../../dist/hybrid-genome.js?v=composable-fast-1';
-import {rng} from '../../dist/genetics.js?v=composable-fast-1';
+import {configureGpu,gpuDiagnostics} from '../../dist/gpu.js?v=operation-names-1';
+import {renderPixels} from '../../dist/engine.js?v=operation-names-1';
+import {renderHybridAsync} from '../../dist/hybrid-renderer.js?v=operation-names-1';
+import {makeHybrid,withImageStages} from '../../dist/hybrid-genome.js?v=operation-names-1';
+import {rng} from '../../dist/genetics.js?v=operation-names-1';
 const leaf=seed=>({op:'waves',seed,scale:.25,detail:.6,bias:.4});
 const shape={op:'shapes',shape:'circle',profile:'fill',seed:3,scale:.8,detail:.4,bias:.4};
 const source=seed=>({version:2,seed,layers:[{field:leaf(seed),treatment:'contours',palette:seed%5,opacity:1,blend:'normal',frequency:.4,light:.3}],effects:[],lineage:{kind:'discovery',parents:[]}});
@@ -15,7 +15,7 @@ add('Deformed mixed field',g=>g.layers[0].field={op:'deform',warps:[{type:'bend'
 add('Glazed stipples',g=>{g.layers[0].treatment='stipple';g.layers[0].pipeline=[{op:'glaze',amount:.9},{op:'bloom',amount:.4,angle:.2}];});
 add('Iridescent contours',g=>g.layers[0].pipeline=[{op:'iridescent'},{op:'relief',light:.3,amount:.6}]);
 add('Curl-driven filaments',g=>{g.layers[0].treatment='filaments';g.layers[0].flow={op:'curl',field:leaf(9),amount:.8};});
-add('Explicit chemical inputs',g=>{g.layers[0].field={op:'reaction',seed:5,scale:.4,detail:.4,bias:.4,seedField:shape,feedField:leaf(6)};g.layers[0].treatment='pigment';});
+add('Explicit chemical inputs',g=>{g.layers[0].field={op:'reaction',seed:5,scale:.4,detail:.4,bias:.4,seedField:shape,feedField:leaf(6)};g.layers[0].treatment='applyPalette';});
 add('Warped layer and source',g=>{g.layers[0].pipeline=[{op:'deform',warps:[{type:'wave',amount:.5}]}];g.pipeline=[{op:'soften',amount:.5},{op:'deform',warps:[{type:'taper',amount:.7}]}];});
 const h=makeHybrid(source(3),source(7),'mask',rng(22));h.graph.nodes[h.graph.root].mask={op:'field',field:{op:'terrace',amount:.3,a:{op:'multiply',amount:.5,a:{op:'transform',symmetry:{mode:'mobius',strength:.3},a:shape},b:{op:'channel',parent:'b',channel:'height'}}}};delete h.graph.nodes[h.graph.root].pipeline;specs.push({name:'Shared scalar hybrid mask',g:h});
 specs.push({name:'Unary hybrid deformation and glaze',g:withImageStages(h,[{op:'deform',warps:[{type:'bend',amount:.6}]},{op:'glaze',mask:{op:'channel',parent:'self',channel:'edge'}}],rng(23))});

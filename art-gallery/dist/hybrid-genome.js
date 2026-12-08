@@ -1,21 +1,22 @@
+import {canonicalMethod,renameOperations} from './operation-names.js?v=operation-names-1';
 import {assignPalette} from './color-harmony.js';
-import {tree,randomStage} from './genetics.js?v=composable-fast-1';
-import {validateComposition} from './composition-schema.js?v=composable-fast-1';
-import {spatialLabel,isStructured} from './spatial-transforms.js?v=composable-fast-1';
-import {poeticName} from './names.js?v=composable-fast-1';
-import {randomSpatial} from './spatial.js?v=composable-fast-1';
-import {rng,palettes,pick,clamp,id as oldId,makeGenome,mutate,name as oldName,ingredients as oldIngredients} from './genetics.js?v=composable-fast-1';
-export const METHODS={mask:'Spatial masks',material:'Geometry × material',guided:'Field-guided filaments',advect:'Cross-advection',relief:'Engraved / raised relief',multiscale:'Multiscale synthesis',coupled:'Coupled growth',effects:'Spatial effects',grow:'Guided structural growth',fracture:'Fracture and expose',deposit:'Pigment on substrate',recursive:'Recursive transformation',iridescent:'Thin-film material'};
+import {tree,randomStage} from './genetics.js?v=operation-names-1';
+import {validateComposition} from './composition-schema.js?v=operation-names-1';
+import {spatialLabel,isStructured} from './spatial-transforms.js?v=operation-names-1';
+import {poeticName} from './names.js?v=operation-names-1';
+import {randomSpatial} from './spatial.js?v=operation-names-1';
+import {rng,palettes,pick,clamp,id as oldId,makeGenome,mutate,name as oldName,ingredients as oldIngredients} from './genetics.js?v=operation-names-1';
+export const METHODS={mask:'Spatial masks',shade:'Shade',guided:'Field-guided filaments',advect:'Cross-advection',relief:'Engraved / raised relief',multiscale:'Multiscale synthesis',coupled:'Coupled growth',effects:'Spatial effects',grow:'Guided structural growth',fracture:'Fracture and expose',deposit:'Pigment on substrate',recursive:'Recursive transformation',iridescent:'Thin-film material'};
 export const CHANNELS=['height','density','coverage','edge','distance','speed','vorticity','chemA','chemB','luminance','normalX','normalY','orientation','age','region','thickness','tangent'];
 export const id=g=>g.version===3?g.graph.root:oldId(g);
 export const name=poeticName;
 export const isProgram=g=>g?.version===2||g?.version===3;
 const copy=x=>JSON.parse(JSON.stringify(x));
 export function expression(r,depth=2){if(depth===0||r()<.27){return r()<.7?{op:'channel',parent:pick(r,['a','b']),channel:pick(r,CHANNELS)}:{op:pick(r,['noise','cells','waves','radial']),seed:Math.floor(r()*1e8),scale:2+r()*12}}const op=pick(r,['mix','multiply','difference','threshold','warp','invert','ridge']);return {op,a:expression(r,depth-1),...(['mix','multiply','difference','warp'].includes(op)?{b:expression(r,depth-1)}:{}),amount:.15+r()*.7}}
-export function importGraph(g){if(g.version===3)return copy(g.graph);return {root:id(g),nodes:{[id(g)]:{kind:'source',genome:copy(g)}}}}
+export function importGraph(g){g=renameOperations(g);if(g.version===3)return copy(g.graph);return {root:id(g),nodes:{[id(g)]:{kind:'source',genome:copy(g)}}}}
 export function graphDepth(graph,key=graph.root,seen=new Set()){if(seen.has(key))throw new Error('Cyclic program graph');const n=graph.nodes[key];if(!n)throw new Error('Missing parent program');if(n.kind==='source')return 0;const s=new Set(seen);s.add(key);return 1+Math.max(graphDepth(graph,n.a,s),graphDepth(graph,n.b,s))}
 export function compactGraph(graph){const nodes={};function visit(key){if(nodes[key])return;const n=graph.nodes[key];if(!n)throw new Error('Missing program');nodes[key]=n;if(n.kind!=='source'){visit(n.a);visit(n.b)}}visit(graph.root);return {root:graph.root,nodes}}
-export function makeHybrid(a,b,method,r=Math.random,options={}){if(!isProgram(a)||!isProgram(b))throw new Error('Choose two field-program artworks. Legacy artwork is view-only.');if(id(a)===id(b))throw new Error('Choose two different parents.');const ga=importGraph(a),gb=importGraph(b),seed=Math.floor(r()*2147483647),key=`v3-${seed}`;
+export function makeHybrid(a,b,method,r=Math.random,options={}){method=canonicalMethod(method);options={...options,stack:options.stack?.map(canonicalMethod)};if(!isProgram(a)||!isProgram(b))throw new Error('Choose two field-program artworks. Legacy artwork is view-only.');if(id(a)===id(b))throw new Error('Choose two different parents.');const ga=importGraph(a),gb=importGraph(b),seed=Math.floor(r()*2147483647),key=`v3-${seed}`;
 const node={kind:'hybrid',...(r()<.22?{symmetry:randomSpatial(r)}:{}),a:ga.root,b:gb.root,method,seed,reverse:!!options.reverse,amount:.35+r()*.5,detail:r(),variant:Math.floor(r()*4),structure:pick(r,['growth','branches','tiles','physarum']),mask:r()<.35?{op:'field',field:{op:'mix',amount:.5,a:tree(r,1),b:{op:'channel',parent:pick(r,['a','b']),channel:pick(r,CHANNELS)}}}:expression(r,2+Math.floor(r()*2)),...(r()<.2?{pipeline:[randomStage(r)]}:{}),materialChannel:pick(r,['density','height','luminance','distance']),guideChannel:pick(r,['height','edge','distance','density']),effect:pick(r,['bloom','soften','directional','chromatic']),stack:options.stack??[],strength:options.strength??.5};
 const graph=compactGraph({root:key,nodes:{...ga.nodes,...gb.nodes,[key]:node}});if(Object.keys(graph.nodes).length>48||graphDepth(graph)>8)throw new Error('This cross exceeds the 48-node / 8-generation render budget. Choose a shallower parent from history.');return assignPalette({version:3,seed,graph,lineage:{kind:'hybrid',parents:[id(a),id(b)],method}},r)}
 export function breedCandidates(a,b,{methods=Object.keys(METHODS),complexity=2,exploration=.5}={},r=Math.random){if(!methods.length)throw new Error('Enable at least one combination method.');const candidates=[];for(let i=0;i<12;i++){const method=methods[i%methods.length];const stack=complexity>=3&&i>=methods.length?[pick(r,methods.filter(m=>m!==method).length?methods.filter(m=>m!==method):methods)]:[];const group=[];for(let j=0;j<3;j++){const g=makeHybrid(a,b,method,r,{reverse:i>=methods.length&&i%2===0,stack,strength:exploration});if(complexity===1)g.graph.nodes[g.graph.root].mask=expression(r,1);group.push(g)}candidates.push(group)}return candidates}

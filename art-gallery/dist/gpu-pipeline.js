@@ -1,11 +1,11 @@
-import {mappedJacobian} from './spatial-transforms.js?v=composable-fast-1';
-import {normalized,textureField} from './gpu-resident.js?v=composable-fast-1';
-import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=composable-fast-1';
-import {mapSpace} from './spatial.js?v=composable-fast-1';
-import {gpuPostprocess} from './gpu-rendering.js?v=composable-fast-1';
-import {textureDeformationPlan,textureDeform,textureDeformVectors,releaseDeformationPlan} from './gpu-deform.js?v=composable-fast-1';
-import {context,field,getFlow,simulationField,bindingKey,deformationMap} from './fields.js?v=composable-fast-1';
-import {channel as cpuChannel} from './hybrid-renderer.js?v=composable-fast-1';
+import {mappedJacobian} from './spatial-transforms.js?v=operation-names-1';
+import {normalized,textureField} from './gpu-resident.js?v=operation-names-1';
+import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=operation-names-1';
+import {mapSpace} from './spatial.js?v=operation-names-1';
+import {gpuPostprocess} from './gpu-rendering.js?v=operation-names-1';
+import {textureDeformationPlan,textureDeform,textureDeformVectors,releaseDeformationPlan} from './gpu-deform.js?v=operation-names-1';
+import {context,field,getFlow,simulationField,bindingKey,deformationMap} from './fields.js?v=operation-names-1';
+import {channel as cpuChannel} from './hybrid-renderer.js?v=operation-names-1';
 const effects=['bloom','soften','directional','chromatic','grain','vignette'];
 export function pipelineSupported(stages=[],n=420){return stages.every(s=>['deform','transform','glaze','relief','iridescent',...effects].includes(s.op)&&!(s.op==='bloom'&&n*(.004+s.amount*.012)>64)&&!(s.op==='soften'&&n*(.002+s.amount*.006)>64));}
 export function textureCopy(gpu,t){const out=t.scalar?gpu.scalar(t.n):gpu.texture(t.n);gpu.draw('uniform sampler2D source;void main(){result=at(source,ivec2(gl_FragCoord.xy));}',out,{source:t});return out;}

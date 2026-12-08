@@ -25,3 +25,5 @@ Connections have hover tooltips identifying their destination input. Connected i
 Node categories use full-body colors and distinct silhouettes: rounded teal generators, square blue operations, clipped purple spatial transforms, double-bordered amber simulations, pink materials, and olive post-processing with a header band. White outlines indicate selection.
 
 Category stamps use the selected SVG artwork in `icons/`: pattern tile, arithmetic, move axes, cell growth, simplified brush-and-palette, and adjustment sliders. Output stays gray without a category stamp.
+
+Operation names match the gallery JSON: **Apply Palette** (`applyPalette`) and **Shade** (`shade`). Opening older JSON files translates their former names without changing the source file.

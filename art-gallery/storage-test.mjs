@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import {createStorage,loadSession,storageMessage} from './dist/storage.js';
 // Model request success separately from transaction completion/abort.
 function database(){
- let value,fail=false;
+ const records=new Map();let fail=false;
  const db={createObjectStore(){},transaction(name,mode){
-  const tx={error:null,objectStore(){return {get(){return run()},put(next){return run(next)}}}};
-  function run(next){const request={};setTimeout(()=>{
-   request.result=mode==='readonly'?structuredClone(value):'current';
+  const tx={error:null,objectStore(){return {get(key){return run(undefined,key)},put(next,key){return run(next,key)}}}};
+  function run(next,key){const request={};setTimeout(()=>{
+   request.result=mode==='readonly'?structuredClone(records.get(key)):'current';
    if(fail){fail=false;tx.error=new DOMException('Full','QuotaExceededError');tx.onabort()}
-   else {if(mode==='readwrite')value=structuredClone(next);tx.oncomplete()}
+   else {if(mode==='readwrite')records.set(key,structuredClone(next));tx.oncomplete()}
   },0);return request}return tx;
  }};
  return {open(){const request={result:db};queueMicrotask(()=>request.onsuccess());return request},abortNext(){fail=true}};
@@ -45,4 +45,16 @@ test('unavailable storage and quota errors are actionable',async()=>{
  await assert.rejects(createStorage(null).load(),/unavailable/);
  assert.match(storageMessage({name:'QuotaExceededError'}),/full.*Export/);
  assert.match(storageMessage(Error('blocked')),/blocked/);
+});
+test('operation migration is persisted only after decoding and backing up the original',async()=>{
+ const old={rounds:[],favorites:{x:{version:2,seed:1,layers:[{field:{op:'waves'},treatment:'pigment'}]}},votes:{}};
+ const storage=createStorage(database());await storage.save(old);
+ const result=await loadSession(storage,()=>{throw Error('no legacy fallback')},x=>x,x=>x);
+ assert.equal(result.favorites.x.layers[0].treatment,'applyPalette');assert.deepEqual(await storage.load(),result);
+ let writes=0,backup;
+ const recording={load:async()=>old,backup:async x=>{backup=x},save:async x=>{assert.equal(backup,old);writes++;assert.equal(x.favorites.x.layers[0].treatment,'applyPalette')}};
+ await loadSession(recording,null,x=>x,x=>x);assert.equal(writes,1);
+ await assert.rejects(loadSession({...recording,backup:async()=>{throw Error('backup failed')}},null,x=>x,x=>x),/backup failed/);assert.equal(writes,1);
+ await assert.rejects(loadSession(recording,null,()=>{throw Error('invalid')},x=>x),/invalid/);assert.equal(writes,1);
+ await loadSession({...recording,load:async()=>result},null,x=>x,x=>x);assert.equal(writes,1);
 });

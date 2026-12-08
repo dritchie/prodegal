@@ -1,10 +1,10 @@
 // Match the gallery's module URLs: GPU flags and simulation caches are singletons.
-import {context,field,getFlow,bindingKey,reactionInputs} from './engine/fields.js?v=composable-fast-1';
-import {renderPixels,VECTOR_OPS} from './engine/engine.js?v=composable-fast-1';
-import {renderHybrid,renderHybridAsync,evaluateArtwork,evaluateGraphAsync,channel,maskField} from './engine/hybrid-renderer.js?v=composable-fast-1';
-import {sample,reaction} from './engine/simulation.js?v=composable-fast-1';
-import {configureGpu,gpuDiagnostics} from './engine/gpu.js?v=composable-fast-1';
-import {prepareGpuSimulations,prepareScalarSimulations,computeDiagnostics} from './engine/gpu-prepare.js?v=composable-fast-1';
+import {context,field,getFlow,bindingKey,reactionInputs} from './engine/fields.js?v=operation-names-1';
+import {renderPixels,VECTOR_OPS} from './engine/engine.js?v=operation-names-1';
+import {renderHybrid,renderHybridAsync,evaluateArtwork,evaluateGraphAsync,channel,maskField} from './engine/hybrid-renderer.js?v=operation-names-1';
+import {sample,reaction} from './engine/simulation.js?v=operation-names-1';
+import {configureGpu,gpuDiagnostics} from './engine/gpu.js?v=operation-names-1';
+import {prepareGpuSimulations,prepareScalarSimulations,computeDiagnostics} from './engine/gpu-prepare.js?v=operation-names-1';
 function bind(ctx,a,b){Object.assign(ctx,{bindingKey:bindingKey(a)+bindingKey(b),resolveBundle:p=>p==='a'?a:b,resolveChannel:(p,k)=>channel(p==='a'?a:b,k)});}
 function scalarPreview(descriptor,size,ctx,a,b){
  const expr=descriptor.expr,vector=VECTOR_OPS.includes(expr.op);let values;
@@ -15,7 +15,7 @@ function scalarPreview(descriptor,size,ctx,a,b){
   if(expr.op==='fluid'){const f=getFlow(expr,ctx),source=key==='dye'?f.dye:key==='speed'?f.speed:key==='vorticity'?f.curl:null;values=Float32Array.from({length:size*size},(_,i)=>{const x=(i%size)/size*f.n,y=Math.floor(i/size)/size*f.n;return source?sample(source,f.n,x,y):Math.hypot(sample(f.u,f.n,x,y),sample(f.v,f.n,x,y));});if(key==='velocity'){let max=0;for(const v of values)max=Math.max(max,v);if(max)values=values.map(v=>v/max);}}
   else if(expr.op==='reaction'&&['chemA','chemB'].includes(key)){field(expr,ctx);const sim=[...ctx.simCache.values()].find(v=>v.field&&v.u&&v.v)??reaction(ctx.simN,expr,520,reactionInputs(expr,ctx)),source=key==='chemA'?sim.u:sim.v;values=Float32Array.from({length:size*size},(_,i)=>sample(source,ctx.simN,(i%size)/size*ctx.simN,Math.floor(i/size)/size*ctx.simN));}
   else if(['age','region','thickness','tangent'].includes(key))values=field({...expr,channel:key==='tangent'?'orientation':key},ctx);
-  else {const bundle=evaluateArtwork({version:2,seed:1,layers:[{field:expr,treatment:'pigment',palette:7,frequency:.22,light:.4,opacity:1,blend:'normal'}],effects:[]},size);values=key==='velocity'?Float32Array.from(bundle.u,(v,i)=>Math.hypot(v,bundle.v[i])):channel(bundle,key);}
+  else {const bundle=evaluateArtwork({version:2,seed:1,layers:[{field:expr,treatment:'applyPalette',palette:7,frequency:.22,light:.4,opacity:1,blend:'normal'}],effects:[]},size);values=key==='velocity'?Float32Array.from(bundle.u,(v,i)=>Math.hypot(v,bundle.v[i])):channel(bundle,key);}
  }
  const pixels=new Uint8ClampedArray(size*size*4);for(let i=0;i<values.length;i++){const v=Math.max(0,Math.min(1,values[i]))*255;pixels[i*4]=pixels[i*4+1]=pixels[i*4+2]=v;pixels[i*4+3]=255;}return pixels;
 }

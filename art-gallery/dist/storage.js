@@ -1,3 +1,4 @@
+import {renameOperations} from './operation-names.js?v=operation-names-1';
 // Transactions commit the complete session atomically. Structured cloning avoids
 // localStorage's small string quota and synchronous JSON serialization.
 export function createStorage(indexedDB=globalThis.indexedDB){
@@ -14,16 +15,20 @@ export function createStorage(indexedDB=globalThis.indexedDB){
   }).catch(error=>{connection=null;throw error});
   return connection;
  }
- async function transact(mode,value){
+ async function transact(mode,value,key='current'){
   const db=await open();return new Promise((resolve,reject)=>{
    const tx=db.transaction('sessions',mode),store=tx.objectStore('sessions');
-   const request=mode==='readonly'?store.get('current'):store.put(value,'current');
+   const request=mode==='readonly'?store.get(key):store.put(value,key);
    tx.oncomplete=()=>resolve(request.result);
    tx.onabort=()=>reject(tx.error??request.error??new Error('Storage transaction was aborted.'));
    tx.onerror=()=>{}; // onabort reports the final transaction failure
   });
  }
- return {load:()=>transact('readonly'),save(value){
+ return {load:()=>transact('readonly'),backup:async value=>{
+  // Keep the original snapshot, including across retries after an aborted save.
+  const key='before-operation-rename-v1';
+  if(await transact('readonly',undefined,key)===undefined)await transact('readwrite',value,key);
+ },save(value){
   // Capture now; subsequent votes must not mutate a queued save's snapshot.
   const snapshot=structuredClone(value);
   const pending=tail.then(()=>transact('readwrite',snapshot));
@@ -32,11 +37,17 @@ export function createStorage(indexedDB=globalThis.indexedDB){
 }
 export async function loadSession(storage,legacy,decode,migrate){
  const saved=await storage.load();
- if(saved!==undefined)return decode(saved);
+ if(saved!==undefined){
+  const updated=renameOperations(saved),state=decode(updated);
+  if(updated!==saved){await storage.backup(saved);await storage.save(updated);}
+  return state;
+ }
  for(const key of ['prodegal-v4','prodegal-v3','prodegal-v2']){
   const raw=legacy().getItem(key);if(!raw)continue;
-  const state=decode(JSON.parse(raw));
-  return key==='prodegal-v4'?state:migrate(state);
+  const saved=JSON.parse(raw),updated=renameOperations(saved),decoded=decode(updated);
+  const state=key==='prodegal-v4'?decoded:migrate(decoded);
+  if(updated!==saved){await storage.backup(saved);await storage.save(state);}
+  return state;
  }
  return null;
 }

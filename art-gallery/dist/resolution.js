@@ -1,7 +1,7 @@
-import {expressionKey} from './composition-schema.js?v=composable-fast-1';
-import {withCpuRendering} from './gpu.js?v=composable-fast-1';
+import {expressionKey} from './composition-schema.js?v=operation-names-1';
+import {withCpuRendering} from './gpu.js?v=operation-names-1';
 // Artistic reference units. Destination pixels only control raster sampling.
-import {sample} from './simulation.js?v=composable-fast-1';
+import {sample} from './simulation.js?v=operation-names-1';
 export const FIELD_REFERENCE=192,ART_REFERENCE=420;
 export function resizeScalar(a,from,to){if(from===to)return a;const out=new Float32Array(to*to);for(let y=0;y<to;y++)for(let x=0;x<to;x++)out[y*to+x]=sample(a,from,x/to*from,y/to*from);return out;}
 export function gridRange(a,n,reference=FIELD_REFERENCE){

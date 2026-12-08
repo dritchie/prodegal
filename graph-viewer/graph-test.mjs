@@ -43,10 +43,10 @@ test('renderer preference persists and tolerates unavailable or invalid storage'
 });
 test('inspector pairs each connected parameter with its exact edge and displays palette colors',async()=>{
  const {parameterRows,inputLabel}=await import('./inspector.js');const {palettes}=await import('./dist/engine/genetics.js');const model=buildGraph(examples[0].program),warp=model.nodes.find(n=>n.op==='warp');
- const rows=parameterRows(warp,model,palettes),connected=rows.filter(row=>row.edge!==undefined);assert.equal(connected.length,2);assert.deepEqual(connected.map(row=>row.label),['Input A','Warp field']);
+ const rows=parameterRows(warp,model,palettes),connected=rows.filter(row=>row.edge!==undefined);assert.equal(connected.length,2);assert.deepEqual(connected.map(row=>row.label),['Source field','Warp field']);
  for(const row of connected){const edge=model.edges[row.edge];assert.equal(edge.target,warp.id);assert.equal(row.source,model.nodes.find(n=>n.id===edge.source).label+' · Field');}
  assert(rows.some(row=>row.label==='Amount'&&row.value==='0.48'));
- const pigment=model.nodes.find(n=>n.op==='pigment');assert.deepEqual(parameterRows(pigment,model,palettes).find(row=>row.label==='Palette').colors,palettes[pigment.params.palette]);
+ const pigment=model.nodes.find(n=>n.op==='applyPalette');assert.deepEqual(parameterRows(pigment,model,palettes).find(row=>row.label==='Palette').colors,palettes[pigment.params.palette]);
  const colors=['#112233','#445566'];assert.deepEqual(parameterRows({...pigment,params:{...pigment.params,colors}},model,palettes).find(row=>row.label==='Palette').colors,colors);
  assert.equal(inputLabel(warp,'warps.1.driver'),'Warp 2 field');
 });
@@ -102,11 +102,52 @@ test('channel extractions become named ports while preserving channel previews a
   assert.equal(JSON.stringify(example.program),before);
  }
 });
-test('explicit outputs bypass unchanged material data and expose simulation results',()=>{
+test('bundled Pigment carries height and simulations expose their results',()=>{
  const g=examples.find(e=>e.name==='Hybrid of hybrids').program,model=buildGraph(g),gyroid=model.nodes.find(n=>n.op==='gyroid'),ridge=model.nodes.find(n=>n.op==='ridge');
- assert(model.edges.some(e=>e.source===gyroid.id&&e.target===ridge.id&&e.output==='field'));
+ const pigment=model.nodes.find(n=>n.op==='applyPalette'&&n.inputs.some(([,id])=>id===gyroid.id));
+ assert(model.edges.some(e=>e.source===pigment.id&&e.target===ridge.id&&e.output==='height'));
+ const material=model.nodes.find(n=>n.op==='shade');
+ assert(model.connections.filter(e=>e.target===material.id).every(e=>model.nodes.find(n=>n.id===e.source).op==='applyPalette'));
+ assert.equal(model.connections.filter(e=>e.target===material.id).length,2);
  assert(!model.nodes.some(n=>n.outputs.includes('all')||n.op==='field'));
- for(const pigment of model.nodes.filter(n=>n.op==='pigment'))assert(!pigment.outputs.includes('height'));
+ assert(pigment.outputs.includes('height'));
+ assert.equal(renderPreview(pigment.channelPreviews.height,24).length,24*24*4);
  for(const op of ['reaction','fluid']){const m=buildGraph(examples.find(e=>e.program.layers?.[0].field.op===op).program),node=m.nodes.find(n=>n.op===op);for(const output of op==='reaction'?['field','chemA','chemB']:['field','dye','velocity','speed','vorticity']){assert(node.outputs.includes(output));assert.equal(renderPreview(node.channelPreviews[output],24).length,24*24*4);}}
  for(const example of examples){const m=buildGraph(example.program);for(const e of m.edges){assert.notEqual(e.output,'all');assert(m.nodes.find(n=>n.id===e.source).outputs.includes(e.output));assert(m.nodes.findIndex(n=>n.id===e.source)<m.nodes.findIndex(n=>n.id===e.target),example.name+' has a backward dependency');}}
+});
+test('bundled connections preserve channel roles and share inspector highlights',async()=>{
+ const {parameterRows}=await import('./inspector.js');
+ for(const example of examples){const model=buildGraph(example.program),pairs=new Set();
+  for(const [index,connection] of model.connections.entries()){
+   const pair=connection.source+':'+connection.target;assert(!pairs.has(pair));pairs.add(pair);
+   const details=model.edges.filter(e=>e.source===connection.source&&e.target===connection.target);
+   assert.equal(connection.channels.length,details.length);assert(details.every(e=>e.connection===index));
+   const node=model.nodes.find(n=>n.id===connection.target),rows=parameterRows(node,model,[]).filter(row=>row.edge===index);
+   assert.equal(rows.length,details.length);assert(rows.every(row=>row.source.includes(' · ')));
+  }
+ }
+ const model=buildGraph(examples.find(e=>e.name==='Hybrid of hybrids').program);
+ assert(model.connections.some(e=>e.channels.length>1));assert(model.connections.length<model.edges.length);
+});
+test('inspector groups by source identity and names meaningful input roles',async()=>{
+ const {parameterRows,inputLabel}=await import('./inspector.js');
+ for(const example of examples){const model=buildGraph(example.program);for(const node of model.nodes){const rows=parameterRows(node,model,[]).filter(row=>row.edge!==undefined);let previous=null;const seen=new Set();for(const row of rows){assert(!/Input [AB]/.test(row.label),example.name+': '+row.label);if(row.edge!==previous){assert(!seen.has(row.edge),'Disconnected source group');seen.add(row.edge);previous=row.edge;}}}}
+ const model=buildGraph(examples.find(e=>e.name==='Hybrid of hybrids').program),node=model.nodes.find(n=>n.op==='shade');
+ assert.deepEqual(parameterRows(node,model,[]).filter(row=>row.edge!==undefined).map(row=>row.label),['Geometry · Color','Geometry · Density','Geometry · Height','Material · Color','Material · Height']);
+ assert.equal(inputLabel({op:'mask',hybrid:true},'a.color'),'Foreground · Color');
+ assert.equal(inputLabel({op:'mask',hybrid:true},'b.color'),'Background · Color');
+});
+test('inspector translates enum values using the operation semantics',async()=>{
+ const {displayParameter,parameterRows}=await import('./inspector.js');
+ const variants={mask:['Standard','Edge-aware','Banded','Standard'],relief:['Raised density','Raised distance','Recessed density','Recessed distance'],effects:['Direct','Along guide orientation','Direct','Along guide orientation'],fracture:['Uniform','Varied by region','Uniform','Varied by region']};
+ for(const [op,labels] of Object.entries(variants))for(const [value,label] of labels.entries())assert.equal(displayParameter({op,hybrid:true},'variant',value).value,label);
+ assert.deepEqual(displayParameter({op:'mask',hybrid:true},'variant',1),{label:'Blend mode',value:'Edge-aware'});
+ assert.equal(displayParameter({op:'mask',hybrid:true},'variant',9).value,'Unknown (9)');
+ assert.equal(displayParameter({op:'transform'},'variant','plane').value,'Plane');
+ assert.equal(displayParameter({op:'transform'},'mode','logPolar').value,'Log-polar mapping');
+ assert.equal(displayParameter({op:'effects'},'effect','chromatic').value,'Chromatic dispersion');
+ assert.equal(displayParameter({op:'channel'},'channel','chemB').value,'Chemical B');
+ for(const key of ['seed','amount','frequency'])assert.equal(displayParameter({op:'mask',hybrid:true},key,1).value,'1');
+ const program=examples.find(e=>e.name==='Hybrid of hybrids').program,before=JSON.stringify(program),model=buildGraph(program),node=model.nodes.find(n=>n.op==='mask');
+ assert(parameterRows(node,model,[]).some(row=>row.label==='Blend mode'&&row.value==='Edge-aware'));assert.equal(JSON.stringify(program),before);
 });

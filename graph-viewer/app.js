@@ -1,7 +1,8 @@
+import {renameOperations} from './engine/operation-names.js?v=operation-names-1';
 import {buildGraph,title,outputLabel} from './graph.js';
 import {examples} from './examples.js';
-import {inputLabel,parameterRows} from './inspector.js';
-import {palettes} from './engine/genetics.js?v=composable-fast-1';
+import {parameterRows} from './inspector.js';
+import {palettes} from './engine/genetics.js?v=operation-names-1';
 import {setupSplitter} from './splitter.js';
 import {readSettings,saveSettings,backendLabel} from './settings.js';
 import {validateProgram} from './engine/hybrid-genome.js';
@@ -12,14 +13,7 @@ let model,selected,worker,renderTimer,busy=false,job=0,lastResult,view={x:30,y:3
 const buttons=new Map();
 function transform(){world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;$('#zoom').textContent=Math.round(view.k*100)+'%';}
 function fit(){if(!model)return;const left=Math.min(...model.nodes.map(n=>n.x)),top=Math.min(...model.nodes.map(n=>n.y)),width=Math.max(...model.nodes.map(n=>n.x+n.width))-left,height=Math.max(...model.nodes.map(n=>n.y+buttons.get(n.id).offsetHeight))-top;view.k=Math.min(1.2,Math.max(.12,Math.min((graph.clientWidth-90)/width,(graph.clientHeight-110)/height)));view.x=(graph.clientWidth-width*view.k)/2-left*view.k;view.y=(graph.clientHeight-height*view.k)/2-top*view.k;transform();}
-function inputY(node,index){return node.height/2+(index-(node.inputs.length-1)/2)*36;}
-function outputY(node,output){return node.height/2+(node.outputs.indexOf(output)-(node.outputs.length-1)/2)*36;}
-function drawOutputs(node){
- const button=buttons.get(node.id);button.querySelectorAll('.output-row,.port.out').forEach(el=>el.remove());
- for(const output of node.outputs){const row=document.createElement('span');row.className='output-row';row.textContent=outputLabel(output);row.style.top=(outputY(node,output)-18)+'px';row.role='button';row.tabIndex=0;row.setAttribute('aria-label',`Preview ${outputLabel(output)} from ${node.label}`);const preview=e=>{e.stopPropagation();select(node.id,output);};row.onclick=preview;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();preview(e);}};const dot=document.createElement('i');dot.className='port out';dot.dataset.output=output;dot.setAttribute('aria-hidden','true');row.append(dot);button.append(row);}
- button.style.height=node.height+'px';
-}
-function updateLinks(){const lookup=new Map(model.nodes.map(n=>[n.id,n]));for(const [i,e] of model.edges.entries()){const a=lookup.get(e.source),b=lookup.get(e.target),x=a.x+a.width,y=a.y+outputY(a,e.output),xx=b.x,yy=b.y+inputY(b,b.inputs.findIndex(([port,id])=>port===e.port&&id===e.source));for(const path of $('#links').children[i].querySelectorAll('path'))path.setAttribute('d',y===yy?`M ${x} ${y} L ${xx} ${yy}`:`M ${x} ${y} C ${x+50} ${y}, ${xx-50} ${yy}, ${xx} ${yy}`);}}
+function updateLinks(){const lookup=new Map(model.nodes.map(n=>[n.id,n]));for(const [i,e] of model.connections.entries()){const a=lookup.get(e.source),b=lookup.get(e.target),x=a.x+a.width,y=a.y+a.height/2,xx=b.x,yy=b.y+b.height/2;for(const path of $('#links').children[i].querySelectorAll('path'))path.setAttribute('d',y===yy?`M ${x} ${y} L ${xx} ${yy}`:`M ${x} ${y} C ${x+50} ${y}, ${xx-50} ${yy}, ${xx} ${yy}`);}}
 function highlightEdge(index){for(const [i,edge] of Array.from($('#links').children).entries())edge.classList.toggle('hovered',i===index);for(const row of $('#parameters').children)row.classList.toggle('highlighted',index!==null&&Number(row.dataset.edge)===index);}
 function clearEdgeHover(){highlightEdge(null);}
 function positionNode(n){const button=buttons.get(n.id);button.style.left=n.x+'px';button.style.top=n.y+'px';}
@@ -42,7 +36,7 @@ function renderNode(n,request,cacheKey=n.id){
 } 
 function select(id,output=null){
  selected=id;const original=model.nodes.find(n=>n.id===id),n=output===null?original:{...original,label:original.label+' · '+outputLabel(output),preview:original.channelPreviews?.[output]??{type:'field',expr:{op:'artworkChannel',artwork:original.preview.program,channel:output}}},cacheKey=id+':'+(output??'node');for(const [key,button] of buttons)button.setAttribute('aria-pressed',String(key===id));for(const edge of $('#links').children)edge.classList.toggle('active',edge.dataset.target===id||edge.dataset.source===id);
- $('#selection').textContent=n.label;canvas.setAttribute('aria-label',n.label+' output');$('#parameters').replaceChildren();
+ const channelSelect=$('#preview-channel');channelSelect.replaceChildren(new Option('Preview',''));for(const key of original.outputs)channelSelect.add(new Option(outputLabel(key),key));channelSelect.value=output??'';channelSelect.hidden=original.outputs.length<2;$('#selection').textContent=n.label;canvas.setAttribute('aria-label',n.label+' output');$('#parameters').replaceChildren();
  clearEdgeHover();
  for(const row of parameterRows(n,model,palettes)){
   const item=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');item.className='parameter';dt.textContent=row.label;
@@ -57,8 +51,8 @@ function select(id,output=null){
 }
 function load(program){
  validateProgram(program);const next=buildGraph(program);if(next.nodes.length>1500)throw new Error('This graph is too large to display.');clearTimeout(renderTimer);stopWorker();model=next;cache.clear();lastResult=null;updateBackend();buttons.clear();$('#nodes').replaceChildren();$('#links').replaceChildren();
- for(const n of model.nodes){const button=document.createElement('button');button.className='node';button.dataset.kind=n.kind;button.dataset.op=n.op;button.dataset.node=n.id;button.dataset.noInputs=String(!n.inputs.length);button.dataset.noOutputs=String(!n.outputs.length);button.style.width=n.width+'px';n.initialPosition={x:n.x,y:n.y};button.style.left=n.x+'px';button.style.top=n.y+'px';button.setAttribute('aria-pressed','false');const strong=document.createElement('strong');strong.textContent=n.label;const heading=document.createElement('span');heading.className='node-heading';heading.append(strong);button.append(heading);const small=document.createElement('small');small.textContent=n.op==='output'?'Image':n.kind;heading.append(small);if(n.op!=='output'){const stamp=document.createElement('span');stamp.className='node-stamp';stamp.setAttribute('aria-hidden','true');heading.append(stamp);}n.inputs.forEach(([port],i)=>{const row=document.createElement('span');row.className='input-row';row.style.top=(inputY(n,i)-18)+'px';row.textContent=inputLabel(n,port);const dot=document.createElement('i');dot.className='port';dot.dataset.input=port;dot.setAttribute('aria-hidden','true');row.append(dot);button.append(row);});button.onfocus=()=>{const left=n.x*view.k+view.x,right=left+n.width*view.k,top=n.y*view.k+view.y;if(left<0||right>graph.clientWidth||top<0||top+70*view.k>graph.clientHeight){view.x=(graph.clientWidth-n.width*view.k)/2-n.x*view.k;view.y=(graph.clientHeight-70*view.k)/2-n.y*view.k;transform();}};button.onclick=e=>{select(n.id);};$('#nodes').append(button);buttons.set(n.id,button);drawOutputs(n);}
- for(const [index,e] of model.edges.entries()){
+ for(const n of model.nodes){const button=document.createElement('button');button.className='node';button.dataset.kind=n.kind;button.dataset.op=n.op;button.dataset.node=n.id;button.dataset.noInputs=String(!n.inputs.length);button.dataset.noOutputs=String(!n.outputs.length);button.style.width=n.width+'px';n.initialPosition={x:n.x,y:n.y};button.style.left=n.x+'px';button.style.top=n.y+'px';button.setAttribute('aria-pressed','false');const strong=document.createElement('strong');strong.textContent=n.label;const heading=document.createElement('span');heading.className='node-heading';heading.append(strong);button.append(heading);const small=document.createElement('small');small.textContent=n.op==='output'?'Image':n.kind;heading.append(small);if(n.op!=='output'){const stamp=document.createElement('span');stamp.className='node-stamp';stamp.setAttribute('aria-hidden','true');heading.append(stamp);}button.style.height=n.height+'px';for(const [connected,kind] of [[n.inputs.length,'in'],[n.outputs.length,'out']])if(connected){const dot=document.createElement('i');dot.className='port '+kind;dot.style.top=(n.height/2-3.5)+'px';dot.setAttribute('aria-hidden','true');button.append(dot);}button.onfocus=()=>{const left=n.x*view.k+view.x,right=left+n.width*view.k,top=n.y*view.k+view.y;if(left<0||right>graph.clientWidth||top<0||top+70*view.k>graph.clientHeight){view.x=(graph.clientWidth-n.width*view.k)/2-n.x*view.k;view.y=(graph.clientHeight-70*view.k)/2-n.y*view.k;transform();}};button.onclick=e=>{select(n.id);};$('#nodes').append(button);buttons.set(n.id,button);}
+ for(const [index,e] of model.connections.entries()){
   const group=document.createElementNS('http://www.w3.org/2000/svg','g');group.dataset.source=e.source;group.dataset.target=e.target;group.dataset.edge=index;group.classList.add('edge');
   for(const className of ['edge-line','edge-hit']){const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.classList.add(className);group.append(path);}
   group.onpointerenter=()=>{if(!drag)highlightEdge(index);};
@@ -74,7 +68,7 @@ for(const [i,example] of examples.entries()){
 }
 $('#examples').onchange=()=>{const index=Number($('#examples').value);if(Number.isInteger(index)&&examples[index])load(examples[index].program);};
 $('#open').onclick=()=>$('#file').click();
-async function openFile(file){if(!file)return;try{if(file.size>5e6)throw new Error('Choose a JSON file smaller than 5 MB.');const data=JSON.parse(await file.text());const program=data.genome??data.g??data;load(program);let option=$('#examples option[value="file"]');if(!option){option=new Option('','file');$('#examples').add(option);}option.textContent=file.name;$('#examples').value='file';}catch(error){$('#message').textContent=error.message;}finally{$('#file').value='';}}
+async function openFile(file){if(!file)return;try{if(file.size>5e6)throw new Error('Choose a JSON file smaller than 5 MB.');const data=JSON.parse(await file.text());const program=renameOperations(data.genome??data.g??data);load(program);let option=$('#examples option[value="file"]');if(!option){option=new Option('','file');$('#examples').add(option);}option.textContent=file.name;$('#examples').value='file';}catch(error){$('#message').textContent=error.message;}finally{$('#file').value='';}}
 $('#file').onchange=e=>openFile(e.target.files[0]);
 graph.ondragover=e=>e.preventDefault();graph.ondrop=e=>{e.preventDefault();openFile(e.dataTransfer.files[0]);};
 $('#layout').onclick=()=>{for(const n of model.nodes){Object.assign(n,n.initialPosition);positionNode(n);}updateLinks();};
@@ -82,7 +76,7 @@ $('#fit').onclick=fit;$('#plus').onclick=()=>zoom(1.2);$('#minus').onclick=()=>z
 graph.addEventListener('wheel',e=>{e.preventDefault();if(drag)return;const rect=graph.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-rect.left,e.clientY-rect.top);},{passive:false});
 let drag=null;
 graph.onpointerdown=e=>{
- if(e.button!==0||drag||e.target.closest('.edge,.output-row'))return;
+ if(e.button!==0||drag||e.target.closest('.edge'))return;
  clearEdgeHover();
  const button=e.target.closest('.node');
  if(button&&button.dataset.node!==selected)select(button.dataset.node);
@@ -102,6 +96,7 @@ function endDrag(e){if(!drag||e.pointerId!==drag.pointer)return;drag=null;graph.
 graph.onpointerup=graph.onpointercancel=graph.onlostpointercapture=endDrag;
 
 document.addEventListener('keydown',e=>{if($('#settings-dialog').open)return;if(e.target.matches('input,select')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.toLowerCase()==='f')fit();if(e.key==='+'||e.key==='=')zoom(1.2);if(e.key==='-')zoom(1/1.2);});
+$('#preview-channel').onchange=e=>{if(selected)select(selected,e.target.value||null);};
 $('#renderer').value=settings.renderer;
 $('#settings').onclick=()=>{$('#settings-dialog').showModal();};
 $('#close-settings').onclick=()=>$('#settings-dialog').close();

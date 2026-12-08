@@ -1,21 +1,21 @@
-import {pipelineDemands,projectBundle,geometryNeedsParents} from './pipeline-demand.js?v=composable-fast-1';
-import {auditMetrics,auditScore,auditScoreUpperBound} from './audit-scoring.js?v=composable-fast-1';
-import {mixedGraphBoundaries} from './gpu-plan.js?v=composable-fast-1';
-import {gpuAvailable} from './gpu.js?v=composable-fast-1';
-import {gradient as grad,normalizeGrid} from './resolution.js?v=composable-fast-1';
-import {gpuGuided,guidedPositions} from './gpu-guided.js?v=composable-fast-1';
-import {residentHybrid} from './gpu-graph.js?v=composable-fast-1';
-import {gpuReactionResult,prepareScalarSimulations} from './gpu-prepare.js?v=composable-fast-1';
-import {gpuAdvect} from './gpu-hybrid.js?v=composable-fast-1';
-import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=composable-fast-1';
-import {thinFilm} from './materials.js?v=composable-fast-1';
-import {pixelColors,preferenceScore} from './preferences.js?v=composable-fast-1';
-import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=composable-fast-1';
-import {renderPixels as renderSource,blur,postprocess,applyImagePipeline} from './engine.js?v=composable-fast-1';
-import {context,field,getFlow,fbm,bindingKey} from './fields.js?v=composable-fast-1';
-import {reaction,sample} from './simulation.js?v=composable-fast-1';
-import {rng,clamp,walk,palettes,VECTOR_OPS} from './genetics.js?v=composable-fast-1';
-import {METHODS,validateProgram} from './hybrid-genome.js?v=composable-fast-1';
+import {pipelineDemands,projectBundle,geometryNeedsParents} from './pipeline-demand.js?v=operation-names-1';
+import {auditMetrics,auditScore,auditScoreUpperBound} from './audit-scoring.js?v=operation-names-1';
+import {mixedGraphBoundaries} from './gpu-plan.js?v=operation-names-1';
+import {gpuAvailable} from './gpu.js?v=operation-names-1';
+import {gradient as grad,normalizeGrid} from './resolution.js?v=operation-names-1';
+import {gpuGuided,guidedPositions} from './gpu-guided.js?v=operation-names-1';
+import {residentHybrid} from './gpu-graph.js?v=operation-names-1';
+import {gpuReactionResult,prepareScalarSimulations} from './gpu-prepare.js?v=operation-names-1';
+import {gpuAdvect} from './gpu-hybrid.js?v=operation-names-1';
+import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=operation-names-1';
+import {thinFilm} from './materials.js?v=operation-names-1';
+import {pixelColors,preferenceScore} from './preferences.js?v=operation-names-1';
+import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=operation-names-1';
+import {renderPixels as renderSource,blur,postprocess,applyImagePipeline} from './engine.js?v=operation-names-1';
+import {context,field,getFlow,fbm,bindingKey} from './fields.js?v=operation-names-1';
+import {reaction,sample} from './simulation.js?v=operation-names-1';
+import {rng,clamp,walk,palettes,VECTOR_OPS} from './genetics.js?v=operation-names-1';
+import {METHODS,validateProgram} from './hybrid-genome.js?v=operation-names-1';
 // Parent bundles retain color, geometry, coverage, velocity and chemistry.
 // Derived channels are computed lazily; the bounded LRU also shares unchanged
 // parent simulations between speculative offspring in the same worker.
@@ -77,7 +77,7 @@ function drawStroke(color,density,n,x,y,col,alpha,width){const rad=Math.max(.7*n
 function balancedMask(values){let lo=Infinity,hi=-Infinity;for(const v of values){lo=Math.min(lo,v);hi=Math.max(hi,v)}if(hi-lo<1e-6)return mapFloat32(values,()=>.5);const histogram=new Uint32Array(256),cdf=new Float32Array(256);const n=Math.sqrt(values.length),sn=Math.min(n,420);for(let y=0;y<sn;y++)for(let x=0;x<sn;x++)histogram[Math.floor(clamp(sample(values,n,x/sn*n,y/sn*n))*255)]++;let cumulative=0;for(let i=0;i<256;i++){cdf[i]=(cumulative+histogram[i]*.5)/(sn*sn);cumulative+=histogram[i]}return mapFloat32(values,v=>cdf[Math.floor(clamp(v)*255)])}
 export function compose(node,inputA,inputB,method=node.method,preparedChemistry=null,colorOnly=false,lazyFields=false){let a=node.reverse?inputB:inputA,b=node.reverse?inputA:inputB;const ca=a.reference??a,cb=b.reference??b,n=a.n,len=n*n,m=node.amount,color=new Float32Array(len*3),r=rng(node.seed),mask=['mask','effects'].includes(method)?normalize(maskField(node.mask,a,b)):null;let height=null,density=null,chemistry=null;
 if(method==='mask'){const spatial=balancedMask(mask);for(let i=0;i<len;i++){let alpha=clamp((spatial[i]-.5)*(2+node.detail*8)+.5,.03,.97);if(node.variant===1)alpha=clamp(alpha+.25*(channel(a,'edge')[i]-channel(b,'edge')[i]));if(node.variant===2)alpha=.5+.47*Math.sin(spatial[i]*(3+node.detail*15)*Math.PI);for(let c=0;c<3;c++)color[i*3+c]=a.color[i*3+c]*alpha+b.color[i*3+c]*(1-alpha)}if(!colorOnly)height=mapFloat32(a.height,(v,i)=>v*mask[i]+b.height[i]*(1-mask[i]))}
-else if(method==='material'){const geometry=normalize(mapFloat32(channel(a,node.materialChannel),(v,i)=>v*.25+a.density[i]*.75)),broad=blur(b.color,n,n*.015);for(let i=0;i<len;i++){const v=geometry[i],light=.16+1.15*Math.pow(v,.5+node.detail*1.7);for(let c=0;c<3;c++){const material=b.color[i*3+c]*(.4+m*.5)+broad[i*3+c]*(.6-m*.5);color[i*3+c]=material*light+a.color[i*3+c]*.12*(1-m)}}if(!colorOnly){height=mapFloat32(a.height,(v,i)=>v*.8+b.height[i]*.2);density=a.density.slice()}}
+else if(method==='shade'){const geometry=normalize(mapFloat32(channel(a,node.materialChannel),(v,i)=>v*.25+a.density[i]*.75)),broad=blur(b.color,n,n*.015);for(let i=0;i<len;i++){const v=geometry[i],light=.16+1.15*Math.pow(v,.5+node.detail*1.7);for(let c=0;c<3;c++){const material=b.color[i*3+c]*(.4+m*.5)+broad[i*3+c]*(.6-m*.5);color[i*3+c]=material*light+a.color[i*3+c]*.12*(1-m)}}if(!colorOnly){height=mapFloat32(a.height,(v,i)=>v*.8+b.height[i]*.2);density=a.density.slice()}}
 else if(method==='guided'){const guideValues=channel(cb,node.guideChannel),accelerated=gpuGuided(node,a,b,guideValues);if(accelerated){color.set(accelerated.color);density=accelerated.density;}else{
  for(let i=0;i<color.length;i++)color[i]=b.color[i]*(.18+node.detail*.2)+a.color[i]*.12;density=array(n);
  const guide=grad(guideValues,cb.n),cn=ca.n,drivers=new Float32Array(cn*cn*4);
@@ -250,7 +250,7 @@ export function evaluateArtworkChannel(g,key,n=420,options={}){
  }
  function visit(graph,id){if(memo.has(id))return memo.get(id);const node=graph.nodes[id];let h;
   if(node.kind==='source')h=sourceHeight(node.genome);
-  else if(!geometryNeedsParents(node.pipeline)&&!node.stack.length&&['material','guided','effects','iridescent','multiscale'].includes(node.method)&&[...pipelineDemands(node.pipeline,['height'])[0]].every(k=>k==='height')){const a=visit(graph,node.reverse?node.b:node.a),b=visit(graph,node.reverse?node.a:node.b);if(a&&b){if(node.method==='iridescent')h=a.slice();else if(node.method==='material')h=mapFloat32(a,(v,i)=>v*.8+b[i]*.2);else if(node.method==='multiscale'){const low=scalarBlur(a,n,n*(.004+node.detail*.025));h=mapFloat32(b,(v,i)=>v+(a[i]-low[i])*node.amount);}else h=mapFloat32(a,(v,i)=>(v+b[i])*.5);h=transformScalar(h,n,node.symmetry);if(node.pipeline?.length)h=applyImagePipeline({n,height:h},node.pipeline,node.seed,boundContext({n,height:a},{n,height:b}),['height']).height;}}
+  else if(!geometryNeedsParents(node.pipeline)&&!node.stack.length&&['shade','guided','effects','iridescent','multiscale'].includes(node.method)&&[...pipelineDemands(node.pipeline,['height'])[0]].every(k=>k==='height')){const a=visit(graph,node.reverse?node.b:node.a),b=visit(graph,node.reverse?node.a:node.b);if(a&&b){if(node.method==='iridescent')h=a.slice();else if(node.method==='shade')h=mapFloat32(a,(v,i)=>v*.8+b[i]*.2);else if(node.method==='multiscale'){const low=scalarBlur(a,n,n*(.004+node.detail*.025));h=mapFloat32(b,(v,i)=>v+(a[i]-low[i])*node.amount);}else h=mapFloat32(a,(v,i)=>(v+b[i])*.5);h=transformScalar(h,n,node.symmetry);if(node.pipeline?.length)h=applyImagePipeline({n,height:h},node.pipeline,node.seed,boundContext({n,height:a},{n,height:b}),['height']).height;}}
   if(!h)h=evaluateGraph({...g,graph:{...graph,root:id}},n,()=>{},options).height;memo.set(id,h);return h;
  }
  const height=g.version===3?visit(g.graph,g.graph.root):sourceHeight(g);return height?channel({n,height},key):channel(evaluateArtwork(g,n,options),key);

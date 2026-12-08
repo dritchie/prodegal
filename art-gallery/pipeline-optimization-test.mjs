@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {applyImagePipeline} from './dist/engine.js?v=composable-fast-1';
-import {pipelineDemands,geometryNeedsParents} from './dist/pipeline-demand.js?v=composable-fast-1';
-import {evaluateArtwork,evaluateArtworkChannel} from './dist/hybrid-renderer.js?v=composable-fast-1';
-import {makeHybrid} from './dist/hybrid-genome.js?v=composable-fast-1';
-import {rng} from './dist/genetics.js?v=composable-fast-1';
-import {prepareSpatial,resampleSpatial} from './dist/spatial-transforms.js?v=composable-fast-1';
+import {applyImagePipeline} from './dist/engine.js?v=operation-names-1';
+import {pipelineDemands,geometryNeedsParents} from './dist/pipeline-demand.js?v=operation-names-1';
+import {evaluateArtwork,evaluateArtworkChannel} from './dist/hybrid-renderer.js?v=operation-names-1';
+import {makeHybrid} from './dist/hybrid-genome.js?v=operation-names-1';
+import {rng} from './dist/genetics.js?v=operation-names-1';
+import {prepareSpatial,resampleSpatial} from './dist/spatial-transforms.js?v=operation-names-1';
 const leaf=seed=>({op:'waves',seed,scale:.37,detail:.6,bias:.4});
 const source=seed=>({version:2,seed,layers:[{field:leaf(seed),treatment:'contours',palette:seed%5,opacity:1,blend:'normal',frequency:.5,light:.3}],effects:[],lineage:{kind:'discovery',parents:[]}});
 const bend={op:'deform',warps:[{type:'bend',amount:.4}]};
@@ -25,7 +25,7 @@ test('spatial sampling shares a coordinate plan across independent channels',()=
 });
 test('height-only references match complete source and hybrid geometry',()=>{
  for(const nativeResolution of [false,true]){const s=source(3);s.layers[0].pipeline=[{op:'glaze'},bend];s.pipeline=[bend,{op:'relief'}];assert.deepEqual(evaluateArtworkChannel(s,'height',32,{nativeResolution}),evaluateArtwork(s,32,{nativeResolution}).height);}
- for(const method of ['material','guided','effects','iridescent','multiscale']){const g=makeHybrid(source(3),source(5),method,rng(55)),root=g.graph.nodes[g.graph.root];root.stack=[];root.pipeline=[bend,{op:'glaze'}];assert.deepEqual(evaluateArtworkChannel(g,'height',32),evaluateArtwork(g,32).height,method);}
+ for(const method of ['shade','guided','effects','iridescent','multiscale']){const g=makeHybrid(source(3),source(5),method,rng(55)),root=g.graph.nodes[g.graph.root];root.stack=[];root.pipeline=[bend,{op:'glaze'}];assert.deepEqual(evaluateArtworkChannel(g,'height',32),evaluateArtwork(g,32).height,method);}
 });
 test('height-only references retain parent dependencies and fall back when needed',()=>{
  const stages=[{op:'deform',warps:[{type:'displace',amount:.3,driver:{op:'channel',parent:'a',channel:'density'}}]}];assert.equal(geometryNeedsParents(stages),true);

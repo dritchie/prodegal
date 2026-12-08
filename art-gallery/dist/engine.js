@@ -1,17 +1,17 @@
 import {rgbColors} from './color-harmony.js';
-import {pipelineDemands,projectBundle} from './pipeline-demand.js?v=composable-fast-1';
-import {channel as bundleChannel} from './hybrid-renderer.js?v=composable-fast-1';
-import {resampleSpatial,mappedJacobian,prepareSpatial} from './spatial-transforms.js?v=composable-fast-1';
-import {deformationMap,bindingKey} from './fields.js?v=composable-fast-1';
-import {rgbAt,grainValues,sampleClamped} from './resolution.js?v=composable-fast-1';
-import {gpuLayers} from './gpu-layers.js?v=composable-fast-1';
-import {gpuShade,gpuBlur,gpuPostprocess} from './gpu-rendering.js?v=composable-fast-1';
-import {thinFilm,pigmentGlaze,compositionMask} from './materials.js?v=composable-fast-1';
-import {transformImage,transformScalar,transformVectors,recolor} from './spatial.js?v=composable-fast-1';
-import {palettes,rng,clamp} from './genetics.js?v=composable-fast-1';
-import {context,field,getFlow,shadeField,geometryModel,simulationField} from './fields.js?v=composable-fast-1';
-import {sample} from './simulation.js?v=composable-fast-1';
-export * from './genetics.js?v=composable-fast-1';
+import {pipelineDemands,projectBundle} from './pipeline-demand.js?v=operation-names-1';
+import {channel as bundleChannel} from './hybrid-renderer.js?v=operation-names-1';
+import {resampleSpatial,mappedJacobian,prepareSpatial} from './spatial-transforms.js?v=operation-names-1';
+import {deformationMap,bindingKey} from './fields.js?v=operation-names-1';
+import {rgbAt,grainValues,sampleClamped} from './resolution.js?v=operation-names-1';
+import {gpuLayers} from './gpu-layers.js?v=operation-names-1';
+import {gpuShade,gpuBlur,gpuPostprocess} from './gpu-rendering.js?v=operation-names-1';
+import {thinFilm,pigmentGlaze,compositionMask} from './materials.js?v=operation-names-1';
+import {transformImage,transformScalar,transformVectors,recolor} from './spatial.js?v=operation-names-1';
+import {palettes,rng,clamp} from './genetics.js?v=operation-names-1';
+import {context,field,getFlow,shadeField,geometryModel,simulationField} from './fields.js?v=operation-names-1';
+import {sample} from './simulation.js?v=operation-names-1';
+export * from './genetics.js?v=operation-names-1';
 const colors=palettes.map(p=>p.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)));
 function color(p,t){t=clamp(t)*3.999;const i=Math.floor(t),f=t-i;return p[i].map((v,c)=>v*(1-f)+p[i+1][c]*f)}
 function mix(a,b,mode){switch(mode){case'screen':return 1-(1-a)*(1-b);case'multiply':return a*b;case'difference':return Math.abs(a-b);case'softlight':return (1-2*b)*a*a+2*b*a;default:return b}}

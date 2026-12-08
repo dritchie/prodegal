@@ -1,15 +1,15 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {field,context} from './dist/fields.js?v=composable-fast-1';
-import {rasterizeGeometry} from './dist/structures.js?v=composable-fast-1';
-import {gradient,grainValues,normalizeGrid} from './dist/resolution.js?v=composable-fast-1';
-import {rng,SOURCES,TREATMENTS,EFFECTS} from './dist/genetics.js?v=composable-fast-1';
-import {SHAPES,SYMMETRIES} from './dist/spatial.js?v=composable-fast-1';
-import {WARP_TYPES} from './dist/coordinate-warps.js?v=composable-fast-1';
-import {renderPixels,postprocess} from './dist/engine.js?v=composable-fast-1';
-import {evaluateGraph,channel} from './dist/hybrid-renderer.js?v=composable-fast-1';
-import {makeHybrid,METHODS} from './dist/hybrid-genome.js?v=composable-fast-1';
+import {field,context} from './dist/fields.js?v=operation-names-1';
+import {rasterizeGeometry} from './dist/structures.js?v=operation-names-1';
+import {gradient,grainValues,normalizeGrid} from './dist/resolution.js?v=operation-names-1';
+import {rng,SOURCES,TREATMENTS,EFFECTS} from './dist/genetics.js?v=operation-names-1';
+import {SHAPES,SYMMETRIES} from './dist/spatial.js?v=operation-names-1';
+import {WARP_TYPES} from './dist/coordinate-warps.js?v=operation-names-1';
+import {renderPixels,postprocess} from './dist/engine.js?v=operation-names-1';
+import {evaluateGraph,channel} from './dist/hybrid-renderer.js?v=operation-names-1';
+import {makeHybrid,METHODS} from './dist/hybrid-genome.js?v=operation-names-1';
 const leaf=op=>({op,seed:31,scale:.25,detail:.5,bias:.4});
-const source=(field=leaf('waves'))=>({version:2,seed:field.op==='waves'?43:44,layers:[{field,mask:null,flow:leaf('fluid'),treatment:'pigment',blend:'normal',opacity:1,palette:2,frequency:.3,light:.2}],effects:[]});
+const source=(field=leaf('waves'))=>({version:2,seed:field.op==='waves'?43:44,layers:[{field,mask:null,flow:leaf('fluid'),treatment:'applyPalette',blend:'normal',opacity:1,palette:2,frequency:.3,light:.2}],effects:[]});
 function down(a,n,to){const out=new Float32Array(to*to);for(let y=0;y<to;y++)for(let x=0;x<to;x++)out[y*to+x]=a[Math.floor(y*n/to)*n+Math.floor(x*n/to)];return out;}
 function rms(a,b){let s=0;for(let i=0;i<a.length;i++)s+=(a[i]-b[i])**2;return Math.sqrt(s/a.length);}
 test('every scalar source is finite at preview/native field sizes',()=>{for(const op of SOURCES){const a=field(leaf(op),context(192)),ctx=context(384);ctx.nativeResolution=true;const b=field(leaf(op),ctx);assert.equal(b.length,384**2,op);assert.ok(b.every(v=>Number.isFinite(v)&&v>=0&&v<=1),op);assert.ok(a.every(Number.isFinite),op);}});
