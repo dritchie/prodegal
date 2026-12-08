@@ -552,3 +552,21 @@ Reaction–diffusion stores `feedRate` and `killRate` independently. Old `detail
 ### Growth input defaults
 
 Differential Growth stores `growthBias` (default `0.5`) and `growthVelocity` (default `[0, 0]`). These uniform values are used only when `driver` and `flow`, respectively, are unconnected. Connected fields override the corresponding constant. The inspector always shows both inputs, displaying either the source or constant. Old artwork gains the historical defaults during backed-up library migration.
+
+### Contour operations and curve growth
+
+`isocontour` accepts scalar input `a`, `isoLevel` (default 0.5), and stroke `width` (default 0.002 image-width units). Marching squares extracts every level-set component on a fixed 128×128 grid. Its output is a contour image; generated curve geometry is retained internally for downstream growth.
+
+`distanceTransform` takes image `a` and a binarization `threshold` (default 0.5). It produces an SDF in image-width units: negative within bright stroke thickness, positive in dark pixels, including enclosed dark holes. Two exact Euclidean distance transforms with a half-pixel boundary correction determine the values. Distances do not wrap, normalize, or clamp to 0–1. Uniform images use finite signed saturation at approximately the image diagonal. The preview uses blue for negative distances, white for zero, and orange for positive distances; this is visualization only. Use Linear Remap explicitly when a downstream effect needs a 0–1 range.
+
+Differential Curve Growth accepts `initialContours`, a contour image. Isocontour and structural generators supply their original paths directly; other images are thresholded and thinned to centerlines, then traced into paths split at junctions. Open endpoints stay anchored. Without a connected image the historical random circle is unchanged. Old `initialField`/`isoLevel` recipes migrate to an explicit `initialContours: {op: "isocontour", a: ..., isoLevel: ...}` connection, preserving the extracted geometry. Iso-level belongs only to Isocontour.
+
+Initial curves are resampled using subdivision spacing. Subdivision stops at 420 points per curve and 12,000 total; initial contours over budget produce an explicit error rather than dropping curves. Raster contour recovery uses a fixed 128×128 grid and may miss finer features. Cached geometry supports the existing accelerated rasterization path.
+
+Examples include star/open/multiple-loop growth, terraced distances from growth, branch contour halos, fracture plates, distance-warped tile patterns, and relief lighting from branch distances. Run `node art-gallery/contour-ops-test.mjs` and `node art-gallery/curve-growth-test.mjs` for topology, SDF signs, distance accuracy, migration, renderer, and inspector checks.
+
+### Branches controls
+
+Branches stores its candidate attractor count, starting coordinates, attraction/removal distances, growth step length, upward bias, flow influence, iteration/point budgets, base width, and downstream thickness scaling explicitly. Unconnected inputs use `attractorDensity` (0.5) and `branchVelocity` ([0,0]); connected fields override those constants. Candidate retention remains `0.15 + 0.85 * density`.
+
+`maxChildren` limits outgoing branches per point (0 means unlimited; 1 prevents forks). `minForkSpacing` measures distance along the existing tree between fork points, rather than Euclidean distance. A new second child creates a fork only if all other forks are sufficiently far away; additional children at an existing fork remain subject to the child cap. Attractors choose the nearest eligible point, and fork eligibility is checked again when growing to handle multiple forks in one iteration. Legacy defaults impose no branching constraints and preserve old geometry exactly. Library migration backs up old recipes before saving.

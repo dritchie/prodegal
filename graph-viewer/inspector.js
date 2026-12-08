@@ -12,7 +12,7 @@ const hybridRoles={
  recursive:['Pattern guide','Carrier'],iridescent:['Film geometry','Base material']
 };
 const fieldRoles={
- linearRemap:['Values to remap'],normalize:['Values to normalize'],
+ isocontour:['Field to contour'],distanceTransform:['Contour image'],linearRemap:['Values to remap'],normalize:['Values to normalize'],
  mix:['Base field','Blended field'],multiply:['Values to modulate','Modulation factor'],
  difference:['Reference field','Comparison field'],warp:['Field to warp','Displacement field'],
  advect:['Field to advect'],fold:['Field to fold'],invert:['Values to invert'],
@@ -56,7 +56,7 @@ export function inputLabel(node,port){
  if(port==='driver')return node.op==='deform'?warpRole(node.params?.type,port):structureGuides[node.op]??`${title(node.op)} bias`;
  if(port==='flow')return node.op==='deform'?warpRole(node.params?.type,port):structureFlows[node.op]??({filaments:'Stroke direction',advect:'Advection velocity'}[node.op])??`${title(node.op)} velocity`;
  if(port==='mask')return node.hybrid?(node.op==='mask'?'Blend weights':'Effect mask'):node.layerEnd?'Layer visibility':'Effect mask';
- return {seedField:'Initial chemical pattern',feedField:'Chemical feed modulation',base:'Background',layer:'Foreground',coverage:'Coverage mask',artwork:'Channel source',x:'Horizontal velocity',y:'Vertical velocity'}[port]??`${title(node.op)} · ${title(port)}`;
+ return {initialContours:'Initial contours',seedField:'Initial chemical pattern',feedField:'Chemical feed modulation',base:'Background',layer:'Foreground',coverage:'Coverage mask',artwork:'Channel source',x:'Horizontal velocity',y:'Vertical velocity'}[port]??`${title(node.op)} · ${title(port)}`;
 }
 const variantLabels={
  chromaticDispersion:{label:'Sampling',values:['Direct','Along guide orientation','Direct','Along guide orientation']},
@@ -68,6 +68,7 @@ const variantLabels={
 const enumKeys=new Set(['blend','treatment','effect','channel','materialChannel','guideChannel','shape','profile','mode','type','structure','boundary','variation','variant','view','direction','material','parent']);
 const enumNames={radialFade:'Radial Fade',radialCutout:'Radial Cutout',angledBand:'Angled Band',multipleSpots:'Multiple Spots',normal:'Normal',mirrorX:'Horizontal mirror',mirrorY:'Vertical mirror',mirrorXY:'Horizontal and vertical mirror',rotate:'Rotational symmetry',dihedral:'Dihedral symmetry',kelvin:'Circle inversion',mobius:'Möbius mapping',logPolar:'Log-polar mapping',wallpaper:'Wallpaper symmetry',hyperbolic:'Hyperbolic symmetry',joukowski:'Joukowski mapping',sequence:'Transform sequence',disk:'Disk',plane:'Plane',halfPlane:'Half-plane',strip:'Strip',chemA:'Chemical A',chemB:'Chemical B',edge:'Edges',chromatic:'Chromatic dispersion',directional:'Directional blur',soften:'Soft diffusion',fbm:'Fractal noise',growth:'Differential Curve Growth',branches:'Branching veins',physarum:'Chemotactic networks',tiles:'Tile grammar',deposition:'Pigment deposition',flame:'Fractal flame',gabor:'Gabor fibers',alternate:'Alternating',none:'None',self:'Current result',a:'Primary source',b:'Secondary source'};
 export function displayParameter(node,key,value){
+ if(node.op==='isocontour'&&key==='isoLevel')return {label:'Iso-level',value:String(value)};
  const spec=generatorSpec(node,key);if(spec){const v=spec.value(value);return {label:spec.label,value:typeof v==='number'?Number(v.toFixed(6)).toString():String(v)};}
  if(node.op==='legacyGuidedComposite'&&['maskGain','guideContribution'].includes(key))return {label:key==='maskGain'?'Mask gain':'Guide contribution',value:String(value)};
  if(['deform','transform','symmetry','vectorTransform'].includes(node.op)&&['cx','cy'].includes(key))return {label:key==='cx'?'Center X':'Center Y',value:String(value)};
@@ -96,7 +97,11 @@ export function parameterRows(node,model,palettes){
  }
  const rows=[...groups.values()].flat();
  if(node.op==='growth'){
-  const defaults=[['driver',String(node.params.growthBias??.5),'Uniform bias controlling preferred point spacing and outward growth.'],['flow',`(${(node.params.growthVelocity??[0,0]).join(', ')})`,'Uniform external velocity added to growth motion. (0, 0) adds no external motion.']];
+  const defaults=[['initialContours','Random circle','Uses the original randomized circle when no contour image is connected.'],['driver',String(node.params.growthBias??.5),node.params.initialContours?'Uniform bias controlling preferred point spacing.':'Uniform bias controlling preferred point spacing and outward growth.'],['flow',`(${(node.params.growthVelocity??[0,0]).join(', ')})`,'Uniform external velocity added to growth motion. (0, 0) adds no external motion.']];
+  const ordered=defaults.map(([port,value,description])=>{const label=inputLabel(node,port),index=rows.findIndex(row=>row.label===label);return index>=0?rows.splice(index,1)[0]:{label,value,description};});rows.unshift(...ordered);
+ }
+ if(node.op==='branches'){
+  const defaults=[['driver',String(node.params.attractorDensity??.5),'Uniform attractor density. Candidate retention probability is 0.15 + 0.85 × density.'],['flow',`(${(node.params.branchVelocity??[0,0]).join(', ')})`,'Uniform branch-direction velocity, scaled by Flow influence.']];
   const ordered=defaults.map(([port,value,description])=>{const label=inputLabel(node,port),index=rows.findIndex(row=>row.label===label);return index>=0?rows.splice(index,1)[0]:{label,value,description};});rows.unshift(...ordered);
  }
  if(node.op==='reaction'){
@@ -127,8 +132,8 @@ export function parameterRows(node,model,palettes){
    continue;
   }
   const row=displayParameter(node,key,value);
-  const disabled=node.op==='reaction'&&!!node.params.seedField&&['seed','scale'].includes(key);
-  rows.push({...row,...(disabled?{value:'---',disabled:true}:{}),description:disabled?'Unused because an initial chemical pattern is connected.':fieldDescription(node,key,row.label)});
+  const disabled=(node.op==='reaction'&&!!node.params.seedField&&['seed','scale'].includes(key))||(node.op==='growth'&&(key==='seed'&&!!node.params.initialContours));
+  rows.push({...row,...(disabled?{value:'---',disabled:true}:{}),description:disabled?(node.op==='growth'?'The initial curves come from contour linework; random initialization is unused.':'Unused because an initial chemical pattern is connected.'):fieldDescription(node,key,row.label)});
  }
  if(node.params.colors&&!('palette' in node.params))rows.push({label:'Palette',colors:node.params.colors,description:fieldDescription(node,'palette','Palette')});
  return rows;

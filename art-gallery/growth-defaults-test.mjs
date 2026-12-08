@@ -10,5 +10,5 @@ test('unconnected Growth uses configurable constants; connections override them'
  assert.deepEqual(render(driven),render({...driven,growthBias:0,growthVelocity:[2,-1]}));
 });
 test('every Growth inspector shows both inputs, using sources or constants',()=>{
- let count=0;for(const e of examples){const m=buildGraph(e.program);for(const n of m.nodes.filter(n=>n.op==='growth')){count++;const rows=parameterRows(n,m,[]);for(const [i,port,label]of [[0,'driver','Growth bias'],[1,'flow','Growth velocity']]){assert.equal(rows[i].label,label);assert.equal(!!rows[i].source,!!n.params[port]);}if(!n.params.driver)assert.equal(rows[0].value,'0.5');if(!n.params.flow)assert.equal(rows[1].value,'(0, 0)');}}assert(count>0);
+ let count=0;for(const e of examples){const m=buildGraph(e.program);for(const n of m.nodes.filter(n=>n.op==='growth')){count++;const rows=parameterRows(n,m,[]);for(const [i,port,label]of [[1,'driver','Growth bias'],[2,'flow','Growth velocity']]){assert.equal(rows[i].label,label);assert.equal(!!rows[i].source,!!n.params[port]);}if(!n.params.driver)assert.equal(rows[1].value,'0.5');if(!n.params.flow)assert.equal(rows[2].value,'(0, 0)');}}assert(count>0);
 });

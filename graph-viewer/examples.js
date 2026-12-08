@@ -54,3 +54,21 @@ add('Field operations','Normalize',modern({op:'normalize',a:{op:'linearRemap',a:
 for(const [name,shape,invert] of [['Soft circle','circle',false],['Circle cutout','circle',true],['Angled band','band',false],['Soft spots','spots',false]])add('Generators & simulations',name,modern({op:'shapes',profile:'soft',shape,invert,x:.35,y:.55,radius:.25,softness:.08,strength:1,angle:.7}));
 
 add('Generators & simulations','Perlin fractal noise',specimen({op:'fbm',seed:61,basis:'perlin',frequency:7,octaves:5,lacunarity:2,persistence:.5}));
+
+add('Generators & simulations','Curve growth · star contour',specimen(source('growth',{initialContours:{op:'isocontour',a:source('shapes',{shape:'star',profile:'fill'}),isoLevel:.5},bias:.3})));
+add('Generators & simulations','Curve growth · multiple loops',specimen(source('growth',{initialContours:{op:'isocontour',a:source('shapes',{shape:'circle',profile:'bands',x:.5,y:.5,frequency:3,phase:0}),isoLevel:.6},bias:.3})));
+add('Generators & simulations','Curve growth · open contours',specimen(source('growth',{initialContours:{op:'isocontour',a:source('waves',{scale:0,detail:0}),isoLevel:.5},bias:.3})));
+add('Generators & simulations','Branches · spaced forks',specimen(source('branches',{maxChildren:2,minForkSpacing:.12})));
+add('Generators & simulations','Branches · no forks',specimen(source('branches',{maxChildren:1})));
+
+const distanceImage=a=>({op:'distanceTransform',a,threshold:.5});
+const distanceBands=(a,range=.12)=>({op:'linearRemap',a:distanceImage(a),inputMin:0,inputMax:range,outputMin:0,outputMax:1});
+add('Field operations','Isocontour',specimen({op:'isocontour',a:source('gyroid'),isoLevel:.5,width:.002}));
+add('Field operations','Distance Transform',specimen(distanceImage(source('branches'))));
+add('Combinations','Growth · terraced distance',specimen({op:'terrace',amount:.55,a:distanceBands(source('growth',{bias:.3}),.18)}));
+add('Combinations','Branches · contour halos',specimen({op:'isocontour',isoLevel:.035,a:distanceImage(source('branches',{maxChildren:2,minForkSpacing:.06}))}));
+add('Combinations','Fractures · raised plates',{...specimen(distanceBands(source('fracture'),.12)),layers:[{...layer(distanceBands(source('fracture'),.12)),treatment:'relief'}]});
+add('Combinations','Tiles · distance-warped waves',specimen({op:'warp',amount:.55,a:source('waves'),b:distanceBands(source('tiles'),.15)}));
+const branchRelief=specimen({op:'linearRemap',a:distanceImage(source('branches',{seed:17,attractorCount:150,maxPoints:320,maxChildren:2,minForkSpacing:.08})),inputMin:0,inputMax:.16,outputMin:1,outputMax:0});
+Object.assign(branchRelief.layers[0],{treatment:'relief',colors:['#263b43','#527581','#7e9c9e','#a9b9b5','#e3d8b8'],frequency:0,light:.62});
+add('Combinations','Branches · distance relief',branchRelief);

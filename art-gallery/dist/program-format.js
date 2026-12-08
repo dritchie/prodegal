@@ -1,3 +1,4 @@
+import {migrateBranches} from './branches-format.js';
 import {migrateGrowth} from './growth-format.js';
 import {migrateReaction} from './reaction-format.js';
 import {migrateFluid,encodeFluid} from './fluid-format.js';
@@ -67,5 +68,5 @@ function transform(value,encode){
  }
  return visit(value);
 }
-export const encodePrograms=value=>encodeFluid(encodeGuidedComposites(encodeDeformations(transform(migrateNoise(migrateFields(migrateGrowth(migrateReaction(renameOperations(value))))),true))));
-export const decodePrograms=value=>migrateFluid(migrateNoise(migrateFields(transform(decodeDeformations(decodeGuidedComposites(migrateGrowth(migrateReaction(renameOperations(value))))),false))));
+export const encodePrograms=value=>encodeFluid(encodeGuidedComposites(encodeDeformations(transform(migrateNoise(migrateFields(migrateBranches(migrateGrowth(migrateReaction(renameOperations(value)))))),true))));
+export const decodePrograms=value=>migrateFluid(migrateNoise(migrateFields(transform(decodeDeformations(decodeGuidedComposites(migrateBranches(migrateGrowth(migrateReaction(renameOperations(value)))))),false))));

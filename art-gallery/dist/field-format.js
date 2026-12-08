@@ -12,7 +12,7 @@ export function migrateFields(value){
   for(const [key,value] of Object.entries(item)){
    if(['lineage','titles','collections','favoriteFolders','descriptors','audit'].includes(key))continue;
    let childScalar=scalar;
-   if(['field','driver','flow','seedField','feedField','pipeline','warps'].includes(key))childScalar=true;
+   if(['field','driver','flow','initialContours','initialField','seedField','feedField','pipeline','warps'].includes(key))childScalar=true;
    if(key==='composite')childScalar=false;
    const next=visit(value,childScalar,modern);
    if(next!==value){if(out===item)out=Array.isArray(item)?item.slice():{...item};out[key]=next;}

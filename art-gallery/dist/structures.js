@@ -1,3 +1,4 @@
+import {branchSettings} from './branches-format.js';
 // Deterministic, bounded geometry and simulations. Coordinates are normalized;
 // retained segments can be rasterized again for native-resolution exports.
 import {rng} from './legacy-engine.js?v=operation-names-1';
@@ -14,7 +15,7 @@ function advanceGrowth(px,py,nx,ny,count,detail,nearby,guide,velocity){
     const v=velocity(x,y);nx[i]=clamp(x+dx+v[0]*.001+(x-.5)*.001*g,.07,.93);ny[i]=clamp(y+dy+v[1]*.001+(y-.5)*.001*g,.07,.93);
    }
 }
-export function geometry(node,guide=()=>node.op==='growth'?node.growthBias??.5:.5,velocity=()=>node.op==='growth'?node.growthVelocity??[0,0]:[0,0]){
+export function geometry(node,guide=()=>node.op==='branches'?node.attractorDensity??.5:node.op==='growth'?node.growthBias??.5:.5,velocity=()=>node.op==='branches'?node.branchVelocity??[0,0]:node.op==='growth'?node.growthVelocity??[0,0]:[0,0]){
  const r=rng(node.seed),detail=node.detail??.5,bias=node.bias??.5,scale=node.scale??.5,segments=[];
  if(node.op==='growth'){
   const px=new Float64Array(420),py=new Float64Array(420),nx=new Float64Array(420),ny=new Float64Array(420);let count=32;
@@ -30,12 +31,22 @@ export function geometry(node,guide=()=>node.op==='growth'?node.growthBias??.5:.
    count=nextCount;if(t===179||(bias>.5&&t%30===0))for(let i=0;i<count;i++){const j=(i+1)%count;segments.push(segment([px[i],py[i]],[px[j],py[j]],t/180,Math.floor(t/30),.001+detail*.002));}
   }
  }else if(node.op==='branches'){
-  let targets=Array.from({length:260},()=>[r(),r()]).filter(p=>r()<.15+.85*guide(...p));const points=[[.5,.85]],parents=[-1];
-  for(let t=0;t<100&&points.length<650&&targets.length;t++){
-   const forces=new Map();targets=targets.filter(p=>{let best=-1,dist=.28;for(let i=0;i<points.length;i++){const dx=p[0]-points[i][0],dy=p[1]-points[i][1];if(Math.abs(dx)>=dist||Math.abs(dy)>=dist)continue;const d=Math.hypot(dx,dy);if(d<dist){dist=d;best=i}}if(dist<.025)return false;if(best>=0){const f=forces.get(best)??[0,0];f[0]+=(p[0]-points[best][0])/dist;f[1]+=(p[1]-points[best][1])/dist;forces.set(best,f)}return true});
-   if(!forces.size)break;for(const [i,f] of forces){if(points.length>=650)break;const p=points[i],v=velocity(...p);f[0]+=v[0]*bias;f[1]+=v[1]*bias-.1;const d=Math.hypot(...f)||1,q=[clamp(p[0]+f[0]/d*.018),clamp(p[1]+f[1]/d*.018)];parents.push(i);points.push(q);}
+  const cfg=branchSettings(node);
+  let targets=Array.from({length:cfg.attractorCount},()=>[r(),r()]).filter(p=>r()<.15+.85*guide(...p));const points=[[cfg.startX,cfg.startY]],parents=[-1],children=[[]];
+  const canGrow=i=>{
+   if(cfg.maxChildren>0&&children[i].length>=cfg.maxChildren)return false;
+   if(!children[i].length||!cfg.minForkSpacing||children[i].length>=2)return true;
+   // A new fork must be separated from every existing fork along the tree.
+   const pending=[[i,-1,0]];while(pending.length){const [j,previous,d]=pending.pop();if(j!==i&&children[j].length>=2)return false;
+    for(const k of [...children[j],parents[j]])if(k>=0&&k!==previous){const next=d+Math.hypot(points[j][0]-points[k][0],points[j][1]-points[k][1]);if(next<cfg.minForkSpacing)pending.push([k,j,next]);}}
+   return true;
+  };
+  for(let t=0;t<cfg.iterations&&points.length<cfg.maxPoints&&targets.length;t++){
+   const eligible=points.map((_,i)=>canGrow(i)),forces=new Map();targets=targets.filter(p=>{let best=-1,dist=cfg.attractionRadius;for(let i=0;i<points.length;i++){const dx=p[0]-points[i][0],dy=p[1]-points[i][1];if(Math.abs(dx)>=Math.max(dist,cfg.removalDistance)||Math.abs(dy)>=Math.max(dist,cfg.removalDistance))continue;const d=Math.hypot(dx,dy);if(d<cfg.removalDistance)return false;if(eligible[i]&&d<dist){dist=d;best=i}}if(best>=0){const f=forces.get(best)??[0,0];f[0]+=(p[0]-points[best][0])/dist;f[1]+=(p[1]-points[best][1])/dist;forces.set(best,f)}return true});
+   if(!forces.size)break;for(const [i,f]of forces){if(points.length>=cfg.maxPoints)break;if(!canGrow(i))continue;const p=points[i],v=velocity(...p);f[0]+=v[0]*cfg.flowInfluence;f[1]+=v[1]*cfg.flowInfluence-cfg.upwardBias;const d=Math.hypot(...f)||1,q=[clamp(p[0]+f[0]/d*cfg.stepLength),clamp(p[1]+f[1]/d*cfg.stepLength)];children[i].push(points.length);parents.push(i);points.push(q);children.push([]);}
   }
-  const mass=points.map(()=>1);for(let i=points.length-1;i>0;i--)mass[parents[i]]+=mass[i];for(let i=1;i<points.length;i++)segments.push(segment(points[parents[i]],points[i],i/points.length,i,.001+Math.sqrt(mass[i])*.0007));
+  const mass=points.map(()=>1);for(let i=points.length-1;i>0;i--)mass[parents[i]]+=mass[i];for(let i=1;i<points.length;i++)segments.push(segment(points[parents[i]],points[i],i/points.length,i,cfg.baseWidth+Math.sqrt(mass[i])*cfg.thicknessScale));
+  return {segments,kind:node.op,points,parents};
  }else if(node.op==='fracture'){
   const occupied=new Uint8Array(128*128),tips=Array.from({length:5+Math.floor(detail*12)},(_,i)=>({p:[r(),r()],angle:r()*tau,id:i}));
   for(let t=0;t<100;t++)for(const tip of [...tips]){if(tip.dead)continue;const p=tip.p,e=.01,gx=guide(p[0]+e,p[1])-guide(p[0]-e,p[1]),gy=guide(p[0],p[1]+e)-guide(p[0],p[1]-e);tip.angle+=(r()-.5)*.35+(gx*Math.cos(tip.angle)+gy*Math.sin(tip.angle))*bias;const q=[p[0]+Math.cos(tip.angle)*.009,p[1]+Math.sin(tip.angle)*.009];if(q.some(v=>v<0||v>=1)){tip.dead=true;continue}const k=Math.floor(q[1]*128)*128+Math.floor(q[0]*128);if(occupied[k]&&occupied[k]!==tip.id+1){tip.dead=true;continue}occupied[k]=tip.id+1;segments.push(segment(p,q,t/100,tip.id,.001+scale*.002));tip.p=q;if(tips.length<65&&r()<.025)tips.push({p:[...q],angle:tip.angle+(r()<.5?-1:1)*(.6+r()),id:tips.length});}

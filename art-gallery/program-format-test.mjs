@@ -30,7 +30,7 @@ test('saved sessions migrate atomically after validation, preserve metadata, and
  const g=examples.find(e=>e.name==='Stacked hybrid materials').program,key=id(g),state={generation:4,rounds:[[g]],favorites:{[key]:g},votes:{[key]:{g,vote:1}},titles:{[key]:{text:'My Composition'}},collections:{c:{name:'Island'}},favoriteFolders:{[key]:'c'}};
  // Build a genuine pre-migration packed record, including shared DAG sources.
  const old=decodePrograms(packState(state));let backup,stored,writes=0;
- const storage={load:async()=>old,backup:async(value,name)=>{assert.equal(name,'before-growth-defaults-v1');backup=value;},save:async value=>{assert.equal(backup,old);stored=value;writes++;}};
+ const storage={load:async()=>old,backup:async(value,name)=>{assert.equal(name,'before-contour-operations-v1');backup=value;},save:async value=>{assert.equal(backup,old);stored=value;writes++;}};
  const restored=await loadSession(storage,null,unpackState,x=>x);
  assert.deepEqual(restored,unpackState(old));assert.equal(writes,1);assert.deepEqual(unpackState(stored),restored);assert.equal(encodePrograms(stored),stored);
  await loadSession({...storage,load:async()=>stored},null,unpackState,x=>x);assert.equal(writes,1);

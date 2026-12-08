@@ -8,7 +8,7 @@ export function migrateNoise(value){
   const seen=caches[Number(scalar)];if(seen.has(item))return seen.get(item);let out=item;seen.set(item,item);
   for(const [key,v] of Object.entries(item)){
    if(['titles','collections','favoriteFolders','descriptors','audit','lineage'].includes(key))continue;
-   const next=visit(v,['field','driver','flow','seedField','feedField','pipeline','warps'].includes(key)?true:scalar);
+   const next=visit(v,['field','driver','flow','initialContours','initialField','seedField','feedField','pipeline','warps'].includes(key)?true:scalar);
    if(next!==v){if(out===item)out=Array.isArray(item)?item.slice():{...item};out[key]=next;}
   }
   if(['noise','fbm','ridged'].includes(out.op)){

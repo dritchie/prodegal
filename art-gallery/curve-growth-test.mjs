@@ -1,0 +1,26 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {extractContours,growContours} from './dist/curve-growth.js';import {field,context} from './dist/fields.js';
+import {encodePrograms} from './dist/program-format.js';import {buildGraph} from '../graph-viewer/graph.js';import {examples} from '../graph-viewer/examples.js';import {parameterRows} from '../graph-viewer/inspector.js';
+const n=32,grid=f=>Float32Array.from({length:n*n},(_,i)=>f(i%n/n,Math.floor(i/n)/n));
+test('extracts closed loops, separate components, open lines, and empty levels',()=>{
+ const circle=extractContours(grid((x,y)=>Math.hypot(x-.5,y-.5)),n,.2);assert.equal(circle.length,1);assert(circle[0].closed);
+ const pair=extractContours(grid((x,y)=>Math.min(Math.hypot(x-.25,y-.5),Math.hypot(x-.75,y-.5))),n,.14);assert.equal(pair.length,2);assert(pair.every(c=>c.closed));
+ const line=extractContours(grid(x=>x),n,.4);assert.equal(line.length,1);assert(!line[0].closed);assert(line[0].points.every(p=>Math.abs(p[0]-.4)<1e-6));
+ assert.deepEqual(extractContours(grid(()=>.2),n,.5),[]);
+ const saddle=extractContours(new Float32Array([1,0,0,1]),2,.5);assert.equal(saddle.length,2);assert(saddle.every(c=>!c.closed));
+});
+test('growth retains all components and open endpoints without closing the boundary',()=>{
+ const curves=extractContours(grid((x,y)=>Math.min(Math.hypot(x-.25,y-.5),Math.hypot(x-.75,y-.5))),n,.14),node={scale:.8,detail:.4,bias:0};
+ const result=growContours(curves,node,()=>.5,()=>[0,0]);assert.deepEqual(new Set(result.segments.map(s=>s.region)),new Set([0,1]));assert(result.segments.every(s=>[...s.a,...s.b].every(Number.isFinite)));
+ const open=extractContours(grid(x=>x),n,.4)[0],out=growContours([open],node,()=>.5,()=>[0,0]);assert.deepEqual(out.segments[0].a,open.points[0]);assert.deepEqual(out.segments.at(-1).b,open.points.at(-1));
+ assert.equal(growContours([],node,()=>.5,()=>[0,0]).segments.length,0);
+});
+test('growth examples use a separate Isocontour operation',()=>{
+ const cases=examples.filter(e=>e.name.startsWith('Curve growth ·'));assert.equal(cases.length,3);
+ for(const e of cases){const saved=encodePrograms(e.program);assert.equal(encodePrograms(saved),saved);const model=buildGraph(saved),node=model.nodes.find(n=>n.op==='growth'),iso=model.nodes.find(n=>n.op==='isocontour');assert(iso);assert(model.edges.some(e=>e.target===node.id&&e.port==='initialContours'));assert(!parameterRows(node,model,[]).some(r=>r.label==='Iso-level'));assert(parameterRows(iso,model,[]).some(r=>r.label==='Iso-level'));}
+});
+test('renderer consumes the field and iso-level, including no-contour output',()=>{
+ const node={op:'growth',seed:1,scale:.8,detail:.4,bias:0,initialField:{op:'shapes',shape:'circle',profile:'soft',x:.5,y:.5,radius:.25,softness:.05,strength:1},isoLevel:.5};
+ const render=node=>field(node,context(32));const a=render(node);assert(a.some(v=>v>0));assert.notDeepEqual(a,render({...node,isoLevel:.8}));assert(render({...node,isoLevel:2}).every(v=>v===0));
+ const offset={...node.initialField,x:.3,y:.4,radius:.16};const single=render({...node,initialField:offset}),mirrored=render({...node,initialField:{op:'symmetry',a:offset,symmetry:{mode:'mirrorX'}}});assert.notDeepEqual(single,mirrored);
+});

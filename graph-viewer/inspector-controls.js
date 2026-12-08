@@ -17,6 +17,8 @@ export function mappingControls(s){
  return {...p,...s};
 }
 export function inspectorControls(node){
+ if(node.op==='isocontour')return {isoLevel:.5,width:.002,...node.params};
+ if(node.op==='distanceTransform')return {threshold:.5,...node.params};
  let p=generatorControls(node)??{...node.params};
  if(node.pipeline){
   if(node.op==='deform')p={boundary:'repeat',...p};

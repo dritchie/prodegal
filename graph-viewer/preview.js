@@ -21,6 +21,8 @@ function scalarPreview(descriptor,size,ctx,a,b){
   else if(['age','region','thickness','tangent'].includes(key))values=field({...expr,channel:key==='tangent'?'orientation':key},ctx);
   else {const bundle=evaluateArtwork({version:2,fieldFormat:'literal-v1',seed:1,layers:[{field:expr,treatment:'applyPalette',palette:7,frequency:.22,light:.4,opacity:1,blend:'normal'}],effects:[]},size);values=key==='velocity'?Float32Array.from(bundle.u,(v,i)=>Math.hypot(v,bundle.v[i])):channel(bundle,key);}
  }
+ // Signed-distance previews use blue inside, white at zero, and orange outside.
+ if(expr.op==='distanceTransform'){const pixels=new Uint8ClampedArray(size*size*4);for(let i=0;i<values.length;i++){const t=Math.min(1,Math.abs(values[i])/.05),color=values[i]<0?[55,120,230]:[235,135,40];for(let c=0;c<3;c++)pixels[i*4+c]=255+(color[c]-255)*t;pixels[i*4+3]=255;}return pixels;}
  const pixels=new Uint8ClampedArray(size*size*4);for(let i=0;i<values.length;i++){const v=Math.max(0,Math.min(1,values[i]))*255;pixels[i*4]=pixels[i*4+1]=pixels[i*4+2]=v;pixels[i*4+3]=255;}return pixels;
 }
 // Synchronous reference entry point, retained for engine parity checks.
