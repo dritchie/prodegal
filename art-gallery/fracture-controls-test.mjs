@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {migrateFracture} from './dist/fracture-format.js';import {geometry} from './dist/structures.js';import {encodePrograms} from './dist/program-format.js';import {examples} from '../graph-viewer/examples.js';import {buildGraph} from '../graph-viewer/graph.js';import {parameterRows} from '../graph-viewer/inspector.js';
+const base=migrateFracture({op:'fracture',seed:17,scale:.44,detail:.58,bias:.6});
+test('migration exposes physical values and is stable',()=>{assert.equal(base.initialCracks,11);assert.equal(base.crackWidth,.001+.44*.002);assert.equal(base.guideInfluence,.6);assert.equal(base.branchProbability,.025);assert(!('detail'in base));assert.equal(migrateFracture(base),base);assert.equal(encodePrograms(base),base);});
+test('iteration, tip, branching, and initialization controls affect geometry',()=>{
+ assert.equal(geometry({...base,iterations:0}).segments.length,0);assert.equal(geometry({...base,maxTips:0}).segments.length,0);const none=geometry({...base,branchProbability:0});assert(none.segments.every(s=>s.region<base.initialCracks));const all=geometry({...base,branchProbability:1,maxTips:20});assert(all.segments.some(s=>s.region>=base.initialCracks));assert(all.segments.every(s=>s.region<20));
+ const n={...base,initialCracks:1,iterations:1,branchProbability:0,startMinX:.4,startMaxX:.4,startMinY:.4,startMaxY:.4,initialAngleMin:0,initialAngleMax:0,turnRange:0,stepLength:.02,crackWidth:.003};const [s]=geometry(n).segments;assert.deepEqual(s.a,[.4,.4]);assert(Math.abs(s.b[0]-.42)<1e-12);assert.equal(s.b[1],.4);assert.equal(s.width,.003);
+});
+test('inspector exposes requested controls but not collision resolution',()=>{
+ const e=examples.find(e=>e.name==='Stress fractures'),m=buildGraph(e.program),n=m.nodes.find(n=>n.op==='fracture'),rows=parameterRows(n,m,[]);for(const label of ['Growth iterations','Crack step length','Random turning range','Branch probability','Minimum branch angle','Maximum branch angle','Maximum crack tips','Guide sampling distance'])assert(rows.some(r=>r.label===label));assert(!rows.some(r=>/collision/i.test(r.label)));assert.equal(rows.find(r=>r.label==='Guide sampling distance').value,'---');
+ const g=structuredClone(e.program);g.layers[0].field.driver={op:'waves',seed:1,scale:.5,detail:.4,bias:.5};const dm=buildGraph(g),dn=dm.nodes.find(n=>n.op==='fracture'),dr=parameterRows(dn,dm,[]);assert.equal(dr.find(r=>r.label==='Guide sampling distance').value,'0.01');assert(dr.find(r=>r.label==='Fracture bias').source);
+});

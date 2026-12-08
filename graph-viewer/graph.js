@@ -1,3 +1,4 @@
+import {hybridSettings} from '../art-gallery/dist/operation-settings.js';
 import {generatorInputs} from './generator-controls.js';
 import {decodePrograms,shapeFromCoverage,isIdentityComposite} from '../art-gallery/dist/program-format.js';
 import {explicitDataflow} from './dataflow.js';
@@ -8,8 +9,8 @@ const generators=new Set(['fbm','ridged','noise','cells','waves','gyroid','shape
 export function category(op){return spatial.has(op)?'spatial':simulations.has(op)?'simulation':post.has(op)?'post':generators.has(op)?'generator':['applyPalette','contours','relief','ink','filaments','stipple','iridescent','glaze'].includes(op)?'material':'operation'}
 export const title=op=>({isocontour:'Isocontour',distanceTransform:'Distance Transform',growth:'Differential Curve Growth',chromaticDispersion:'Chromatic Dispersion',legacyGuidedComposite:'Legacy Guided Composite',relief:'Relief Lighting',applyPalette:'Apply Palette',fbm:'Fractal noise',ridged:'Ridged noise',reaction:'Reaction–diffusion',vectorMix:'Vector mix',vectorTransform:'Vector transform',artworkChannel:'Artwork channel',vectorChannel:'Vector channel'}[op]??op.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase()));
 // Only expose controls consumed by this hybrid stage, not its shared storage record.
-const hybridControls={chromaticDispersion:['amount','variant'],mask:['detail','variant'],shade:['amount','detail','materialChannel'],guided:['amount','detail','seed','guideChannel'],advect:['amount'],relief:['amount','detail','variant'],multiscale:['amount','detail'],coupled:['detail','seed','guideChannel'],effects:['amount','detail','variant','effect','seed'],grow:['amount','detail','seed','structure'],fracture:['amount','detail','seed','variant'],deposit:['amount','detail','seed'],recursive:['amount','detail','seed'],iridescent:['amount']};
-const hybridParams=(node,method)=>Object.fromEntries((hybridControls[method]??[]).filter(key=>node[key]!==undefined).map(key=>[key,node[key]]));
+const hybridControls={chromaticDispersion:['amount','variant'],mask:['detail','variant'],shade:['amount','detail','materialChannel'],guided:['amount','detail','seed','guideChannel','variant'],advect:['amount'],relief:['amount','detail','variant'],multiscale:['amount','detail'],coupled:['detail','seed','guideChannel'],effects:['amount','detail','variant','effect','seed'],grow:['amount','detail','seed','structure'],fracture:['amount','detail','seed','variant'],deposit:['amount','detail','seed'],recursive:['amount','detail','seed'],iridescent:['amount']};
+const hybridParams=(node,method)=>({...Object.fromEntries((hybridControls[method]??[]).filter(key=>node[key]!==undefined).map(key=>[key,node[key]])),...hybridSettings(node,method)});
 const hybridLabel=(node,method)=>method==='relief'?'Emboss':method==='effects'?`Masked ${{chromatic:'chromatic dispersion',directional:'directional blur',soften:'soft diffusion'}[node.effect]??node.effect??'effects'}`:title(method);
 export const outputLabel=channel=>({edge:'Edges',chemA:'Chemical A',chemB:'Chemical B'}[channel]??title(channel));
 export function bundleConnections(edges){

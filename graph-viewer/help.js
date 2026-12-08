@@ -1,3 +1,4 @@
+import {operationSpec} from './operation-help.js';
 import {generatorSpec} from './generator-controls.js';
 const operations={
  linearRemap:'Maps values linearly from an input range to an output range, without clamping.',normalize:'Stretches the sampled minimum and maximum to 0 and 1. Constant fields become 0.5.',
@@ -32,7 +33,7 @@ const params={seed:'Chooses the deterministic random realization; the same seed 
 export function fieldDescription(node,key,label,input=false){
  if(node.op==='isocontour'){const help={a:'Scalar field from which to extract level curves.',isoLevel:'Scalar value whose contours are extracted.',width:'Contour stroke radius in image-width units.'};if(help[key])return help[key];}
  if(node.op==='distanceTransform'){const help={a:'Contour image whose bright pixels are the interior of the signed distance field. Enclosed dark regions remain outside.',threshold:'Pixels at or above this value are inside; darker pixels are outside.'};if(help[key])return help[key];}
- const spec=!input&&generatorSpec(node,key);if(spec)return spec.help;
+ const spec=!input&&(generatorSpec(node,key)??operationSpec(node,key));if(spec)return spec.help;
  if(node.op==='legacyGuidedComposite'){
   if(key==='maskGain')return 'Multiplies the normalized mask by 1.5, then clamps it to 0–1. Retained for compatibility.';
   if(key==='guideContribution')return 'Adds 18% of the guide color multiplied by the mask, without reducing the other contributions.';

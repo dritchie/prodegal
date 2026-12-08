@@ -11,6 +11,7 @@ export function renameOperations(value){
    let next=item[key];
    if(key==='treatment'&&item.field&&next==='pigment')next='applyPalette';
    else if(key==='method'&&typeof item.kind==='string'&&item.kind.startsWith('hybrid'))next=canonicalMethod(next);
+   else if(key==='controls'&&item.kind?.startsWith('hybrid')&&next?.material){const {material,...rest}=next;next={...rest,shade:rest.shade??material};}
    else if(key==='stack'&&item.kind==='hybrid'&&Array.isArray(next)){
     const methods=next.map(canonicalMethod);if(methods.some((m,i)=>m!==next[i]))next=methods;
    }else if(!['titles','collections','favoriteFolders','descriptors','audit'].includes(key))next=visit(next);

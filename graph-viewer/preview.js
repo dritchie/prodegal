@@ -1,13 +1,13 @@
-import {transformScalar} from './engine/spatial.js?v=operation-names-1';
-import {sampleClamped} from './engine/resolution.js?v=operation-names-1';
-import {compositionMask} from './engine/materials.js?v=operation-names-1';
+import {transformScalar} from './engine/spatial.js?v=operation-controls-1';
+import {sampleClamped} from './engine/resolution.js?v=operation-controls-1';
+import {compositionMask} from './engine/materials.js?v=operation-controls-1';
 // Match the gallery's module URLs: GPU flags and simulation caches are singletons.
-import {context,field,getFlow,bindingKey,reactionInputs} from './engine/fields.js?v=operation-names-1';
-import {renderPixels,VECTOR_OPS} from './engine/engine.js?v=operation-names-1';
-import {renderHybrid,renderHybridAsync,evaluateArtwork,evaluateGraphAsync,channel,maskField} from './engine/hybrid-renderer.js?v=operation-names-1';
-import {sample,reaction} from './engine/simulation.js?v=operation-names-1';
-import {configureGpu,gpuDiagnostics} from './engine/gpu.js?v=operation-names-1';
-import {prepareGpuSimulations,prepareScalarSimulations,computeDiagnostics} from './engine/gpu-prepare.js?v=operation-names-1';
+import {context,field,getFlow,bindingKey,reactionInputs} from './engine/fields.js?v=operation-controls-1';
+import {renderPixels,VECTOR_OPS} from './engine/engine.js?v=operation-controls-1';
+import {renderHybrid,renderHybridAsync,evaluateArtwork,evaluateGraphAsync,channel,maskField} from './engine/hybrid-renderer.js?v=operation-controls-1';
+import {sample,reaction} from './engine/simulation.js?v=operation-controls-1';
+import {configureGpu,gpuDiagnostics} from './engine/gpu.js?v=operation-controls-1';
+import {prepareGpuSimulations,prepareScalarSimulations,computeDiagnostics} from './engine/gpu-prepare.js?v=operation-controls-1';
 function bind(ctx,a,b){Object.assign(ctx,{bindingKey:bindingKey(a)+bindingKey(b),resolveBundle:p=>p==='a'?a:b,resolveChannel:(p,k)=>channel(p==='a'?a:b,k)});}
 function scalarPreview(descriptor,size,ctx,a,b){
  const expr=descriptor.expr,vector=VECTOR_OPS.includes(expr.op);let values;

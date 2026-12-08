@@ -1,6 +1,6 @@
-import {configureGpu,gpuDiagnostics} from '../dist/gpu.js?v=operation-names-1';
-import {prepareGpuSimulations} from '../dist/gpu-prepare.js?v=operation-names-1';
-import {renderPixels} from '../dist/engine.js?v=operation-names-1';
+import {configureGpu,gpuDiagnostics} from '../dist/gpu.js?v=operation-controls-1';
+import {prepareGpuSimulations} from '../dist/gpu-prepare.js?v=operation-controls-1';
+import {renderPixels} from '../dist/engine.js?v=operation-controls-1';
 self.onmessage=async({data})=>{try{
  const g=await (await fetch(`../fixtures/${data.seed==='778432675'?'terrace-778432675':data.seed==='615889054'?'fracture-615889054':'fracture-61264839'}.json`)).json();configureGpu(data.gpu);
  if(data.gpu)await prepareGpuSimulations([g]);

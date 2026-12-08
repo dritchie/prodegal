@@ -1,27 +1,28 @@
+import {operationSettings,hybridSettings,structuralSettings} from './operation-settings.js';
 import {noiseGLSL,noiseUniforms} from './noise.js';
-import {radialToShape} from './field-format.js?v=operation-names-1';
-import {pipelineDemands,projectBundle} from './pipeline-demand.js?v=operation-names-1';
-import {textureImagePipeline} from './gpu-pipeline.js?v=operation-names-1';
-import {textureField} from './gpu-resident.js?v=operation-names-1';
-import {residentNodeSupported} from './gpu-plan.js?v=operation-names-1';
+import {radialToShape} from './field-format.js?v=operation-controls-1';
+import {pipelineDemands,projectBundle} from './pipeline-demand.js?v=operation-controls-1';
+import {textureImagePipeline} from './gpu-pipeline.js?v=operation-controls-1';
+import {textureField} from './gpu-resident.js?v=operation-controls-1';
+import {residentNodeSupported} from './gpu-plan.js?v=operation-controls-1';
 // A render-scoped GPU graph. Only CPU consumers cross the texture boundary;
 // transient targets release after rendering; bounded preview bundles may be pinned.
-import {GPU_CACHE_BYTES,GPU_CACHE_ENTRIES,textureBytes} from './gpu-cache.js?v=operation-names-1';
-import {gpuRun,gpuAvailable} from './gpu.js?v=operation-names-1';
-import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=operation-names-1';
-import {sample} from './simulation.js?v=operation-names-1';
-import {textureGuided} from './gpu-guided.js?v=operation-names-1';
-import {textureCoupled} from './gpu-chemistry.js?v=operation-names-1';
-import {textureDeposition} from './gpu-deposition.js?v=operation-names-1';
-import {gpuGeometry} from './gpu-raster.js?v=operation-names-1';
-import {gpuLayers} from './gpu-layers.js?v=operation-names-1';
-import {normalized} from './gpu-resident.js?v=operation-names-1';
-import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=operation-names-1';
-import {textureBlur,gpuPostprocess} from './gpu-rendering.js?v=operation-names-1';
-import {context,field,getFlow,geometryModel,simulationField} from './fields.js?v=operation-names-1';
-import {transformVectors,mapSpace} from './spatial.js?v=operation-names-1';
-import {rng,walk,palettes,VECTOR_OPS} from './genetics.js?v=operation-names-1';
-import {validateProgram} from './hybrid-genome.js?v=operation-names-1';
+import {GPU_CACHE_BYTES,GPU_CACHE_ENTRIES,textureBytes} from './gpu-cache.js?v=operation-controls-1';
+import {gpuRun,gpuAvailable} from './gpu.js?v=operation-controls-1';
+import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=operation-controls-1';
+import {sample} from './simulation.js?v=operation-controls-1';
+import {textureGuided} from './gpu-guided.js?v=operation-controls-1';
+import {textureCoupled} from './gpu-chemistry.js?v=operation-controls-1';
+import {textureDeposition} from './gpu-deposition.js?v=operation-controls-1';
+import {gpuGeometry} from './gpu-raster.js?v=operation-controls-1';
+import {gpuLayers} from './gpu-layers.js?v=operation-controls-1';
+import {normalized} from './gpu-resident.js?v=operation-controls-1';
+import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=operation-controls-1';
+import {textureBlur,gpuPostprocess} from './gpu-rendering.js?v=operation-controls-1';
+import {context,field,getFlow,geometryModel,simulationField} from './fields.js?v=operation-controls-1';
+import {transformVectors,mapSpace} from './spatial.js?v=operation-controls-1';
+import {rng,walk,palettes,VECTOR_OPS} from './genetics.js?v=operation-controls-1';
+import {validateProgram} from './hybrid-genome.js?v=operation-controls-1';
 const colors=palettes.map(p=>p.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)));
 // Finished pixels and reusable preview bundles have separate bounded caches.
 const previews=new Map();let previewBytes=0;
@@ -62,8 +63,8 @@ const noiseCode=`uint hashSeed(){return uint(seedLow)+uint(seedHigh)*65536u;}flo
 function maskField(gpu,e,a,b,cpuChannel){const n=a.n;if(['isocontour','distanceTransform'].includes(e.op)||e.op==='radial'||e.op==='shapes'||e.op==='fbm'&&e.coordinateSpace!=='legacyMask')return textureField(gpu,e.op==='radial'?radialToShape(e,false):e,scalarContext(gpu,a,b,cpuChannel),field,getFlow,geometryModel,simulationField);if(e.op==='field')return textureField(gpu,e.field,scalarContext(gpu,a,b,cpuChannel),field,getFlow,geometryModel,simulationField);if(e.op==='channel')return channel(gpu,e.parent==='a'?a:b,e.channel,cpuChannel);
  if(['noise','fbm','cells','waves'].includes(e.op)){const r=rng(e.seed),cx=r(),cy=r(),phase=r()*6.28,out=gpu.scalar(n),mode=['noise','cells','waves'].indexOf(e.op==='fbm'?'noise':e.op);gpu.draw(`uniform float seedLow,seedHigh,size,scale,cx,cy,phase,mode;${noiseCode}void main(){vec2 p=floor(gl_FragCoord.xy)/size;float v=mode==0.?fbm(p*scale+2.):mode==1.?1.-abs(sin(p.x*scale+sin(p.y*5.))*cos(p.y*scale)):mode==2.?.5+.5*sin(dot(p,vec2(cos(phase),sin(phase)))*scale*3.):.5+.5*sin(length(p-vec2(cx,cy))*scale*8.);result=vec4(v,0,0,0);}`,out,{}, {size:n,...noiseUniforms(e),scale:e.frequency??e.scale,cx,cy,phase,mode,seedLow:(e.seed>>>0)&65535,seedHigh:(e.seed>>>0)>>>16});return out;}
  if(e.op==='normalize')return normalized(gpu,copy(gpu,maskField(gpu,e.a,a,b,cpuChannel)),e.reference===0?n:e.reference??192);
- const x=maskField(gpu,e.a,a,b,cpuChannel),y=e.b?maskField(gpu,e.b,a,b,cpuChannel):x,expressions={mix:'xx*(1.-amount)+yy*amount',multiply:'xx*yy',difference:'abs(xx-yy)',invert:'1.-xx',ridge:'1.-abs(xx*2.-1.)',threshold:'1./(1.+exp(-(xx-amount)*16.))',warp:`sampleGrid(x,p+vec2(yy-.5,(sampleGrid(y,p+vec2(0,11.*size/420.)).r-.5))*size*amount*.3).r`};
- const result=draw(gpu,n,`float xx=at(x,q).r,yy=at(y,q).r;result=vec4(${expressions[e.op]},0,0,0);`,{x,y},{amount:e.amount??0});return e.op==='multiply'?result:norm(gpu,result);
+ const x=maskField(gpu,e.a,a,b,cpuChannel),y=e.b?maskField(gpu,e.b,a,b,cpuChannel):x,expressions={mix:'xx*(1.-amount)+yy*amount',multiply:'xx*yy',difference:'abs(xx-yy)',invert:'1.-xx',ridge:'1.-abs(xx*2.-1.)',threshold:'1./(1.+exp(-(xx-amount)*sharpness))',warp:`sampleGrid(x,p+vec2(yy-.5,(sampleGrid(y,p+vec2(maskOffsetX,maskOffsetY)*size).r-.5))*size*amount*maskDisplacementScale).r`};
+ const result=draw(gpu,n,`float xx=at(x,q).r,yy=at(y,q).r;result=vec4(${expressions[e.op]},0,0,0);`,{x,y},{...operationSettings(e),amount:e.amount??0});return e.op==='multiply'?result:norm(gpu,result);
 }
 function balanced(gpu,mask){
  // Only 256 histogram counts cross to CPU; parent images never do.
@@ -73,19 +74,19 @@ function balanced(gpu,mask){
  return draw(gpu,mask.n,'int k=int(floor(clamp(at(source,q).r,0.,1.)*255.));result=vec4(texelFetch(cdf,ivec2(k%16,k/16),0).r,0,0,0);',{source:mask,cdf:table});
 }
 function resultBundle(gpu,a,b,color,height=null,override={}){const out={n:a.n,nativeResolution:a.nativeResolution,structure:mergeStructures(a.structure,b.structure),derived:new Map(),color,height:height??average(gpu,a.height,b.height)};for(const k of ['density','coverage','u','v','chemA','chemB'])out[k]=average(gpu,a[k],b[k]);return Object.assign(out,override);}
-function compose(gpu,node,inputA,inputB,method,cpuChannel){const a=node.reverse?inputB:inputA,b=node.reverse?inputA:inputB,n=a.n,m=node.amount,ca=a.reference??a,cb=b.reference??b;let color,height=null,override={};
- if(method==='advect'){const result=draw(gpu,n,'vec2 pos=p;for(int i=0;i<14;i++)pos-=vec2(sampleGrid(u,pos).r,sampleGrid(v,pos).r)*size/96.*(.3+amount*1.3);result=vec4(clamp(sampleGrid(material,pos).rgb*.87+at(source,q).rgb*.13,0.,1.),sampleGrid(height,pos).r);',{u:a.u,v:a.v,material:b.color,source:a.color,height:b.height},{amount:m},false);color=result;height=draw(gpu,n,'result=vec4(at(source,q).a,0,0,0);',{source:result});}
+function compose(gpu,node,inputA,inputB,method,cpuChannel){const a=node.reverse?inputB:inputA,b=node.reverse?inputA:inputB,n=a.n,m=node.amount,ca=a.reference??a,cb=b.reference??b;const h=hybridSettings(node,method),drawSettings=(g,n,body,textures={},uniforms={},scalar=true)=>draw(g,n,body,textures,{...Object.fromEntries(Object.entries(h).filter(([,v])=>typeof v==='number')),...uniforms},scalar);let color,height=null,override={};
+ if(method==='advect'){const result=drawSettings(gpu,n,'vec2 pos=p;for(int i=0;i<int(steps);i++)pos-=vec2(sampleGrid(u,pos).r,sampleGrid(v,pos).r)*size/96.*stepSize;result=vec4(clamp(sampleGrid(material,pos).rgb*(1.-sourceContribution)+at(source,q).rgb*sourceContribution,0.,1.),sampleGrid(height,pos).r);',{u:a.u,v:a.v,material:b.color,source:a.color,height:b.height},{amount:m},false);color=result;height=drawSettings(gpu,n,'result=vec4(at(source,q).a,0,0,0);',{source:result});}
  else if(method==='guided'){const result=textureGuided(gpu,node,a,b,channel(gpu,cb,node.guideChannel,cpuChannel));color=result.color;override.density=result.density;}
  else if(method==='coupled'){
   const chemistry=textureCoupled(gpu,node,ca.density,channel(gpu,cb,node.guideChannel,cpuChannel)),growth=resize(gpu,chemistry.field,n);
   override={density:growth,chemA:resize(gpu,chemistry.u,n),chemB:resize(gpu,chemistry.v,n)};
-  height=draw(gpu,n,'result=vec4(at(b,q).r*.5+at(growth,q).r*.5,0,0,0);',{b:b.height,growth});
-  color=draw(gpu,n,'float t=clamp(at(growth,q).r*1.4,0.,1.);result=vec4(clamp(at(b,q).rgb*(.35+t*.5)+at(a,q).rgb*(1.-t)*.55+pow(t,4.)*vec3(.12,.15,.18),0.,1.),0);',{a:a.color,b:b.color,growth},{},false);
+  height=drawSettings(gpu,n,'result=vec4(at(b,q).r*.5+at(growth,q).r*.5,0,0,0);',{b:b.height,growth});
+  color=drawSettings(gpu,n,'float t=clamp(at(growth,q).r*1.4,0.,1.);result=vec4(clamp(at(b,q).rgb*(.35+t*.5)+at(a,q).rgb*(1.-t)*.55+pow(t,4.)*vec3(.12,.15,.18),0.,1.),0);',{a:a.color,b:b.color,growth},{},false);
  }
  else if(['grow','fracture','deposit','recursive'].includes(method)){
   // Read only inputs actually sampled by the sequential structural algorithm.
   // Parent color, height, chemistry and intermediate composites stay resident.
-  const spec={op:method==='fracture'?'fracture':method==='deposit'?'deposition':method==='recursive'?'flame':node.structure??'branches',seed:node.seed,detail:node.detail,bias:m,scale:m};
+  const spec=structuralSettings(node,method);
   const density=spec.op==='deposition'?null:gpu.read(ca.density,1),guide=(u,v)=>sample(density,ca.n,u*ca.n,v*ca.n);
   let velocity=()=>[0,0];if(['growth','branches','physarum'].includes(spec.op)){const u=gpu.read(cb.u,1),v=gpu.read(cb.v,1);velocity=(x,y)=>[sample(u,cb.n,x*cb.n,y*cb.n),sample(v,cb.n,x*cb.n,y*cb.n)];}
   let pattern,model;if(spec.op==='deposition')pattern=resize(gpu,textureDeposition(gpu,spec,ca.density,cb.u,cb.v),n);
@@ -93,20 +94,20 @@ function compose(gpu,node,inputA,inputB,method,cpuChannel){const a=node.reverse?
   else if(spec.op==='flame')pattern=resize(gpu,gpu.upload(flame(spec,420,guide),420),n);
   else{model=geometry(spec,guide,velocity);model.referenceResolution=420;pattern=gpuGeometry(model,n,'density',true)??gpu.upload(rasterizeGeometry(model,n),n);}
   override.density=pattern;if(model)override.structure=mergeStructures(mergeStructures(a.structure,b.structure),model);
-  height=draw(gpu,n,`result=vec4(${method==='fracture'?'at(b,q).r-at(pattern,q).r*amount':'at(b,q).r*.45+at(pattern,q).r*.55'},0,0,0);`,{b:b.height,pattern},{amount:m});
+  height=drawSettings(gpu,n,`result=vec4(${method==='fracture'?'at(b,q).r-at(pattern,q).r*amount':'at(b,q).r*.45+at(pattern,q).r*.55'},0,0,0);`,{b:b.height,pattern},{amount:m});
   const regions=model&&method==='fracture'&&node.variant%2?gpu.upload(rasterizeGeometry(model,n,'region'),n):null;
-  color=draw(gpu,n,`float t=clamp(at(pattern,q).r*(1.+amount),0.,1.);vec3 c=${method==='deposit'?'at(b,q).rgb*exp(-(1.-at(a,q).rgb)*t*3.)':'at(b,q).rgb*(1.-t)+at(a,q).rgb*t'};${regions?'c*=.7+at(regions,q).r*.5;':''}result=vec4(clamp(c,0.,1.),0);`,{a:a.color,b:b.color,pattern,...(regions?{regions}:{})},{amount:m},false);
+  color=drawSettings(gpu,n,`float t=clamp(at(pattern,q).r*(1.+amount),0.,1.);vec3 c=${method==='deposit'?'at(b,q).rgb*exp(-(1.-at(a,q).rgb)*t*3.)':'at(b,q).rgb*(1.-t)+at(a,q).rgb*t'};${regions?'c*=.7+at(regions,q).r*.5;':''}result=vec4(clamp(c,0.,1.),0);`,{a:a.color,b:b.color,pattern,...(regions?{regions}:{})},{amount:m},false);
  }
- else if(method==='shade'){const geometry=norm(gpu,draw(gpu,n,'result=vec4(at(material,q).r*.25+at(density,q).r*.75,0,0,0);',{material:channel(gpu,a,node.materialChannel,cpuChannel),density:a.density})),broad=textureBlur(gpu,b.color,n,n*.015);color=draw(gpu,n,'float light=.16+1.15*pow(at(geometry,q).r,.5+detail*1.7);result=vec4(clamp((at(b,q).rgb*(.4+amount*.5)+at(broad,q).rgb*(.6-amount*.5))*light+at(a,q).rgb*.12*(1.-amount),0.,1.),0);',{geometry,broad,a:a.color,b:b.color},{amount:m,detail:node.detail},false);height=draw(gpu,n,'result=at(a,q)*.8+at(b,q)*.2;',{a:a.height,b:b.height});override.density=a.density;}
- else if(method==='relief'){height=draw(gpu,n,'result=vec4(at(b,q).r+sign*(at(relief,q).r-.5)*amount*.65,0,0,0);',{b:b.height,relief:channel(gpu,a,node.variant%2?'distance':'density',cpuChannel)},{sign:node.variant<2?1:-1,amount:m});color=draw(gpu,n,'vec2 d=vec2(sampleGrid(height,p+vec2(size/420.,0)).r-sampleGrid(height,p-vec2(size/420.,0)).r,sampleGrid(height,p+vec2(0,size/420.)).r-sampleGrid(height,p-vec2(0,size/420.)).r)*.5*420.*.13;float light=clamp((dot(d,vec2(cos(angle),sin(angle)))+.8)/sqrt(1.+dot(d,d)),0.,1.);result=vec4(clamp((at(b,q).rgb*.88+at(a,q).rgb*.12)*(.25+light*1.1)+pow(light,14.)*.3,0.,1.),0);',{height,a:a.color,b:b.color},{angle:node.detail*6.283},false);}
- else if(method==='multiscale'){const radius=n*(.004+node.detail*.025),lowA=textureBlur(gpu,a.color,n,radius),lowB=textureBlur(gpu,b.color,n,radius*1.5),lowH=textureBlur(gpu,a.height,n,radius);color=draw(gpu,n,'result=vec4(clamp(at(lowB,q).rgb*(.45+amount*.2)+at(b,q).rgb*.25+(at(a,q).rgb-at(lowA,q).rgb)*(.8+amount*1.3)+at(a,q).rgb*.12,0.,1.),0);',{lowA,lowB,a:a.color,b:b.color},{amount:m},false);height=draw(gpu,n,'result=vec4(at(b,q).r+(at(a,q).r-at(low,q).r)*amount,0,0,0);',{a:a.height,b:b.height,low:lowH},{amount:m});}
- else if(method==='iridescent'){height=a.height;color=draw(gpu,n,'vec2 d=vec2(sampleGrid(height,p+vec2(size/420.,0)).r-sampleGrid(height,p-vec2(size/420.,0)).r,sampleGrid(height,p+vec2(0,size/420.)).r-sampleGrid(height,p-vec2(0,size/420.)).r)*.5*420.*.1;float co=1./sqrt(1.+dot(d,d)),inside=sqrt(1.-(1.-co*co)/(1.4*1.4)),thickness=120.+at(density,q).r*(350.+amount*800.),fresnel=.04+.96*pow(1.-co,5.);vec3 interference=.5+.5*cos(4.*3.141592653589793*1.4*thickness*inside/vec3(650,510,440));result=vec4(clamp(at(b,q).rgb*(.35+.45*co)+(.15+.55*interference)*(.35+fresnel*.65),0.,1.),0);',{height,density:a.density,b:b.color},{amount:m},false);}
+ else if(method==='shade'){const geometry=norm(gpu,drawSettings(gpu,n,'result=vec4(at(material,q).r*geometryWeight+at(density,q).r*(1.-geometryWeight),0,0,0);',{material:channel(gpu,a,node.materialChannel,cpuChannel),density:a.density})),broad=textureBlur(gpu,b.color,n,n*h.blurRadius);color=drawSettings(gpu,n,'float light=ambient+diffuse*pow(at(geometry,q).r,shadingExponent);result=vec4(clamp((at(b,q).rgb*(.4+amount*.5)+at(broad,q).rgb*(.6-amount*.5))*light+at(a,q).rgb*.12*(1.-amount),0.,1.),0);',{geometry,broad,a:a.color,b:b.color},{amount:m,detail:node.detail},false);height=drawSettings(gpu,n,'result=at(a,q)*.8+at(b,q)*.2;',{a:a.height,b:b.height});override.density=a.density;}
+ else if(method==='relief'){height=drawSettings(gpu,n,'result=vec4(at(b,q).r+sign*(at(relief,q).r-.5)*amount*heightScale,0,0,0);',{b:b.height,relief:channel(gpu,a,node.variant%2?'distance':'density',cpuChannel)},{sign:node.variant<2?1:-1,amount:m});color=drawSettings(gpu,n,'vec2 d=vec2(sampleGrid(height,p+vec2(size/420.,0)).r-sampleGrid(height,p-vec2(size/420.,0)).r,sampleGrid(height,p+vec2(0,size/420.)).r-sampleGrid(height,p-vec2(0,size/420.)).r)*.5*slopeStrength;float light=clamp((dot(d,vec2(cos(angle),sin(angle)))+lightElevation)/sqrt(1.+dot(d,d)),0.,1.);result=vec4(clamp((at(b,q).rgb*.88+at(a,q).rgb*.12)*(ambient+light*diffuse)+pow(light,shininess)*specular,0.,1.),0);',{height,a:a.color,b:b.color},{angle:node.detail*6.283},false);}
+ else if(method==='multiscale'){const radius=n*h.blurRadius,lowA=textureBlur(gpu,a.color,n,radius),lowB=textureBlur(gpu,b.color,n,radius*h.backgroundRadiusRatio),lowH=textureBlur(gpu,a.height,n,radius);color=drawSettings(gpu,n,'result=vec4(clamp(at(lowB,q).rgb*(.45+amount*.2)+at(b,q).rgb*.25+(at(a,q).rgb-at(lowA,q).rgb)*(.8+amount*1.3)+at(a,q).rgb*.12,0.,1.),0);',{lowA,lowB,a:a.color,b:b.color},{amount:m},false);height=drawSettings(gpu,n,'result=vec4(at(b,q).r+(at(a,q).r-at(low,q).r)*amount,0,0,0);',{a:a.height,b:b.height,low:lowH},{amount:m});}
+ else if(method==='iridescent'){height=a.height;color=drawSettings(gpu,n,'vec2 d=vec2(sampleGrid(height,p+vec2(size/420.,0)).r-sampleGrid(height,p-vec2(size/420.,0)).r,sampleGrid(height,p+vec2(0,size/420.)).r-sampleGrid(height,p-vec2(0,size/420.)).r)*.5*slopeStrength;float co=1./sqrt(1.+dot(d,d)),inside=sqrt(1.-(1.-co*co)/(refractiveIndex*refractiveIndex)),thickness=baseThickness+at(density,q).r*thicknessRange,fresnel=.04+.96*pow(1.-co,5.);vec3 interference=.5+.5*cos(4.*3.141592653589793*refractiveIndex*thickness*inside/vec3(650,510,440));result=vec4(clamp(at(b,q).rgb*(.35+.45*co)+(.15+.55*interference)*(.35+fresnel*.65),0.,1.),0);',{height,density:a.density,b:b.color},{amount:m},false);}
  else if(method==='chromaticDispersion'){
   const effect=gpuPostprocess(copy(gpu,b.color,false),n,[{op:'chromatic',amount:.55+m*.4,angle:node.detail}],true,node.seed);
-  color=draw(gpu,n,'vec3 fx=at(effect,q).rgb;if(variant>.5){float angle=at(orientation,q).r*6.283;vec2 d=vec2(cos(angle),sin(angle))*size*amount*.025;fx=(fx+sampleGrid(effect,p+d).rgb+sampleGrid(effect,p-d).rgb)/3.;}result=vec4(clamp(fx,0.,1.),0);',{effect,orientation:channel(gpu,a,'orientation',cpuChannel)},{amount:m,variant:node.variant%2},false);
+  color=drawSettings(gpu,n,'vec3 fx=at(effect,q).rgb;if(variant>.5){float angle=at(orientation,q).r*6.283;vec2 d=vec2(cos(angle),sin(angle))*size*samplingDistance;fx=(fx+sampleGrid(effect,p+d).rgb+sampleGrid(effect,p-d).rgb)/3.;}result=vec4(clamp(fx,0.,1.),0);',{effect,orientation:channel(gpu,a,'orientation',cpuChannel)},{amount:m,variant:node.variant%2},false);
  }
- else {const mask=norm(gpu,maskField(gpu,node.mask,a,b,cpuChannel));if(method==='mask'){const spatial=balanced(gpu,mask);color=draw(gpu,n,'float s=at(spatial,q).r,alpha=clamp((s-.5)*(2.+detail*8.)+.5,.03,.97);if(variant==1.)alpha=clamp(alpha+.25*(at(edgeA,q).r-at(edgeB,q).r),0.,1.);if(variant==2.)alpha=.5+.47*sin(s*(3.+detail*15.)*3.141592653589793);result=vec4(clamp(at(a,q).rgb*alpha+at(b,q).rgb*(1.-alpha),0.,1.),0);',{spatial,a:a.color,b:b.color,edgeA:channel(gpu,a,'edge',cpuChannel),edgeB:channel(gpu,b,'edge',cpuChannel)},{detail:node.detail,variant:node.variant},false);height=draw(gpu,n,'float m=at(mask,q).r;result=at(a,q)*m+at(b,q)*(1.-m);',{mask,a:a.height,b:b.height});}
- else{const effect=gpuPostprocess(copy(gpu,b.color,false),n,[{op:node.effect,amount:.55+m*.4,angle:node.detail}],true,node.seed);color=draw(gpu,n,'float t=clamp(at(mask,q).r*1.5,0.,1.);vec3 fx=at(effect,q).rgb;if(variant>.5){float angle=at(orientation,q).r*6.283;vec2 d=vec2(cos(angle),sin(angle))*size*amount*.025;fx=(fx+sampleGrid(effect,p+d).rgb+sampleGrid(effect,p-d).rgb)/3.;}result=vec4(clamp(at(b,q).rgb*(1.-t)+fx*t+at(a,q).rgb*.18*t,0.,1.),0);',{effect,mask,orientation:channel(gpu,a,'orientation',cpuChannel),a:a.color,b:b.color},{amount:m,variant:node.variant%2},false);}}
+ else {const mask=norm(gpu,maskField(gpu,node.mask,a,b,cpuChannel));if(method==='mask'){const spatial=balanced(gpu,mask);color=drawSettings(gpu,n,'float s=at(spatial,q).r,alpha=clamp((s-.5)*contrast+.5,.03,.97);if(variant==1.)alpha=clamp(alpha+edgeInfluence*(at(edgeA,q).r-at(edgeB,q).r),0.,1.);if(variant==2.)alpha=.5+bandAmplitude*sin(s*bandFrequency*3.141592653589793);result=vec4(clamp(at(a,q).rgb*alpha+at(b,q).rgb*(1.-alpha),0.,1.),0);',{spatial,a:a.color,b:b.color,edgeA:channel(gpu,a,'edge',cpuChannel),edgeB:channel(gpu,b,'edge',cpuChannel)},{detail:node.detail,variant:node.variant},false);height=drawSettings(gpu,n,'float m=at(mask,q).r;result=at(a,q)*m+at(b,q)*(1.-m);',{mask,a:a.height,b:b.height});}
+ else{const effect=gpuPostprocess(copy(gpu,b.color,false),n,[{op:node.effect,amount:.55+m*.4,angle:node.detail}],true,node.seed);color=drawSettings(gpu,n,'float t=clamp(at(mask,q).r*maskGain,0.,1.);vec3 fx=at(effect,q).rgb;if(variant>.5){float angle=at(orientation,q).r*6.283;vec2 d=vec2(cos(angle),sin(angle))*size*samplingDistance;fx=(fx+sampleGrid(effect,p+d).rgb+sampleGrid(effect,p-d).rgb)/3.;}result=vec4(clamp(at(b,q).rgb*(1.-t)+fx*t+at(a,q).rgb*guideContribution*t,0.,1.),0);',{effect,mask,orientation:channel(gpu,a,'orientation',cpuChannel),a:a.color,b:b.color},{amount:m,variant:node.variant%2},false);}}
  const out=method==='chromaticDispersion'?{...b,color,derived:new Map()}:resultBundle(gpu,a,b,color,height,override);if(a.reference&&b.reference)out.reference=compose(gpu,{...node,reverse:false},a.reference,b.reference,method,cpuChannel);return out;
 }
 function symmetrical(gpu,b,s){if(!s)return b;const out={...b,derived:new Map(),structure:undefined,color:textureSymmetry(gpu,b.color,s,step=>colors[(step.paletteOffset??1)%colors.length])};for(const k of ['height','density','coverage','chemA','chemB'])out[k]=textureSymmetry(gpu,b[k],s);

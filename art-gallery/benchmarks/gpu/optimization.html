@@ -1,11 +1,11 @@
 <!doctype html><meta charset="utf-8"><title>Renderer optimization checks</title><h1>Renderer optimization checks</h1><pre id="status">Running</pre><script type="module">
-import {configureGpu,gpuRun,gpuDiagnostics} from '../../dist/gpu.js?v=operation-names-1';
-import {textureImagePipeline} from '../../dist/gpu-pipeline.js?v=operation-names-1';
-import {applyImagePipeline} from '../../dist/engine.js?v=operation-names-1';
-import {renderHybridAsync} from '../../dist/hybrid-renderer.js?v=operation-names-1';
-import {makeHybrid} from '../../dist/hybrid-genome.js?v=operation-names-1';
-import {rng} from '../../dist/genetics.js?v=operation-names-1';
-import {WARP_TYPES} from '../../dist/coordinate-warps.js?v=operation-names-1';
+import {configureGpu,gpuRun,gpuDiagnostics} from '../../dist/gpu.js?v=operation-controls-1';
+import {textureImagePipeline} from '../../dist/gpu-pipeline.js?v=operation-controls-1';
+import {applyImagePipeline} from '../../dist/engine.js?v=operation-controls-1';
+import {renderHybridAsync} from '../../dist/hybrid-renderer.js?v=operation-controls-1';
+import {makeHybrid} from '../../dist/hybrid-genome.js?v=operation-controls-1';
+import {rng} from '../../dist/genetics.js?v=operation-controls-1';
+import {WARP_TYPES} from '../../dist/coordinate-warps.js?v=operation-controls-1';
 const results=[],n=65,len=n*n,b={n,color:new Float32Array(len*3),height:new Float32Array(len),u:new Float32Array(len),v:new Float32Array(len)};
 for(let i=0;i<len;i++){const x=i%n/n,y=Math.floor(i/n)/n;b.height[i]=.5+.4*Math.sin(x*10)*Math.cos(y*10);b.u[i]=.1*Math.sin(x*5);b.v[i]=.1*Math.cos(y*5);for(let c=0;c<3;c++)b.color[i*3+c]=.5+.4*Math.sin(x*8+y*5+c);}
 const leaf={op:'waves',seed:3,scale:.2,detail:.5,bias:.5};

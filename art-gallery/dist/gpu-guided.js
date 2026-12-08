@@ -1,19 +1,20 @@
-import {gradient} from './resolution.js?v=operation-names-1';
-import {rng} from './genetics.js?v=operation-names-1';
-import {sample} from './simulation.js?v=operation-names-1';
-import {sampling,gpuRun,gpuAvailable} from './gpu.js?v=operation-names-1';
+import {operationSettings,hybridSettings,structuralSettings} from './operation-settings.js';
+import {gradient} from './resolution.js?v=operation-controls-1';
+import {rng} from './genetics.js?v=operation-controls-1';
+import {sample} from './simulation.js?v=operation-controls-1';
+import {sampling,gpuRun,gpuAvailable} from './gpu.js?v=operation-controls-1';
 // Keep the seeded trajectory order and double-precision integration. The four
 // frozen drivers share one bilinear coordinate calculation per step.
 export function guidedPositions(node,n,native,density,drivers){
- const r=rng(node.seed),points=new Float32Array(1200*70*4),values=new Float64Array(4),scale=1;let count=0;
- for(let k=0;k<1200;k++){let x=r()*n,y=r()*n;if(r()>sample(density,n,x,y)*.8+.2)continue;
-  for(let t=0;t<70;t++){
+ const h=hybridSettings(node,'guided'),r=rng(node.seed),points=new Float32Array(h.strokeCount*h.steps*4),values=new Float64Array(4),scale=1;let count=0;
+ for(let k=0;k<h.strokeCount;k++){let x=r()*n,y=r()*n;if(r()>sample(density,n,x,y)*.8+.2)continue;
+  for(let t=0;t<h.steps;t++){
    const xx=((x%n)+n)%n,yy=((y%n)+n)%n,ix=Math.floor(xx),iy=Math.floor(yy),fx=xx-ix,fy=yy-iy,ix1=(ix+1)%n,iy1=(iy+1)%n;
    const a=(iy*n+ix)*4,b=(iy*n+ix1)*4,c=(iy1*n+ix)*4,d=(iy1*n+ix1)*4;
    for(let j=0;j<4;j++)values[j]=(drivers[a+j]*(1-fx)+drivers[b+j]*fx)*(1-fy)+(drivers[c+j]*(1-fx)+drivers[d+j]*fx)*fy;
-   const [gx,gy,u,v]=values;let vx=(node.variant%2?-gx:-gy)*28*scale+u*(1-node.amount),vy=(node.variant%2?-gy:gx)*28*scale+v*(1-node.amount),speed=Math.hypot(vx,vy)||1;vx/=speed;vy/=speed;
+   const [gx,gy,u,v]=values;let vx=(node.variant%2?-gx:-gy)*h.guideStrength*scale+u*h.flowInfluence,vy=(node.variant%2?-gy:gx)*h.guideStrength*scale+v*h.flowInfluence,speed=Math.hypot(vx,vy)||1;vx/=speed;vy/=speed;
    points[count*4]=x;points[count*4+1]=y;count++;
-   x+=vx*n/420*1.3;y+=vy*n/420*1.3;if(x<0||y<0||x>=n||y>=n)break;
+   x+=vx*n/420*h.stepLength;y+=vy*n/420*h.stepLength;if(x<0||y<0||x>=n||y>=n)break;
   }
  }
  return points.subarray(0,count*4);
@@ -31,10 +32,10 @@ export function textureGuided(gpu,node,a,b,guide){
  return rasterGuided(gpu,node,n,a.color,b.color,positions);
 }
 function rasterGuided(gpu,node,n,aColor,bColor,positions){
- const count=positions.length/4,side=Math.max(1,Math.ceil(Math.sqrt(count))),data=new Float32Array(side*side*4);data.set(positions);const points=gpu.texture(side,data),color=gpu.texture(n),density=gpu.scalar(n);
- gpu.draw('uniform sampler2D a,b;uniform float detail;void main(){ivec2 p=ivec2(gl_FragCoord.xy);result=vec4(at(b,p).rgb*(.18+detail*.2)+at(a,p).rgb*.12,0);}',color,{a:aColor,b:bColor},{detail:node.detail});
- const declarations='flat in vec2 center;flat in vec3 ink;uniform float radius;',weight='float w=clamp(1.-length(floor(gl_FragCoord.xy)-center)/radius,0.,1.)*.35;';
- const textures={points,a:aColor,b:bColor},uniforms={size:n,radius:n/420*Math.max(.7,.8+node.detail)};
+ const h=hybridSettings(node,'guided'),count=positions.length/4,side=Math.max(1,Math.ceil(Math.sqrt(count))),data=new Float32Array(side*side*4);data.set(positions);const points=gpu.texture(side,data),color=gpu.texture(n),density=gpu.scalar(n);
+ gpu.draw('uniform sampler2D a,b;uniform float backgroundContribution;void main(){ivec2 p=ivec2(gl_FragCoord.xy);result=vec4(at(b,p).rgb*backgroundContribution+at(a,p).rgb*.12,0);}',color,{a:aColor,b:bColor},{backgroundContribution:h.backgroundContribution});
+ const declarations='flat in vec2 center;flat in vec3 ink;uniform float radius,strokeOpacity;',weight='float w=clamp(1.-length(floor(gl_FragCoord.xy)-center)/radius,0.,1.)*strokeOpacity;';
+ const textures={points,a:aColor,b:bColor},uniforms={size:n,radius:n/420*Math.max(.7,h.strokeRadius),strokeOpacity:h.strokeOpacity};
  try{
   gpu.draw(declarations+'void main(){'+weight+'result=vec4(ink,w);}',color,textures,uniforms,{vertex,instances:count,blend:'over'});
   gpu.draw(declarations+'void main(){'+weight+'result=vec4(w,0,0,0);}',density,textures,uniforms,{vertex,instances:count,blend:'max',clear:true});

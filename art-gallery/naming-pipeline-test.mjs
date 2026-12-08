@@ -1,11 +1,11 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {grammarCandidates,semanticTemplates,validTitle} from './dist/name-grammar.js?v=operation-names-1';
-import {reviewName} from './dist/name-review.js?v=operation-names-1';
-import {NameService} from './dist/name-service.js?v=operation-names-1';
-import {initTitles,titleFor,titleJobs,acceptTitle,pruneTitles} from './dist/title-state.js?v=operation-names-1';
-import {makeGenome,rng} from './dist/genetics.js?v=operation-names-1';import {id,makeHybrid} from './dist/hybrid-genome.js?v=operation-names-1';
-import {namingCandidates,namingContext,legacyPoeticName} from './dist/names.js?v=operation-names-1';
-import {packState,unpackState} from './dist/exploration.js?v=operation-names-1';import {exportLibrary,importLibrary} from './dist/library.js?v=operation-names-1';import {resetFeedback} from './dist/choices.js?v=operation-names-1';
+import {grammarCandidates,semanticTemplates,validTitle} from './dist/name-grammar.js?v=operation-controls-1';
+import {reviewName} from './dist/name-review.js?v=operation-controls-1';
+import {NameService} from './dist/name-service.js?v=operation-controls-1';
+import {initTitles,titleFor,titleJobs,acceptTitle,pruneTitles} from './dist/title-state.js?v=operation-controls-1';
+import {makeGenome,rng} from './dist/genetics.js?v=operation-controls-1';import {id,makeHybrid} from './dist/hybrid-genome.js?v=operation-controls-1';
+import {namingCandidates,namingContext,legacyPoeticName} from './dist/names.js?v=operation-controls-1';
+import {packState,unpackState} from './dist/exploration.js?v=operation-controls-1';import {exportLibrary,importLibrary} from './dist/library.js?v=operation-controls-1';import {resetFeedback} from './dist/choices.js?v=operation-controls-1';
 const a=makeGenome(rng(4)),b=makeGenome(rng(9));
 const state=()=>({rounds:[[a,b]],votes:{},favorites:{[id(a)]:a},generation:1,collections:{folder:{name:'Special'}},favoriteFolders:{[id(a)]:'folder'}});
 test('every sampled template uses compatible typed nouns from both parents',()=>{for(let i=0;i<200;i++){
@@ -56,7 +56,7 @@ test('naming timeout is suspended while artwork has GPU priority',async()=>{
 });
 
 test('inference gate delays the next stage, resumes it, and wakes cancellation',async()=>{
- const {ArtworkPriority}=await import('./dist/artwork-priority.js?v=operation-names-1');const gate=new ArtworkPriority();let calls=0;
+ const {ArtworkPriority}=await import('./dist/artwork-priority.js?v=operation-controls-1');const gate=new ArtworkPriority();let calls=0;
  gate.setPaused(true);const next=gate.wait().then(()=>calls++);await Promise.resolve();assert.equal(calls,0);gate.setPaused(false);await next;assert.equal(calls,1);
  gate.setPaused(true);let cancelled=false;const cancelledStage=gate.wait(()=>{if(cancelled)throw new Error('cancelled')});cancelled=true;gate.wake();await assert.rejects(cancelledStage,/cancelled/);
 });

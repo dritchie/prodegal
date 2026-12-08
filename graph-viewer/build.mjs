@@ -3,7 +3,7 @@ import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('.',import.meta.url));
 await rm(root+'dist',{recursive:true,force:true});
 await mkdir(root+'dist/engine',{recursive:true});
-for(const name of ['index.html','style.css','app.js','graph.js','dataflow.js','preview.js','worker.js','examples.js','settings.js','splitter.js','inspector.js','inspector-controls.js','generator-controls.js','layout.js','layout-worker.js','help.js','tooltips.js'])await copyFile(root+name,root+'dist/'+name);
+for(const name of ['index.html','style.css','app.js','graph.js','dataflow.js','preview.js','worker.js','examples.js','settings.js','splitter.js','inspector.js','inspector-controls.js','generator-controls.js','operation-help.js','layout.js','layout-worker.js','help.js','tooltips.js'])await copyFile(root+name,root+'dist/'+name);
 await mkdir(root+'dist/icons',{recursive:true});
 for(const name of await readdir(root+'icons'))if(name.endsWith('.svg'))await copyFile(root+'icons/'+name,root+'dist/icons/'+name);
 // Use the gallery's actual engine, with no changes to its source or UI.
@@ -14,4 +14,8 @@ for(const name of await readdir(engine))if(name.endsWith('.js'))await copyFile(e
 await mkdir(root+'dist/vendor',{recursive:true});
 for(const [source,target] of [['lib/elk.bundled.js','elk.bundled.js'],['LICENSE.md','elk-LICENSE.md']])await copyFile(root+'node_modules/elkjs/'+source,root+'dist/vendor/'+target);
 
-await writeFile(root+'dist/graph.js',(await readFile(root+'graph.js','utf8')).replace('../art-gallery/dist/program-format.js','./engine/program-format.js'));
+await writeFile(root+'dist/graph.js',(await readFile(root+'graph.js','utf8')).replace('../art-gallery/dist/program-format.js','./engine/program-format.js').replace('../art-gallery/dist/operation-settings.js','./engine/operation-settings.js'));
+
+await writeFile(root+'dist/generator-controls.js',(await readFile(root+'generator-controls.js','utf8')).replace('../art-gallery/dist/generator-settings.js','./engine/generator-settings.js'));
+
+await writeFile(root+'dist/inspector-controls.js',(await readFile(root+'inspector-controls.js','utf8')).replace('../art-gallery/dist/operation-settings.js','./engine/operation-settings.js'));

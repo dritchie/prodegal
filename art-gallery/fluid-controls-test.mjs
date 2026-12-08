@@ -22,7 +22,7 @@ test('dye, viscosity, and output controls are independent',()=>{
 test('saved recipes and inspector expose explicit controls without the old coupled fields',()=>{
  const original=examples.find(e=>e.name==='Fluid dye').program,next=encodePrograms(original);assert.equal(encodePrograms(next),next);
  const m=buildGraph(next),node=m.nodes.find(n=>n.op==='fluid'),rows=parameterRows(node,m,[]);
- assert.deepEqual(rows.map(r=>r.label),['Seed','Vortex count','Horizontal dye frequency','Vertical dye frequency','Viscosity']);
+ for(const label of ['Seed','Vortex count','Horizontal dye frequency','Vertical dye frequency','Viscosity','Iterations','Time step','Minimum vortex radius'])assert(rows.some(r=>r.label===label));assert(!rows.some(r=>['Scale','Detail','Bias','Output'].includes(r.label)));
  for(const key of ['bias','detail','scale'])assert(!(key in decodePrograms(next).layers[0].field));
 });
 

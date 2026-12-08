@@ -1,13 +1,14 @@
-import {mappedJacobian} from './spatial-transforms.js?v=operation-names-1';
-import {normalized,textureField} from './gpu-resident.js?v=operation-names-1';
-import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=operation-names-1';
-import {mapSpace} from './spatial.js?v=operation-names-1';
-import {gpuPostprocess} from './gpu-rendering.js?v=operation-names-1';
-import {textureDeformationPlan,textureDeform,textureDeformVectors,releaseDeformationPlan} from './gpu-deform.js?v=operation-names-1';
-import {context,field,getFlow,simulationField,bindingKey,deformationMap} from './fields.js?v=operation-names-1';
-import {channel as cpuChannel} from './hybrid-renderer.js?v=operation-names-1';
+import {operationSettings,hybridSettings,structuralSettings} from './operation-settings.js';
+import {mappedJacobian} from './spatial-transforms.js?v=operation-controls-1';
+import {normalized,textureField} from './gpu-resident.js?v=operation-controls-1';
+import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=operation-controls-1';
+import {mapSpace} from './spatial.js?v=operation-controls-1';
+import {gpuPostprocess} from './gpu-rendering.js?v=operation-controls-1';
+import {textureDeformationPlan,textureDeform,textureDeformVectors,releaseDeformationPlan} from './gpu-deform.js?v=operation-controls-1';
+import {context,field,getFlow,simulationField,bindingKey,deformationMap} from './fields.js?v=operation-controls-1';
+import {channel as cpuChannel} from './hybrid-renderer.js?v=operation-controls-1';
 const effects=['bloom','soften','directional','chromatic','grain','vignette'];
-export function pipelineSupported(stages=[],n=420){return stages.every(s=>['deform','transform','glaze','relief','iridescent',...effects].includes(s.op)&&!(s.op==='bloom'&&n*(.004+s.amount*.012)>64)&&!(s.op==='soften'&&n*(.002+s.amount*.006)>64));}
+export function pipelineSupported(stages=[],n=420){return stages.every(s=>['deform','transform','glaze','relief','iridescent',...effects].includes(s.op)&&!(s.op==='bloom'&&n*Math.max(operationSettings(s).blurRadius,operationSettings(s).secondaryRadius)>64)&&!(s.op==='soften'&&n*Math.max(operationSettings(s).blurRadius,operationSettings(s).secondaryRadius)>64));}
 export function textureCopy(gpu,t){const out=t.scalar?gpu.scalar(t.n):gpu.texture(t.n);gpu.draw('uniform sampler2D source;void main(){result=at(source,ivec2(gl_FragCoord.xy));}',out,{source:t});return out;}
 export function textureComponent(gpu,t,c){const out=gpu.scalar(t.n);gpu.draw(`uniform sampler2D source;void main(){result=vec4(at(source,ivec2(gl_FragCoord.xy)).${c},0,0,0);}`,out,{source:t});return out;}
 export function textureResize(gpu,t,n){if(t.n===n)return t;const out=t.scalar?gpu.scalar(n):gpu.texture(n);gpu.draw('uniform sampler2D source;uniform float size;void main(){result=sampleClamped(source,floor(gl_FragCoord.xy)/size*float(textureSize(source,0).x));}',out,{source:t},{size:n});return out;}
@@ -44,12 +45,12 @@ export function textureImagePipeline(gpu,input,stages=[],seed=0,parentContext=nu
   }
   const mask=s.mask?scalar(s.mask):null,material=['glaze','relief','iridescent'].includes(s.op);let color;
   if(material){const height=s.field?scalar(s.field):self('height');color=gpu.texture(n);
-   gpu.draw(`uniform sampler2D source,height;uniform float size,mode,frequency,lightAngle;void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec2 p=vec2(q),step=vec2(size/192.,0);float h=at(height,q).r;vec3 c=at(source,q).rgb;
-    if(mode==0.)c=exp(-(1.-c)*(.5+h*3.))*(.65+.35*c);
+   gpu.draw(`uniform sampler2D source,height;uniform float size,mode,frequency,lightAngle,lineFrequency,lineWidth,lineSharpness,hatchSlope,baseCoverage,slopeStrength,lightElevation,ambient,diffuse,specular,shininess,refractiveIndex,baseThickness,thicknessRange,baseAbsorption,concentrationScale;void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec2 p=vec2(q),step=vec2(size/192.,0);float h=at(height,q).r;vec3 c=at(source,q).rgb;
+    if(mode==0.)c=exp(-(1.-c)*(baseAbsorption+h*concentrationScale))*(.65+.35*c);
     else{vec2 d=vec2(sampleGrid(height,p+step).r-sampleGrid(height,p-step).r,sampleGrid(height,p+step.yx).r-sampleGrid(height,p-step.yx).r);
-     if(mode==1.){d*=9.;float light=clamp((dot(d,vec2(cos(lightAngle*6.283),sin(lightAngle*6.283)))+.7)/sqrt(1.+dot(d,d)),0.,1.);c=c*(.3+light*.95)+pow(light,12.)*.45;}
-     else{d*=192.*.07;float co=1./sqrt(1.+dot(d,d)),inside=sqrt(1.-(1.-co*co)/(1.4*1.4)),thickness=120.+h*(350.+frequency*800.),fresnel=.04+.96*pow(1.-co,5.);vec3 interference=.5+.5*cos(4.*3.141592653589793*1.4*thickness*inside/vec3(650,510,440));c=clamp(c*(.35+.45*co)+(.15+.55*interference)*(.35+fresnel*.65),0.,1.);}}
-    result=vec4(c,at(source,q).a);}`,color,{source:b.color,height},{size:n,mode:['glaze','relief','iridescent'].indexOf(s.op),frequency:s.frequency??.5,lightAngle:s.light??.25});
+     if(mode==1.){d*=slopeStrength;float light=clamp((dot(d,vec2(cos(lightAngle*6.283),sin(lightAngle*6.283)))+lightElevation)/sqrt(1.+dot(d,d)),0.,1.);c=c*(ambient+light*diffuse)+pow(light,shininess)*specular;}
+     else{d*=slopeStrength;float co=1./sqrt(1.+dot(d,d)),inside=sqrt(1.-(1.-co*co)/(refractiveIndex*refractiveIndex)),thickness=baseThickness+h*thicknessRange,fresnel=.04+.96*pow(1.-co,5.);vec3 interference=.5+.5*cos(4.*3.141592653589793*refractiveIndex*thickness*inside/vec3(650,510,440));c=clamp(c*(.35+.45*co)+(.15+.55*interference)*(.35+fresnel*.65),0.,1.);}}
+    result=vec4(c,at(source,q).a);}`,color,{source:b.color,height},{...operationSettings(s),size:n,mode:['glaze','relief','iridescent'].indexOf(s.op),frequency:s.frequency??.5,lightAngle:s.light??.25});
   }else color=gpuPostprocess(textureCopy(gpu,b.color),n,[s],true,seed+index*997);
   const amount=material?s.amount??1:1;if(mask||amount!==1){const mixed=gpu.texture(n);gpu.draw('uniform sampler2D source,effect,maskMap;uniform float amount,hasMask;void main(){ivec2 q=ivec2(gl_FragCoord.xy);float t=clamp((hasMask>.5?at(maskMap,q).r:1.)*amount,0.,1.);result=vec4(at(source,q).rgb*(1.-t)+at(effect,q).rgb*t,at(source,q).a);}',mixed,{source:b.color,effect:color,maskMap:mask??color},{amount,hasMask:mask?1:0});gpu.free(color);color=mixed;}
   b={...b,color,derived:new Map()};

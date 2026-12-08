@@ -1,3 +1,5 @@
+import {validateOperationSettings} from './operation-settings.js';
+import {validateGeneratorSettings} from './generator-settings.js';
 // Additive schema checks. Old v2/v3 recipes retain their existing interpretation.
 const stages=new Set(['deform','transform','glaze','relief','iridescent','bloom','soften','directional','chromatic','grain','vignette']);
 const warps=new Set(['twist','bend','taper','pinch','ripple','wave','noise','displace','curl','flow']);
@@ -9,7 +11,16 @@ export function validateComposition(program){
  function visit(value,depth=0,artworkDepth=0){
   if(!value||typeof value!=='object')return;
   need(!active.has(value),'cyclic input');need(++count<=8192&&depth<=64&&artworkDepth<=8,'input budget exceeded');active.add(value);
+  validateGeneratorSettings(value,need);validateOperationSettings(value,need);
   if(['fbm','ridged'].includes(value.op)&&value.octaves!==undefined){need(['value','perlin'].includes(value.basis),'unknown noise basis');need(Number.isInteger(value.octaves)&&value.octaves>=1&&value.octaves<=12,'noise octaves must be 1–12');need(Number.isFinite(value.frequency)&&value.frequency>=0,'invalid noise frequency');need(Number.isFinite(value.lacunarity)&&value.lacunarity>0&&value.lacunarity<=8,'noise lacunarity must be greater than zero and at most 8');need(Number.isFinite(value.persistence)&&value.persistence>=0&&value.persistence<=1,'noise persistence must be 0–1');}
+  if(value.op==='fracture'){
+   for(const [key,min,max]of [['initialCracks',0,4096],['maxTips',0,4096],['iterations',0,2000]])if(value[key]!==undefined)need(Number.isInteger(value[key])&&value[key]>=min&&value[key]<=max,'invalid fracture '+key);
+   for(const key of ['crackWidth','stepLength','turnRange','branchAngleMin','branchAngleMax'])if(value[key]!==undefined)need(Number.isFinite(value[key])&&value[key]>=0,'invalid fracture '+key);
+   if(value.gradientStep!==undefined)need(Number.isFinite(value.gradientStep)&&value.gradientStep>0,'invalid fracture sampling distance');
+   if(value.branchProbability!==undefined)need(value.branchProbability>=0&&value.branchProbability<=1,'invalid fracture branch probability');
+   for(const key of ['startMinX','startMaxX','startMinY','startMaxY'])if(value[key]!==undefined)need(value[key]>=0&&value[key]<=1,'invalid fracture '+key);
+   for(const [lo,hi]of [['startMinX','startMaxX'],['startMinY','startMaxY'],['initialAngleMin','initialAngleMax'],['branchAngleMin','branchAngleMax']])if(value[lo]!==undefined&&value[hi]!==undefined)need(value[lo]<=value[hi],'reversed fracture '+lo+' range');
+  }
   if(value.op==='branches'){
    for(const [key,min,max] of [['attractorCount',0,10000],['iterations',0,2000],['maxPoints',1,10000],['maxChildren',0,10000]])if(value[key]!==undefined)need(Number.isInteger(value[key])&&value[key]>=min&&value[key]<=max,'invalid Branches '+key);
    for(const key of ['attractionRadius','removalDistance','stepLength','baseWidth','thicknessScale','minForkSpacing'])if(value[key]!==undefined)need(Number.isFinite(value[key])&&value[key]>=0,'invalid Branches '+key);

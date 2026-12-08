@@ -1,12 +1,12 @@
 import {rgbColors} from './color-harmony.js';
-import {textureImagePipeline,textureComponent,textureResize,pipelineSupported} from './gpu-pipeline.js?v=operation-names-1';
-import {context} from './fields.js?v=operation-names-1';
-import {rng} from './genetics.js?v=operation-names-1';
-import {particleLayer} from './gpu-particles.js?v=operation-names-1';
-import {gpuRun} from './gpu.js?v=operation-names-1';
-import {textureField} from './gpu-resident.js?v=operation-names-1';
-import {gpuShade,gpuPostprocess} from './gpu-rendering.js?v=operation-names-1';
-import {textureSymmetry} from './gpu-spatial.js?v=operation-names-1';
+import {textureImagePipeline,textureComponent,textureResize,pipelineSupported} from './gpu-pipeline.js?v=operation-controls-1';
+import {context} from './fields.js?v=operation-controls-1';
+import {rng} from './genetics.js?v=operation-controls-1';
+import {particleLayer} from './gpu-particles.js?v=operation-controls-1';
+import {gpuRun} from './gpu.js?v=operation-controls-1';
+import {textureField} from './gpu-resident.js?v=operation-controls-1';
+import {gpuShade,gpuPostprocess} from './gpu-rendering.js?v=operation-controls-1';
+import {textureSymmetry} from './gpu-spatial.js?v=operation-controls-1';
 const composite=`uniform sampler2D previous,layer,maskMap;uniform float size,opacity,hasMask,blendMode,compositionMode;uniform vec4 composition;uniform vec2 compositionExtra;
 void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec2 uv=vec2(q)/size;vec4 a=at(previous,q),b=at(layer,q);float m=hasMask>.5?.12+.88*sampleClamped(maskMap,uv*float(textureSize(maskMap,0).x)).r:1.;
 if(compositionMode>=0.){vec2 delta=uv-composition.xy;float d=length(delta);if(compositionMode==1.)d=abs(dot(delta,vec2(cos(compositionExtra.x),sin(compositionExtra.x))));if(compositionMode==2.)d=min(d,min(length(uv-(1.-composition.xy))*.8,length(uv-.5)*1.4));float c=1./(1.+exp((d-composition.z)/composition.w));if(compositionMode==3.)c=1.-c;m*=1.-compositionExtra.y+compositionExtra.y*c;}
@@ -16,7 +16,7 @@ const divide=`uniform sampler2D source;uniform float total;void main(){result=at
 function clear(gpu,n){const t=gpu.texture(n);gpu.draw('void main(){result=vec4(0);}',t);return t;}
 function releaseExcept(gpu,keep,external=new Set()){for(const t of [...gpu.targets])if(!external.has(t)&&!keep.includes(t))gpu.free(t);}
 export function gpuLayers(g,n,onProgress,channels,options,ctx,field,getFlow,colors,geometryModel,simulationField){
- if(!pipelineSupported(g.pipeline,n)||g.layers.some(l=>!pipelineSupported(l.pipeline,n))||n<192||ctx.n<192||g.effects.some(e=>!['bloom','soften','directional','chromatic','vignette','grain'].includes(e.op)))return null;
+ if(!pipelineSupported(g.effects,n)||!pipelineSupported(g.pipeline,n)||g.layers.some(l=>!pipelineSupported(l.pipeline,n))||n<192||ctx.n<192||g.effects.some(e=>!['bloom','soften','directional','chromatic','vignette','grain'].includes(e.op)))return null;
  return gpuRun('layerPipeline',gpu=>{
   if(g.layers.some(l=>['filaments','stipple'].includes(l.treatment))&&!gpu.gl.getExtension('EXT_float_blend'))return null;const external=new Set(gpu.targets),resident=!!options.residentBundle,random=rng(g.renderSeed??g.seed);
   let image=clear(gpu,n),height=(resident||g.pipeline?.length||channels&&(options.nativeResolution||options.needHeight))?clear(gpu,ctx.n):null,total=0;

@@ -1,12 +1,12 @@
 <!doctype html><meta charset="utf-8"><title>Renderer speed comparison</title><h1>Renderer speed comparison</h1><pre id="status">Running</pre><script type="module">
-import * as now from '../../dist/hybrid-renderer.js?v=operation-names-1';
+import * as now from '../../dist/hybrid-renderer.js?v=operation-controls-1';
 import * as old from '/baseline/dist/hybrid-renderer.js?v=composable-1';
-import * as eg from '../../dist/engine.js?v=operation-names-1';
+import * as eg from '../../dist/engine.js?v=operation-controls-1';
 import * as oe from '/baseline/dist/engine.js?v=composable-1';
-import {configureGpu,gpuDiagnostics} from '../../dist/gpu.js?v=operation-names-1';
+import {configureGpu,gpuDiagnostics} from '../../dist/gpu.js?v=operation-controls-1';
 import {configureGpu as oldGpu} from '/baseline/dist/gpu.js?v=composable-1';
-import {makeHybrid} from '../../dist/hybrid-genome.js?v=operation-names-1';
-import {rng} from '../../dist/genetics.js?v=operation-names-1';
+import {makeHybrid} from '../../dist/hybrid-genome.js?v=operation-controls-1';
+import {rng} from '../../dist/genetics.js?v=operation-controls-1';
 const leaf=seed=>({op:'waves',seed,scale:.25,detail:.6,bias:.4});
 const source=seed=>({version:2,seed,layers:[{field:leaf(seed),treatment:'contours',palette:seed%5,opacity:1,blend:'normal',frequency:.4,light:.3}],effects:[],lineage:{kind:'discovery',parents:[]}});
 const n=Number(new URLSearchParams(location.search).get('size'))||420,cases=[];

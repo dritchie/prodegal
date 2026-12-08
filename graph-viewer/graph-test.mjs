@@ -69,7 +69,7 @@ test('hybrid stages expose their own controls, mask dependencies, and cumulative
   assert.equal(stages.length,3);
   const [relief,iridescent,effect]=stages;
   assert.equal(effect.label,'Legacy Guided Composite');assert.equal(effect.kind,'operation');assert(model.nodes.some(n=>n.op==='chromaticDispersion'));
-  assert.deepEqual(Object.keys(iridescent.params),['amount']);
+  for(const key of ['amount','slopeStrength','refractiveIndex','baseThickness','thicknessRange'])assert(key in iridescent.params,key);
   assert(!('effect' in relief.params));assert(!('method' in effect.params));assert(!('materialChannel' in effect.params));
   const maskEdge=model.edges.find(e=>e.target===effect.id&&e.port==='mask');
   assert.equal(maskEdge.source,iridescent.id);assert.equal(maskEdge.output,'height');

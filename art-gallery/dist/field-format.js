@@ -1,4 +1,4 @@
-import {rng} from './legacy-engine.js?v=operation-names-1';
+import {rng} from './legacy-engine.js?v=operation-controls-1';
 // Scalar fields have literal arithmetic. Only imports expand the old modulation.
 export const FIELD_FORMAT='literal-v1';
 export function migrateFields(value){
@@ -32,4 +32,4 @@ export function softShape(s,u,v){const dx=u-(s.x??.5),dy=v-(s.y??.5);let d=Math.
 
 // Old hybrid rings used seed-derived centers; scalar rings used explicit centers.
 export function radialToShape(node,scalar=true){const r=rng(node.seed);return {op:'shapes',shape:'circle',profile:'bands',x:scalar?(node.cx??.5):r(),y:scalar?(node.cy??.5):r(),frequency:(node.scale??4)*8/(2*Math.PI),phase:0};}
-export const circleBands=(s,u,v)=>.5+.5*Math.sin(Math.hypot(u-(s.x??.5),v-(s.y??.5))*(s.frequency??4)*2*Math.PI+(s.phase??0));
+export const circleBands=(s,u,v)=>.5+.5*Math.sin((s.bandFrequency===undefined?Math.hypot(u-(s.x??.5),v-(s.y??.5))*(s.frequency??4)*2*Math.PI:Math.hypot(u-(s.x??.5),v-(s.y??.5))*s.bandFrequency)+(s.phase??0));

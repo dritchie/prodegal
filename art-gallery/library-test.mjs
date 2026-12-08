@@ -1,6 +1,6 @@
 import {encodePrograms} from './dist/program-format.js';
 import test from 'node:test';import assert from 'node:assert/strict';
-import {exportLibrary,importLibrary} from './dist/library.js?v=operation-names-1';import {makeGenome,rng} from './dist/genetics.js?v=operation-names-1';import {makeHybrid,id} from './dist/hybrid-genome.js?v=operation-names-1';
+import {exportLibrary,importLibrary} from './dist/library.js?v=operation-controls-1';import {makeGenome,rng} from './dist/genetics.js?v=operation-controls-1';import {makeHybrid,id} from './dist/hybrid-genome.js?v=operation-controls-1';
 const a=makeGenome(rng(4)),b=makeHybrid(a,makeGenome(rng(5)),'mask',rng(6));
 const blank=()=>({rounds:[[a]],generation:3,votes:{[id(a)]:{g:a,vote:-1}},favorites:{},collections:{},favoriteFolders:{},descriptors:{}});
 const source=()=>({...blank(),favorites:{[id(a)]:a,[id(b)]:b},collections:{one:{name:'Textures'},empty:{name:'Empty'}},favoriteFolders:{[id(b)]:'one'}});

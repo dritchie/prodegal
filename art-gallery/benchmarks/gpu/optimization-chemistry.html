@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>Controlled chemistry preparation</title><h1>Controlled chemistry preparation</h1><pre id="status">Running</pre><script type="module">
-import {prepareGpuSimulations,prepareScalarSimulations,computeDiagnostics} from '../../dist/gpu-prepare.js?v=operation-names-1';
-import {context,reactionInputs,simulationField} from '../../dist/fields.js?v=operation-names-1';
-import {reaction} from '../../dist/simulation.js?v=operation-names-1';
+import {prepareGpuSimulations,prepareScalarSimulations,computeDiagnostics} from '../../dist/gpu-prepare.js?v=operation-controls-1';
+import {context,reactionInputs,simulationField} from '../../dist/fields.js?v=operation-controls-1';
+import {reaction} from '../../dist/simulation.js?v=operation-controls-1';
 const seedField={op:'shapes',shape:'circle',profile:'fill',seed:3,scale:.8,detail:.4,bias:.4},feedField={op:'waves',seed:7,scale:.2,detail:.6,bias:.4},results=[];
 try{for(const inputs of [{seedField},{feedField},{seedField,feedField}]){const node={op:'reaction',seed:51,scale:.4,detail:.4,bias:.4,...inputs},ctx=context(96),expected=reaction(96,node,520,reactionInputs(node,ctx)).field;await prepareGpuSimulations([{version:2,layers:[{field:{op:'constant',value:.5},pipeline:[{op:'glaze',field:node}]}]}]);const actual=simulationField(node,context(96)).values,rms=Math.sqrt(actual.reduce((s,v,i)=>s+(v-expected[i])**2,0)/actual.length);results.push({inputs:Object.keys(inputs),rms});}
 const node={op:'reaction',seed:55,scale:.4,detail:.4,bias:.4,seedField:{op:'channel',parent:'a',channel:'height'},feedField};for(const value of [.2,.8]){const ctx={...context(96),bindingKey:'test-parent-'+value,resolveChannel:()=>new Float32Array(96*96).fill(value)},expected=reaction(96,node,520,reactionInputs(node,ctx)).field;await prepareScalarSimulations(node,ctx);const actual=simulationField(node,ctx).values,rms=Math.sqrt(actual.reduce((s,v,i)=>s+(v-expected[i])**2,0)/actual.length);results.push({parent:value,rms});}

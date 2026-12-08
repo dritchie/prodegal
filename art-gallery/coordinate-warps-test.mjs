@@ -1,8 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {sdf} from './dist/spatial.js?v=operation-names-1';import {normalize} from './dist/simulation.js?v=operation-names-1';
-import {coordinateMapper,WARP_TYPES} from './dist/coordinate-warps.js?v=operation-names-1';
-import {field,context,fbm} from './dist/fields.js?v=operation-names-1';import {makeGenome,mutate,rng,programNodes,describe} from './dist/genetics.js?v=operation-names-1';
-import {preferenceFeatures} from './dist/preferences.js?v=operation-names-1';import {packState,unpackState} from './dist/exploration.js?v=operation-names-1';
+import {sdf} from './dist/spatial.js?v=operation-controls-1';import {normalize} from './dist/simulation.js?v=operation-controls-1';
+import {decodePrograms,encodePrograms} from './dist/program-format.js';
+import {coordinateMapper,WARP_TYPES} from './dist/coordinate-warps.js?v=operation-controls-1';
+import {field,context,fbm} from './dist/fields.js?v=operation-controls-1';import {makeGenome,mutate,rng,programNodes,describe} from './dist/genetics.js?v=operation-controls-1';
+import {preferenceFeatures} from './dist/preferences.js?v=operation-controls-1';import {packState,unpackState} from './dist/exploration.js?v=operation-controls-1';
 const shape={op:'shapes',shape:'box',profile:'outline',seed:7,scale:.4,detail:.5,bias:.5};
 const deps={noise:fbm,scalar:()=>((x,y)=>.5+.3*Math.sin(x*13+y*7)),velocity:()=>()=>[.01,-.02]};
 test('all inverse maps are finite and zero-strength is identity; fluid backtrace has correct units and direction',()=>{
@@ -17,7 +18,7 @@ test('warp order matters and SDF evaluation creates distinct deterministic shape
 test('evolution discovers and mutates warps, preference features and saved programs retain them',()=>{
  const types=new Set();let g;for(let i=0;i<200;i++){g=makeGenome(rng(i));for(const n of programNodes(g))for(const w of n.warps??[])types.add(w.type);g=mutate(g,rng(i+500));for(const n of programNodes(g))assert.ok((n.warps?.length??0)<=3);}assert.equal(types.size,WARP_TYPES.length);
  g.layers[0].field={...shape,warps:[{type:'bend',amount:.5},{type:'displace',amount:.5,driver:{op:'reaction',seed:2,scale:.3,detail:.2,bias:.2}}]};const f=preferenceFeatures(g);assert.equal(f['warp:bend'],1);assert.equal(f['warp:displace'],1);assert.equal(f['field:reaction'],1);assert.match(describe(g.layers[0].field),/Parabolic bend/);
- const state={rounds:[[g]],favorites:{},votes:{},generation:1};assert.deepEqual(unpackState(packState(state)).rounds[0][0],g);
+ const state={rounds:[[g]],favorites:{},votes:{},generation:1};assert.deepEqual(unpackState(packState(state)).rounds[0][0],decodePrograms(encodePrograms(g)));
 });
 
 test('coordinates are warped before analytic SDF evaluation, not after rasterization',()=>{

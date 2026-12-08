@@ -570,3 +570,35 @@ Examples include star/open/multiple-loop growth, terraced distances from growth,
 Branches stores its candidate attractor count, starting coordinates, attraction/removal distances, growth step length, upward bias, flow influence, iteration/point budgets, base width, and downstream thickness scaling explicitly. Unconnected inputs use `attractorDensity` (0.5) and `branchVelocity` ([0,0]); connected fields override those constants. Candidate retention remains `0.15 + 0.85 * density`.
 
 `maxChildren` limits outgoing branches per point (0 means unlimited; 1 prevents forks). `minForkSpacing` measures distance along the existing tree between fork points, rather than Euclidean distance. A new second child creates a fork only if all other forks are sufficiently far away; additional children at an existing fork remain subject to the child cap. Attractors choose the nearest eligible point, and fork eligibility is checked again when growing to handle multiple forks in one iteration. Legacy defaults impose no branching constraints and preserve old geometry exactly. Library migration backs up old recipes before saving.
+
+### Fracture controls
+
+Stress fractures stores explicit crack width, initial tip count, iteration count, step length, random turning range, branch probability, branch angle bounds, total tip limit, guide strength/sampling distance, and random starting-position/direction bounds. Angles are in radians and spatial values in image-width units. The 128×128 collision grid stays fixed. Tip IDs use 32-bit storage so higher user-configured tip limits do not alias. A constant unconnected fracture guide has zero gradient; the inspector keeps guide strength/sampling visible but disabled. Migration preserves the old formulas and random-number sequence, with backups before saving.
+
+
+### Generator/simulation control audit
+
+The generator inspector uses `dist/generator-settings.js` as the shared vocabulary
+for explicit artistic controls. Legacy recipes derive identical defaults; import
+and session load persist those defaults, with the original session backed up under
+`before-generator-controls-v2`. Existing identities and Favorite metadata are retained.
+CPU and GPU implementations consume the same settings. Numerical solver grids,
+pressure-solver iteration counts, and geometry quadrature remain internal.
+
+- Noise: basis, octave controls; octave-only settings remain visible but disabled for one octave.
+- Cells, waves, gyroid, Julia: site count/mode, independent wave components, frequency, Julia constant, escape radius, iteration limit and view scale.
+- Shapes: independent coordinate scale, band frequency, fill/outline sharpness and star indentation; irrelevant profile controls are disabled.
+- Reaction–diffusion: random spot initialization, connected-pattern mapping, diffusion coefficients, iteration count and feed modulation, alongside separate feed/kill rates.
+- Fluid: independent initialization strength/radii/dye controls, time step and duration, alongside viscosity and vortex count.
+- Differential Curve Growth: independent spacing, line width, forces, duration, history and random initialization; contour-input mode disables circle-only controls.
+- Branches and stress fractures: retain their previously audited controls; collision grid resolution remains internal.
+- Physarum: population, sensors, steering, motion, deposition, trail diffusion/retention and guide/flow strengths.
+- Pigment deposition: initial drops/concentration, absorption, diffusion, deposition limits, edge deposition, duration and flow strength.
+- Tile grammar: grid, width, connection probability and guide influence.
+- Fractal flame: explicit transforms or random transform controls, sample budget, burn-in, view scale and guide intensity.
+- Gabor: independent cell/carrier frequencies, orientation, envelope falloff and guide/flow strengths.
+
+Unused controls remain gray with `---`; unconnected scalar/vector inputs show their
+constant defaults. `generator-audit-test.mjs` covers default preservation, migration
+idempotence, renderer sensitivity and validation. Viewer generator tests cover names,
+input defaults and disabled states across the catalog.

@@ -1,3 +1,4 @@
+import {generatorSettings} from './generator-settings.js';
 // Marching squares on a non-periodic grid. Shared edge IDs preserve topology;
 // the bilinear asymptotic decider resolves ambiguous saddle cells.
 export function extractContours(values,n,level=.5){
@@ -24,23 +25,23 @@ function resample(curve,spacing){
  for(let i=0;i<(closed?steps:steps+1);i++){const d=i/steps*total;while(k<ends-1&&lengths[k+1]<d)k++;const t=(d-lengths[k])/(lengths[k+1]-lengths[k]||1),a=points[k],b=points[(k+1)%count];out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}return {...curve,points:out};
 }
 export function growContours(curves,node,guide,velocity){
- const spacing=.012+(node.scale??.5)*.01,detail=node.detail??.5,history=(node.bias??.5)>.5,limit=12000;
+ const cfg=generatorSettings({...node,op:'growth'}),spacing=cfg.subdivisionSpacing,history=cfg.retainHistory,limit=12000;
  let paths=curves.map(c=>resample(c,spacing)).filter(Boolean);const segments=[];
  const total=()=>paths.reduce((sum,c)=>sum+c.points.length,0);if(total()>limit)throw Error('Initial contours exceed the 12,000-point growth budget; simplify the field or increase subdivision spacing.');
- for(let step=0;step<180;step++){
-  const buckets=new Map();for(let c=0;c<paths.length;c++)for(let i=0;i<paths[c].points.length;i++){const p=paths[c].points[i],key=`${Math.floor(p[0]/.025)},${Math.floor(p[1]/.025)}`;if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push([c,i,p]);}
+ for(let step=0;step<cfg.iterations;step++){
+  const buckets=new Map();for(let c=0;c<paths.length;c++)for(let i=0;i<paths[c].points.length;i++){const p=paths[c].points[i],key=`${Math.floor(p[0]/cfg.repulsionRadius)},${Math.floor(p[1]/cfg.repulsionRadius)}`;if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push([c,i,p]);}
   const moved=paths.map((curve,c)=>{const ps=curve.points,len=ps.length;return {...curve,points:ps.map((p,i)=>{
    // Boundary-crossing contours remain open, with anchored endpoints.
    if(!curve.closed&&(i===0||i===len-1))return p;
-   const before=(i+len-1)%len,after=(i+1)%len,g=guide(...p),rest=.025+detail*.015+g*.012;let dx=0,dy=0;
-   for(const j of [before,after]){const q=ps[j],d=Math.hypot(p[0]-q[0],p[1]-q[1])||1;dx+=(p[0]-q[0])/d*(rest-d)*.3;dy+=(p[1]-q[1])/d*(rest-d)*.3;}
-   const bx=Math.floor(p[0]/.025),by=Math.floor(p[1]/.025);
-   for(let y=by-1;y<=by+1;y++)for(let x=bx-1;x<=bx+1;x++)for(const [cc,j,q]of buckets.get(`${x},${y}`)??[]){if(cc===c&&[i,before,after].includes(j))continue;const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d>0&&d<.025){dx+=(p[0]-q[0])/d*(.025-d)*.15;dy+=(p[1]-q[1])/d*(.025-d)*.15;}}
-   const v=velocity(...p);return [Math.max(0,Math.min(1,p[0]+dx+v[0]*.001)),Math.max(0,Math.min(1,p[1]+dy+v[1]*.001))];
+   const before=(i+len-1)%len,after=(i+1)%len,g=guide(...p),rest=cfg.neighborSpacing+g*cfg.guideInfluence;let dx=0,dy=0;
+   for(const j of [before,after]){const q=ps[j],d=Math.hypot(p[0]-q[0],p[1]-q[1])||1;dx+=(p[0]-q[0])/d*(rest-d)*cfg.springStrength;dy+=(p[1]-q[1])/d*(rest-d)*cfg.springStrength;}
+   const bx=Math.floor(p[0]/cfg.repulsionRadius),by=Math.floor(p[1]/cfg.repulsionRadius);
+   for(let y=by-1;y<=by+1;y++)for(let x=bx-1;x<=bx+1;x++)for(const [cc,j,q]of buckets.get(`${x},${y}`)??[]){if(cc===c&&[i,before,after].includes(j))continue;const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d>0&&d<cfg.repulsionRadius){dx+=(p[0]-q[0])/d*(cfg.repulsionRadius-d)*cfg.repulsionStrength;dy+=(p[1]-q[1])/d*(cfg.repulsionRadius-d)*cfg.repulsionStrength;}}
+   const v=velocity(...p);return [Math.max(0,Math.min(1,p[0]+dx+v[0]*cfg.flowInfluence)),Math.max(0,Math.min(1,p[1]+dy+v[1]*cfg.flowInfluence))];
   })};});
   // Retain every extracted curve; stop subdivision at the shared point budget.
-  let available=limit-total();paths=moved.map(curve=>{const out=[],ps=curve.points;let curveAvailable=Math.max(0,420-ps.length);for(let i=0;i<ps.length;i++){out.push(ps[i]);if(!curve.closed&&i===ps.length-1)continue;const q=ps[(i+1)%ps.length];if(available>0&&curveAvailable>0&&Math.hypot(ps[i][0]-q[0],ps[i][1]-q[1])>spacing){out.push([(ps[i][0]+q[0])/2,(ps[i][1]+q[1])/2]);available--;curveAvailable--;}}return {...curve,points:out};});
-  if(step===179||(history&&step%30===0))for(let c=0;c<paths.length;c++){const {points,closed}=paths[c];for(let i=0;i<points.length-(closed?0:1);i++)segments.push({a:[...points[i]],b:[...points[(i+1)%points.length]],age:step/180,region:c,width:.001+detail*.002});}
+  let available=limit-total();paths=moved.map(curve=>{const out=[],ps=curve.points;let curveAvailable=Math.max(0,cfg.maxCurvePoints-ps.length);for(let i=0;i<ps.length;i++){out.push(ps[i]);if(!curve.closed&&i===ps.length-1)continue;const q=ps[(i+1)%ps.length];if(available>0&&curveAvailable>0&&Math.hypot(ps[i][0]-q[0],ps[i][1]-q[1])>spacing){out.push([(ps[i][0]+q[0])/2,(ps[i][1]+q[1])/2]);available--;curveAvailable--;}}return {...curve,points:out};});
+  if(step===cfg.iterations-1||(history&&step%cfg.historyInterval===0))for(let c=0;c<paths.length;c++){const {points,closed}=paths[c];for(let i=0;i<points.length-(closed?0:1);i++)segments.push({a:[...points[i]],b:[...points[(i+1)%points.length]],age:step/cfg.iterations,region:c,width:cfg.strokeWidth});}
  }
  return {segments,kind:'growth'};
 }

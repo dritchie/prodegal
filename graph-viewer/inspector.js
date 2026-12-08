@@ -1,5 +1,6 @@
-import {generatorSpec} from './generator-controls.js';
-import {inspectorControls,warpControls,mappingControls} from './inspector-controls.js';
+import {operationSpec} from './operation-help.js';
+import {generatorSpec,generatorDisabled,generatorInputs} from './generator-controls.js';
+import {inspectorControls,warpControls,mappingControls,operationDisabled} from './inspector-controls.js';
 import {fieldDescription} from './help.js';
 import {title,outputLabel} from './graph.js';
 const hybridRoles={
@@ -59,6 +60,7 @@ export function inputLabel(node,port){
  return {initialContours:'Initial contours',seedField:'Initial chemical pattern',feedField:'Chemical feed modulation',base:'Background',layer:'Foreground',coverage:'Coverage mask',artwork:'Channel source',x:'Horizontal velocity',y:'Vertical velocity'}[port]??`${title(node.op)} · ${title(port)}`;
 }
 const variantLabels={
+ guided:{label:'Guide direction',values:['Along contours','Downhill','Along contours','Downhill']},
  chromaticDispersion:{label:'Sampling',values:['Direct','Along guide orientation','Direct','Along guide orientation']},
  mask:{label:'Blend mode',values:['Standard','Edge-aware','Banded','Standard']},
  relief:{label:'Relief mode',values:['Raised density','Raised distance','Recessed density','Recessed distance']},
@@ -69,7 +71,7 @@ const enumKeys=new Set(['blend','treatment','effect','channel','materialChannel'
 const enumNames={radialFade:'Radial Fade',radialCutout:'Radial Cutout',angledBand:'Angled Band',multipleSpots:'Multiple Spots',normal:'Normal',mirrorX:'Horizontal mirror',mirrorY:'Vertical mirror',mirrorXY:'Horizontal and vertical mirror',rotate:'Rotational symmetry',dihedral:'Dihedral symmetry',kelvin:'Circle inversion',mobius:'Möbius mapping',logPolar:'Log-polar mapping',wallpaper:'Wallpaper symmetry',hyperbolic:'Hyperbolic symmetry',joukowski:'Joukowski mapping',sequence:'Transform sequence',disk:'Disk',plane:'Plane',halfPlane:'Half-plane',strip:'Strip',chemA:'Chemical A',chemB:'Chemical B',edge:'Edges',chromatic:'Chromatic dispersion',directional:'Directional blur',soften:'Soft diffusion',fbm:'Fractal noise',growth:'Differential Curve Growth',branches:'Branching veins',physarum:'Chemotactic networks',tiles:'Tile grammar',deposition:'Pigment deposition',flame:'Fractal flame',gabor:'Gabor fibers',alternate:'Alternating',none:'None',self:'Current result',a:'Primary source',b:'Secondary source'};
 export function displayParameter(node,key,value){
  if(node.op==='isocontour'&&key==='isoLevel')return {label:'Iso-level',value:String(value)};
- const spec=generatorSpec(node,key);if(spec){const v=spec.value(value);return {label:spec.label,value:typeof v==='number'?Number(v.toFixed(6)).toString():String(v)};}
+ const spec=generatorSpec(node,key)??operationSpec(node,key);if(spec){const v=spec.value(value);return {label:spec.label,value:typeof v==='number'?Number(v.toFixed(6)).toString():String(v)};}
  if(node.op==='legacyGuidedComposite'&&['maskGain','guideContribution'].includes(key))return {label:key==='maskGain'?'Mask gain':'Guide contribution',value:String(value)};
  if(['deform','transform','symmetry','vectorTransform'].includes(node.op)&&['cx','cy'].includes(key))return {label:key==='cx'?'Center X':'Center Y',value:String(value)};
  if(node.op==='relief'&&key==='light')return {label:'Light direction',value:`${Number((value*360).toFixed(2))}°`};
@@ -100,6 +102,7 @@ export function parameterRows(node,model,palettes){
   const defaults=[['initialContours','Random circle','Uses the original randomized circle when no contour image is connected.'],['driver',String(node.params.growthBias??.5),node.params.initialContours?'Uniform bias controlling preferred point spacing.':'Uniform bias controlling preferred point spacing and outward growth.'],['flow',`(${(node.params.growthVelocity??[0,0]).join(', ')})`,'Uniform external velocity added to growth motion. (0, 0) adds no external motion.']];
   const ordered=defaults.map(([port,value,description])=>{const label=inputLabel(node,port),index=rows.findIndex(row=>row.label===label);return index>=0?rows.splice(index,1)[0]:{label,value,description};});rows.unshift(...ordered);
  }
+ if(node.op==='fracture'&&!node.hybrid&&!rows.some(r=>r.label==='Fracture bias'))rows.unshift({label:'Fracture bias',value:String(node.params.fractureBias??.5),description:'Uniform guide value. Its gradient is zero, so it adds no steering.'});
  if(node.op==='branches'){
   const defaults=[['driver',String(node.params.attractorDensity??.5),'Uniform attractor density. Candidate retention probability is 0.15 + 0.85 × density.'],['flow',`(${(node.params.branchVelocity??[0,0]).join(', ')})`,'Uniform branch-direction velocity, scaled by Flow influence.']];
   const ordered=defaults.map(([port,value,description])=>{const label=inputLabel(node,port),index=rows.findIndex(row=>row.label===label);return index>=0?rows.splice(index,1)[0]:{label,value,description};});rows.unshift(...ordered);
@@ -115,6 +118,7 @@ export function parameterRows(node,model,palettes){
   });
   rows.unshift(...ordered);
  }
+ for(const port of (generatorInputs(node.op)??[])){if(node.hybrid||!['driver','flow'].includes(port))continue;const label=inputLabel(node,port);if(!rows.some(r=>r.label===label))rows.unshift({label,value:port==='flow'?'(0, 0)':'0.5',description:port==='flow'?'No external velocity; the default is zero.':'Uniform scalar guide used when no field is connected.'});}
  const driven=new Set(node.inputs.map(([port])=>port));
  for(const [key,value] of Object.entries(inspectorControls(node))){
   if(['op','kind','treatment','a','b','stack','colors','_compose','coordinateSpace'].includes(key)||driven.has(key)||value==null)continue;
@@ -123,8 +127,9 @@ export function parameterRows(node,model,palettes){
    rows.push(colors?{label:'Palette',colors,description:fieldDescription(node,key,'Palette')}:{label:'Palette',value:'Unknown palette',description:fieldDescription(node,key,'Palette')});continue;
   }
   if(typeof value==='object'){
-   const append=(params,group)=>{for(const [k,v] of Object.entries(params)){if(v==null||['op','kind','a','b','field','driver','flow','steps','colors'].includes(k))continue;if(typeof v==='object')continue;const context={...node,params};const row=displayParameter(context,k,v);rows.push({...row,group,description:fieldDescription(context,k,row.label)});}};
+   const append=(params,group)=>{for(const [k,v] of Object.entries(params)){if(v==null||['op','kind','a','b','field','driver','flow','steps','colors'].includes(k))continue;if(typeof v==='object')continue;const context={...node,params};const row=displayParameter(context,k,v);rows.push({...row,group,...(operationDisabled(context,k)?{disabled:true,value:'---'}:{}),description:fieldDescription(context,k,row.label)});}};
    const mapping=(spec,group)=>{if(spec.mode==='sequence'){for(const [i,step] of (spec.steps??[]).entries())mapping(step,`${group} ${i+1}`);}else append(mappingControls(spec),group);};
+   if(key==='simulation'){const op=node.op==='fracture'?'fracture':node.op==='deposit'?'deposition':node.op==='recursive'?'flame':node.params.structure??'branches';const context={...node,op,hybrid:false,params:value};for(const [k,v]of Object.entries(inspectorControls(context))){if(typeof v==='object'||k==='seed')continue;const row=displayParameter(context,k,v);const disabled=generatorDisabled(context,k)||operationDisabled(context,k);rows.push({...row,...(disabled?{disabled:true,value:'---'}:{}),group:'Simulation',description:fieldDescription(context,k,row.label)});}}
    if(key==='symmetry')mapping(value,'Mapping');
    if(key==='transforms'&&node.op==='flame')for(const [i,t] of value.entries())append(t,`Transform ${i+1}`);
    if(key==='warps')for(const [i,w] of value.slice(0,3).entries())append(warpControls(w),`Warp ${i+1}`);
@@ -132,8 +137,8 @@ export function parameterRows(node,model,palettes){
    continue;
   }
   const row=displayParameter(node,key,value);
-  const disabled=(node.op==='reaction'&&!!node.params.seedField&&['seed','scale'].includes(key))||(node.op==='growth'&&(key==='seed'&&!!node.params.initialContours));
-  rows.push({...row,...(disabled?{value:'---',disabled:true}:{}),description:disabled?(node.op==='growth'?'The initial curves come from contour linework; random initialization is unused.':'Unused because an initial chemical pattern is connected.'):fieldDescription(node,key,row.label)});
+  const disabled=operationDisabled(node,key)||generatorDisabled(node,key)||(node.op==='fracture'&&!node.hybrid&&!node.params.driver&&['guideInfluence','gradientStep'].includes(key))||(node.op==='reaction'&&!!node.params.seedField&&['seed','scale'].includes(key))||(node.op==='growth'&&(key==='seed'&&!!node.params.initialContours));
+  rows.push({...row,...(disabled?{value:'---',disabled:true}:{}),description:disabled?'Unused with the current inputs or mode. '+fieldDescription(node,key,row.label):fieldDescription(node,key,row.label)});
  }
  if(node.params.colors&&!('palette' in node.params))rows.push({label:'Palette',colors:node.params.colors,description:fieldDescription(node,'palette','Palette')});
  return rows;

@@ -1,4 +1,4 @@
-import {SPATIAL_TRANSFORMS} from './spatial-transforms.js?v=operation-names-1';
+import {SPATIAL_TRANSFORMS} from './spatial-transforms.js?v=operation-controls-1';
 // All maps, footprint filtering, and vector transport stay in GPU textures.
 // A manually reduced pyramid supports R32F without float-linear extensions.
 const mapping=`

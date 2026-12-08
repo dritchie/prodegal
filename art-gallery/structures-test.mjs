@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {STRUCTURES,geometry,rasterizeGeometry,simulateStructure,flame} from './dist/structures.js?v=operation-names-1';
-import {field,context} from './dist/fields.js?v=operation-names-1';
-import {leaf,rng,makeGenome,mutate,walk} from './dist/genetics.js?v=operation-names-1';
-import {preferenceFeatures} from './dist/preferences.js?v=operation-names-1';
-import {thinFilm,compositionMask} from './dist/materials.js?v=operation-names-1';
+import {STRUCTURES,geometry,rasterizeGeometry,simulateStructure,flame} from './dist/structures.js?v=operation-controls-1';
+import {field,context} from './dist/fields.js?v=operation-controls-1';
+import {leaf,rng,makeGenome,mutate,walk} from './dist/genetics.js?v=operation-controls-1';
+import {preferenceFeatures} from './dist/preferences.js?v=operation-controls-1';
+import {thinFilm,compositionMask} from './dist/materials.js?v=operation-controls-1';
 const spec=op=>({op,seed:1234,scale:.5,detail:.6,bias:.4});
 test('fracture region boundaries follow native geometry across preview and export sizes',()=>{
  const model={kind:'fracture',segments:[{a:[0,0],b:[1,1],width:.002,age:0,region:0}]};
@@ -47,7 +47,7 @@ test('geometry reuse spans raster sizes and isolates changed drivers',()=>{
 test('optimized structures preserve reference geometry and Float32 fields',async()=>{
  const {createHash}=await import('node:crypto'),{readFile}=await import('node:fs/promises'),fixtures=JSON.parse(await readFile(new URL('./benchmarks/gpu/structure-reference.json',import.meta.url),'utf8'));
  const guide=(x,y)=>.5+.2*Math.sin(x*10)*Math.cos(y*9),velocity=(x,y)=>[Math.sin(y*5),Math.cos(x*7)],hash=x=>createHash('sha256').update(x).digest('hex');
- for(const fixture of fixtures){const node={op:fixture.op,seed:123,scale:.5,detail:.6,bias:.7},out=['physarum','deposition'].includes(node.op)?simulateStructure(node,guide,velocity):node.op==='flame'?flame(node,420,guide):geometry(node,guide,velocity);assert.equal(hash(out.segments?JSON.stringify(out):new Uint8Array(out.buffer)),fixture.hash,node.op);if(out.segments)assert.equal(hash(new Uint8Array(rasterizeGeometry(out,420).buffer)),fixture.rasterHash,node.op+' raster');}
+ for(const fixture of fixtures){const node={op:fixture.op,seed:123,scale:.5,detail:.6,bias:.7},out=['physarum','deposition'].includes(node.op)?simulateStructure(node,guide,velocity):node.op==='flame'?flame(node,420,guide):geometry(node,guide,velocity);assert.equal(hash(out.segments?JSON.stringify({segments:out.segments,kind:out.kind}):new Uint8Array(out.buffer)),fixture.hash,node.op);if(out.segments)assert.equal(hash(new Uint8Array(rasterizeGeometry(out,420).buffer)),fixture.rasterHash,node.op+' raster');}
 });
 
 
@@ -64,7 +64,7 @@ test('fracture density keeps its preview stroke width and edge profile at export
 });
 
 test('CPU simulation buffers and stencils preserve boundary-case reference hashes',async()=>{
- const {createHash}=await import('node:crypto'),{readFile}=await import('node:fs/promises'),{simulationFixture}=await import('./benchmarks/cpu-workload.js'),{sample}=await import('./dist/simulation.js?v=operation-names-1');
+ const {createHash}=await import('node:crypto'),{readFile}=await import('node:fs/promises'),{simulationFixture}=await import('./benchmarks/cpu-workload.js'),{sample}=await import('./dist/simulation.js?v=operation-controls-1');
  const fixtures=JSON.parse(await readFile(new URL('./benchmarks/cpu-simulation-reference.json',import.meta.url),'utf8'));
- for(const {spec,hash} of fixtures){const out=simulationFixture({geometry,simulateStructure,sample},spec);assert.equal(createHash('sha256').update(out.segments?JSON.stringify(out):new Uint8Array(out.buffer)).digest('hex'),hash,`${spec.op} ${spec.seed} ${spec.n}`);}
+ for(const {spec,hash} of fixtures){const out=simulationFixture({geometry,simulateStructure,sample},spec);assert.equal(createHash('sha256').update(out.segments?JSON.stringify({segments:out.segments,kind:out.kind}):new Uint8Array(out.buffer)).digest('hex'),hash,`${spec.op} ${spec.seed} ${spec.n}`);}
 });

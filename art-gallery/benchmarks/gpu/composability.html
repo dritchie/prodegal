@@ -2,11 +2,11 @@
 <style>body{font:16px system-ui;background:#191b20;color:#eee;margin:24px}#images{display:grid;grid-template-columns:repeat(3,240px);gap:20px}canvas{width:240px;height:240px}figure{margin:0}pre{white-space:pre-wrap}</style>
 <h1>Composable artwork operations</h1><pre id="status">Running…</pre><div id="images"></div>
 <script type="module">
-import {configureGpu,gpuDiagnostics} from '../../dist/gpu.js?v=operation-names-1';
-import {renderPixels} from '../../dist/engine.js?v=operation-names-1';
-import {renderHybridAsync} from '../../dist/hybrid-renderer.js?v=operation-names-1';
-import {makeHybrid,withImageStages} from '../../dist/hybrid-genome.js?v=operation-names-1';
-import {rng} from '../../dist/genetics.js?v=operation-names-1';
+import {configureGpu,gpuDiagnostics} from '../../dist/gpu.js?v=operation-controls-1';
+import {renderPixels} from '../../dist/engine.js?v=operation-controls-1';
+import {renderHybridAsync} from '../../dist/hybrid-renderer.js?v=operation-controls-1';
+import {makeHybrid,withImageStages} from '../../dist/hybrid-genome.js?v=operation-controls-1';
+import {rng} from '../../dist/genetics.js?v=operation-controls-1';
 const leaf=seed=>({op:'waves',seed,scale:.25,detail:.6,bias:.4});
 const shape={op:'shapes',shape:'circle',profile:'fill',seed:3,scale:.8,detail:.4,bias:.4};
 const source=seed=>({version:2,seed,layers:[{field:leaf(seed),treatment:'contours',palette:seed%5,opacity:1,blend:'normal',frequency:.4,light:.3}],effects:[],lineage:{kind:'discovery',parents:[]}});

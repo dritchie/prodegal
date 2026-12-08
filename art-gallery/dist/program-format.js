@@ -1,13 +1,16 @@
+import {migrateOperationSettings} from './operation-settings.js';
+import {migrateGeneratorSettings} from './generator-settings.js';
+import {migrateFracture} from './fracture-format.js';
 import {migrateBranches} from './branches-format.js';
 import {migrateGrowth} from './growth-format.js';
 import {migrateReaction} from './reaction-format.js';
 import {migrateFluid,encodeFluid} from './fluid-format.js';
 import {migrateNoise} from './noise-format.js';
 import {encodeGuidedComposites,decodeGuidedComposites} from './guided-composite-format.js';
-import {encodeDeformations,decodeDeformations} from './deformation-format.js?v=operation-names-1';
-import {migrateFields,shapeFromCoverage,coverageFromShape} from './field-format.js?v=operation-names-1';
-export {shapeFromCoverage} from './field-format.js?v=operation-names-1';
-import {renameOperations} from './operation-names.js?v=operation-names-1';
+import {encodeDeformations,decodeDeformations} from './deformation-format.js?v=operation-controls-1';
+import {migrateFields,shapeFromCoverage,coverageFromShape} from './field-format.js?v=operation-controls-1';
+export {shapeFromCoverage} from './field-format.js?v=operation-controls-1';
+import {renameOperations} from './operation-names.js?v=operation-controls-1';
 // Persistent language format. Rendering/genetic kernels lower these explicit
 // operations to their existing execution records so GPU fusion stays available.
 export const LAYER_FORMAT='explicit-compositing-v4';
@@ -48,7 +51,7 @@ function transform(value,encode){
      if(!layer.image||!treatments.has(layer.image.op==='pigment'?'applyPalette':layer.image.op)||(layer.composite?.op!=='composite'&&!([LAYER_FORMAT,v3Format].includes(item.layerFormat)&&index===0&&!layer.composite)))throw new Error('Invalid image/composite operations');
      const {op,...image}=layer.image;
      if(['mask','opacity','blend','treatment'].some(k=>k in image))throw new Error('Compositing settings must belong to Composite');
-     if(!layer.composite){const result={treatment:op,...image,opacity:1,blend:'normal'};if(!isIdentityComposite(result,index,{}))throw new Error('Invalid omitted Composite');sharedCoverage=null;coverageSet=true;return result;}
+     if(!layer.composite){const result={treatment:op==='pigment'?'applyPalette':op,...image,opacity:1,blend:'normal'};if(!isIdentityComposite(result,index,{}))throw new Error('Invalid omitted Composite');sharedCoverage=null;coverageSet=true;return result;}
      const {op:compositeOp,...composite}=layer.composite;
      if(item.layerFormat!==previousFormat){
       const expected=index?{op:'previousComposite',index:index-1}:item.layerFormat===v2Format?{op:'solidColor',color:[0,0,0]}:{op:'constant',value:0};
@@ -68,5 +71,5 @@ function transform(value,encode){
  }
  return visit(value);
 }
-export const encodePrograms=value=>encodeFluid(encodeGuidedComposites(encodeDeformations(transform(migrateNoise(migrateFields(migrateBranches(migrateGrowth(migrateReaction(renameOperations(value)))))),true))));
-export const decodePrograms=value=>migrateFluid(migrateNoise(migrateFields(transform(decodeDeformations(decodeGuidedComposites(migrateBranches(migrateGrowth(migrateReaction(renameOperations(value)))))),false))));
+export const encodePrograms=value=>migrateOperationSettings(migrateGeneratorSettings(encodeFluid(encodeGuidedComposites(encodeDeformations(transform(migrateNoise(migrateFields(migrateFracture(migrateBranches(migrateGrowth(migrateReaction(renameOperations(value))))))),true))))));
+export const decodePrograms=value=>migrateOperationSettings(migrateGeneratorSettings(migrateFluid(migrateNoise(migrateFields(transform(decodeDeformations(decodeGuidedComposites(migrateFracture(migrateBranches(migrateGrowth(migrateReaction(renameOperations(value))))))),false))))));
