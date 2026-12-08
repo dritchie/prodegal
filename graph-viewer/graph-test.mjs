@@ -43,12 +43,12 @@ test('renderer preference persists and tolerates unavailable or invalid storage'
 });
 test('inspector pairs each connected parameter with its exact edge and displays palette colors',async()=>{
  const {parameterRows,inputLabel}=await import('./inspector.js');const {palettes}=await import('./dist/engine/genetics.js');const model=buildGraph(examples[0].program),warp=model.nodes.find(n=>n.op==='warp');
- const rows=parameterRows(warp,model,palettes),connected=rows.filter(row=>row.edge!==undefined);assert.equal(connected.length,2);assert.deepEqual(connected.map(row=>row.label),['Source field','Warp field']);
+ const rows=parameterRows(warp,model,palettes),connected=rows.filter(row=>row.edge!==undefined);assert.equal(connected.length,2);assert.deepEqual(connected.map(row=>row.label),['Field to warp','Displacement field']);
  for(const row of connected){const edge=model.edges[row.edge];assert.equal(edge.target,warp.id);assert.equal(row.source,model.nodes.find(n=>n.id===edge.source).label+' · Field');}
  assert(rows.some(row=>row.label==='Amount'&&row.value==='0.48'));
  const pigment=model.nodes.find(n=>n.op==='applyPalette');assert.deepEqual(parameterRows(pigment,model,palettes).find(row=>row.label==='Palette').colors,palettes[pigment.params.palette]);
  const colors=['#112233','#445566'];assert.deepEqual(parameterRows({...pigment,params:{...pigment.params,colors}},model,palettes).find(row=>row.label==='Palette').colors,colors);
- assert.equal(inputLabel(warp,'warps.1.driver'),'Warp 2 field');
+ assert.equal(inputLabel(warp,'warps.1.driver'),'Warp 2 · Displacement field');
 });
 test('example library covers all gallery operation catalogs and validates',async()=>{
  const {SOURCES,OPERATORS,VECTOR_OPS,TREATMENTS,EFFECTS}=await import('./dist/engine/genetics.js');
@@ -76,7 +76,7 @@ test('hybrid stages expose their own controls, mask dependencies, and cumulative
   assert(!iridescent.outputs.includes('height'));
   assert(relief.outputs.includes('height'));
   assert.equal(effect.inputs.find(([port])=>port==='b.color')[1],relief.inputs.find(([port])=>port===(reverse?'a.color':'b.color'))[1]);
-  assert(parameterRows(effect,model,[]).some(row=>row.label==='Mask'&&row.edge!==undefined));
+  assert(parameterRows(effect,model,[]).some(row=>row.label==='Effect mask'&&row.edge!==undefined));
   for(const [i,stage] of stages.entries()){
    const expected=structuredClone(g);expected.graph.nodes[g.graph.root].stack=root.stack.slice(0,i);
    assert.deepEqual(renderPreview(stage.preview,24),renderHybrid(expected,24));
@@ -150,4 +150,22 @@ test('inspector translates enum values using the operation semantics',async()=>{
  for(const key of ['seed','amount','frequency'])assert.equal(displayParameter({op:'mask',hybrid:true},key,1).value,'1');
  const program=examples.find(e=>e.name==='Hybrid of hybrids').program,before=JSON.stringify(program),model=buildGraph(program),node=model.nodes.find(n=>n.op==='mask');
  assert(parameterRows(node,model,[]).some(row=>row.label==='Blend mode'&&row.value==='Edge-aware'));assert.equal(JSON.stringify(program),before);
+});
+
+test('every example input describes its operation role rather than a generic data type',async()=>{
+ const {inputLabel}=await import('./inspector.js');
+ for(const example of examples)for(const node of buildGraph(example.program).nodes)for(const [port] of node.inputs){
+  const role=inputLabel(node,port).split(' · ')[0];
+  assert(!/^(Image|Field|Guide field|Source field|Mask|Input(?: [AB])?|[abxy])$/i.test(role),`${example.name}: ${node.op}.${port} = ${role}`);
+ }
+ const program=op=>({op,preview:{type:'program'}}),field=op=>({op,preview:{type:'field'}});
+ for(const [op,label] of Object.entries({composition:'Image to frame',deform:'Image to deform',transform:'Image to transform',symmetry:'Image to repeat',relief:'Surface to light',glaze:'Surface to glaze',iridescent:'Surface to coat',output:'Final image'}))assert.equal(inputLabel(program(op),'input'),label);
+ assert.equal(inputLabel(field('transform'),'a'),'Field to transform');
+ assert.equal(inputLabel(field('deform'),'input'),'Field to deform');
+ assert.equal(inputLabel(program('applyPalette'),'field'),'Field to colorize');
+ assert.equal(inputLabel(program('relief'),'field'),'Surface height');
+ for(const op of ['growth','branches','fracture','tiles','flame','gabor','physarum','deposition'])assert(!inputLabel(field(op),'driver').includes('Guide field'));
+ assert.equal(inputLabel({op:'deform',params:{warps:[{type:'curl'}]}},'warps.0.driver'),'Warp 1 · Curl potential');
+ assert.equal(inputLabel({op:'deform',params:{type:'displace'}},'driver'),'Displacement field');
+ assert.equal(inputLabel({op:'effects',hybrid:true},'b.color'),'Image to process · Color');
 });

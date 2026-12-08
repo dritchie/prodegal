@@ -1,3 +1,5 @@
+import {nodeDescription} from './help.js';
+import {setupInspectorTooltips} from './tooltips.js';
 import {layoutInput,applyLayout,connectionPoints,routePath} from './layout.js';
 import {renameOperations} from './engine/operation-names.js?v=operation-names-1';
 import {buildGraph,title,outputLabel} from './graph.js';
@@ -12,6 +14,8 @@ let storage;try{storage=window.localStorage;}catch{}
 const settings=readSettings(storage);
 let model,selected,worker,renderTimer,busy=false,job=0,lastResult,view={x:30,y:30,k:1},cache=new Map();
 const buttons=new Map();
+const hideInspectorTooltip=setupInspectorTooltips($('#preview-panel'));
+$('#selection').tabIndex=0;
 function transform(){world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;$('#zoom').textContent=Math.round(view.k*100)+'%';}
 function fit(){
  if(!model)return;
@@ -21,8 +25,16 @@ function fit(){
  view.k=Math.min(1.2,Math.max(.12,Math.min((graph.clientWidth-90)/width,(graph.clientHeight-110)/height)));view.x=(graph.clientWidth-width*view.k)/2-left*view.k;view.y=(graph.clientHeight-height*view.k)/2-top*view.k;transform();
 }
 function updateLinks(){const lookup=new Map(model.nodes.map(n=>[n.id,n]));for(const [i,e] of model.connections.entries()){const d=routePath(connectionPoints(e,lookup),model.nodes);for(const path of $('#links').children[i].querySelectorAll('path'))path.setAttribute('d',d);}}
-function highlightEdge(index){for(const [i,edge] of Array.from($('#links').children).entries())edge.classList.toggle('hovered',i===index);for(const row of $('#parameters').children)row.classList.toggle('highlighted',index!==null&&Number(row.dataset.edge)===index);}
-function clearEdgeHover(){highlightEdge(null);}
+let hoveredEdge=null,hoveredRow=null,focusedRow=null;
+function refreshHighlights(){
+ const single=hoveredEdge===null?(hoveredRow??focusedRow):null,index=hoveredEdge??(single?Number(single.dataset.edge):null);
+ for(const [i,edge] of Array.from($('#links').children).entries())edge.classList.toggle('hovered',i===index);
+ for(const row of $('#parameters').children)row.classList.toggle('highlighted',index!==null&&(single?row===single:Number(row.dataset.edge)===index));
+}
+function highlightEdge(index,onlyRow=null){hoveredEdge=onlyRow?null:index;hoveredRow=onlyRow;refreshHighlights();}
+function clearPointerHover(){hoveredEdge=null;hoveredRow=null;refreshHighlights();}
+function clearEdgeHover(){hoveredEdge=null;hoveredRow=null;focusedRow=null;refreshHighlights();}
+
 function positionNode(n){const button=buttons.get(n.id);button.style.left=n.x+'px';button.style.top=n.y+'px';}
 
 function zoom(factor,x=graph.clientWidth/2,y=graph.clientHeight/2){const k=Math.min(2.5,Math.max(.1,view.k*factor));view.x=x-(x-view.x)*k/view.k;view.y=y-(y-view.y)*k/view.k;view.k=k;transform();}
@@ -42,12 +54,13 @@ function renderNode(n,request,cacheKey=n.id){
  current.postMessage({job:request,id:n.id,preview:n.preview,size:420,renderer:settings.renderer});
 } 
 function select(id,output=null){
+ hideInspectorTooltip();
  selected=id;const original=model.nodes.find(n=>n.id===id),n=output===null?original:{...original,label:original.label+' · '+outputLabel(output),preview:original.channelPreviews?.[output]??{type:'field',expr:{op:'artworkChannel',artwork:original.preview.program,channel:output}}},cacheKey=id+':'+(output??'node');for(const [key,button] of buttons)button.setAttribute('aria-pressed',String(key===id));for(const edge of $('#links').children)edge.classList.toggle('active',edge.dataset.target===id||edge.dataset.source===id);
- const channelSelect=$('#preview-channel');channelSelect.replaceChildren(new Option('Preview',''));for(const key of original.outputs)channelSelect.add(new Option(outputLabel(key),key));channelSelect.value=output??'';channelSelect.hidden=original.outputs.length<2;$('#selection').textContent=n.label;canvas.setAttribute('aria-label',n.label+' output');$('#parameters').replaceChildren();
+ const channelSelect=$('#preview-channel');channelSelect.replaceChildren(new Option('Preview',''));for(const key of original.outputs)channelSelect.add(new Option(outputLabel(key),key));channelSelect.value=output??'';channelSelect.hidden=original.outputs.length<2;$('#selection').textContent=n.label;$('#selection').dataset.help=nodeDescription(original);canvas.setAttribute('aria-label',n.label+' output');$('#parameters').replaceChildren();
  clearEdgeHover();
  for(const row of parameterRows(n,model,palettes)){
-  const item=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');item.className='parameter';dt.textContent=row.label;
-  if(row.edge!==undefined){item.classList.add('driven');item.dataset.edge=row.edge;item.tabIndex=0;dd.textContent='From '+row.source;item.onpointerenter=()=>highlightEdge(row.edge);item.onpointerleave=()=>highlightEdge(null);item.onfocus=()=>highlightEdge(row.edge);item.onblur=()=>highlightEdge(null);}
+  const item=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');item.className='parameter';item.dataset.help=row.description;item.tabIndex=0;dt.textContent=row.label;
+  if(row.edge!==undefined){item.classList.add('driven');item.dataset.edge=row.edge;item.tabIndex=0;dd.textContent='From '+row.source;item.onpointerenter=()=>highlightEdge(row.edge,item);item.onpointerleave=clearPointerHover;item.onfocus=()=>{focusedRow=item;refreshHighlights();};item.onblur=()=>{focusedRow=null;refreshHighlights();};}
   else if(row.colors){dd.className='palette-swatches';dd.setAttribute('aria-label','Palette: '+row.colors.join(', '));for(const color of row.colors){const swatch=document.createElement('span');swatch.style.backgroundColor=color;dd.append(swatch);}}
   else dd.textContent=row.value;
   item.append(dt,dd);$('#parameters').append(item);
@@ -81,7 +94,7 @@ async function load(program){
   const group=document.createElementNS('http://www.w3.org/2000/svg','g');group.dataset.source=e.source;group.dataset.target=e.target;group.dataset.edge=index;group.classList.add('edge');
   for(const className of ['edge-line','edge-hit']){const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.classList.add(className);group.append(path);}
   group.onpointerenter=()=>{if(!drag)highlightEdge(index);};
-  group.onpointerleave=clearEdgeHover;$('#links').append(group);
+  group.onpointerleave=clearPointerHover;$('#links').append(group);
  }updateLinks();
  $('#message').textContent='';view={x:28,y:Math.max(30,(graph.clientHeight-model.height*.85)/2),k:.85};transform();select(model.root);return true;
  }catch(error){if(request===loadRequest)$('#message').textContent=error.message;return false;}
@@ -130,5 +143,5 @@ $('#close-settings').onclick=()=>$('#settings-dialog').close();
 $('#settings-dialog').addEventListener('click',e=>{if(e.target!==e.currentTarget)return;const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.currentTarget.close();});
 $('#renderer').onchange=()=>{settings.renderer=$('#renderer').value;saveSettings(storage,settings);clearTimeout(renderTimer);stopWorker();cache.clear();lastResult=null;updateBackend();if(selected)select(selected);};
 window.addEventListener('pagehide',()=>{clearTimeout(renderTimer);stopWorker();cancelLayout?.();});
-setupSplitter($('main'),$('#divider'));
+setupSplitter($('main'),$('#divider'),$('#toggle-inspector'),hideInspectorTooltip);
 load(examples[0].program);
