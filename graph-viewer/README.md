@@ -12,7 +12,7 @@ Open http://localhost:5174. Select a node to render its output. Click and drag a
 
 Use **Settings → Renderer** to choose **Fastest available (GPU)** (the default) or **CPU**. The choice is saved in this browser. Settings also shows the backend and last render time. Automatic mode enables the gallery’s WebGL2 resident graph renderer, mixed CPU/GPU graph fallback, and WebGPU simulation preparation. Unsupported operations or unavailable GPU capabilities fall back to CPU. Switching modes resets the worker and preview cache so CPU mode uses a fresh reference renderer.
 
-Open or drop a JSON artwork (version 2 or 3, optionally wrapped in `genome` or `g`). The three included examples exercise fields, spatial operations, simulations, materials, and effects. Parameters are read-only. No gallery data is modified.
+Open or drop a JSON artwork (version 2 or 3, optionally wrapped in `genome` or `g`). The 90 included examples exercise fields, spatial operations, simulations, materials, and effects. Parameters are read-only. No gallery data is modified.
 
 `build.mjs` copies the existing gallery engine into the ignored `dist/engine/` directory. Rebuild after engine changes. The renderer shares the gallery engine source. Run `npm ci` before building to install the pinned ELK layout dependency.
 
@@ -20,7 +20,7 @@ For deployment, build and copy `dist/` to `dist/graph-viewer/` in the separate t
 
 Checks: `npm run build && npm test`.
 
-Connections have hover tooltips identifying their destination input. Connected inspector parameters display their source node; hovering or focusing them highlights the matching connection, and hovering an incoming connection highlights its parameter. Palette parameters show actual colors instead of internal palette indices.
+Connected inspector parameters display their source node; hovering or focusing them highlights the matching connection, and hovering an incoming connection highlights its parameter. Palette parameters show actual colors instead of internal palette indices.
 
 Node categories use full-body colors and distinct silhouettes: rounded teal generators, square blue operations, clipped purple spatial transforms, double-bordered amber simulations, pink materials, and olive post-processing with a header band. White outlines indicate selection.
 
@@ -29,3 +29,40 @@ Category stamps use the selected SVG artwork in `icons/`: pattern tile, arithmet
 Operation names match the gallery JSON: **Apply Palette** (`applyPalette`) and **Shade** (`shade`). Opening older JSON files translates their former names without changing the source file.
 
 Auto-layout uses [ELK Layered](https://eclipse.dev/elk/reference/algorithms/org-eclipse-elk-layered.html) through elkjs 0.12.2: crossing minimization, fixed center ports, and reserved routing lanes with clearance around nodes. Connectors use smooth cubic Béziers when the path is clear, with curved detours along the lanes when needed. Curve subdivision checks prevent smoothing from cutting through nodes. The self-hosted layout bundle runs in a dedicated worker. Long connections use routing lanes rather than passing behind intervening nodes. Auto-layout restores these positions and routes without changing pan, zoom, or selection; Fit includes the routed edges. Manual dragging adjusts the route endpoints; use Auto-layout to restore obstacle-free routing after moving nodes. Layout tests check all examples and a dense skip-edge graph for node overlaps, edge/node intersections, deterministic placement, port attachment, and restoration.
+
+## Explicit operations and migration
+
+Saved recipes use `layerFormat: "explicit-compositing-v4"` and
+`fieldFormat: "literal-v1"`. Each source layer contains an `image` operation and,
+when needed, a separate `composite` with foreground, background, mask, opacity,
+and blend mode. An opaque, unmasked first image omits identity compositing.
+Constant 0 supplies a black background only when needed.
+
+Masks use the same general-purpose scalar operations as other fields:
+- Shapes with a soft profile: circle, inverted circle, angled band, or three spots.
+- Linear Remap with explicit input/output limits; values are not clamped.
+- Multiply: literal pointwise multiplication, with no hidden normalization.
+- Normalize: sampled extrema map to 0–1; constant fields become 0.5. Reference 0
+  uses the full grid; the scalar default samples up to a 192 × 192 reference grid.
+
+Legacy scalar Multiply migrates to Linear Remap (0–1 to 0.2–1.6), Multiply,
+and Normalize. Legacy hybrid Multiply migrates to Multiply and Normalize,
+without the remap. These conversions occur only once, tracked by `fieldFormat`.
+Spatial mapping of a layer mask is a separate Transform before Linear Remap.
+The viewer shows these actual explicit operations. CPU and resident GPU paths
+support the general-purpose operations; compositing can still use fused kernels.
+
+Old flat recipes and explicit formats v1–v3 remain importable. Session migration
+validates first and backs up under `before-radial-consolidation-v1` before rewriting.
+Artwork IDs, titles, folders, votes, and lineage are preserved. Original exported
+files are not modified. Library exports write the canonical format.
+
+Radial recipes migrate to Shapes → Circle → Bands with explicit center, frequency (cycles per image-width unit), and phase (radians). Seed-derived hybrid centers are resolved on import. New hybrid generation uses Shapes directly. Existing distance-band shape recipes retain their original scale-based rendering.
+
+Pipeline inputs group their Color and Height channels under a single collapsible role. Inspector controls include nested warp settings, mapping sequences, and consumed defaults without modifying recipes. Relief Lighting changes color using existing height; the two-input hybrid is displayed as Emboss because it changes height before lighting. Serialized `relief` keys retain their context-specific interpretation.
+
+Deform displays one coordinate operation per node. Type, Amount, and the operation's other controls are flat inspector rows. Legacy multi-map image stages are split into connected nodes, each with a preview of its prefix; gallery persistence migrates them to single-deformation JSON while preserving sampling boundaries.
+
+Legacy masked chromatic effects display as Chromatic Dispersion → Legacy Guided Composite. The former previews the unmasked effect; the latter owns the compatibility mask gain and additive guide-color contribution. Their explicit saved operation sequence is lowered to the gallery's fused renderer. The compatibility operation is not offered for new artwork generation.
+
+Generator inspectors use `generator-controls.js` as a consumption schema, including conditional controls for shape profiles, connected reaction seeds, structural drivers, and explicit flame transforms. Fractal Noise replaces the Noise alias and displays Seed, Basis, Frequency, Octaves, Lacunarity, and Persistence (the last two are omitted for a single octave). Single-octave and Perlin examples use that same node type.

@@ -1,7 +1,7 @@
 import {pipelineSupported} from './gpu-pipeline.js?v=operation-names-1';
 // A mixed graph keeps every simulation's complete input cone on the established
 // evaluator. Only image operations downstream of those boundaries move to GPU.
-const methods=new Set(['mask','shade','advect','relief','multiscale','effects','iridescent','grow','fracture','deposit','recursive','coupled','guided']);
+const methods=new Set(['mask','shade','advect','relief','multiscale','effects','chromaticDispersion','iridescent','grow','fracture','deposit','recursive','coupled','guided']);
 const simulations=new Set(['guided','coupled','grow','fracture','deposit','recursive']);
 export function residentNodeSupported(node,n){
  if(!pipelineSupported(node.pipeline,n))return false;

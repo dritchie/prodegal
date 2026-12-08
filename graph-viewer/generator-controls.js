@@ -1,0 +1,57 @@
+// This schema describes consumed recipe fields, not the generic discovery record.
+const structural=new Set(['growth','branches','fracture','tiles','flame','physarum','deposition','gabor']);
+const catalog=new Set(['fbm','noise','ridged','constant','cells','waves','gyroid','shapes','julia','reaction','fluid',...structural]);
+export function generatorInputs(op){return ({growth:['driver','flow'],branches:['driver','flow'],fracture:['driver'],tiles:['driver'],flame:['driver'],physarum:['driver','flow'],deposition:['driver','flow'],gabor:['driver','flow'],reaction:['seedField','feedField']}[op]??(catalog.has(op)?[]:null));}
+export function generatorControls(node){
+ if(node.hybrid||!catalog.has(node.op))return null;
+ const p=node.params,mask=node.preview?.type==='mask';let keys=[],defaults={};
+ switch(node.op){
+ case 'noise':case 'fbm':case 'ridged':keys=['seed','basis','frequency','octaves',...((p.octaves??5)>1?['lacunarity','persistence']:[])];defaults={basis:'value',frequency:p.frequency??(mask?p.scale:2+p.scale*12),octaves:5,lacunarity:2.03,persistence:.5};break;
+ case 'constant':keys=['value'];defaults={value:.5};break;
+ case 'cells':keys=mask?['scale']:['seed','detail','bias'];break;
+ case 'waves':keys=mask?['seed','scale']:['seed','scale','detail'];break;
+ case 'gyroid':keys=['seed','scale'];break;
+ case 'julia':keys=['seed','detail','bias'];break;
+ case 'reaction':keys=[...(!p.seedField?['seed','scale']:[]),'detail','bias'];break;
+ case 'fluid':keys=['seed','scale','detail','bias','symmetry'];break;
+ case 'growth':keys=['seed','scale','detail','bias','channel'];break;
+ case 'branches':keys=['seed',...(p.flow?['bias']:[]),'channel'];break;
+ case 'fracture':keys=['seed','scale','detail',...(p.driver?['bias']:[]),'channel'];break;
+ case 'tiles':keys=['seed','scale','detail','channel'];break;
+ case 'physarum':keys=['seed'];break;
+ case 'deposition':keys=['seed','detail','bias'];break;
+ case 'gabor':keys=['seed','scale','detail','bias'];break;
+ case 'flame':keys=['seed',...(p.transforms?['transforms']:['detail'])];break;
+ case 'shapes':
+  if(p.profile==='soft'){keys=['shape','profile','x','y','radius','softness','strength','invert',...(p.shape==='band'?['angle']:[])];defaults={x:.5,y:.5,radius:.3,softness:.1,strength:1,invert:false,...(p.shape==='band'?{angle:0}:{})};}
+  else if(p.shape==='circle'&&p.profile==='bands'&&p.frequency!==undefined){keys=['shape','profile','x','y','frequency','phase'];defaults={x:.5,y:.5,phase:0};}
+  else keys=[...(!['circle','ring'].includes(p.shape)?['seed']:[]),'shape',...(p.shape?['profile']:[]),'scale',...(p.shape&&(p.profile==='outline'||p.shape==='star')?['detail']:[])];
+  break;
+ }
+ if(structural.has(node.op))Object.assign(defaults,{scale:.5,detail:.5,bias:.5});
+ return Object.fromEntries(keys.filter(k=>p[k]!==undefined||defaults[k]!==undefined).map(k=>[k,p[k]??defaults[k]]));
+}
+const entry=(label,help,value=v=>v)=>({label,help,value});
+const specs={
+ fbm:{basis:entry('Basis','Underlying noise algorithm: interpolated lattice values or Perlin gradients.',v=>v==='perlin'?'Perlin':'Value noise'),frequency:entry('Frequency','Base noise frequency before octave scaling.'),octaves:entry('Octaves','Number of noise layers, from 1 to 12. One gives ordinary noise.'),lacunarity:entry('Lacunarity','Frequency multiplier between consecutive octaves.'),persistence:entry('Persistence','Amplitude multiplier between consecutive octaves.')},
+ cells:{detail:entry('Site count','Number of randomly placed Voronoi sites.',v=>14+Math.floor(v*24)),bias:entry('Distance mode','Uses distance to the nearest site or the gap between the nearest two sites.',v=>v>.5?'Cell boundaries':'Nearest site')},
+ waves:{scale:entry('Frequency','Base frequency shared by the wave components.',v=>2+v*12),detail:entry('Wave modulation','Strength of the cross-wave modulation.')},
+ gyroid:{scale:entry('Frequency','Frequency of the gyroid slice.',v=>2+v*12)},
+ julia:{detail:entry('Julia constant · Real','Real component of the Julia iteration constant.',v=>-.8+v*.5),bias:entry('Julia constant · Imaginary','Imaginary component of the Julia iteration constant.',v=>.1+v*.45)},
+ reaction:{scale:entry('Initial spots','Number of randomly seeded spots; unused when a seed field is connected.',v=>Math.ceil(25+v*60)),detail:entry('Reaction regime','Selects the Gray–Scott feed and kill rates.',v=>{const [f,k]=[[.0367,.0649],[.026,.055],[.042,.061],[.022,.051],[.03,.062],[.0545,.062]][Math.min(5,Math.floor(v*6))];return `Feed ${f} · Kill ${k}`;}),bias:entry('Feed variation','Signed amplitude of the horizontal sinusoidal feed-rate variation.',v=>(v-.5)*.003)},
+ fluid:{scale:entry('Horizontal dye frequency','Frequency of the initial horizontal dye pattern.',v=>12+v*30),detail:entry('Vortex count','Number of initial vortices.',v=>5+Math.floor(v*8)),bias:entry('Dye / viscosity / output','Legacy coupled control: vertical dye frequency = 8 + 20v; viscosity = 0.015 + 0.06v; selects dye below 0.34, vorticity below 0.67, otherwise speed.')},
+ growth:{scale:entry('Subdivision spacing','Edge length threshold for inserting a vertex.',v=>.012+v*.01),detail:entry('Spacing / stroke width','Controls preferred neighbor spacing and the stroke width together.'),bias:entry('Growth history','Whether intermediate growth outlines are retained.',v=>v>.5?'Retain intermediate outlines':'Final outline only')},
+ branches:{bias:entry('Flow influence','Strength of the connected velocity field when steering branches.')},
+ fracture:{scale:entry('Crack width','Width of the crack strokes.',v=>.001+v*.002),detail:entry('Initial cracks','Number of initial crack tips.',v=>5+Math.floor(v*12)),bias:entry('Guide influence','Strength of steering from the guide gradient.')},
+ tiles:{scale:entry('Grid size','Number of tiles along each axis.',v=>4+Math.floor(v*12)),detail:entry('Stroke width','Width of the tile strokes.',v=>.002+v*.006)},
+ deposition:{detail:entry('Absorption','Controls absorption into the substrate.'),bias:entry('Edge deposition','Controls how strongly pigment deposits at wet-region boundaries.')},
+ gabor:{scale:entry('Cell frequency','Frequency of the grid of local Gabor kernels.',v=>6+v*35),detail:entry('Carrier frequency','Oscillation frequency within each kernel.',v=>5+v*16),bias:entry('Orientation','Base orientation, before guide and flow offsets.',v=>`${Number((v*360).toFixed(2))}°`)},
+ flame:{detail:entry('Transform count','Number of generated orbit transforms when no explicit list is supplied.',v=>3+Math.floor(v*3))},
+ shapes:{scale:entry('Shape scale','Scales shape coordinates; band profiles also change band frequency.'),detail:entry('Shape detail','Controls star indentation and/or outline sharpness, depending on shape and profile.')}
+};
+export function generatorSpec(node,key){
+ if(node.op==='shapes'&&key==='detail'){const star=node.params?.shape==='star',outline=node.params?.profile==='outline';return entry(star&&outline?'Indentation / sharpness':star?'Star indentation':'Outline sharpness',star&&outline?'Controls star indentation and outline sharpness together.':star?'Controls the inner radius of the star.':'Controls how tightly the outline follows the shape boundary.');}
+ if(node.hybrid||!catalog.has(node.op))return null;
+ if(node.preview?.type==='mask'&&['cells','waves'].includes(node.op))return key==='scale'?entry('Frequency','Frequency of the legacy mask pattern.'):null;
+ return specs[['noise','ridged'].includes(node.op)?'fbm':node.op]?.[key]??null;
+}

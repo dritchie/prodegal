@@ -1,6 +1,9 @@
+import {generatorSpec} from './generator-controls.js';
+import {inspectorControls,warpControls,mappingControls} from './inspector-controls.js';
 import {fieldDescription} from './help.js';
 import {title,outputLabel} from './graph.js';
 const hybridRoles={
+ chromaticDispersion:['Sampling guide','Image to disperse'],legacyGuidedComposite:['Color guide','Background'],
  mask:['Foreground','Background'],shade:['Geometry','Material'],guided:['Particles','Guide'],
  advect:['Velocity driver','Advected image'],relief:['Relief pattern','Surface'],
  multiscale:['Fine detail','Base image'],coupled:['Growth seed','Feed guide'],
@@ -9,6 +12,7 @@ const hybridRoles={
  recursive:['Pattern guide','Carrier'],iridescent:['Film geometry','Base material']
 };
 const fieldRoles={
+ linearRemap:['Values to remap'],normalize:['Values to normalize'],
  mix:['Base field','Blended field'],multiply:['Values to modulate','Modulation factor'],
  difference:['Reference field','Comparison field'],warp:['Field to warp','Displacement field'],
  advect:['Field to advect'],fold:['Field to fold'],invert:['Values to invert'],
@@ -43,6 +47,8 @@ function warpRole(type,port){
  return type==='curl'?'Curl potential':'Displacement field';
 }
 export function inputLabel(node,port){
+ if(node.op==='legacyGuidedComposite'&&port==='foreground')return 'Foreground';
+ if(['composite','legacyGuidedComposite'].includes(node.op)&&port==='mask')return 'Mask';
  const channelPort=port.match(/^(a|b|input)\.(.+)$/);if(channelPort)return `${sourceRole(node,channelPort[1])} · ${outputLabel(channelPort[2])}`;
  const warp=port.match(/^warps\.(\d+)\.(driver|flow)$/);if(warp)return `Warp ${Number(warp[1])+1} · ${warpRole(node.params?.warps?.[Number(warp[1])]?.type,warp[2])}`;
  if(['a','b','input'].includes(port))return sourceRole(node,port);
@@ -50,17 +56,26 @@ export function inputLabel(node,port){
  if(port==='driver')return node.op==='deform'?warpRole(node.params?.type,port):structureGuides[node.op]??`${title(node.op)} bias`;
  if(port==='flow')return node.op==='deform'?warpRole(node.params?.type,port):structureFlows[node.op]??({filaments:'Stroke direction',advect:'Advection velocity'}[node.op])??`${title(node.op)} velocity`;
  if(port==='mask')return node.hybrid?(node.op==='mask'?'Blend weights':'Effect mask'):node.layerEnd?'Layer visibility':'Effect mask';
- return {seedField:'Initial chemical pattern',feedField:'Chemical feed modulation',base:'Underlying layers',layer:'Overlaid layer',artwork:'Channel source',x:'Horizontal velocity',y:'Vertical velocity'}[port]??`${title(node.op)} · ${title(port)}`;
+ return {seedField:'Initial chemical pattern',feedField:'Chemical feed modulation',base:'Background',layer:'Foreground',coverage:'Coverage mask',artwork:'Channel source',x:'Horizontal velocity',y:'Vertical velocity'}[port]??`${title(node.op)} · ${title(port)}`;
 }
 const variantLabels={
+ chromaticDispersion:{label:'Sampling',values:['Direct','Along guide orientation','Direct','Along guide orientation']},
  mask:{label:'Blend mode',values:['Standard','Edge-aware','Banded','Standard']},
  relief:{label:'Relief mode',values:['Raised density','Raised distance','Recessed density','Recessed distance']},
  effects:{label:'Effect sampling',values:['Direct','Along guide orientation','Direct','Along guide orientation']},
  fracture:{label:'Fragment shading',values:['Uniform','Varied by region','Uniform','Varied by region']}
 };
 const enumKeys=new Set(['blend','treatment','effect','channel','materialChannel','guideChannel','shape','profile','mode','type','structure','boundary','variation','variant','view','direction','material','parent']);
-const enumNames={normal:'Normal',mirrorX:'Horizontal mirror',mirrorY:'Vertical mirror',mirrorXY:'Horizontal and vertical mirror',rotate:'Rotational symmetry',dihedral:'Dihedral symmetry',kelvin:'Circle inversion',mobius:'Möbius mapping',logPolar:'Log-polar mapping',wallpaper:'Wallpaper symmetry',hyperbolic:'Hyperbolic symmetry',joukowski:'Joukowski mapping',sequence:'Transform sequence',disk:'Disk',plane:'Plane',halfPlane:'Half-plane',strip:'Strip',chemA:'Chemical A',chemB:'Chemical B',edge:'Edges',chromatic:'Chromatic dispersion',directional:'Directional blur',soften:'Soft diffusion',fbm:'Fractal noise',growth:'Differential growth',branches:'Branching veins',physarum:'Chemotactic networks',tiles:'Tile grammar',deposition:'Pigment deposition',flame:'Fractal flame',gabor:'Gabor fibers',alternate:'Alternating',none:'None',self:'Current result',a:'Primary source',b:'Secondary source'};
+const enumNames={radialFade:'Radial Fade',radialCutout:'Radial Cutout',angledBand:'Angled Band',multipleSpots:'Multiple Spots',normal:'Normal',mirrorX:'Horizontal mirror',mirrorY:'Vertical mirror',mirrorXY:'Horizontal and vertical mirror',rotate:'Rotational symmetry',dihedral:'Dihedral symmetry',kelvin:'Circle inversion',mobius:'Möbius mapping',logPolar:'Log-polar mapping',wallpaper:'Wallpaper symmetry',hyperbolic:'Hyperbolic symmetry',joukowski:'Joukowski mapping',sequence:'Transform sequence',disk:'Disk',plane:'Plane',halfPlane:'Half-plane',strip:'Strip',chemA:'Chemical A',chemB:'Chemical B',edge:'Edges',chromatic:'Chromatic dispersion',directional:'Directional blur',soften:'Soft diffusion',fbm:'Fractal noise',growth:'Differential growth',branches:'Branching veins',physarum:'Chemotactic networks',tiles:'Tile grammar',deposition:'Pigment deposition',flame:'Fractal flame',gabor:'Gabor fibers',alternate:'Alternating',none:'None',self:'Current result',a:'Primary source',b:'Secondary source'};
 export function displayParameter(node,key,value){
+ const spec=generatorSpec(node,key);if(spec){const v=spec.value(value);return {label:spec.label,value:typeof v==='number'?Number(v.toFixed(6)).toString():String(v)};}
+ if(node.op==='legacyGuidedComposite'&&['maskGain','guideContribution'].includes(key))return {label:key==='maskGain'?'Mask gain':'Guide contribution',value:String(value)};
+ if(['deform','transform','symmetry','vectorTransform'].includes(node.op)&&['cx','cy'].includes(key))return {label:key==='cx'?'Center X':'Center Y',value:String(value)};
+ if(node.op==='relief'&&key==='light')return {label:'Light direction',value:`${Number((value*360).toFixed(2))}°`};
+ if(node.op==='relief'&&node.hybrid&&key==='detail')return {label:'Light direction',value:`${Number((value*360).toFixed(2))}°`};
+ if(node.op==='normalize'&&key==='reference')return {label:'Sampling',value:value===0?'Full grid':`${value} × ${value} reference grid`};
+ if(node.op==='composite'&&key==='blend')return {label:'Blend Mode',value:enumNames[value]??title(value)};
+ if(key==='materialChannel')return {label:'Shading Channel',value:enumNames[value]??title(String(value))};
  if(key==='variant'&&typeof value==='number'&&node.hybrid&&variantLabels[node.op]){
   const spec=variantLabels[node.op];return {label:spec.label,value:spec.values[value]??`Unknown (${value})`};
  }
@@ -70,21 +85,50 @@ export function displayParameter(node,key,value){
 }
 export function parameterRows(node,model,palettes){
  const groups=new Map();
- for(const [index,edge] of model.edges.entries())if(edge.target===node.id){
+ // Present the image being processed before its guides and masks. Sort before
+ // grouping so all channels from the same connection remain adjacent.
+ const priority=edge=>/^(Image to |Surface to |Advected image$|Base image$)/.test(inputLabel(node,edge.port).split(' · ')[0])?0:1;
+ const incoming=[...model.edges.entries()].filter(([,edge])=>edge.target===node.id)
+  .sort(([,a],[,b])=>priority(a)-priority(b));
+ for(const [index,edge] of incoming){
   if(!groups.has(edge.source))groups.set(edge.source,[]);
   groups.get(edge.source).push({description:fieldDescription(node,edge.port,inputLabel(node,edge.port),true),label:inputLabel(node,edge.port),source:model.nodes.find(n=>n.id===edge.source).label+(edge.output?' · '+outputLabel(edge.output):''),edge:edge.connection??index});
  }
  const rows=[...groups.values()].flat();
  const driven=new Set(node.inputs.map(([port])=>port));
- for(const [key,value] of Object.entries(node.params)){
-  if(['op','kind','treatment','a','b','stack','colors'].includes(key)||driven.has(key)||value==null)continue;
+ for(const [key,value] of Object.entries(inspectorControls(node))){
+  if(['op','kind','treatment','a','b','stack','colors','_compose','coordinateSpace'].includes(key)||driven.has(key)||value==null)continue;
   if(key==='palette'){
    const colors=node.params.colors??palettes[value];
    rows.push(colors?{label:'Palette',colors,description:fieldDescription(node,key,'Palette')}:{label:'Palette',value:'Unknown palette',description:fieldDescription(node,key,'Palette')});continue;
   }
-  if(typeof value==='object')continue;
+  if(typeof value==='object'){
+   const append=(params,group)=>{for(const [k,v] of Object.entries(params)){if(v==null||['op','kind','a','b','field','driver','flow','steps','colors'].includes(k))continue;if(typeof v==='object')continue;const context={...node,params};const row=displayParameter(context,k,v);rows.push({...row,group,description:fieldDescription(context,k,row.label)});}};
+   const mapping=(spec,group)=>{if(spec.mode==='sequence'){for(const [i,step] of (spec.steps??[]).entries())mapping(step,`${group} ${i+1}`);}else append(mappingControls(spec),group);};
+   if(key==='symmetry')mapping(value,'Mapping');
+   if(key==='transforms'&&node.op==='flame')for(const [i,t] of value.entries())append(t,`Transform ${i+1}`);
+   if(key==='warps')for(const [i,w] of value.slice(0,3).entries())append(warpControls(w),`Warp ${i+1}`);
+   if(key==='steps'&&node.params.mode==='sequence')for(const [i,step] of value.entries())mapping(step,`Mapping ${i+1}`);
+   continue;
+  }
   const row=displayParameter(node,key,value);rows.push({...row,description:fieldDescription(node,key,row.label)});
  }
  if(node.params.colors&&!('palette' in node.params))rows.push({label:'Palette',colors:node.params.colors,description:fieldDescription(node,'palette','Palette')});
  return rows;
+}
+
+export function parameterSections(node,model,palettes){
+ const sections=new Map(),other=[];
+ for(const row of parameterRows(node,model,palettes)){
+  if(row.group){if(!sections.has(row.group))sections.set(row.group,{label:row.group,rows:[]});sections.get(row.group).rows.push(row);continue;}
+  const split=row.edge!==undefined?row.label.indexOf(' · '):-1;
+  if(split<0){other.push(row);continue;}
+  const label=row.label.slice(0,split);
+  if(!sections.has(label))sections.set(label,{label,rows:[]});
+  sections.get(label).rows.push({...row,label:row.label.slice(split+3)});
+ }
+ if(other.length)sections.set('Parameters',{label:null,rows:other});
+ return [...sections.values()].map(section=>section.label&&section.rows.length===1
+  ?{label:null,rows:[{...section.rows[0],label:section.label}]}
+  :section);
 }

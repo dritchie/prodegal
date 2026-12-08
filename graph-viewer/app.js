@@ -4,7 +4,7 @@ import {layoutInput,applyLayout,connectionPoints,routePath} from './layout.js';
 import {renameOperations} from './engine/operation-names.js?v=operation-names-1';
 import {buildGraph,title,outputLabel} from './graph.js';
 import {examples} from './examples.js';
-import {parameterRows} from './inspector.js';
+import {parameterSections} from './inspector.js';
 import {palettes} from './engine/genetics.js?v=operation-names-1';
 import {setupSplitter} from './splitter.js';
 import {readSettings,saveSettings,backendLabel} from './settings.js';
@@ -25,11 +25,13 @@ function fit(){
  view.k=Math.min(1.2,Math.max(.12,Math.min((graph.clientWidth-90)/width,(graph.clientHeight-110)/height)));view.x=(graph.clientWidth-width*view.k)/2-left*view.k;view.y=(graph.clientHeight-height*view.k)/2-top*view.k;transform();
 }
 function updateLinks(){const lookup=new Map(model.nodes.map(n=>[n.id,n]));for(const [i,e] of model.connections.entries()){const d=routePath(connectionPoints(e,lookup),model.nodes);for(const path of $('#links').children[i].querySelectorAll('path'))path.setAttribute('d',d);}}
+const sectionState=new Map();
 let hoveredEdge=null,hoveredRow=null,focusedRow=null;
 function refreshHighlights(){
  const single=hoveredEdge===null?(hoveredRow??focusedRow):null,index=hoveredEdge??(single?Number(single.dataset.edge):null);
  for(const [i,edge] of Array.from($('#links').children).entries())edge.classList.toggle('hovered',i===index);
- for(const row of $('#parameters').children)row.classList.toggle('highlighted',index!==null&&(single?row===single:Number(row.dataset.edge)===index));
+ for(const row of $('#parameters').querySelectorAll('.parameter'))row.classList.toggle('highlighted',index!==null&&(single?row===single:Number(row.dataset.edge)===index));
+ for(const section of $('#parameters').querySelectorAll('details'))section.querySelector('summary').classList.toggle('highlighted',!section.open&&!!section.querySelector('.parameter.highlighted'));
 }
 function highlightEdge(index,onlyRow=null){hoveredEdge=onlyRow?null:index;hoveredRow=onlyRow;refreshHighlights();}
 function clearPointerHover(){hoveredEdge=null;hoveredRow=null;refreshHighlights();}
@@ -58,12 +60,21 @@ function select(id,output=null){
  selected=id;const original=model.nodes.find(n=>n.id===id),n=output===null?original:{...original,label:original.label+' · '+outputLabel(output),preview:original.channelPreviews?.[output]??{type:'field',expr:{op:'artworkChannel',artwork:original.preview.program,channel:output}}},cacheKey=id+':'+(output??'node');for(const [key,button] of buttons)button.setAttribute('aria-pressed',String(key===id));for(const edge of $('#links').children)edge.classList.toggle('active',edge.dataset.target===id||edge.dataset.source===id);
  const channelSelect=$('#preview-channel');channelSelect.replaceChildren(new Option('Preview',''));for(const key of original.outputs)channelSelect.add(new Option(outputLabel(key),key));channelSelect.value=output??'';channelSelect.hidden=original.outputs.length<2;$('#selection').textContent=n.label;$('#selection').dataset.help=nodeDescription(original);canvas.setAttribute('aria-label',n.label+' output');$('#parameters').replaceChildren();
  clearEdgeHover();
- for(const row of parameterRows(n,model,palettes)){
+ for(const section of parameterSections(n,model,palettes)){
+  const list=document.createElement('dl');
+  if(section.label){
+   const details=document.createElement('details'),summary=document.createElement('summary'),key=id+':'+section.label;
+   details.className='parameter-section';details.open=sectionState.get(key)??true;summary.textContent=section.label;
+   details.append(summary,list);$('#parameters').append(details);
+   details.ontoggle=()=>{sectionState.set(key,details.open);hideInspectorTooltip();clearEdgeHover();};
+  }else{list.className='plain-parameters';$('#parameters').append(list);}
+  for(const row of section.rows){
   const item=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');item.className='parameter';item.dataset.help=row.description;item.tabIndex=0;dt.textContent=row.label;
   if(row.edge!==undefined){item.classList.add('driven');item.dataset.edge=row.edge;item.tabIndex=0;dd.textContent='From '+row.source;item.onpointerenter=()=>highlightEdge(row.edge,item);item.onpointerleave=clearPointerHover;item.onfocus=()=>{focusedRow=item;refreshHighlights();};item.onblur=()=>{focusedRow=null;refreshHighlights();};}
   else if(row.colors){dd.className='palette-swatches';dd.setAttribute('aria-label','Palette: '+row.colors.join(', '));for(const color of row.colors){const swatch=document.createElement('span');swatch.style.backgroundColor=color;dd.append(swatch);}}
   else dd.textContent=row.value;
-  item.append(dt,dd);$('#parameters').append(item);
+  item.append(dt,dd);list.append(item);
+  }
  }
  clearTimeout(renderTimer);const request=++job;if(busy)stopWorker();
  if(cache.has(cacheKey)){showPixels(cache.get(cacheKey));return;}ctx.clearRect(0,0,420,420);canvas.setAttribute('aria-busy','true');$('#render-status').textContent='Rendering…';
@@ -82,6 +93,7 @@ function computeLayout(next){
  });
 }
 async function load(program){
+ sectionState.clear();
  const request=++loadRequest;
  try{
  validateProgram(program);const next=buildGraph(program);

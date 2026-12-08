@@ -1,3 +1,4 @@
+import {decodePrograms} from './program-format.js';
 import {rgbColors} from './color-harmony.js';
 import {pipelineDemands,projectBundle} from './pipeline-demand.js?v=operation-names-1';
 import {channel as bundleChannel} from './hybrid-renderer.js?v=operation-names-1';
@@ -35,6 +36,7 @@ if(channels?.height){for(let i=0;i<len;i++)channels.height[i]/=totalHeight||1;if
 onProgress('Applying image-wide effects');const post=postprocess(rgb,n,g.effects,g.renderSeed??g.seed);let processed=transformImage(post,null,n,g.symmetry,(image,step)=>recolor(image,palettes[(step.paletteOffset??1)%palettes.length])).rgb;if(channels&&g.symmetry)channels.coverage=transformScalar(channels.coverage,n,g.symmetry);if(g.pipeline?.length){const staged=applyImagePipeline({n,color:processed,height:channels.height,coverage:channels.coverage},g.pipeline,g.renderSeed??g.seed,ctx);processed=staged.color;channels.height=staged.height;channels.coverage=staged.coverage;}const out=new Uint8ClampedArray(len*4);for(let i=0;i<len;i++){for(let c=0;c<3;c++)out[i*4+c]=clamp(processed[i*3+c])*255;out[i*4+3]=255}return out}
 
 export function renderPixels(g,size=420,onProgress=()=>{},channels=null,options={}){
+ g=decodePrograms(g);
  if(g.pipeline?.length&&!channels)channels={};const ctx=options.context??context(options.nativeResolution?size:Math.max(192,size));ctx.nativeResolution=!!options.nativeResolution;
  return gpuLayers(g,size,onProgress,channels,options,ctx,field,getFlow,colors,geometryModel,simulationField)??renderPixelsCPU(g,size,onProgress,channels,{...options,context:ctx});
 }

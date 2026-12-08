@@ -1,4 +1,4 @@
-import {renameOperations} from './operation-names.js?v=operation-names-1';
+import {encodePrograms} from './program-format.js';
 // Transactions commit the complete session atomically. Structured cloning avoids
 // localStorage's small string quota and synchronous JSON serialization.
 export function createStorage(indexedDB=globalThis.indexedDB){
@@ -24,9 +24,8 @@ export function createStorage(indexedDB=globalThis.indexedDB){
    tx.onerror=()=>{}; // onabort reports the final transaction failure
   });
  }
- return {load:()=>transact('readonly'),backup:async value=>{
+ return {load:()=>transact('readonly'),backup:async (value,key='before-operation-rename-v1')=>{
   // Keep the original snapshot, including across retries after an aborted save.
-  const key='before-operation-rename-v1';
   if(await transact('readonly',undefined,key)===undefined)await transact('readwrite',value,key);
  },save(value){
   // Capture now; subsequent votes must not mutate a queued save's snapshot.
@@ -38,15 +37,15 @@ export function createStorage(indexedDB=globalThis.indexedDB){
 export async function loadSession(storage,legacy,decode,migrate){
  const saved=await storage.load();
  if(saved!==undefined){
-  const updated=renameOperations(saved),state=decode(updated);
-  if(updated!==saved){await storage.backup(saved);await storage.save(updated);}
+  const updated=encodePrograms(saved),state=decode(updated);
+  if(updated!==saved){await storage.backup(saved,'before-fractal-noise-v1');await storage.save(updated);}
   return state;
  }
  for(const key of ['prodegal-v4','prodegal-v3','prodegal-v2']){
   const raw=legacy().getItem(key);if(!raw)continue;
-  const saved=JSON.parse(raw),updated=renameOperations(saved),decoded=decode(updated);
+  const saved=JSON.parse(raw),updated=encodePrograms(saved),decoded=decode(updated);
   const state=key==='prodegal-v4'?decoded:migrate(decoded);
-  if(updated!==saved){await storage.backup(saved);await storage.save(state);}
+  if(updated!==saved){await storage.backup(saved,'before-fractal-noise-v1');await storage.save(encodePrograms(state));}
   return state;
  }
  return null;

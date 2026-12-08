@@ -1,3 +1,6 @@
+import {transformScalar} from './engine/spatial.js?v=operation-names-1';
+import {sampleClamped} from './engine/resolution.js?v=operation-names-1';
+import {compositionMask} from './engine/materials.js?v=operation-names-1';
 // Match the gallery's module URLs: GPU flags and simulation caches are singletons.
 import {context,field,getFlow,bindingKey,reactionInputs} from './engine/fields.js?v=operation-names-1';
 import {renderPixels,VECTOR_OPS} from './engine/engine.js?v=operation-names-1';
@@ -15,12 +18,14 @@ function scalarPreview(descriptor,size,ctx,a,b){
   if(expr.op==='fluid'){const f=getFlow(expr,ctx),source=key==='dye'?f.dye:key==='speed'?f.speed:key==='vorticity'?f.curl:null;values=Float32Array.from({length:size*size},(_,i)=>{const x=(i%size)/size*f.n,y=Math.floor(i/size)/size*f.n;return source?sample(source,f.n,x,y):Math.hypot(sample(f.u,f.n,x,y),sample(f.v,f.n,x,y));});if(key==='velocity'){let max=0;for(const v of values)max=Math.max(max,v);if(max)values=values.map(v=>v/max);}}
   else if(expr.op==='reaction'&&['chemA','chemB'].includes(key)){field(expr,ctx);const sim=[...ctx.simCache.values()].find(v=>v.field&&v.u&&v.v)??reaction(ctx.simN,expr,520,reactionInputs(expr,ctx)),source=key==='chemA'?sim.u:sim.v;values=Float32Array.from({length:size*size},(_,i)=>sample(source,ctx.simN,(i%size)/size*ctx.simN,Math.floor(i/size)/size*ctx.simN));}
   else if(['age','region','thickness','tangent'].includes(key))values=field({...expr,channel:key==='tangent'?'orientation':key},ctx);
-  else {const bundle=evaluateArtwork({version:2,seed:1,layers:[{field:expr,treatment:'applyPalette',palette:7,frequency:.22,light:.4,opacity:1,blend:'normal'}],effects:[]},size);values=key==='velocity'?Float32Array.from(bundle.u,(v,i)=>Math.hypot(v,bundle.v[i])):channel(bundle,key);}
+  else {const bundle=evaluateArtwork({version:2,fieldFormat:'literal-v1',seed:1,layers:[{field:expr,treatment:'applyPalette',palette:7,frequency:.22,light:.4,opacity:1,blend:'normal'}],effects:[]},size);values=key==='velocity'?Float32Array.from(bundle.u,(v,i)=>Math.hypot(v,bundle.v[i])):channel(bundle,key);}
  }
  const pixels=new Uint8ClampedArray(size*size*4);for(let i=0;i<values.length;i++){const v=Math.max(0,Math.min(1,values[i]))*255;pixels[i*4]=pixels[i*4+1]=pixels[i*4+2]=v;pixels[i*4+3]=255;}return pixels;
 }
 // Synchronous reference entry point, retained for engine parity checks.
 export function renderPreview(descriptor,size=420){
+ if(descriptor.type==='transformedField'){const ctx=context(size),a=transformScalar(field(descriptor.field,ctx),size,descriptor.symmetry),out=new Uint8ClampedArray(size*size*4);for(let i=0;i<a.length;i++){out[i*4]=out[i*4+1]=out[i*4+2]=a[i]*255;out[i*4+3]=255;}return out;}
+ if(descriptor.type==='compositeMask'){const ctx=context(Math.max(192,size)),values=descriptor.field?transformScalar(field(descriptor.field,ctx),ctx.n,descriptor.symmetry):null,out=new Uint8ClampedArray(size*size*4);for(let y=0;y<size;y++)for(let x=0;x<size;x++){const i=(y*size+x)*4,m=values?.length ? .12+.88*sampleClamped(values,ctx.n,x/size*ctx.n,y/size*ctx.n):1,v=m*compositionMask(descriptor.coverage,x/size,y/size)*255;out[i]=out[i+1]=out[i+2]=v;out[i+3]=255;}return out;}
  if(descriptor.type==='program')return descriptor.program.version===3?renderHybrid(descriptor.program,size):renderPixels(descriptor.program,size);
  const ctx=context(size);let a,b;
  if(descriptor.binding){a=evaluateArtwork(descriptor.binding.a,size);b=evaluateArtwork(descriptor.binding.b,size);bind(ctx,a,b);}
@@ -28,6 +33,7 @@ export function renderPreview(descriptor,size=420){
 }
 export async function renderPreviewAsync(descriptor,size=420,{renderer='auto',onProgress=()=>{}}={}){
  const accelerated=renderer!=='cpu';configureGpu(accelerated);
+ if(['transformedField','compositeMask'].includes(descriptor.type)){if(accelerated&&descriptor.field)await prepareGpuSimulations([{version:2,layers:[{field:descriptor.field}]}],onProgress);return renderPreview(descriptor,size);}
  if(!accelerated)return renderPreview(descriptor,size);
  if(descriptor.type==='program'){
   await prepareGpuSimulations([descriptor.program],onProgress);

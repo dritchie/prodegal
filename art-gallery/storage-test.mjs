@@ -50,9 +50,9 @@ test('operation migration is persisted only after decoding and backing up the or
  const old={rounds:[],favorites:{x:{version:2,seed:1,layers:[{field:{op:'waves'},treatment:'pigment'}]}},votes:{}};
  const storage=createStorage(database());await storage.save(old);
  const result=await loadSession(storage,()=>{throw Error('no legacy fallback')},x=>x,x=>x);
- assert.equal(result.favorites.x.layers[0].treatment,'applyPalette');assert.deepEqual(await storage.load(),result);
+ assert.equal(result.favorites.x.layers[0].image.op,'applyPalette');assert.deepEqual(await storage.load(),result);
  let writes=0,backup;
- const recording={load:async()=>old,backup:async x=>{backup=x},save:async x=>{assert.equal(backup,old);writes++;assert.equal(x.favorites.x.layers[0].treatment,'applyPalette')}};
+ const recording={load:async()=>old,backup:async x=>{backup=x},save:async x=>{assert.equal(backup,old);writes++;assert.equal(x.favorites.x.layers[0].image.op,'applyPalette')}};
  await loadSession(recording,null,x=>x,x=>x);assert.equal(writes,1);
  await assert.rejects(loadSession({...recording,backup:async()=>{throw Error('backup failed')}},null,x=>x,x=>x),/backup failed/);assert.equal(writes,1);
  await assert.rejects(loadSession(recording,null,()=>{throw Error('invalid')},x=>x),/invalid/);assert.equal(writes,1);

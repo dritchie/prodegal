@@ -1,3 +1,4 @@
+import {encodePrograms} from './dist/program-format.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {field,context,getFlow,simulationField} from './dist/fields.js?v=operation-names-1';
@@ -71,7 +72,7 @@ test('reaction seed/feed inputs match solver controls and invalidate simulation 
 
 test('new controls survive storage roundtrip and participate in preference features',()=>{
  const g=withImageStages(hybrid(),[{op:'deform',warps:[warp]},{op:'glaze',mask:{op:'channel',parent:'a',channel:'density'}}],rng(99));const s=source(7);s.layers[0].field={op:'reaction',seed:4,scale:.5,detail:.4,bias:.4,seedField:leaf(7),feedField:leaf(8)};s.layers[0].flow={op:'curl',field:leaf(9)};s.layers[0].treatment='filaments';s.layers[0].pipeline=[{op:'relief'}];
- const state={generation:1,rounds:[[g,s]],favorites:{[g.graph.root]:g},votes:{},descriptors:{}};assert.deepEqual(unpackState(JSON.parse(JSON.stringify(packState(state)))),state);
+ const state={generation:1,rounds:[[g,s]],favorites:{[g.graph.root]:g},votes:{},descriptors:{}};assert.deepEqual(encodePrograms(unpackState(JSON.parse(JSON.stringify(packState(state))))),encodePrograms(state));
  const f=preferenceFeatures(g),sf=preferenceFeatures(s);assert.equal(f['stage:glaze'],1);assert.equal(f['warp:bend'],1);assert.equal(sf['field:curl'],1);assert.equal(sf.emboss,1);assert.equal(sf['field:waves'],1);
 });
 

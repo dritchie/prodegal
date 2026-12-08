@@ -1,10 +1,12 @@
+import {noiseGLSL,noiseUniforms} from './noise.js';
 import {gpuRun} from './gpu.js?v=operation-names-1';
 import {rng} from './genetics.js?v=operation-names-1';
 const leafShader=`uniform float mode,scale,phase,detail,bias,seedLow,seedHigh;uniform vec2 rotation;uniform sampler2D sites;
 uint seed(){return uint(seedLow)+uint(seedHigh)*65536u;}
 float hash(ivec2 p,uint s){uint h=uint(p.x)*374761393u+uint(p.y)*668265263u+s;h=(h^(h>>13u))*1274126177u;return float(h^(h>>16u))/4294967295.;}
 float noise(vec2 p,uint s){ivec2 q=ivec2(floor(p));vec2 f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(q,s),hash(q+ivec2(1,0),s),f.x),mix(hash(q+ivec2(0,1),s),hash(q+ivec2(1,1),s),f.x),f.y);}
-float fbm(vec2 p){float a=.5,v=0.;for(int k=0;k<5;k++){v+=noise(p,seed()+uint(k)*37u)*a;p=p*2.03+vec2(5.2,1.7);a*=.5;}return v;}
+${noiseGLSL}
+float fbm(vec2 p){return fractalNoise(p,seed());}
 void main(){vec2 xy=floor(gl_FragCoord.xy)/outputSize;vec2 p=xy-.5;p=vec2(p.x*rotation.x-p.y*rotation.y,p.x*rotation.y+p.y*rotation.x);float v=0.;
 if(mode<1.5){v=fbm(p*scale+20.);if(mode>.5)v=1.-abs(v*2.-1.);}
 else if(mode<2.5){float d1=10.,d2=10.;for(int k=0;k<38;k++){if(k>=int(14.+floor(detail*24.)))break;float d=distance(xy,texelFetch(sites,ivec2(k%8,k/8),0).rg);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}v=bias>.5?(d2-d1)*8.:d1*5.;}
@@ -16,10 +18,10 @@ const kinds=['fbm','ridged','cells','waves','gyroid','julia'];
 export function gpuLeaf(node,n,resident=false){const mode=kinds.indexOf(node.op);if(mode<0||node.a||(!resident&&n<384&&!['cells','julia'].includes(node.op)))return null;return gpuRun('field',gpu=>{
  const r=rng(node.seed),phase=r()*6.283,angle=r()*6.283,sites=new Float32Array(8*8*4);
  for(let i=0;i<14+Math.floor(node.detail*24);i++){sites[i*4]=r();sites[i*4+1]=r();}
- const out=gpu.texture(n),points=gpu.texture(8,sites);gpu.draw(leafShader,out,{sites:points},{mode,outputSize:n,scale:2+node.scale*12,phase,detail:node.detail,bias:node.bias,rotation:[Math.cos(angle),Math.sin(angle)],seedLow:(node.seed>>>0)&65535,seedHigh:(node.seed>>>0)>>>16});if(resident){gpu.free(points);return out;}return gpu.read(out,1);
+ const out=gpu.texture(n),points=gpu.texture(8,sites);gpu.draw(leafShader,out,{sites:points},{mode,outputSize:n,...noiseUniforms(node),scale:['fbm','ridged'].includes(node.op)?node.frequency??(2+node.scale*12):2+node.scale*12,phase,detail:node.detail,bias:node.bias,rotation:[Math.cos(angle),Math.sin(angle)],seedLow:(node.seed>>>0)&65535,seedHigh:(node.seed>>>0)>>>16});if(resident){gpu.free(points);return out;}return gpu.read(out,1);
 });}
 const operatorShader=`uniform sampler2D a,b,flow;uniform float mode,amount,nativeScale;void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec2 p=vec2(q);float n=float(textureSize(a,0).x),av=at(a,q).r,bv=at(b,q).r,v=av;
-if(mode<.5)v=av*(1.-amount)+bv*amount;else if(mode<1.5)v=av*(.2+bv*1.4);else if(mode<2.5)v=abs(av-bv);
+if(mode<.5)v=av*(1.-amount)+bv*amount;else if(mode<1.5)v=av*bv;else if(mode<2.5)v=abs(av-bv);
 else if(mode<3.5){int k=(q.y*int(n)+q.x+int(n)*7+13)%(int(n)*int(n));float by=sampleGrid(b,p+vec2(13.,7.)*n/192.).r;v=sampleGrid(a,p+(vec2(bv,by)-.5)*n*amount*.65).r;}
 else if(mode<4.5){vec2 delta=p-n*.5;float sectors=3.+floor(amount*9.),angle=abs(mod((dot(delta,delta)==0.?0.:atan(delta.y,delta.x))+6.28318530718,6.28318530718/sectors)-3.14159265359/sectors);v=sampleGrid(a,vec2(n*.5)+vec2(cos(angle),sin(angle))*length(delta)).r;}
 else if(mode<5.5){float levels=3.+floor(amount*12.);v=floor(av*levels+1.e-6)/levels;}

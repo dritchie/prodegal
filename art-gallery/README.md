@@ -97,7 +97,7 @@ Automatic naming has four persisted modes: all artworks, only liked artworks, on
 
 ## Shape coordinate warps
 
-SDF leaves can carry an ordered `warps` chain (up to three maps). Each map transforms coordinates before the analytic shape is evaluated, rather than resampling a rasterized shape. The available maps are radial twist, parabolic bend, variable taper, radial pinch, radial ripples, crossed sine waves, fractal-noise displacement, scalar-field displacement, scalar-field curl, and fluid coordinate advection. Order matters. A warped implicit field is generally no longer an exact Euclidean signed distance; fill, outline, and band profiles deliberately use that deformed field.
+Saved SDF recipes use a chain of single-deformation `deform` nodes with `coordinateSpace: "shape"`. The renderer compiles migrated shape chains into its analytic coordinate-map representation. Each map transforms coordinates before the analytic shape is evaluated, rather than resampling a rasterized shape. The available maps are radial twist, parabolic bend, variable taper, radial pinch, radial ripples, crossed sine waves, fractal-noise displacement, scalar-field displacement, scalar-field curl, and fluid coordinate advection. Order matters. A warped implicit field is generally no longer an exact Euclidean signed distance; fill, outline, and band profiles deliberately use that deformed field.
 
 Displacement/curl drivers can be existing scalar programs, including reaction–diffusion, fluid dye/curl/speed, noise, cells, waves, and combinations. Fluid maps use twelve midpoint backtrace steps through the frozen, pressure-projected fluid snapshot; velocity is converted from simulation-grid units into normalized coordinates. Simulation and driver fields are cached, not re-simulated for each pixel. Driver sampling uses the existing periodic boundary convention. This is frozen-flow deformation, not a time-dependent coupled fluid simulation.
 
@@ -449,7 +449,7 @@ Validation: `spatial-transforms-test.mjs` checks mathematical identities, every 
 
 The six composability extensions are available in generated discoveries and mutations as well as saved program recipes. Existing v2/v3 fields, treatments, effects, and hybrid mask expressions retain their original rendering definitions.
 
-1. **General deformation:** `{op:'deform', a:scalarExpression, warps:[...]}` applies any of the ten shape coordinate maps to an arbitrary scalar subtree. Image stages with the same `op` deform layers, complete sources, or hybrid results. Existing shape-local warps remain analytic; general wrappers use derivative-based mip filtering of the evaluated raster. Boundary modes are `repeat` (default), `mirror`, and `transparent`. Coordinate-map order retains the established shape-warp convention: maps are evaluated in listed order along the output-to-input lookup.
+1. **General deformation:** `{op:'deform', a:scalarExpression, type:'bend', amount:.6}` applies any of the ten shape coordinate maps to an arbitrary scalar subtree. Image stages with the same `op` deform layers, complete sources, or hybrid results. Existing shape-local warps remain analytic; general wrappers use derivative-based mip filtering of the evaluated raster. Boundary modes are `repeat` (default), `mirror`, and `transparent`. Coordinate-map order retains the established shape-warp convention: maps are evaluated in listed order along the output-to-input lookup.
 2. **Material chains:** keep the layer's existing `treatment` for mark generation, then add ordered `pipeline` stages such as `glaze`, `iridescent`, and `relief`. For example, stippling followed by glaze and relief retains the stipple coverage. Each material stage has its own `amount` (default 1), optional scalar `field` controlling height/concentration, and optional scalar `mask`. Iridescence accepts `frequency`; relief accepts `light`.
 3. **Shared scalar inputs:** a hybrid mask `{op:'field', field:scalarExpression}` evaluates the full source-field vocabulary, including shapes, simulations, structures, transforms, and deformation. Inside it, `{op:'channel', parent:'a'|'b', channel:'height'}` reads a parent. These names follow the established hybrid role reversal. Source expressions can read a complete saved source or hybrid with `{op:'artworkChannel', artwork:savedProgram, channel:'density'}`. The referenced recipe is embedded in JSON. Existing hybrid `cells`, `multiply`, and `warp` expressions keep their legacy meanings; the explicit `field` wrapper selects source-field semantics. `invert`, `ridge`, `threshold`, `constant`, `radial`, and `noise` are also available to source expressions.
 4. **Unary image stages:** `layer.pipeline`, `source.pipeline`, and `hybridNode.pipeline` accept an ordered chain of material stages, all six existing image effects, `deform`, and `transform`. Each color effect may have a scalar `mask`; no second artwork is needed. Layer stages run before layer symmetry/compositing; source stages run after existing source effects and symmetry; hybrid stages run after its composition, stacks, and symmetry. Put `transform` stages inside the chain to choose different effect/transform ordering. `withImageStages(program, stages, rng)` returns an independently identified copy without changing the input's random marks or grain. It does not create a dummy second parent. Hybrid stages participate in the original two-parent contribution audit.
@@ -467,7 +467,7 @@ layer.pipeline = [
   {op:'relief', amount:.6, light:.25},
   {op:'bloom', amount:.4, mask:{op:'threshold', amount:.6, a:layer.field}}
 ];
-layer.field = {op:'deform', a:layer.field, warps:[{type:'bend', amount:.6}]};
+layer.field = {op:'deform', a:layer.field, type:'bend', amount:.6};
 layer.flow = {op:'curl', field:layer.field, amount:.8};
 
 const reactionField = {
@@ -475,12 +475,12 @@ const reactionField = {
   seedField:shapeExpression, feedField:noiseExpression
 };
 const finished = withImageStages(existingHybrid, [
-  {op:'deform', warps:[{type:'twist', amount:.4}]},
+  {op:'deform', type:'twist', amount:.4},
   {op:'chromatic', amount:.3}
 ]);
 ```
 
-There are at most eight image stages per attachment, three maps per deformation, and bounded nested inputs/artwork references. Mutation and discovery sample the new operations; preference features and the inspector include their stages, drivers, and simulation inputs. Library storage/export retains the recipes. No manual program editor was added.
+Each saved Deform node has one `type` and its controls at the top level. Additional deformations are additional nodes. The execution compiler retains its eight-stage budget per attachment and bounded nested inputs/artwork references. Mutation and discovery sample the new operations; preference features and the inspector include their stages, drivers, and simulation inputs. Library storage/export retains the recipes. No manual program editor was added.
 
 Image pipelines, all ten general deformation maps, and shared scalar hybrid masks now use the resident GPU path. CPU audits request only the channels needed by later stages; deformation coordinates and filtering footprints are shared across channels. Final GPU previews also omit unused geometry channels. Vector transport retains a shared double-precision Jacobian on the CPU to avoid unstable float finite differences near folds; its resampling remains on the GPU. Material masks derive common channels directly on the GPU. Unsupported hardware and existing simulation boundaries retain their CPU fallback.
 
@@ -489,3 +489,52 @@ Source bundles reuse already-rendered height, height-only artwork references ski
 `composability-test.mjs` covers all ten maps on arbitrary scalar inputs, ordered stages and masks, stable unary randomness, scoped parent channels and caches, all vector input forms, seed/feed controls, audits, generation, validation, and storage. `benchmarks/gpu/composability.html` compares ten examples against CPU rendering at 193px or `?size=900`, including saved hybrid references. The browser checks passed at both sizes with no GPU errors; maximum image RMS was below 0.04 byte levels (limit: 2). The 25 existing Node test files and the additional `pipeline-optimization-test.mjs` pass. The optimization regression tests check demanded channels, shared coordinate plans, and exact height-reference equivalence. `benchmarks/gpu/optimization.html` compares 26 GPU pipeline cases, including velocity transport and all derived masks. `optimization-performance.html` compares warmed renders with a previous checkout served by `python3 benchmarks/gpu/serve.py --baseline /path/to/previous/art-gallery`; timings are hardware-dependent.
 
 Operation names in JSON use `treatment: "applyPalette"` (formerly `pigment`) and hybrid `method: "shade"` (formerly `material`). Loading a saved session migrates every favorite, ancestor, nested artwork reference, method stack, and lineage record before rendering. IDs, titles, collections, and feedback are preserved. The original session is retained in IndexedDB’s `sessions` store under `before-operation-rename-v1`; the current record is rewritten only after validation and successful backup. Older library imports are normalized too, and exports use the new names.
+
+## Explicit operations and migration
+
+Saved recipes use `layerFormat: "explicit-compositing-v4"` and
+`fieldFormat: "literal-v1"`. Each source layer contains an `image` operation and,
+when needed, a separate `composite` with foreground, background, mask, opacity,
+and blend mode. An opaque, unmasked first image omits identity compositing.
+Constant 0 supplies a black background only when needed.
+
+Masks use the same general-purpose scalar operations as other fields:
+- Shapes with a soft profile: circle, inverted circle, angled band, or three spots.
+- Linear Remap with explicit input/output limits; values are not clamped.
+- Multiply: literal pointwise multiplication, with no hidden normalization.
+- Normalize: sampled extrema map to 0–1; constant fields become 0.5. Reference 0
+  uses the full grid; the scalar default samples up to a 192 × 192 reference grid.
+
+Legacy scalar Multiply migrates to Linear Remap (0–1 to 0.2–1.6), Multiply,
+and Normalize. Legacy hybrid Multiply migrates to Multiply and Normalize,
+without the remap. These conversions occur only once, tracked by `fieldFormat`.
+Spatial mapping of a layer mask is a separate Transform before Linear Remap.
+The viewer shows these actual explicit operations. CPU and resident GPU paths
+support the general-purpose operations; compositing can still use fused kernels.
+
+Old flat recipes and explicit formats v1–v3 remain importable. Session migration
+validates first and backs up under `before-radial-consolidation-v1` before rewriting.
+Artwork IDs, titles, folders, votes, and lineage are preserved. Original exported
+files are not modified. Library exports write the canonical format.
+
+Radial recipes migrate to Shapes → Circle → Bands with explicit center, frequency (cycles per image-width unit), and phase (radians). Seed-derived hybrid centers are resolved on import. New hybrid generation uses Shapes directly. Existing distance-band shape recipes retain their original scale-based rendering.
+
+### Single-deformation recipes
+
+Persistence and exports serialize one deformation per node. Scalar chains nest through `a`; image chains are successive entries in `pipeline`. The viewer exposes the same nodes, with Type, Amount, and other controls directly in the inspector.
+
+Old `warps` arrays migrate automatically on load/import, with a backup before storage is replaced. Migration records `_compose: true` on intermediate nodes in an old coordinate chain so the compiler can retain one raster sampling pass; independently authored stages retain their separate sampling boundaries. `coordinateSpace: "shape"` retains analytic shape-local coordinates. Both are execution metadata, hidden from the inspector. Runtime lowering still uses coordinate arrays internally for CPU/GPU kernels; those arrays are no longer the saved node format.
+
+### Legacy guided compositing
+
+Existing chromatic `effects` hybrids serialize an explicit `operations` sequence: `chromaticDispersion`, then `legacyGuidedComposite`. Other stacked operations remain in order. The sequence shares its enclosing hybrid's controls and mask: A/B follow the existing role reversal on the first operation; subsequently A is the previous result and B is the original second input. Dispersion samples B using A's orientation when enabled. The compatibility compositor uses that result as foreground, B as background, and A as the additive color guide.
+
+Its fixed color formula is `B*(1-t) + foreground*t + A*0.18*t`, clamped to 0–1, where `t=clamp(normalize(mask)*1.5)`. The compatibility operation also retains the old non-color bundle merging. The loader validates this pair and compiles it to the established fused CPU/GPU implementation, preserving old pixels and rendering performance. Storage migration backs up the prior record before replacement. The viewer previews the dispersion separately, without the mask or color addition, and exposes the compatibility operator by name.
+
+Legacy Guided Composite is not registered as a generation method. New spatial-effect generation excludes the old chromatic variant; ordinary chromatic post-processing remains available. Other historical masked effects are unchanged. The dispersion inspector has no redundant Effect selector.
+
+### Fractal noise controls
+
+`fbm` (Fractal Noise) and `ridged` accept `basis` (`value` or `perlin`), `frequency`, integer `octaves` (1–12), `lacunarity` (greater than 0, at most 8), and `persistence` (0–1), plus `seed`. One octave produces ordinary noise. CPU and resident GPU paths implement the same controls. Existing recipes retain value noise, five octaves, lacunarity 2.03, and persistence 0.5; field Scale becomes Frequency = 2 + 12 × Scale. The old `noise` alias becomes `fbm`. Hybrid-mask noise retains literal frequency and its unrotated coordinate convention using `coordinateSpace: "legacyMask"`. No existing recipe is switched to Perlin. Load/import backs up stored data before migrating; saved JSON contains the explicit controls.
+
+Generator inspector fields now follow their actual consumers. Ignored Scale/Detail/Bias fields and unused driver connections are omitted. Retained fields use operation-specific labels and derived values (e.g. Voronoi Site count, Julia constants, reaction feed/kill regime). Legacy parameters that control multiple behaviors remain clearly labeled as coupled controls; their rendering semantics are unchanged. Explicit flame transforms are inspectable. This audit covers field generators, structural generators, simulations, and the distinct legacy hybrid-mask generator implementations.

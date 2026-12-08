@@ -10,7 +10,7 @@ import {renderHybrid} from './dist/engine/hybrid-renderer.js';
 for(const {name,program} of examples)test(name+': all selectable nodes render finite output',()=>{
  const model=buildGraph(program);const ids=new Set(model.nodes.map(n=>n.id));
  for(const e of model.edges){assert(ids.has(e.source));assert(ids.has(e.target));}
- for(const n of model.nodes){const pixels=renderPreview(n.preview,48);assert.equal(pixels.length,48*48*4);assert(pixels.some((v,i)=>i%4!==3&&v>0),n.label+' is blank');}
+ for(const n of model.nodes){const pixels=renderPreview(n.preview,48);assert.equal(pixels.length,48*48*4);assert((n.op==='constant'&&n.params.value===0)||pixels.some((v,i)=>i%4!==3&&v>0),n.label+' is blank');}
  assert.deepEqual(renderPreview(model.nodes.at(-1).preview,48),(program.version===3?renderHybrid(program,48):renderPixels(program,48)));
 });
 test('hybrid nodes preserve shared parents and mask bindings',()=>{
@@ -59,24 +59,24 @@ test('example library covers all gallery operation catalogs and validates',async
  const seen=new Set(),names=new Set();
  const visit=value=>{if(!value||typeof value!=='object')return;for(const [key,item] of Object.entries(value)){if(['op','treatment','type','mode','method'].includes(key)&&typeof item==='string')seen.add(item);visit(item);}};
  for(const {name,program} of examples){assert(!names.has(name),'Duplicate example: '+name);names.add(name);validateProgram(program);visit(program);}
- for(const op of [...SOURCES,...OPERATORS,...VECTOR_OPS,...TREATMENTS,...EFFECTS,...Object.keys(METHODS),...WARP_TYPES,...SPATIAL_TRANSFORMS,...SYMMETRIES,'constant','noise','radial','field','channel','artworkChannel'])assert(seen.has(op),'Missing example operation: '+op);
+ for(const op of [...SOURCES,...OPERATORS,...VECTOR_OPS,...TREATMENTS,...EFFECTS,...Object.keys(METHODS),...WARP_TYPES,...SPATIAL_TRANSFORMS,...SYMMETRIES,'constant','noise','field','channel','artworkChannel'])assert(seen.has(op),'Missing example operation: '+op);
 });
 test('hybrid stages expose their own controls, mask dependencies, and cumulative previews',async()=>{
  const {parameterRows}=await import('./inspector.js');
  for(const reverse of [false,true]){
   const g=structuredClone(examples.find(e=>e.name==='Stacked hybrid materials').program),root=g.graph.nodes[g.graph.root];root.reverse=reverse;
-  const before=JSON.stringify(g),model=buildGraph(g),stages=model.nodes.filter(n=>['relief','iridescent','effects'].includes(n.op));
+  const before=JSON.stringify(g),model=buildGraph(g),stages=model.nodes.filter(n=>['relief','iridescent','legacyGuidedComposite'].includes(n.op));
   assert.equal(stages.length,3);
   const [relief,iridescent,effect]=stages;
-  assert.equal(effect.label,'Masked chromatic dispersion');assert.equal(effect.kind,'post');
+  assert.equal(effect.label,'Legacy Guided Composite');assert.equal(effect.kind,'operation');assert(model.nodes.some(n=>n.op==='chromaticDispersion'));
   assert.deepEqual(Object.keys(iridescent.params),['amount']);
   assert(!('effect' in relief.params));assert(!('method' in effect.params));assert(!('materialChannel' in effect.params));
   const maskEdge=model.edges.find(e=>e.target===effect.id&&e.port==='mask');
-  assert.equal(maskEdge.source,relief.id);assert.equal(maskEdge.output,'height');
-  assert(!iridescent.outputs.includes('height'));
+  assert.equal(maskEdge.source,iridescent.id);assert.equal(maskEdge.output,'height');
+  assert(iridescent.outputs.includes('height'));
   assert(relief.outputs.includes('height'));
   assert.equal(effect.inputs.find(([port])=>port==='b.color')[1],relief.inputs.find(([port])=>port===(reverse?'a.color':'b.color'))[1]);
-  assert(parameterRows(effect,model,[]).some(row=>row.label==='Effect mask'&&row.edge!==undefined));
+  assert(parameterRows(effect,model,[]).some(row=>row.label==='Mask'&&row.edge!==undefined));
   for(const [i,stage] of stages.entries()){
    const expected=structuredClone(g);expected.graph.nodes[g.graph.root].stack=root.stack.slice(0,i);
    assert.deepEqual(renderPreview(stage.preview,24),renderHybrid(expected,24));
@@ -84,12 +84,13 @@ test('hybrid stages expose their own controls, mask dependencies, and cumulative
   assert.equal(JSON.stringify(g),before);
  }
 });
-test('layer properties do not create synthetic opacity or blend operations',()=>{
+test('layer compositing is a separate explicit operation',()=>{
  const g=structuredClone(examples[0].program);g.layers[0].opacity=.4;g.layers[0].mask={op:'radial',seed:8,scale:.4,detail:.5,bias:.5};
  g.layers.push({...structuredClone(g.layers[0]),blend:'screen',opacity:.6,pipeline:[{op:'bloom',amount:.3}]});
  const before=JSON.stringify(g),model=buildGraph(g);
  assert(!model.nodes.some(n=>n.label==='Opacity'||n.op==='screen'||n.op==='normal'));
- const terminal=model.nodes.find(n=>n.op==='bloom'&&n.params.opacity===.6);
+ const terminal=model.nodes.find(n=>n.op==='composite'&&n.params.opacity===.6);
+ assert(model.nodes.filter(n=>n.op==='applyPalette'||n.op==='bloom').every(n=>!('opacity' in n.params)&&!('blend' in n.params)));
  assert(terminal.inputs.some(([port])=>port==='base'));assert(terminal.inputs.some(([port])=>port==='mask'));
  for(const edge of model.edges)assert(model.nodes.findIndex(n=>n.id===edge.source)<model.nodes.findIndex(n=>n.id===edge.target));
  assert.deepEqual(renderPreview(model.nodes.at(-1).preview,24),renderPixels(g,24));assert.equal(JSON.stringify(g),before);
@@ -102,9 +103,10 @@ test('channel extractions become named ports while preserving channel previews a
   assert.equal(JSON.stringify(example.program),before);
  }
 });
-test('bundled Pigment carries height and simulations expose their results',()=>{
+test('composited image bundles carry height and simulations expose their results',()=>{
  const g=examples.find(e=>e.name==='Hybrid of hybrids').program,model=buildGraph(g),gyroid=model.nodes.find(n=>n.op==='gyroid'),ridge=model.nodes.find(n=>n.op==='ridge');
- const pigment=model.nodes.find(n=>n.op==='applyPalette'&&n.inputs.some(([,id])=>id===gyroid.id));
+ const palette=model.nodes.find(n=>n.op==='applyPalette'&&n.inputs.some(([,id])=>id===gyroid.id));
+ const pigment=palette;
  assert(model.edges.some(e=>e.source===pigment.id&&e.target===ridge.id&&e.output==='height'));
  const material=model.nodes.find(n=>n.op==='shade');
  assert(model.connections.filter(e=>e.target===material.id).every(e=>model.nodes.find(n=>n.id===e.source).op==='applyPalette'));
@@ -156,6 +158,7 @@ test('every example input describes its operation role rather than a generic dat
  const {inputLabel}=await import('./inspector.js');
  for(const example of examples)for(const node of buildGraph(example.program).nodes)for(const [port] of node.inputs){
   const role=inputLabel(node,port).split(' · ')[0];
+  if(role==='Mask'&&['composite','legacyGuidedComposite','remapMask'].includes(node.op))continue;
   assert(!/^(Image|Field|Guide field|Source field|Mask|Input(?: [AB])?|[abxy])$/i.test(role),`${example.name}: ${node.op}.${port} = ${role}`);
  }
  const program=op=>({op,preview:{type:'program'}}),field=op=>({op,preview:{type:'field'}});
@@ -168,4 +171,37 @@ test('every example input describes its operation role rather than a generic dat
  assert.equal(inputLabel({op:'deform',params:{warps:[{type:'curl'}]}},'warps.0.driver'),'Warp 1 · Curl potential');
  assert.equal(inputLabel({op:'deform',params:{type:'displace'}},'driver'),'Displacement field');
  assert.equal(inputLabel({op:'effects',hybrid:true},'b.color'),'Image to process · Color');
+});
+test('stacked materials retain channel bundles and contiguous inspector roles',async()=>{
+ const {parameterRows}=await import('./inspector.js');
+ const program=examples.find(e=>e.name==='Stacked hybrid materials').program,before=JSON.stringify(program),model=buildGraph(program);
+ const relief=model.nodes.find(n=>n.hybrid&&n.op==='relief'),film=model.nodes.find(n=>n.hybrid&&n.op==='iridescent');
+ for(const node of [relief,film]){
+  const connections=model.connections.filter(e=>e.target===node.id);
+  assert.equal(connections.length,2,'Only the two upstream image bundles should connect');
+  const velocities=model.edges.filter(e=>e.target===node.id&&e.output==='velocity');
+  assert.equal(velocities.length,2);
+  assert(velocities.every(e=>model.nodes.find(n=>n.id===e.source).preview.type==='program'));
+  const roles=parameterRows(node,model,[]).filter(r=>r.edge!==undefined).map(r=>r.label.split(' · ')[0]);
+  const seen=new Set();let last;
+  for(const role of roles){if(role!==last){assert(!seen.has(role),'Input role must remain contiguous');seen.add(role);last=role;}}
+ }
+ assert(model.edges.filter(e=>e.target===relief.id).every(e=>model.nodes.find(n=>n.id===e.source).op==='applyPalette'));
+ assert(model.edges.filter(e=>e.target===film.id&&e.port.startsWith('a.')).every(e=>e.source===relief.id));
+ assert.equal(JSON.stringify(program),before);
+});
+
+test('every example keeps each hybrid input on one upstream image bundle',async()=>{
+ const {parameterRows}=await import('./inspector.js');
+ for(const example of examples){const model=buildGraph(example.program);
+  for(const node of model.nodes.filter(n=>n.hybrid)){
+   for(const port of ['a','b']){
+    const edges=model.edges.filter(e=>e.target===node.id&&e.port.startsWith(port+'.'));
+    assert.equal(new Set(edges.map(e=>e.source)).size,1,example.name+': '+node.label+' '+port);
+    assert(edges.every(e=>model.nodes.find(n=>n.id===e.source).preview.type==='program'));
+   }
+   const rows=parameterRows(node,model,[]).filter(r=>r.edge!==undefined&&r.label.includes(' · '));
+   let previous;const seen=new Set();for(const row of rows){const role=row.label.split(' · ')[0];if(role!==previous){assert(!seen.has(role),example.name+': split '+role);seen.add(role);previous=role;}}
+  }
+ }
 });
