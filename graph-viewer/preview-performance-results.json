@@ -1,0 +1,144 @@
+{
+  "node": "v18.7.0",
+  "size": 420,
+  "runs": [
+    {
+      "reference": {
+        "ms": 847.4638748168945,
+        "times": [
+          161.63150024414062,
+          25.688541412353516,
+          236.12333297729492,
+          424.02050018310547
+        ],
+        "hashes": [
+          "56fe24771b4181bf5df0f483e2ac541f1ea594c8aa1eb4c748ea10971ff42dce",
+          "97e38a69aee8cbe641c771c8b4f963c7b25b5b6d44cfc01b0abc1eb91bf2d7b4",
+          "7d3da200086e843c5b1caa51d8069477ec7969387845658c936f57010a5198de",
+          "62a48fc8c37a3be45f780a391610e77bb11eb1f476f780bc0e808a257fa32bdd"
+        ],
+        "cache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 33554432,
+          "hits": 0,
+          "misses": 0
+        }
+      },
+      "cached": {
+        "ms": 547.9314985275269,
+        "times": [
+          183.10433292388916,
+          38.045000076293945,
+          57.22920799255371,
+          269.55295753479004
+        ],
+        "hashes": [
+          "56fe24771b4181bf5df0f483e2ac541f1ea594c8aa1eb4c748ea10971ff42dce",
+          "97e38a69aee8cbe641c771c8b4f963c7b25b5b6d44cfc01b0abc1eb91bf2d7b4",
+          "7d3da200086e843c5b1caa51d8069477ec7969387845658c936f57010a5198de",
+          "62a48fc8c37a3be45f780a391610e77bb11eb1f476f780bc0e808a257fa32bdd"
+        ],
+        "cache": {
+          "entries": 1,
+          "bytes": 2824656,
+          "maxBytes": 33554432,
+          "hits": 3,
+          "misses": 1
+        }
+      }
+    },
+    {
+      "cached": {
+        "ms": 513.3074159622192,
+        "times": [
+          159.40270900726318,
+          25.711874961853027,
+          56.108415603637695,
+          272.08441638946533
+        ],
+        "hashes": [
+          "56fe24771b4181bf5df0f483e2ac541f1ea594c8aa1eb4c748ea10971ff42dce",
+          "97e38a69aee8cbe641c771c8b4f963c7b25b5b6d44cfc01b0abc1eb91bf2d7b4",
+          "7d3da200086e843c5b1caa51d8069477ec7969387845658c936f57010a5198de",
+          "62a48fc8c37a3be45f780a391610e77bb11eb1f476f780bc0e808a257fa32bdd"
+        ],
+        "cache": {
+          "entries": 1,
+          "bytes": 2824656,
+          "maxBytes": 33554432,
+          "hits": 3,
+          "misses": 1
+        }
+      },
+      "reference": {
+        "ms": 836.6481256484985,
+        "times": [
+          165.01450061798096,
+          25.043457984924316,
+          233.9513750076294,
+          412.63879203796387
+        ],
+        "hashes": [
+          "56fe24771b4181bf5df0f483e2ac541f1ea594c8aa1eb4c748ea10971ff42dce",
+          "97e38a69aee8cbe641c771c8b4f963c7b25b5b6d44cfc01b0abc1eb91bf2d7b4",
+          "7d3da200086e843c5b1caa51d8069477ec7969387845658c936f57010a5198de",
+          "62a48fc8c37a3be45f780a391610e77bb11eb1f476f780bc0e808a257fa32bdd"
+        ],
+        "cache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 33554432,
+          "hits": 0,
+          "misses": 0
+        }
+      }
+    },
+    {
+      "reference": {
+        "ms": 832.8907508850098,
+        "times": [
+          160.55345916748047,
+          24.552541732788086,
+          232.72350025177002,
+          415.0612497329712
+        ],
+        "hashes": [
+          "56fe24771b4181bf5df0f483e2ac541f1ea594c8aa1eb4c748ea10971ff42dce",
+          "97e38a69aee8cbe641c771c8b4f963c7b25b5b6d44cfc01b0abc1eb91bf2d7b4",
+          "7d3da200086e843c5b1caa51d8069477ec7969387845658c936f57010a5198de",
+          "62a48fc8c37a3be45f780a391610e77bb11eb1f476f780bc0e808a257fa32bdd"
+        ],
+        "cache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 33554432,
+          "hits": 0,
+          "misses": 0
+        }
+      },
+      "cached": {
+        "ms": 510.2886257171631,
+        "times": [
+          160.00699996948242,
+          24.626375198364258,
+          56.97429180145264,
+          268.68095874786377
+        ],
+        "hashes": [
+          "56fe24771b4181bf5df0f483e2ac541f1ea594c8aa1eb4c748ea10971ff42dce",
+          "97e38a69aee8cbe641c771c8b4f963c7b25b5b6d44cfc01b0abc1eb91bf2d7b4",
+          "7d3da200086e843c5b1caa51d8069477ec7969387845658c936f57010a5198de",
+          "62a48fc8c37a3be45f780a391610e77bb11eb1f476f780bc0e808a257fa32bdd"
+        ],
+        "cache": {
+          "entries": 1,
+          "bytes": 2824656,
+          "maxBytes": 33554432,
+          "hits": 3,
+          "misses": 1
+        }
+      }
+    }
+  ]
+}

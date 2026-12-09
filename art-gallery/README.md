@@ -602,3 +602,18 @@ Unused controls remain gray with `---`; unconnected scalar/vector inputs show th
 constant defaults. `generator-audit-test.mjs` covers default preservation, migration
 idempotence, renderer sensitivity and validation. Viewer generator tests cover names,
 input defaults and disabled states across the catalog.
+
+## Rendering demand and reference reuse
+
+GPU graph evaluation now propagates required auxiliary channels backward through
+parents and image pipelines. Cache entries include their channel requirements, so
+siblings requesting different channels cannot reuse an incomplete bundle. Color
+and height remain conservative core inputs; operation stacks retain core channels
+for compatibility. Unused velocity, chemistry, coverage, and derived structural
+channels no longer need to be generated, averaged, transformed, or cached.
+
+Native CPU reference bundles are lazy. The GPU planner builds 420px canonical
+references only inside simulation input cones (including simulations in stacks).
+Reference inputs, solver grids, iteration counts, and rendering formulas are
+unchanged. Full-reference/full-channel options remain available as engineering
+controls. See `benchmarks/gpu/demand.html` and `graph-demand-test.mjs`.

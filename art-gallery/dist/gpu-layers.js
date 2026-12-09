@@ -1,12 +1,12 @@
 import {rgbColors} from './color-harmony.js';
-import {textureImagePipeline,textureComponent,textureResize,pipelineSupported} from './gpu-pipeline.js?v=legacy-fold-1';
-import {context} from './fields.js?v=legacy-fold-1';
-import {rng} from './genetics.js?v=legacy-fold-1';
-import {particleLayer} from './gpu-particles.js?v=legacy-fold-1';
-import {gpuRun} from './gpu.js?v=legacy-fold-1';
-import {textureField} from './gpu-resident.js?v=legacy-fold-1';
-import {gpuShade,gpuPostprocess} from './gpu-rendering.js?v=legacy-fold-1';
-import {textureSymmetry} from './gpu-spatial.js?v=legacy-fold-1';
+import {textureImagePipeline,textureComponent,textureResize,pipelineSupported} from './gpu-pipeline.js?v=render-demand-1';
+import {context} from './fields.js?v=render-demand-1';
+import {rng} from './genetics.js?v=render-demand-1';
+import {particleLayer} from './gpu-particles.js?v=render-demand-1';
+import {gpuRun} from './gpu.js?v=render-demand-1';
+import {textureField} from './gpu-resident.js?v=render-demand-1';
+import {gpuShade,gpuPostprocess} from './gpu-rendering.js?v=render-demand-1';
+import {textureSymmetry} from './gpu-spatial.js?v=render-demand-1';
 const composite=`uniform sampler2D previous,layer,maskMap;uniform float size,opacity,hasMask,blendMode,compositionMode;uniform vec4 composition;uniform vec2 compositionExtra;
 void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec2 uv=vec2(q)/size;vec4 a=at(previous,q),b=at(layer,q);float m=hasMask>.5?.12+.88*sampleClamped(maskMap,uv*float(textureSize(maskMap,0).x)).r:1.;
 if(compositionMode>=0.){vec2 delta=uv-composition.xy;float d=length(delta);if(compositionMode==1.)d=abs(dot(delta,vec2(cos(compositionExtra.x),sin(compositionExtra.x))));if(compositionMode==2.)d=min(d,min(length(uv-(1.-composition.xy))*.8,length(uv-.5)*1.4));float c=1./(1.+exp((d-composition.z)/composition.w));if(compositionMode==3.)c=1.-c;m*=1.-compositionExtra.y+compositionExtra.y*c;}
@@ -37,7 +37,7 @@ export function gpuLayers(g,n,onProgress,channels,options,ctx,field,getFlow,colo
   onProgress('Applying image-wide effects');
   // Coverage is a geometric channel: image effects must not blur or recolor it.
   let coverage;
-  if(resident||channels||g.pipeline?.length){coverage=gpu.scalar(n);gpu.draw('uniform sampler2D source;void main(){result=vec4(at(source,ivec2(gl_FragCoord.xy)).a,0,0,0);}',coverage,{source:image});coverage=textureSymmetry(gpu,coverage,g.symmetry);}
+  if(resident&&(!options.requestedFields||options.requestedFields.has('coverage'))||channels||g.pipeline?.length){coverage=gpu.scalar(n);gpu.draw('uniform sampler2D source;void main(){result=vec4(at(source,ivec2(gl_FragCoord.xy)).a,0,0,0);}',coverage,{source:image});coverage=textureSymmetry(gpu,coverage,g.symmetry);}
 
   const post=gpuPostprocess(image,n,g.effects.map(e=>e.guide?{...e,_orientation:textureField(gpu,e.guide,{...ctx,n,cache:new Map()},field,getFlow,geometryModel,simulationField)}:e),true,g.renderSeed??g.seed);if(!post)throw new Error('Resident effects unavailable');
   let final=textureSymmetry(gpu,post,g.symmetry,step=>colors[(step.paletteOffset??1)%colors.length]);

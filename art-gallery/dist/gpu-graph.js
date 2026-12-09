@@ -1,29 +1,30 @@
-import {isVectorExpression} from './expression-types.js?v=legacy-fold-1';
+import {graphDemands,referenceNodes,GRAPH_CHANNELS,STORED_CHANNELS,addChannel,usesReference} from './graph-demand.js?v=render-demand-1';
+import {isVectorExpression} from './expression-types.js?v=render-demand-1';
 import {operationSettings,hybridSettings,structuralSettings} from './operation-settings.js';
 import {noiseGLSL,noiseUniforms} from './noise.js';
-import {radialToShape} from './field-format.js?v=legacy-fold-1';
-import {pipelineDemands,projectBundle} from './pipeline-demand.js?v=legacy-fold-1';
-import {textureImagePipeline} from './gpu-pipeline.js?v=legacy-fold-1';
-import {textureField} from './gpu-resident.js?v=legacy-fold-1';
-import {residentNodeSupported} from './gpu-plan.js?v=legacy-fold-1';
+import {radialToShape} from './field-format.js?v=render-demand-1';
+import {pipelineDemands,projectBundle} from './pipeline-demand.js?v=render-demand-1';
+import {textureImagePipeline} from './gpu-pipeline.js?v=render-demand-1';
+import {textureField} from './gpu-resident.js?v=render-demand-1';
+import {residentNodeSupported} from './gpu-plan.js?v=render-demand-1';
 // A render-scoped GPU graph. Only CPU consumers cross the texture boundary;
 // transient targets release after rendering; bounded preview bundles may be pinned.
-import {GPU_CACHE_BYTES,GPU_CACHE_ENTRIES,textureBytes} from './gpu-cache.js?v=legacy-fold-1';
-import {gpuRun,gpuAvailable} from './gpu.js?v=legacy-fold-1';
-import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=legacy-fold-1';
-import {sample} from './simulation.js?v=legacy-fold-1';
-import {textureGuided} from './gpu-guided.js?v=legacy-fold-1';
-import {textureCoupled} from './gpu-chemistry.js?v=legacy-fold-1';
-import {textureDeposition} from './gpu-deposition.js?v=legacy-fold-1';
-import {gpuGeometry} from './gpu-raster.js?v=legacy-fold-1';
-import {gpuLayers} from './gpu-layers.js?v=legacy-fold-1';
-import {normalized} from './gpu-resident.js?v=legacy-fold-1';
-import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=legacy-fold-1';
-import {textureBlur,gpuPostprocess} from './gpu-rendering.js?v=legacy-fold-1';
-import {context,field,getFlow,geometryModel,simulationField} from './fields.js?v=legacy-fold-1';
-import {transformVectors,mapSpace} from './spatial.js?v=legacy-fold-1';
-import {rng,walk,palettes,VECTOR_OPS} from './genetics.js?v=legacy-fold-1';
-import {validateProgram} from './hybrid-genome.js?v=legacy-fold-1';
+import {GPU_CACHE_BYTES,GPU_CACHE_ENTRIES,textureBytes} from './gpu-cache.js?v=render-demand-1';
+import {gpuRun,gpuAvailable} from './gpu.js?v=render-demand-1';
+import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=render-demand-1';
+import {sample} from './simulation.js?v=render-demand-1';
+import {textureGuided} from './gpu-guided.js?v=render-demand-1';
+import {textureCoupled} from './gpu-chemistry.js?v=render-demand-1';
+import {textureDeposition} from './gpu-deposition.js?v=render-demand-1';
+import {gpuGeometry} from './gpu-raster.js?v=render-demand-1';
+import {gpuLayers} from './gpu-layers.js?v=render-demand-1';
+import {normalized} from './gpu-resident.js?v=render-demand-1';
+import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=render-demand-1';
+import {textureBlur,gpuPostprocess} from './gpu-rendering.js?v=render-demand-1';
+import {context,field,getFlow,geometryModel,simulationField} from './fields.js?v=render-demand-1';
+import {transformVectors,mapSpace} from './spatial.js?v=render-demand-1';
+import {rng,walk,palettes,VECTOR_OPS} from './genetics.js?v=render-demand-1';
+import {validateProgram} from './hybrid-genome.js?v=render-demand-1';
 const colors=palettes.map(p=>p.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)));
 // Finished pixels and reusable preview bundles have separate bounded caches.
 const previews=new Map();let previewBytes=0;
@@ -37,17 +38,19 @@ function gradient(gpu,t,axis){return draw(gpu,t.n,`result=vec4((sampleGrid(sourc
 function scaled(gpu,t,factor){return draw(gpu,t.n,'result=vec4(at(source,q).r*factor,0,0,0);',{source:t},{factor});}
 function average(gpu,a,b){return a===b?a:draw(gpu,a.n,'result=(at(a,q)+at(b,q))*.5;',{a,b});}
 function mergeStructures(a,b){if(!a)return b;if(!b)return a;return {kind:'composite',segments:[...a.segments.map(s=>({...s,referenceResolution:s.referenceResolution??a.referenceResolution??192})),...b.segments.map(s=>({...s,referenceResolution:s.referenceResolution??b.referenceResolution??192}))].slice(0,20000)};}
-function sourceBundle(gpu,g,n,native,onProgress,cpuChannel){
+function sourceBundle(gpu,g,n,native,onProgress,cpuChannel,requested=new Set(GRAPH_CHANNELS)){
+ const needed=new Set();for(const k of pipelineDemands(g.pipeline,[...requested])[0])addChannel(needed,k);
  const ctx=context(native?n:Math.max(192,n));ctx.nativeResolution=native;
- const source=gpuLayers(g.pipeline?.length?{...g,pipeline:[]}:g,n,onProgress,null,{nativeResolution:native,residentBundle:true,referenceSize:420,scaleStrokes:true},ctx,field,getFlow,colors,geometryModel,simulationField);
+ const source=gpuLayers(g.pipeline?.length?{...g,pipeline:[]}:g,n,onProgress,null,{nativeResolution:native,residentBundle:true,referenceSize:420,scaleStrokes:true,requestedFields:needed},ctx,field,getFlow,colors,geometryModel,simulationField);
  if(!source)return null;
  const b={n,nativeResolution:native,color:resize(gpu,source.color,n,0,false),height:textureSymmetry(gpu,resize(gpu,source.height,n),g.symmetry),coverage:source.coverage,derived:new Map()};
  const nodes=g.layers.flatMap(l=>[...walk(l.field),...(l.treatment==='filaments'?[l.flow]:[])]),flowNode=nodes.find(x=>x.op==='fluid'||isVectorExpression(x));
- if(flowNode){const f=getFlow(flowNode,ctx),owner=g.layers.find(l=>l.flow===flowNode||walk(l.field).includes(flowNode)),v=transformVectors(f.u,f.v,f.n,owner?.symmetry),final=transformVectors(v.u,v.v,f.n,g.symmetry);b.u=resize(gpu,gpu.upload(final.u,f.n),n);b.v=resize(gpu,gpu.upload(final.v,f.n),n);}
- else{b.u=scaled(gpu,gradient(gpu,b.height,'y'),30);b.v=scaled(gpu,gradient(gpu,b.height,'x'),-30);}
- const chemistry=[...ctx.simCache.values()].find(x=>x.field&&x.u&&x.v);b.chemA=chemistry?resize(gpu,gpu.upload(chemistry.u,ctx.simN),n):constant(gpu,n,1);b.chemB=chemistry?resize(gpu,gpu.upload(chemistry.v,ctx.simN),n):constant(gpu,n,0);
+ if(needed.has('u')||needed.has('v')){if(flowNode){const f=getFlow(flowNode,ctx),owner=g.layers.find(l=>l.flow===flowNode||walk(l.field).includes(flowNode)),v=transformVectors(f.u,f.v,f.n,owner?.symmetry),final=transformVectors(v.u,v.v,f.n,g.symmetry);b.u=resize(gpu,gpu.upload(final.u,f.n),n);b.v=resize(gpu,gpu.upload(final.v,f.n),n);}
+ else{b.u=scaled(gpu,gradient(gpu,b.height,'y'),30);b.v=scaled(gpu,gradient(gpu,b.height,'x'),-30);}}
+ const chemistry=[...ctx.simCache.values()].find(x=>x.field&&x.u&&x.v);if(needed.has('chemA'))b.chemA=chemistry?resize(gpu,gpu.upload(chemistry.u,ctx.simN),n):constant(gpu,n,1);if(needed.has('chemB'))b.chemB=chemistry?resize(gpu,gpu.upload(chemistry.v,ctx.simN),n):constant(gpu,n,0);
  for(const model of ctx.structures.values())b.structure=mergeStructures(b.structure,model);
- if(g.pipeline?.length){density(gpu,b,cpuChannel);if(b.structure&&g.pipeline.some(s=>['transform','deform'].includes(s.op)))for(const k of ['age','region','thickness','tangent'])b[k]=channel(gpu,b,k,cpuChannel);return textureImagePipeline(gpu,b,g.pipeline,g.renderSeed??g.seed,{...ctx,resolveTexture:(p,k)=>channel(gpu,b,k,cpuChannel)},(out,k)=>channel(gpu,out,k,cpuChannel));}return b;
+ if(needed.has('density'))density(gpu,b,cpuChannel);
+ if(g.pipeline?.length){if(b.structure&&g.pipeline.some(s=>['transform','deform'].includes(s.op)))for(const k of ['age','region','thickness','tangent'])if(needed.has(k))b[k]=channel(gpu,b,k,cpuChannel);return textureImagePipeline(gpu,b,g.pipeline,g.renderSeed??g.seed,{...ctx,resolveTexture:(p,k)=>channel(gpu,b,k,cpuChannel)},(out,k)=>channel(gpu,out,k,cpuChannel));}return b;
 }
 function channel(gpu,b,key,cpuChannel){if(b[key])return b[key];if(b.derived.has(key))return b.derived.get(key);let out;const n=b.n;
  if(['age','region','thickness','tangent'].includes(key))out=gpu.upload(cpuChannel({n,structure:b.structure},key),n);
@@ -74,8 +77,8 @@ function balanced(gpu,mask){
  const totals=draw(gpu,16,'float count=0.;for(int y=0;y<8;y++)for(int x=0;x<8;x++)count+=texelFetch(bins,q+ivec2(x,y)*16,0).r;result=vec4(count,0,0,0);',{bins});const counts=gpu.read(totals,1),cdf=new Float32Array(256);let sum=0;for(let i=0;i<256;i++){cdf[i]=(sum+counts[i]*.5)/(histogramSource.n*histogramSource.n);sum+=counts[i];}const table=gpu.upload(cdf,16);
  return draw(gpu,mask.n,'int k=int(floor(clamp(at(source,q).r,0.,1.)*255.));result=vec4(texelFetch(cdf,ivec2(k%16,k/16),0).r,0,0,0);',{source:mask,cdf:table});
 }
-function resultBundle(gpu,a,b,color,height=null,override={}){const out={n:a.n,nativeResolution:a.nativeResolution,structure:mergeStructures(a.structure,b.structure),derived:new Map(),color,height:height??average(gpu,a.height,b.height)};for(const k of ['density','coverage','u','v','chemA','chemB'])out[k]=average(gpu,a[k],b[k]);return Object.assign(out,override);}
-function compose(gpu,node,inputA,inputB,method,cpuChannel){const a=node.reverse?inputB:inputA,b=node.reverse?inputA:inputB,n=a.n,m=node.amount,ca=a.reference??a,cb=b.reference??b;const h=hybridSettings(node,method),drawSettings=(g,n,body,textures={},uniforms={},scalar=true)=>draw(g,n,body,textures,{...Object.fromEntries(Object.entries(h).filter(([,v])=>typeof v==='number')),...uniforms},scalar);let color,height=null,override={};
+function resultBundle(gpu,a,b,color,height=null,override={},requested=new Set(GRAPH_CHANNELS)){const out={n:a.n,nativeResolution:a.nativeResolution,structure:mergeStructures(a.structure,b.structure),derived:new Map(),color,height:height??average(gpu,a.height,b.height)};for(const k of ['density','coverage','u','v','chemA','chemB'])if(requested.has(k)&&!(k in override))out[k]=average(gpu,a[k],b[k]);for(const [k,v] of Object.entries(override))if(k==='structure'||requested.has(k))out[k]=v;return out;}
+function compose(gpu,node,inputA,inputB,method,cpuChannel,requested=new Set(GRAPH_CHANNELS),keepReference=true){const a=node.reverse?inputB:inputA,b=node.reverse?inputA:inputB,n=a.n,m=node.amount,ca=usesReference(method)?a.reference??a:a,cb=usesReference(method)?b.reference??b:b;const h=hybridSettings(node,method),drawSettings=(g,n,body,textures={},uniforms={},scalar=true)=>draw(g,n,body,textures,{...Object.fromEntries(Object.entries(h).filter(([,v])=>typeof v==='number')),...uniforms},scalar);let color,height=null,override={};
  if(method==='advect'){const result=drawSettings(gpu,n,'vec2 pos=p;for(int i=0;i<int(steps);i++)pos-=vec2(sampleGrid(u,pos).r,sampleGrid(v,pos).r)*size/96.*stepSize;result=vec4(clamp(sampleGrid(material,pos).rgb*(1.-sourceContribution)+at(source,q).rgb*sourceContribution,0.,1.),sampleGrid(height,pos).r);',{u:a.u,v:a.v,material:b.color,source:a.color,height:b.height},{amount:m},false);color=result;height=drawSettings(gpu,n,'result=vec4(at(source,q).a,0,0,0);',{source:result});}
  else if(method==='guided'){const result=textureGuided(gpu,node,a,b,channel(gpu,cb,node.guideChannel,cpuChannel));color=result.color;override.density=result.density;}
  else if(method==='coupled'){
@@ -109,10 +112,10 @@ function compose(gpu,node,inputA,inputB,method,cpuChannel){const a=node.reverse?
  }
  else {const mask=norm(gpu,maskField(gpu,node.mask,a,b,cpuChannel));if(method==='mask'){const spatial=balanced(gpu,mask);color=drawSettings(gpu,n,'float s=at(spatial,q).r,alpha=clamp((s-.5)*contrast+.5,.03,.97);if(variant==1.)alpha=clamp(alpha+edgeInfluence*(at(edgeA,q).r-at(edgeB,q).r),0.,1.);if(variant==2.)alpha=.5+bandAmplitude*sin(s*bandFrequency*3.141592653589793);result=vec4(clamp(at(a,q).rgb*alpha+at(b,q).rgb*(1.-alpha),0.,1.),0);',{spatial,a:a.color,b:b.color,edgeA:channel(gpu,a,'edge',cpuChannel),edgeB:channel(gpu,b,'edge',cpuChannel)},{detail:node.detail,variant:node.variant},false);height=drawSettings(gpu,n,'float m=at(mask,q).r;result=at(a,q)*m+at(b,q)*(1.-m);',{mask,a:a.height,b:b.height});}
  else{const effect=gpuPostprocess(copy(gpu,b.color,false),n,[{op:node.effect,amount:.55+m*.4,channelShift:h.channelShift,angle:node.detail}],true,node.seed);color=drawSettings(gpu,n,'float t=clamp(at(mask,q).r*maskGain,0.,1.);vec3 fx=at(effect,q).rgb;if(variant>.5){float angle=at(orientation,q).r*6.283;vec2 d=vec2(cos(angle),sin(angle))*size*samplingDistance;fx=(fx+sampleGrid(effect,p+d).rgb+sampleGrid(effect,p-d).rgb)/3.;}result=vec4(clamp(at(b,q).rgb*(1.-t)+fx*t+at(a,q).rgb*guideContribution*t,0.,1.),0);',{effect,mask,orientation:channel(gpu,a,'orientation',cpuChannel),a:a.color,b:b.color},{amount:m,variant:node.variant%2},false);}}
- const out=method==='chromaticDispersion'?{...b,color,derived:new Map()}:resultBundle(gpu,a,b,color,height,override);if(a.reference&&b.reference)out.reference=compose(gpu,{...node,reverse:false},a.reference,b.reference,method,cpuChannel);return out;
+ const out=method==='chromaticDispersion'?{...b,color,derived:new Map()}:resultBundle(gpu,a,b,color,height,override,requested);if(keepReference&&a.reference&&b.reference)out.reference=compose(gpu,{...node,reverse:false},a.reference,b.reference,method,cpuChannel);return out;
 }
-function symmetrical(gpu,b,s){if(!s)return b;const out={...b,derived:new Map(),structure:undefined,color:textureSymmetry(gpu,b.color,s,step=>colors[(step.paletteOffset??1)%colors.length])};for(const k of ['height','density','coverage','chemA','chemB'])out[k]=textureSymmetry(gpu,b[k],s);
- Object.assign(out,textureVectors(gpu,b.u,b.v,s,mapSpace));if(b.reference)out.reference=symmetrical(gpu,b.reference,s);return out;
+function symmetrical(gpu,b,s){if(!s)return b;const out={...b,derived:new Map(),structure:undefined,color:textureSymmetry(gpu,b.color,s,step=>colors[(step.paletteOffset??1)%colors.length])};for(const k of ['height','density','coverage','chemA','chemB'])if(b[k])out[k]=textureSymmetry(gpu,b[k],s);
+ if(b.u&&b.v)Object.assign(out,textureVectors(gpu,b.u,b.v,s,mapSpace));if(b.reference)out.reference=symmetrical(gpu,b.reference,s);return out;
 }
 function retained(bundles){const keep=new Set();for(const b of bundles){for(const k of core)if(b[k])keep.add(b[k]);for(const t of b.derived.values())keep.add(t);if(b.reference)for(const t of retained([b.reference]))keep.add(t);}return keep;}
 // Canonical postorder DAG content excludes incidental node IDs. Reusing an ID
@@ -121,17 +124,20 @@ function bundleKey(graph,root,n,referencePreview){const nodes=[],ids=new Map();f
 // Mixed boundaries are already simulated. Their canonical reference is not
 // consumed by downstream image operations, so only output-resolution fields upload.
 function uploadBundle(gpu,b){const out={n:b.n,nativeResolution:b.nativeResolution,structure:b.structure,derived:new Map()};for(const k of core)if(b[k])out[k]=gpu.upload(b[k],b.n,k==='color'?3:1);return out;}
-function snapshot(b){const out={n:b.n,nativeResolution:b.nativeResolution,structure:b.structure,derived:new Map()};for(const k of core)out[k]=b[k];return out;}
+function snapshot(b){const out={n:b.n,nativeResolution:b.nativeResolution,structure:b.structure,derived:new Map()};for(const k of core)if(b[k])out[k]=b[k];return out;}
 export function residentHybrid(g,size,onProgress,options,cpuChannel){
  if(!gpuAvailable())return null;validateProgram(g);const n=options.nativeResolution?size:options.referencePreview?512:Math.min(size,512);if(n<192)return null;
  const cacheable=!options.nativeResolution&&options.gpuCache!==false;const cacheKey=!cacheable?null:JSON.stringify([g,size,!!options.referencePreview,!!options.cpuBundles]);if(cacheKey&&previews.has(cacheKey)){const pixels=previews.get(cacheKey);previews.delete(cacheKey);previews.set(cacheKey,pixels);onProgress('Reusing rendered hybrid preview');return pixels.slice();}
- const graph=g.graph,seen=new Set(),uses=new Map();let eligible=true;
+ const graph=g.graph,demands=graphDemands(graph,{full:options.fullChannels===true}),references=referenceNodes(graph),seen=new Set(),uses=new Map();let eligible=true;
  function count(key){if(seen.has(key))return;seen.add(key);if(options.cpuBundles?.has(key))return;const node=graph.nodes[key];if(!residentNodeSupported(node,n))eligible=false;if(node.kind!=='source')for(const parent of [node.a,node.b]){uses.set(parent,(uses.get(parent)??0)+1);count(parent);}}
  count(graph.root);if(!eligible)return null;
  const pixels=gpuRun('residentHybrid',gpu=>{if(!gpu.gl.getExtension('EXT_float_blend'))return null;const local=new Map(),pending=new Map();let pendingBytes=0;
  function stage(key,b){const value=snapshot(b),targets=retained([value]),bytes=[...targets].reduce((sum,t)=>sum+textureBytes(t),0);if(bytes>GPU_CACHE_BYTES)return;pending.set(key,{value,targets,bytes});pendingBytes+=bytes;while(pending.size>GPU_CACHE_ENTRIES||pendingBytes>GPU_CACHE_BYTES){const k=pending.keys().next().value;pendingBytes-=pending.get(k).bytes;pending.delete(k);}}
- function visit(key){if(local.has(key))return local.get(key);const node=graph.nodes[key],keyValue=cacheable?JSON.stringify([!!options.cpuBundles,bundleKey(graph,key,n,options.referencePreview)]):null,hit=keyValue?(pending.get(keyValue)?.value??gpu.cache.get(keyValue)):null;let b;if(hit){b=snapshot(hit);local.set(key,b);return b;}if(options.cpuBundles?.has(key)){b=uploadBundle(gpu,options.cpuBundles.get(key));}else if(node.kind==='source'){onProgress('Rendering parent fields on GPU');b=sourceBundle(gpu,node.genome,n,!!options.nativeResolution,onProgress,cpuChannel);if(!b)throw new Error('Resident source unavailable');density(gpu,b,cpuChannel);if(options.nativeResolution&&!options.cpuBundles){b.reference=sourceBundle(gpu,node.genome,420,false,onProgress,cpuChannel);density(gpu,b.reference,cpuChannel);}}else{const a=visit(node.a),bb=visit(node.b);onProgress('Combining parent textures on GPU');b=compose(gpu,node,a,bb,node.method,cpuChannel);for(const method of node.stack)b=compose(gpu,{...node,reverse:false},b,bb,method,cpuChannel);b=finishPipeline(gpu,symmetrical(gpu,b,node.symmetry),node,a,bb,cpuChannel,key===graph.root);for(const p of [node.a,node.b]){uses.set(p,uses.get(p)-1);if(!uses.get(p))local.delete(p);}}
- local.set(key,b);if(keyValue&&key!==graph.root)stage(keyValue,b);const keep=retained(local.values());for(const entry of pending.values())for(const t of entry.targets)keep.add(t);for(const t of [...gpu.targets])if(!keep.has(t))gpu.free(t);return b;}
+ function visit(key){if(local.has(key))return local.get(key);const node=graph.nodes[key],keyValue=cacheable?JSON.stringify([!!options.cpuBundles,[...demands.get(key)].sort(),bundleKey(graph,key,n,options.referencePreview)]):null,hit=keyValue?(pending.get(keyValue)?.value??gpu.cache.get(keyValue)):null;let b;if(hit){b=snapshot(hit);local.set(key,b);return b;}if(options.cpuBundles?.has(key)){b=uploadBundle(gpu,options.cpuBundles.get(key));}else if(node.kind==='source'){onProgress('Rendering parent fields on GPU');b=sourceBundle(gpu,node.genome,n,!!options.nativeResolution,onProgress,cpuChannel,demands.get(key));if(!b)throw new Error('Resident source unavailable');if(options.nativeResolution&&!options.cpuBundles&&(references.has(key)||options.fullReferences)){b.reference=sourceBundle(gpu,node.genome,420,false,onProgress,cpuChannel);density(gpu,b.reference,cpuChannel);}}else{const a=visit(node.a),bb=visit(node.b);onProgress('Combining parent textures on GPU');const needed=new Set();for(const k of pipelineDemands(node.pipeline,[...demands.get(key)])[0])addChannel(needed,k);const keepReference=references.has(key)||options.fullReferences===true;
+ // Intermediate stack outputs can feed a different method; retain their full
+ // channels, with the planner retaining the corresponding parent inputs.
+ b=compose(gpu,node,a,bb,node.method,cpuChannel,node.stack.length?new Set([...STORED_CHANNELS,...needed]):needed,keepReference);for(const [index,method] of node.stack.entries())b=compose(gpu,{...node,reverse:false},b,bb,method,cpuChannel,index<node.stack.length-1?new Set([...STORED_CHANNELS,...needed]):needed,keepReference);b=finishPipeline(gpu,symmetrical(gpu,b,node.symmetry),node,a,bb,cpuChannel,demands.get(key));for(const p of [node.a,node.b]){uses.set(p,uses.get(p)-1);if(!uses.get(p))local.delete(p);}}
+ b={...projectBundle(b,demands.get(key)),structure:b.structure,derived:new Map(),...(b.reference?{reference:b.reference}:{})};local.set(key,b);if(keyValue&&key!==graph.root)stage(keyValue,b);const keep=retained(local.values());for(const entry of pending.values())for(const t of entry.targets)keep.add(t);for(const t of [...gpu.targets])if(!keep.has(t))gpu.free(t);return b;}
  const out=visit(graph.root),color=resize(gpu,out.color,size,0,false);const pixels=gpu.readBytes(color);gpu.cache.commit([...pending].map(([key,e])=>[key,e.value,e.targets]));return pixels;
  });
  if(pixels&&cacheKey){previews.set(cacheKey,pixels.slice());previewBytes+=pixels.byteLength;while(previews.size>12||previewBytes>16*1024*1024){const key=previews.keys().next().value;previewBytes-=previews.get(key).byteLength;previews.delete(key);}}return pixels;
@@ -139,4 +145,4 @@ export function residentHybrid(g,size,onProgress,options,cpuChannel){
 
 function scalarContext(gpu,a,b,cpuChannel){const read=new Map(),ctx={...context(a.n),nativeResolution:!!a.nativeResolution,bindingKey:'gpu:'+bundleIds(a)+bundleIds(b)};ctx.resolveTexture=(p,k)=>channel(gpu,p==='a'?a:b,k,cpuChannel);ctx.resolveChannel=(p,k)=>{const key=p+':'+k;if(!read.has(key))read.set(key,gpu.read(ctx.resolveTexture(p,k),1));return read.get(key);};ctx.resolveBundle=p=>({n:a.n,u:ctx.resolveChannel(p,'u'),v:ctx.resolveChannel(p,'v')});return ctx;}
 const ids=new WeakMap();let serial=0;function bundleIds(b){if(!ids.has(b))ids.set(b,++serial);return ids.get(b)+':';}
-function finishPipeline(gpu,b,node,a,bb,cpuChannel,colorOnly=false){if(!node.pipeline?.length)return b;const needed=colorOnly?pipelineDemands(node.pipeline)[0]:null;if(needed){for(const k of needed)if(!b[k])b[k]=channel(gpu,b,k,cpuChannel);b={...projectBundle(b,needed),derived:new Map()};}if(b.structure&&node.pipeline.some(s=>['transform','deform'].includes(s.op)))for(const k of ['age','region','thickness','tangent'])b[k]=channel(gpu,b,k,cpuChannel);const out=textureImagePipeline(gpu,b,node.pipeline,node.seed,scalarContext(gpu,a,bb,cpuChannel),(self,k)=>channel(gpu,self,k,cpuChannel));if(b.reference)out.reference=finishPipeline(gpu,b.reference,node,a.reference??a,bb.reference??bb,cpuChannel);return out;}
+function finishPipeline(gpu,b,node,a,bb,cpuChannel,requested=null){if(!node.pipeline?.length)return b;const needed=requested?pipelineDemands(node.pipeline,[...requested])[0]:null;if(needed){for(const k of needed)if(!b[k])b[k]=channel(gpu,b,k,cpuChannel);b={...projectBundle(b,needed),derived:new Map(),...(b.reference?{reference:b.reference}:{})};}if(b.structure&&node.pipeline.some(s=>['transform','deform'].includes(s.op)))for(const k of ['age','region','thickness','tangent'])if(!needed||needed.has(k))b[k]=channel(gpu,b,k,cpuChannel);const out=textureImagePipeline(gpu,b,node.pipeline,node.seed,scalarContext(gpu,a,bb,cpuChannel),(self,k)=>channel(gpu,self,k,cpuChannel));if(b.reference)out.reference=finishPipeline(gpu,b.reference,node,a.reference??a,bb.reference??bb,cpuChannel);return out;}

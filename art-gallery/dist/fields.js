@@ -1,24 +1,24 @@
 import {rasterPattern} from './patterns.js';
 import {patternOps} from './pattern-format.js';
 import {operationSettings,hybridSettings,structuralSettings} from './operation-settings.js';
-import {generatorSettings} from './generator-settings.js?v=legacy-fold-1';
+import {generatorSettings} from './generator-settings.js?v=render-demand-1';
 import {segmentContours,contourSegments,imageContours,distanceTransform} from './contour-ops.js';
 import {extractContours,growContours} from './curve-growth.js';
 import {fluidOutputKey} from './fluid-format.js';
 import {noise,fbm} from './noise.js';
-import {softShape,circleBands,radialToShape} from './field-format.js?v=legacy-fold-1';
-import {expressionKey} from './composition-schema.js?v=legacy-fold-1';
-import {evaluateArtwork,evaluateArtworkChannel,channel as artworkChannel} from './hybrid-renderer.js?v=legacy-fold-1';
-import {resampleSpatial} from './spatial-transforms.js?v=legacy-fold-1';
-import {normalizeGrid,resizeScalar,gridRange,terraceRange} from './resolution.js?v=legacy-fold-1';
-import {residentField,residentShade} from './gpu-resident.js?v=legacy-fold-1';
-import {gpuShape} from './gpu-shapes.js?v=legacy-fold-1';
-import {gpuLeaf,gpuOperator,gpuGabor} from './gpu-fields.js?v=legacy-fold-1';
-import {STRUCTURES,geometry,rasterizeGeometry,simulateStructure,flame,gabor} from './structures.js?v=legacy-fold-1';
-import {coordinateMapper} from './coordinate-warps.js?v=legacy-fold-1';
-import {sdf,transformScalar,transformVectors} from './spatial.js?v=legacy-fold-1';
-import {rng,clamp} from './genetics.js?v=legacy-fold-1';
-import {reaction,fluid,sample,sampleBoundary,normalize} from './simulation.js?v=legacy-fold-1';
+import {softShape,circleBands,radialToShape} from './field-format.js?v=render-demand-1';
+import {expressionKey} from './composition-schema.js?v=render-demand-1';
+import {evaluateArtwork,evaluateArtworkChannel,channel as artworkChannel} from './hybrid-renderer.js?v=render-demand-1';
+import {resampleSpatial} from './spatial-transforms.js?v=render-demand-1';
+import {normalizeGrid,resizeScalar,gridRange,terraceRange} from './resolution.js?v=render-demand-1';
+import {residentField,residentShade} from './gpu-resident.js?v=render-demand-1';
+import {gpuShape} from './gpu-shapes.js?v=render-demand-1';
+import {gpuLeaf,gpuOperator,gpuGabor} from './gpu-fields.js?v=render-demand-1';
+import {STRUCTURES,geometry,rasterizeGeometry,simulateStructure,flame,gabor} from './structures.js?v=render-demand-1';
+import {coordinateMapper} from './coordinate-warps.js?v=render-demand-1';
+import {sdf,transformScalar,transformVectors} from './spatial.js?v=render-demand-1';
+import {rng,clamp} from './genetics.js?v=render-demand-1';
+import {reaction,fluid,sample,sampleBoundary,normalize} from './simulation.js?v=render-demand-1';
 export {noise,fbm} from './noise.js';
 // Per-worker cache of immutable, resolution-independent simulation results.
 // Local contexts still record only their own dependencies, in traversal order.

@@ -1,4 +1,4 @@
-import {rng} from './legacy-engine.js?v=legacy-fold-1';
+import {rng} from './legacy-engine.js?v=render-demand-1';
 // Scalar fields have literal arithmetic. Only imports expand the old modulation.
 export const FIELD_FORMAT='literal-v1';
 export function migrateFields(value){

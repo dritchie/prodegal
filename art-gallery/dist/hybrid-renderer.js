@@ -1,25 +1,26 @@
-import {isVectorExpression} from './expression-types.js?v=legacy-fold-1';
+import {usesReference} from './graph-demand.js?v=render-demand-1';
+import {isVectorExpression} from './expression-types.js?v=render-demand-1';
 import {operationSettings,hybridSettings,structuralSettings} from './operation-settings.js';
-import {radialToShape} from './field-format.js?v=legacy-fold-1';
+import {radialToShape} from './field-format.js?v=render-demand-1';
 import {decodePrograms} from './program-format.js';
-import {pipelineDemands,projectBundle,geometryNeedsParents} from './pipeline-demand.js?v=legacy-fold-1';
-import {auditMetrics,auditScore,auditScoreUpperBound} from './audit-scoring.js?v=legacy-fold-1';
-import {mixedGraphBoundaries} from './gpu-plan.js?v=legacy-fold-1';
-import {gpuAvailable} from './gpu.js?v=legacy-fold-1';
-import {gradient as grad,normalizeGrid} from './resolution.js?v=legacy-fold-1';
-import {gpuGuided,guidedPositions} from './gpu-guided.js?v=legacy-fold-1';
-import {residentHybrid} from './gpu-graph.js?v=legacy-fold-1';
-import {gpuReactionResult,prepareScalarSimulations} from './gpu-prepare.js?v=legacy-fold-1';
-import {gpuAdvect} from './gpu-hybrid.js?v=legacy-fold-1';
-import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=legacy-fold-1';
-import {thinFilm} from './materials.js?v=legacy-fold-1';
-import {pixelColors,preferenceScore} from './preferences.js?v=legacy-fold-1';
-import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=legacy-fold-1';
-import {renderPixels as renderSource,blur,postprocess,applyImagePipeline} from './engine.js?v=legacy-fold-1';
-import {context,field,getFlow,fbm,bindingKey} from './fields.js?v=legacy-fold-1';
-import {reaction,sample,sampleBoundary} from './simulation.js?v=legacy-fold-1';
-import {rng,clamp,walk,palettes,VECTOR_OPS} from './genetics.js?v=legacy-fold-1';
-import {METHODS,validateProgram} from './hybrid-genome.js?v=legacy-fold-1';
+import {pipelineDemands,projectBundle,geometryNeedsParents} from './pipeline-demand.js?v=render-demand-1';
+import {auditMetrics,auditScore,auditScoreUpperBound} from './audit-scoring.js?v=render-demand-1';
+import {mixedGraphBoundaries} from './gpu-plan.js?v=render-demand-1';
+import {gpuAvailable} from './gpu.js?v=render-demand-1';
+import {gradient as grad,normalizeGrid} from './resolution.js?v=render-demand-1';
+import {gpuGuided,guidedPositions} from './gpu-guided.js?v=render-demand-1';
+import {residentHybrid} from './gpu-graph.js?v=render-demand-1';
+import {gpuReactionResult,prepareScalarSimulations} from './gpu-prepare.js?v=render-demand-1';
+import {gpuAdvect} from './gpu-hybrid.js?v=render-demand-1';
+import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=render-demand-1';
+import {thinFilm} from './materials.js?v=render-demand-1';
+import {pixelColors,preferenceScore} from './preferences.js?v=render-demand-1';
+import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=render-demand-1';
+import {renderPixels as renderSource,blur,postprocess,applyImagePipeline} from './engine.js?v=render-demand-1';
+import {context,field,getFlow,fbm,bindingKey} from './fields.js?v=render-demand-1';
+import {reaction,sample,sampleBoundary} from './simulation.js?v=render-demand-1';
+import {rng,clamp,walk,palettes,VECTOR_OPS} from './genetics.js?v=render-demand-1';
+import {METHODS,validateProgram} from './hybrid-genome.js?v=render-demand-1';
 // Parent bundles retain color, geometry, coverage, velocity and chemistry.
 // Derived channels are computed lazily; the bounded LRU also shares unchanged
 // parent simulations between speculative offspring in the same worker.
@@ -62,7 +63,7 @@ function nativeBaseBundle(g,n){
  const lum=normalize(channel(bundle,'luminance')),edge=channel(bundle,'edge');bundle.density=mapFloat32(lum,(v,i)=>clamp(v*.65+edge[i]*.65));
  const nodes=g.layers.flatMap(l=>[...walk(l.field),...(l.treatment==='filaments'?[l.flow]:[])]),flowNode=nodes.find(x=>x.op==='fluid'||isVectorExpression(x));
  if(flowNode){const f=getFlow(flowNode,ctx),owner=g.layers.find(l=>l.flow===flowNode||walk(l.field).includes(flowNode)),vectors=transformVectors(f.u,f.v,f.n,owner?.symmetry),final=transformVectors(vectors.u,vectors.v,f.n,g.symmetry);bundle.u=scalarResize(final.u,f.n,n);bundle.v=scalarResize(final.v,f.n,n)}else{const gr=grad(height,n);bundle.u=mapFloat32(gr.y,v=>v*30);bundle.v=mapFloat32(gr.x,v=>-v*30)}
- const chemistry=[...ctx.simCache.values()].find(x=>x.field&&x.u&&x.v);if(chemistry){bundle.chemA=scalarResize(chemistry.u,ctx.simN,n);bundle.chemB=scalarResize(chemistry.v,ctx.simN,n)}if(ctx.structures?.size)bundle.structure=mergeStructures([...ctx.structures.values()]);bundle.reference=baseBundle(g,420,false,420);return bundle;
+ const chemistry=[...ctx.simCache.values()].find(x=>x.field&&x.u&&x.v);if(chemistry){bundle.chemA=scalarResize(chemistry.u,ctx.simN,n);bundle.chemB=scalarResize(chemistry.v,ctx.simN,n)}if(ctx.structures?.size)bundle.structure=mergeStructures([...ctx.structures.values()]);lazyField(bundle,'reference',()=>baseBundle(g,420,false,420));return bundle;
 }
 export function neutralize(b,lazy=false){const out={n:b.n,color:new Float32Array(b.color.length)};for(let c=0;c<3;c++){let m=0;for(let i=c;i<b.color.length;i+=3)m+=b.color[i];m/=b.n*b.n;for(let i=c;i<b.color.length;i+=3)out.color[i]=m}for(const key of ['height','density','coverage','chemA','chemB']){if(lazy)lazyField(out,key,()=>constant(b.n,mean(b[key])));else out[key]=constant(b.n,mean(b[key]));}for(const key of ['u','v']){if(lazy)lazyField(out,key,()=>array(b.n));else out[key]=array(b.n);}return out}
 export function maskField(expr,a,b){const n=a.n,len=n*n;if(expr.op==='radial')return field(radialToShape(expr,false),boundContext(a,b));if(['isocontour','distanceTransform'].includes(expr.op)||expr.op==='shapes'||expr.op==='fbm'&&expr.coordinateSpace!=='legacyMask')return field(expr,boundContext(a,b));if(expr.op==='field')return field(expr.field,boundContext(a,b));if(expr.op==='channel')return channel(expr.parent==='a'?a:b,expr.channel);if(['noise','fbm','cells','waves'].includes(expr.op)){const out=array(n),r=rng(expr.seed),cx=r(),cy=r(),phase=r()*6.28;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=x/n,v=y/n;let value;if(['noise','fbm'].includes(expr.op))value=fbm(u*(expr.frequency??expr.scale)+2,v*(expr.frequency??expr.scale)+2,expr.seed,expr);if(expr.op==='waves')value=.5+.5*Math.sin((u*Math.cos(phase)+v*Math.sin(phase))*expr.scale*3);if(expr.op==='cells')value=1-Math.abs(Math.sin(u*expr.scale+Math.sin(v*5))*Math.cos(v*expr.scale));out[y*n+x]=value}return out}
@@ -80,7 +81,7 @@ function resultBundle(a,b,color,height=null,lazy=false){
 function scalarBlur(a,n,r){const rgb=new Float32Array(a.length*3);for(let i=0;i<a.length;i++)rgb[i*3]=rgb[i*3+1]=rgb[i*3+2]=a[i];const soft=blur(rgb,n,r);return mapFloat32(a,(_,i)=>soft[i*3])}
 function drawStroke(color,density,n,x,y,col,alpha,width){const rad=Math.max(.7*n/420,width);for(let yy=Math.max(0,Math.floor(y-rad));yy<=Math.min(n-1,Math.ceil(y+rad));yy++)for(let xx=Math.max(0,Math.floor(x-rad));xx<=Math.min(n-1,Math.ceil(x+rad));xx++){const weight=clamp(1-Math.hypot(xx-x,yy-y)/rad)*alpha,i=yy*n+xx;density[i]=Math.max(density[i],weight);for(let c=0;c<3;c++)color[i*3+c]=color[i*3+c]*(1-weight)+col[c]*weight}}
 function balancedMask(values){let lo=Infinity,hi=-Infinity;for(const v of values){lo=Math.min(lo,v);hi=Math.max(hi,v)}if(hi-lo<1e-6)return mapFloat32(values,()=>.5);const histogram=new Uint32Array(256),cdf=new Float32Array(256);const n=Math.sqrt(values.length),sn=Math.min(n,420);for(let y=0;y<sn;y++)for(let x=0;x<sn;x++)histogram[Math.floor(clamp(sample(values,n,x/sn*n,y/sn*n))*255)]++;let cumulative=0;for(let i=0;i<256;i++){cdf[i]=(cumulative+histogram[i]*.5)/(sn*sn);cumulative+=histogram[i]}return mapFloat32(values,v=>cdf[Math.floor(clamp(v)*255)])}
-export function compose(node,inputA,inputB,method=node.method,preparedChemistry=null,colorOnly=false,lazyFields=false){const h=hybridSettings(node,method);let a=node.reverse?inputB:inputA,b=node.reverse?inputA:inputB;const ca=a.reference??a,cb=b.reference??b,n=a.n,len=n*n,m=node.amount,color=new Float32Array(len*3),r=rng(node.seed),mask=['mask','effects'].includes(method)?normalize(maskField(node.mask,a,b)):null;let height=null,density=null,chemistry=null;
+export function compose(node,inputA,inputB,method=node.method,preparedChemistry=null,colorOnly=false,lazyFields=false){const h=hybridSettings(node,method);let a=node.reverse?inputB:inputA,b=node.reverse?inputA:inputB;const ca=usesReference(method)?a.reference??a:a,cb=usesReference(method)?b.reference??b:b,n=a.n,len=n*n,m=node.amount,color=new Float32Array(len*3),r=rng(node.seed),mask=['mask','effects'].includes(method)?normalize(maskField(node.mask,a,b)):null;let height=null,density=null,chemistry=null;
 if(method==='mask'){const spatial=balancedMask(mask);for(let i=0;i<len;i++){let alpha=clamp((spatial[i]-.5)*h.contrast+.5,.03,.97);if(node.variant===1)alpha=clamp(alpha+h.edgeInfluence*(channel(a,'edge')[i]-channel(b,'edge')[i]));if(node.variant===2)alpha= .5+h.bandAmplitude*Math.sin(spatial[i]*h.bandFrequency*Math.PI);for(let c=0;c<3;c++)color[i*3+c]=a.color[i*3+c]*alpha+b.color[i*3+c]*(1-alpha)}if(!colorOnly)height=mapFloat32(a.height,(v,i)=>v*mask[i]+b.height[i]*(1-mask[i]))}
 else if(method==='shade'){const geometry=normalize(mapFloat32(channel(a,node.materialChannel),(v,i)=>v*h.geometryWeight+a.density[i]*(1-h.geometryWeight))),broad=blur(b.color,n,n*h.blurRadius);for(let i=0;i<len;i++){const v=geometry[i],light=h.ambient+h.diffuse*Math.pow(v,h.shadingExponent);for(let c=0;c<3;c++){const material=b.color[i*3+c]*(.4+m*.5)+broad[i*3+c]*(.6-m*.5);color[i*3+c]=material*light+a.color[i*3+c]*.12*(1-m)}}if(!colorOnly){height=mapFloat32(a.height,(v,i)=>v*.8+b.height[i]*.2);density=a.density.slice()}}
 else if(method==='guided'){const guideValues=channel(cb,node.guideChannel),accelerated=gpuGuided(node,a,b,guideValues);if(accelerated){color.set(accelerated.color);density=accelerated.density;}else{
@@ -104,8 +105,8 @@ else if(['grow','fracture','deposit','recursive'].includes(method)){
  if(model){nodeModels.set(color,model);if(method==='fracture'&&node.variant%2){const regions=rasterizeGeometry(model,n,'region');for(let i=0;i<len;i++)for(let c=0;c<3;c++)color[i*3+c]*=.7+regions[i]*.5;}}
 }else if(method==='iridescent'){height=a.height.slice();const normal=grad(height,n);for(let i=0;i<len;i++){const col=thinFilm([b.color[i*3],b.color[i*3+1],b.color[i*3+2]],a.density[i],normal.x[i]*h.slopeStrength,normal.y[i]*h.slopeStrength,m,h);for(let c=0;c<3;c++)color[i*3+c]=col[c];}}
 else throw new Error(`Unknown combination ${method}`);
-for(let i=0;i<color.length;i++)color[i]=clamp(color[i]);if(colorOnly)return {n,nativeResolution:a.nativeResolution,color};const out=method==='chromaticDispersion'?{...b,color}:resultBundle(a,b,color,height,lazyFields);if(method==='chromaticDispersion'){delete out.luminance;delete out.edge;}if(nodeModels.has(color))out.structure=mergeStructures([out.structure,nodeModels.get(color)]);if(density)out.density=density;if(chemistry){out.chemA=scalarResize(chemistry.u,96,n);out.chemB=scalarResize(chemistry.v,96,n)}if(a.reference&&b.reference)out.reference=compose({...node,reverse:false},a.reference,b.reference,method);return out}
-function symmetrizeBundle(bundle,s,colorOnly=false){if(!s)return bundle;const n=bundle.n,out={n,nativeResolution:bundle.nativeResolution,color:transformImage(bundle.color,null,n,s,(image,step)=>recolor(image,palettes[(step.paletteOffset??1)%palettes.length])).rgb};if(colorOnly)return out;for(const k of ['height','density','coverage','chemA','chemB'])if(k in bundle)out[k]=transformScalar(bundle[k],n,s);if(bundle.u&&bundle.v)Object.assign(out,transformVectors(bundle.u,bundle.v,n,s));if(bundle.reference)out.reference=symmetrizeBundle(bundle.reference,s);return out}
+for(let i=0;i<color.length;i++)color[i]=clamp(color[i]);if(colorOnly)return {n,nativeResolution:a.nativeResolution,color};const out=method==='chromaticDispersion'?{...withoutReference(b),color}:resultBundle(a,b,color,height,lazyFields);if(method==='chromaticDispersion'){delete out.luminance;delete out.edge;}if(nodeModels.has(color))out.structure=mergeStructures([out.structure,nodeModels.get(color)]);if(density)out.density=density;if(chemistry){out.chemA=scalarResize(chemistry.u,96,n);out.chemB=scalarResize(chemistry.v,96,n)}if('reference' in a&&'reference' in b)lazyField(out,'reference',()=>compose({...node,reverse:false},a.reference,b.reference,method));return out}
+function symmetrizeBundle(bundle,s,colorOnly=false){if(!s)return bundle;const n=bundle.n,out={n,nativeResolution:bundle.nativeResolution,color:transformImage(bundle.color,null,n,s,(image,step)=>recolor(image,palettes[(step.paletteOffset??1)%palettes.length])).rgb};if(colorOnly)return out;for(const k of ['height','density','coverage','chemA','chemB'])if(k in bundle)out[k]=transformScalar(bundle[k],n,s);if(bundle.u&&bundle.v)Object.assign(out,transformVectors(bundle.u,bundle.v,n,s));if('reference' in bundle)lazyField(out,'reference',()=>symmetrizeBundle(bundle.reference,s));return out}
 export function evaluateGraph(g,n=420,onProgress=()=>{},options={}){g=decodePrograms(g);if(options.nativeResolution)return evaluateNativeGraph(g,n,onProgress);validateProgram(g);const graph=g.graph,keys=graphCacheKeys(graph);const active=new Set();function visit(key){const cacheKey=`${keys.get(key)}:${n}:${options.referencePreview?512:Math.max(192,n)}`;const hit=cached(bundleCache,cacheKey);if(hit)return hit;if(active.has(key))throw new Error('Cyclic program graph');active.add(key);const node=graph.nodes[key];let result;if(node.kind==='source'){onProgress('Reusing parent geometry, material, and simulation fields');result=baseBundle(node.genome,n,false,options.referencePreview?512:Math.max(192,n))}else{const a=visit(node.a),b=visit(node.b);onProgress(`Combining: ${METHODS[node.method]??(node.method==='chromaticDispersion'?'Chromatic Dispersion':node.method)}`);result=compose(node,a,b);for(const method of node.stack)result=compose({...node,reverse:false},result,b,method);result=finishBundle(result,node,a,b)}active.delete(key);return remember(cacheKey,result)}return visit(graph.root)}
 // Native bundles live only for this render. Release each DAG parent after its
 // final consumer; never retain large export arrays in the thumbnail caches.
@@ -235,13 +236,15 @@ export async function renderHybridAsync(g,size=420,onProgress=()=>{},options={})
 
 export function evaluateArtwork(g,n=420,options={}){g=decodePrograms(g);validateProgram(g);return g.version===3?evaluateGraph(g,n,()=>{},options):baseBundle(g,n,!!options.nativeResolution);}
 function boundContext(a,b){return {...context(a.n),bindingKey:bindingKey(a)+bindingKey(b),nativeResolution:!!a.nativeResolution,resolveBundle:p=>p==='a'?a:b,resolveChannel:(p,k)=>channel(p==='a'?a:b,k)};}
+function withoutReference(bundle){if(!('reference' in bundle))return bundle;const descriptors=Object.getOwnPropertyDescriptors(bundle);delete descriptors.reference;return Object.defineProperties({},descriptors);}
 function processBundle(bundle,stages,seed,a=bundle,b=bundle,requested=null){
  if(!stages?.length)return bundle;
+ const original=bundle;bundle=withoutReference(bundle);
  // Structural channels survive a raster deformation even though its original
  // analytic segments no longer describe the deformed geometry.
  if(stages.some(s=>s.op==='deform'||s.op==='transform')&&bundle.structure){bundle={...bundle};for(const k of ['age','region','thickness','tangent'])if(!requested||pipelineDemands(stages,requested)[0].has(k))channel(bundle,k);}
  const out=applyImagePipeline(bundle,stages,seed,boundContext(a,b),requested);
- if(!requested&&bundle.reference)out.reference=processBundle(bundle.reference,stages,seed,a.reference??a,b.reference??b);
+ if(!requested&&'reference' in original)lazyField(out,'reference',()=>processBundle(original.reference,stages,seed,a.reference??a,b.reference??b));
  return out;
 }
 function finishBundle(bundle,node,a,b,colorOnly=false){const needed=colorOnly?pipelineDemands(node.pipeline)[0]:null;if(needed)bundle=projectBundle(bundle,needed);return processBundle(symmetrizeBundle(bundle,node.symmetry,colorOnly&&needed.size===1),node.pipeline,node.seed,a,b,colorOnly?['color']:null);}

@@ -1,7 +1,7 @@
 import {deformationSettings} from './operation-settings.js';
-import {generatorSettings} from './generator-settings.js?v=legacy-fold-1';
-import {gpuRun} from './gpu.js?v=legacy-fold-1';
-import {rng} from './genetics.js?v=legacy-fold-1';
+import {generatorSettings} from './generator-settings.js?v=render-demand-1';
+import {gpuRun} from './gpu.js?v=render-demand-1';
+import {rng} from './genetics.js?v=render-demand-1';
 const shader=`uniform sampler2D points;uniform float size,shape,pointCount,profile,scale,detail;uniform vec2 rotation;uniform float coordinateScale,bandFrequency,fillSharpness,outlineSharpness,starIndentation;
 uniform vec4 w0a,w0b,w0c,w1a,w1b,w1c,w2a,w2b,w2c;
 float segment(vec2 p,vec2 a,vec2 b){vec2 d=b-a;float t=clamp(dot(p-a,d)/dot(d,d),0.,1.);return length(p-a-d*t);}

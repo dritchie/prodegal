@@ -193,3 +193,38 @@ Serve with `--baseline` pointing to the completed `preview-quality-1` app (`eec2
 ## Exact early rejection
 
 Serve with `--baseline` set to the unchanged integrated app (`a1e40117def421dbc90c94a311f44e487e481835`). `rejection.html` compares six candidate groups in three alternating-order fresh-worker trials; `rejection-results.json` records times, selected metrics, backend diagnostics, and skipped-ablation counts. Unlike the earlier audit-preparation harness, it does not run individual candidate checks between timed groups. `rejection-live.html` compares the real app with deterministic proposal randomness and records `rejection-live-results.json`; both sides already use progressive generation and the preview-quality improvement. Neither benchmark changes the user's library.
+
+## Channel demand and native references (2026-12-09)
+
+Preserve the pre-change `legacy-fold-1` app (Site source
+`03b65246a4963844c814555da888dcec698e46ef`) as a baseline. Start
+`python3 benchmarks/gpu/serve.py --baseline /absolute/path/to/baseline --port 5182`
+and open `/benchmarks/gpu/demand.html`. The current worker imports
+`render-demand-1`; the baseline imports `legacy-fold-1`, matching each engine's
+singleton module URLs. Keep the browser visible throughout measurement.
+
+The 50 fixtures cover preview/native image operators, nested/reversed/stacked
+simulations, symmetry, deformation, material stages, bound channels, and chemistry.
+Each runs three times sequentially with completed-image and parent GPU caches
+disabled. Six additional cache checks compare cached output with uncached output,
+mutate returned pixels, and edit programs without changing IDs. The page requires
+byte-identical output and checks actual work counts: native Shade renders two
+sources rather than four, and native Guided performs three readbacks rather than
+five. Results are saved to `demand-results.json`.
+
+All 50 images and six cache checks passed with WebGL2 and no backend error. The
+recorded foreground run used 521 source layer evaluations versus 659, and 262
+readbacks versus 319 (including cache checks). Representative median timings of
+the last two renders were: native Shade 33.2 → 25.5 ms, nested Shade 48.1 → 15.5 ms,
+nested Guided 74.7 → 42.5 ms, and nested recursive flame 297.0 → 149.3 ms. These
+are single-machine, sequential measurements with potentially warm shader caches;
+they exclude naming, PNG encoding, and competing gallery workers. Background
+runs were substantially noisier, so this is not an end-to-end latency guarantee.
+
+CPU checks also matched thirteen pre-change native image hashes, including
+simulation operators and pipelines. The gallery suite had five failures reproduced
+in the unchanged baseline: audit-preparation's nested candidate fixture,
+composability's cyclic-input error wording, GPU initialization's old module URL
+singleton, the Legacy Fold label assertion, and the general test's assertion.
+No expected values or tolerances were relaxed to hide these failures. The viewer
+suite and new demand/cache tests passed.

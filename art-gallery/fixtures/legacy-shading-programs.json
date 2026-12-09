@@ -1,0 +1,598 @@
+[
+  {
+    "version": 3,
+    "fieldFormat": "literal-v1",
+    "seed": 1983493629,
+    "graph": {
+      "root": "v3-1983493629",
+      "nodes": {
+        "v3-1983493629": {
+          "kind": "hybrid",
+          "a": "v2-151592685@v3-1983493629",
+          "b": "v2-2040373588@v3-1983493629",
+          "method": "shade",
+          "seed": 1983493629,
+          "reverse": false,
+          "amount": 0.46083395045716313,
+          "detail": 0.08184101991355419,
+          "variant": 0,
+          "structure": "tiles",
+          "mask": {
+            "op": "field",
+            "field": {
+              "op": "mix",
+              "amount": 0.5,
+              "a": {
+                "op": "transform",
+                "amount": 0.6908154499251395,
+                "symmetry": {
+                  "mode": "hyperbolic",
+                  "angle": -0.8221631087478503,
+                  "cx": 0,
+                  "cy": 0,
+                  "zoom": 1,
+                  "view": "strip",
+                  "p": 6,
+                  "q": 4,
+                  "boundary": "mirror"
+                },
+                "a": {
+                  "op": "julia",
+                  "seed": 1580362160,
+                  "scale": 0.8780424524517729,
+                  "detail": 0.9795403191819787,
+                  "bias": 0.4713440854102373,
+                  "real": -0.3102298404090107,
+                  "imaginary": 0.3121048384346068,
+                  "iterations": 55,
+                  "escapeRadius": 8,
+                  "viewScale": 3
+                }
+              },
+              "b": {
+                "op": "channel",
+                "parent": "a",
+                "channel": "age"
+              }
+            }
+          },
+          "materialChannel": "distance",
+          "guideChannel": "distance",
+          "effect": "soften",
+          "stack": [
+            "shade",
+            "effects"
+          ],
+          "strength": 0.5
+        },
+        "v2-151592685@v3-1983493629": {
+          "kind": "source",
+          "genome": {
+            "version": 2,
+            "fieldFormat": "literal-v1",
+            "seed": 151592685,
+            "layers": [
+              {
+                "symmetry": {
+                  "mode": "mirrorX",
+                  "count": 4,
+                  "rows": 4,
+                  "angle": 0,
+                  "variation": "none",
+                  "paletteOffset": 5,
+                  "contrast": 1.2315415631746873,
+                  "material": "invert"
+                },
+                "field": {
+                  "op": "gyroid",
+                  "seed": 151592685,
+                  "scale": 0.4,
+                  "detail": 0.3,
+                  "bias": 0.5,
+                  "frequency": 6.800000000000001
+                },
+                "mask": null,
+                "flow": {
+                  "op": "gradient",
+                  "amount": 0.6391834907932207,
+                  "field": {
+                    "op": "fbm",
+                    "seed": 1672050346,
+                    "frequency": 5.504128092518076,
+                    "basis": "value",
+                    "octaves": 5,
+                    "lacunarity": 2.03,
+                    "persistence": 0.5
+                  }
+                },
+                "treatment": "applyPalette",
+                "blend": "normal",
+                "opacity": 1,
+                "palette": 3,
+                "frequency": 0.6881639805156737,
+                "light": 0.9043992487713695,
+                "colors": [
+                  "#331f1d",
+                  "#e09a95",
+                  "#3fbec7",
+                  "#8a2f29",
+                  "#eee1e1"
+                ]
+              }
+            ],
+            "effects": [],
+            "lineage": {
+              "kind": "discovery",
+              "parents": []
+            },
+            "colorPalette": {
+              "version": 1,
+              "rule": "complementary",
+              "baseHue": 3.9141257386654615,
+              "hues": [
+                3.9141257386654615,
+                183.91412573866546
+              ],
+              "saturation": 0.5462174039660022,
+              "lightness": [
+                0.1570010175416246,
+                0.3505527108628303,
+                0.5138145933300257,
+                0.732290896559134,
+                0.9061686720419675
+              ],
+              "colors": [
+                "#331f1d",
+                "#8a2f29",
+                "#3fbec7",
+                "#e09a95",
+                "#eee1e1"
+              ]
+            }
+          }
+        },
+        "v2-2040373588@v3-1983493629": {
+          "kind": "source",
+          "genome": {
+            "version": 2,
+            "fieldFormat": "literal-v1",
+            "composition": {
+              "mode": "void",
+              "x": 0.44167707962915304,
+              "y": 0.4677008542697877,
+              "radius": 0.24682512145489455,
+              "softness": 0.15915907834656534,
+              "angle": 5.902708510140889,
+              "strength": 0.6027657740516588
+            },
+            "symmetry": {
+              "mode": "mirrorY",
+              "count": 4,
+              "rows": 2,
+              "angle": 0,
+              "variation": "none",
+              "paletteOffset": 2,
+              "contrast": 0.8913346636574715,
+              "material": "none"
+            },
+            "seed": 2040373588,
+            "layers": [
+              {
+                "field": {
+                  "op": "gyroid",
+                  "seed": 2040373588,
+                  "scale": 0.4,
+                  "detail": 0.3,
+                  "bias": 0.5,
+                  "frequency": 6.800000000000001
+                },
+                "mask": {
+                  "op": "threshold",
+                  "amount": 0.23223162950016557,
+                  "a": {
+                    "op": "gyroid",
+                    "seed": 1116645807,
+                    "scale": 0.7739818386104889,
+                    "detail": 0.2195875293109566,
+                    "bias": 0.051532899495214224,
+                    "frequency": 11.287782063325867
+                  },
+                  "sharpness": 16
+                },
+                "flow": {
+                  "op": "fluid",
+                  "seed": 211249804,
+                  "dyeFrequencyX": 17.92578980277758,
+                  "dyeFrequencyY": 16.185544493608177,
+                  "vortexCount": 5,
+                  "viscosity": 0.03955663348082453,
+                  "iterations": 32,
+                  "timeStep": 0.7,
+                  "spinMin": 1,
+                  "spinRange": 2,
+                  "vortexRadiusMin": 0.08,
+                  "vortexRadiusRange": 0.16,
+                  "dyeAmplitudeX": 0.25,
+                  "dyeAmplitudeY": 0.25,
+                  "output": "dye"
+                },
+                "treatment": "applyPalette",
+                "blend": "normal",
+                "opacity": 1,
+                "palette": 5,
+                "frequency": 0.25287575761321934,
+                "light": 0.9609307823702693,
+                "colors": [
+                  "#331f1d",
+                  "#e09a95",
+                  "#3fbec7",
+                  "#8a2f29",
+                  "#eee1e1"
+                ]
+              }
+            ],
+            "effects": [],
+            "lineage": {
+              "kind": "discovery",
+              "parents": []
+            },
+            "colorPalette": {
+              "version": 1,
+              "rule": "complementary",
+              "baseHue": 3.9141257386654615,
+              "hues": [
+                3.9141257386654615,
+                183.91412573866546
+              ],
+              "saturation": 0.5462174039660022,
+              "lightness": [
+                0.1570010175416246,
+                0.3505527108628303,
+                0.5138145933300257,
+                0.732290896559134,
+                0.9061686720419675
+              ],
+              "colors": [
+                "#331f1d",
+                "#8a2f29",
+                "#3fbec7",
+                "#e09a95",
+                "#eee1e1"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "lineage": {
+      "kind": "hybrid",
+      "parents": [
+        "v2-151592685",
+        "v2-2040373588"
+      ],
+      "method": "shade"
+    },
+    "colorPalette": {
+      "version": 1,
+      "rule": "complementary",
+      "baseHue": 3.9141257386654615,
+      "hues": [
+        3.9141257386654615,
+        183.91412573866546
+      ],
+      "saturation": 0.5462174039660022,
+      "lightness": [
+        0.1570010175416246,
+        0.3505527108628303,
+        0.5138145933300257,
+        0.732290896559134,
+        0.9061686720419675
+      ],
+      "colors": [
+        "#331f1d",
+        "#8a2f29",
+        "#3fbec7",
+        "#e09a95",
+        "#eee1e1"
+      ]
+    }
+  },
+  {
+    "version": 3,
+    "fieldFormat": "literal-v1",
+    "seed": 1983493629,
+    "graph": {
+      "root": "v3-1983493629",
+      "nodes": {
+        "v3-1983493629": {
+          "kind": "hybrid",
+          "a": "v2-151592685@v3-1983493629",
+          "b": "v2-2040373588@v3-1983493629",
+          "method": "shade",
+          "seed": 1983493629,
+          "reverse": true,
+          "amount": 0.46083395045716313,
+          "detail": 0.08184101991355419,
+          "variant": 0,
+          "structure": "tiles",
+          "mask": {
+            "op": "field",
+            "field": {
+              "op": "mix",
+              "amount": 0.5,
+              "a": {
+                "op": "transform",
+                "amount": 0.6908154499251395,
+                "symmetry": {
+                  "mode": "hyperbolic",
+                  "angle": -0.8221631087478503,
+                  "cx": 0,
+                  "cy": 0,
+                  "zoom": 1,
+                  "view": "strip",
+                  "p": 6,
+                  "q": 4,
+                  "boundary": "mirror"
+                },
+                "a": {
+                  "op": "julia",
+                  "seed": 1580362160,
+                  "scale": 0.8780424524517729,
+                  "detail": 0.9795403191819787,
+                  "bias": 0.4713440854102373,
+                  "real": -0.3102298404090107,
+                  "imaginary": 0.3121048384346068,
+                  "iterations": 55,
+                  "escapeRadius": 8,
+                  "viewScale": 3
+                }
+              },
+              "b": {
+                "op": "channel",
+                "parent": "a",
+                "channel": "age"
+              }
+            }
+          },
+          "materialChannel": "distance",
+          "guideChannel": "distance",
+          "effect": "soften",
+          "stack": [
+            "shade",
+            "effects"
+          ],
+          "strength": 0.5
+        },
+        "v2-151592685@v3-1983493629": {
+          "kind": "source",
+          "genome": {
+            "version": 2,
+            "fieldFormat": "literal-v1",
+            "seed": 151592685,
+            "layers": [
+              {
+                "symmetry": {
+                  "mode": "mirrorX",
+                  "count": 4,
+                  "rows": 4,
+                  "angle": 0,
+                  "variation": "none",
+                  "paletteOffset": 5,
+                  "contrast": 1.2315415631746873,
+                  "material": "invert"
+                },
+                "field": {
+                  "op": "gyroid",
+                  "seed": 151592685,
+                  "scale": 0.4,
+                  "detail": 0.3,
+                  "bias": 0.5,
+                  "frequency": 6.800000000000001
+                },
+                "mask": null,
+                "flow": {
+                  "op": "gradient",
+                  "amount": 0.6391834907932207,
+                  "field": {
+                    "op": "fbm",
+                    "seed": 1672050346,
+                    "frequency": 5.504128092518076,
+                    "basis": "value",
+                    "octaves": 5,
+                    "lacunarity": 2.03,
+                    "persistence": 0.5
+                  }
+                },
+                "treatment": "applyPalette",
+                "blend": "normal",
+                "opacity": 1,
+                "palette": 3,
+                "frequency": 0.6881639805156737,
+                "light": 0.9043992487713695,
+                "colors": [
+                  "#331f1d",
+                  "#e09a95",
+                  "#3fbec7",
+                  "#8a2f29",
+                  "#eee1e1"
+                ]
+              }
+            ],
+            "effects": [],
+            "lineage": {
+              "kind": "discovery",
+              "parents": []
+            },
+            "colorPalette": {
+              "version": 1,
+              "rule": "complementary",
+              "baseHue": 3.9141257386654615,
+              "hues": [
+                3.9141257386654615,
+                183.91412573866546
+              ],
+              "saturation": 0.5462174039660022,
+              "lightness": [
+                0.1570010175416246,
+                0.3505527108628303,
+                0.5138145933300257,
+                0.732290896559134,
+                0.9061686720419675
+              ],
+              "colors": [
+                "#331f1d",
+                "#8a2f29",
+                "#3fbec7",
+                "#e09a95",
+                "#eee1e1"
+              ]
+            }
+          }
+        },
+        "v2-2040373588@v3-1983493629": {
+          "kind": "source",
+          "genome": {
+            "version": 2,
+            "fieldFormat": "literal-v1",
+            "composition": {
+              "mode": "void",
+              "x": 0.44167707962915304,
+              "y": 0.4677008542697877,
+              "radius": 0.24682512145489455,
+              "softness": 0.15915907834656534,
+              "angle": 5.902708510140889,
+              "strength": 0.6027657740516588
+            },
+            "symmetry": {
+              "mode": "mirrorY",
+              "count": 4,
+              "rows": 2,
+              "angle": 0,
+              "variation": "none",
+              "paletteOffset": 2,
+              "contrast": 0.8913346636574715,
+              "material": "none"
+            },
+            "seed": 2040373588,
+            "layers": [
+              {
+                "field": {
+                  "op": "gyroid",
+                  "seed": 2040373588,
+                  "scale": 0.4,
+                  "detail": 0.3,
+                  "bias": 0.5,
+                  "frequency": 6.800000000000001
+                },
+                "mask": {
+                  "op": "threshold",
+                  "amount": 0.23223162950016557,
+                  "a": {
+                    "op": "gyroid",
+                    "seed": 1116645807,
+                    "scale": 0.7739818386104889,
+                    "detail": 0.2195875293109566,
+                    "bias": 0.051532899495214224,
+                    "frequency": 11.287782063325867
+                  },
+                  "sharpness": 16
+                },
+                "flow": {
+                  "op": "fluid",
+                  "seed": 211249804,
+                  "dyeFrequencyX": 17.92578980277758,
+                  "dyeFrequencyY": 16.185544493608177,
+                  "vortexCount": 5,
+                  "viscosity": 0.03955663348082453,
+                  "iterations": 32,
+                  "timeStep": 0.7,
+                  "spinMin": 1,
+                  "spinRange": 2,
+                  "vortexRadiusMin": 0.08,
+                  "vortexRadiusRange": 0.16,
+                  "dyeAmplitudeX": 0.25,
+                  "dyeAmplitudeY": 0.25,
+                  "output": "dye"
+                },
+                "treatment": "applyPalette",
+                "blend": "normal",
+                "opacity": 1,
+                "palette": 5,
+                "frequency": 0.25287575761321934,
+                "light": 0.9609307823702693,
+                "colors": [
+                  "#331f1d",
+                  "#e09a95",
+                  "#3fbec7",
+                  "#8a2f29",
+                  "#eee1e1"
+                ]
+              }
+            ],
+            "effects": [],
+            "lineage": {
+              "kind": "discovery",
+              "parents": []
+            },
+            "colorPalette": {
+              "version": 1,
+              "rule": "complementary",
+              "baseHue": 3.9141257386654615,
+              "hues": [
+                3.9141257386654615,
+                183.91412573866546
+              ],
+              "saturation": 0.5462174039660022,
+              "lightness": [
+                0.1570010175416246,
+                0.3505527108628303,
+                0.5138145933300257,
+                0.732290896559134,
+                0.9061686720419675
+              ],
+              "colors": [
+                "#331f1d",
+                "#8a2f29",
+                "#3fbec7",
+                "#e09a95",
+                "#eee1e1"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "lineage": {
+      "kind": "hybrid",
+      "parents": [
+        "v2-151592685",
+        "v2-2040373588"
+      ],
+      "method": "shade"
+    },
+    "colorPalette": {
+      "version": 1,
+      "rule": "complementary",
+      "baseHue": 3.9141257386654615,
+      "hues": [
+        3.9141257386654615,
+        183.91412573866546
+      ],
+      "saturation": 0.5462174039660022,
+      "lightness": [
+        0.1570010175416246,
+        0.3505527108628303,
+        0.5138145933300257,
+        0.732290896559134,
+        0.9061686720419675
+      ],
+      "colors": [
+        "#331f1d",
+        "#8a2f29",
+        "#3fbec7",
+        "#e09a95",
+        "#eee1e1"
+      ]
+    }
+  }
+]

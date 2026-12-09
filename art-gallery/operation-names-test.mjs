@@ -36,14 +36,13 @@ test('old packed libraries import and export with canonical operation identifier
 });
 test('renamed shading matches the pre-migration renderer byte for byte',async()=>{
  const {createHash}=await import('node:crypto');
- const {makeGenome}=await import('./dist/genetics.js');
+ const {readFile}=await import('node:fs/promises');
+ const programs=JSON.parse(await readFile(new URL('./fixtures/legacy-shading-programs.json',import.meta.url),'utf8'));
  const {renderHybrid}=await import('./dist/hybrid-renderer.js');
  // Captured from the original engine before renaming, including its random choices.
  const expected=['183a71c6b6ac980bc30e031ddabea62ff00799ca3bae31845790f9e75da5946f','5e731178e051867ee44e9f364fda37d70efd82ebdb3da3c8b9778556fb457f7a','6567c75225b25902e6670dfecd4a4a996cdf5078c639511cfee3e55c2137bc70','b875f260c024d0104a19d82d0fa39eaabfbbfa9195929774ed634f94c0d07496'];let index=0;
- for(const reverse of [false,true]){
-  const a=makeGenome(rng(13)),b=makeGenome(rng(15));
-  for(const g of [a,b]){g.layers=g.layers.slice(0,1);g.layers[0].field={op:'gyroid',seed:g.seed,scale:.4,detail:.3,bias:.5};g.layers[0].treatment='applyPalette';g.effects=[];}
-  const g=makeHybrid(a,b,'shade',rng(4),{reverse,stack:['shade','effects']});
+ // Freeze the old generator's recipes; this is a renderer compatibility check.
+ for(const g of programs){
   for(const nativeResolution of [false,true])assert.equal(createHash('sha256').update(renderHybrid(g,32,()=>{},{nativeResolution})).digest('hex'),expected[index++]);
  }
 });

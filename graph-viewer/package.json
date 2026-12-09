@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test graph-test.mjs layout-test.mjs inspector-test.mjs generator-test.mjs",
+    "test": "node --test preview-cache-test.mjs graph-test.mjs layout-test.mjs inspector-test.mjs generator-test.mjs",
     "start": "python3 -m http.server 5174 --directory dist"
   },
   "dependencies": {

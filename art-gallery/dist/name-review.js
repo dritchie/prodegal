@@ -1,4 +1,4 @@
-import {validTitle} from './name-grammar.js?v=legacy-fold-1';
+import {validTitle} from './name-grammar.js?v=render-demand-1';
 export const NAMING_VERSION=2;
 // Calibrated on the development cases, then checked on separate held-out cases.
 // This is a language-likelihood heuristic, not a proof of semantic meaning.

@@ -66,3 +66,23 @@ Deform displays one coordinate operation per node. Type, Amount, and the operati
 Legacy masked chromatic effects display as Chromatic Dispersion → Legacy Guided Composite. The former previews the unmasked effect; the latter owns the compatibility mask gain and additive guide-color contribution. Their explicit saved operation sequence is lowered to the gallery's fused renderer. The compatibility operation is not offered for new artwork generation.
 
 Generator inspectors use `generator-controls.js` as a consumption schema, including conditional controls for shape profiles, connected reaction seeds, structural drivers, and explicit flame transforms. Fractal Noise replaces the Noise alias and displays Seed, Basis, Frequency, Octaves, Lacunarity, and Persistence (the last two are omitted for a single octave). Single-octave and Perlin examples use that same node type.
+
+## Intermediate preview reuse
+
+Scalar/vector previews reuse worker-local CPU field contexts within a 32 MiB,
+eight-context LRU budget. Keys include size, renderer, and complete parent content;
+field keys include expression content. Edits and document/backend switches replace
+the worker. Retained typed-array buffers are counted once, and bound-parent callback
+closures are released after each preview. GPU textures never enter this cache.
+
+Bound previews evaluate only the parents/channels they read. Height and normal
+inputs use the geometry-only evaluator where supported; material-dependent inputs
+retain the complete-render fallback. Reaction chemistry outputs select the exact
+simulation key, which matters when several sibling simulations share a context.
+
+Run `npm run build && node preview-performance.mjs` for three sequential,
+alternating-order fresh-worker CPU trials of the Warped Cells node sequence at
+420px. `preview-performance-results.json` records 837 → 513 ms median (39% less),
+with identical pixel hashes and about 2.8 MB retained. These are Node rendering
+measurements, excluding browser/UI scheduling. `preview-cache-test.mjs` checks
+parity, edits, backend/size changes, unused parents, chemistry, and eviction.

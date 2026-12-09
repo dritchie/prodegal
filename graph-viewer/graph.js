@@ -1,6 +1,6 @@
 import {hybridMethodLabel} from '../art-gallery/dist/hybrid-methods.js';
 import {splitPattern,patternOps,patternColorField,patternCoverageField} from '../art-gallery/dist/pattern-format.js';
-import {isVectorExpression} from '../art-gallery/dist/expression-types.js?v=legacy-fold-1';
+import {isVectorExpression} from '../art-gallery/dist/expression-types.js?v=render-demand-1';
 import {hybridSettings} from '../art-gallery/dist/operation-settings.js';
 import {generatorInputs} from './generator-controls.js';
 import {decodePrograms,shapeFromCoverage,isIdentityComposite} from '../art-gallery/dist/program-format.js';
