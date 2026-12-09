@@ -1,8 +1,8 @@
 import {operationSettings,hybridSettings,structuralSettings} from './operation-settings.js';
-import {generatorSettings} from './generator-settings.js';
+import {generatorSettings} from './generator-settings.js?v=unified-dispersion-1';
 import {noiseGLSL,noiseUniforms} from './noise.js';
-import {gpuRun} from './gpu.js?v=operation-controls-1';
-import {rng} from './genetics.js?v=operation-controls-1';
+import {gpuRun} from './gpu.js?v=unified-dispersion-1';
+import {rng} from './genetics.js?v=unified-dispersion-1';
 const leafShader=`uniform float mode,scale,phase,detail,bias,seedLow,seedHigh;uniform vec2 rotation;uniform float siteCount,distanceMode,planeFrequency,radialFrequency,planeAmplitude,radialAmplitude,radialCenterX,radialCenterY,iterations,escapeRadius,viewScale,real,imaginary;uniform sampler2D sites;
 uint seed(){return uint(seedLow)+uint(seedHigh)*65536u;}
 float hash(ivec2 p,uint s){uint h=uint(p.x)*374761393u+uint(p.y)*668265263u+s;h=(h^(h>>13u))*1274126177u;return float(h^(h>>16u))/4294967295.;}
@@ -22,16 +22,17 @@ export function gpuLeaf(node,n,resident=false){const mode=kinds.indexOf(node.op)
  for(let i=0;i<(cfg.siteCount??14+Math.floor(node.detail*24));i++){sites[i*4]=r();sites[i*4+1]=r();}
  const out=gpu.texture(n),points=gpu.texture(64,sites);gpu.draw(leafShader,out,{sites:points},{mode,outputSize:n,...cfg,distanceMode:cfg.distanceMode==='boundaries'?1:0,...noiseUniforms(node),scale:['fbm','ridged'].includes(node.op)?node.frequency??(2+node.scale*12):cfg.frequency??2+node.scale*12,phase,detail:cfg.modulation??node.detail,bias:node.bias,rotation:[Math.cos(angle),Math.sin(angle)],seedLow:(node.seed>>>0)&65535,seedHigh:(node.seed>>>0)>>>16});if(resident){gpu.free(points);return out;}return gpu.read(out,1);
 });}
-const operatorShader=`uniform sampler2D a,b,flow;uniform float mode,amount,nativeScale,steps,stepSize,displacementScale,offsetX,offsetY,sectors,levels;void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec2 p=vec2(q);float n=float(textureSize(a,0).x),av=at(a,q).r,bv=at(b,q).r,v=av;
+const operatorShader=`uniform sampler2D a,b,flow;uniform float mode,amount,nativeScale,steps,stepSize,displacementScale,offsetX,offsetY,sectors,levels,boundaryMode;void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec2 p=vec2(q);float n=float(textureSize(a,0).x),av=at(a,q).r,bv=at(b,q).r,v=av;
 if(mode<.5)v=av*(1.-amount)+bv*amount;else if(mode<1.5)v=av*bv;else if(mode<2.5)v=abs(av-bv);
-else if(mode<3.5){int k=(q.y*int(n)+q.x+int(n)*7+13)%(int(n)*int(n));float by=sampleGrid(b,p+vec2(offsetX,offsetY)*n).r;v=sampleGrid(a,p+(vec2(bv,by)-.5)*n*amount*displacementScale).r;}
+else if(mode<3.5){float by=sampleBoundary(b,p+vec2(offsetX,offsetY)*n,boundaryMode).r;v=sampleBoundary(a,p+(vec2(bv,by)-.5)*n*amount*displacementScale,boundaryMode).r;}
 else if(mode<4.5){vec2 delta=p-n*.5;float angle=abs(mod((dot(delta,delta)==0.?0.:atan(delta.y,delta.x))+6.28318530718,6.28318530718/sectors)-3.14159265359/sectors);v=sampleGrid(a,vec2(n*.5)+vec2(cos(angle),sin(angle))*length(delta)).r;}
 else if(mode<5.5){v=floor(av*levels+1.e-6)/levels;}
-else {float sn=float(textureSize(flow,0).x);vec2 pos=p/n*sn;for(int k=0;k<int(steps);k++)pos-=sampleGrid(flow,pos).rg*stepSize;v=sampleGrid(a,pos/sn*n).r;}
+else if(mode<6.5){float sn=float(textureSize(flow,0).x);vec2 pos=p/n*sn;for(int k=0;k<int(steps);k++)pos-=sampleGrid(flow,pos).rg*stepSize;v=sampleGrid(a,pos/sn*n).r;}
+else v=av+bv;
 result=vec4(v,0,0,0);}`;
-export function gpuOperator(node,n,a,b,flow,nativeResolution,resident=false){const mode=['mix','multiply','difference','warp','fold','terrace','advect'].indexOf(node.op);if(mode<0||(!resident&&(!['warp','fold','advect'].includes(node.op)||(n<384&&node.op!=='advect'))))return null;return gpuRun('fieldOperator',gpu=>{
+export function gpuOperator(node,n,a,b,flow,nativeResolution,resident=false){const mode=['mix','multiply','difference','warp','fold','terrace','advect','add'].indexOf(node.op);if(mode<0||(!resident&&(!['warp','fold','advect'].includes(node.op)||(n<384&&node.op!=='advect'))))return null;return gpuRun('fieldOperator',gpu=>{
  const ta=gpu.upload(a,n),tb=b?gpu.upload(b,n):ta,out=gpu.texture(n);let tf=ta;if(flow){const data=new Float32Array(flow.n*flow.n*4);for(let i=0;i<flow.u.length;i++){data[i*4]=flow.u[i];data[i*4+1]=flow.v[i];}tf=gpu.texture(flow.n,data);}
- gpu.draw(operatorShader,out,{a:ta,b:tb,flow:tf},{...operationSettings(node),mode,amount:node.amount,nativeScale:nativeResolution?1:0});if(resident){if(flow)gpu.free(tf);return out;}return gpu.read(out,1);
+ gpu.draw(operatorShader,out,{a:ta,b:tb,flow:tf},{...operationSettings(node),boundaryMode:node.boundary==='repeat'?0:node.boundary==='clamp'?2:1,mode,amount:node.amount,nativeScale:nativeResolution?1:0});if(resident){if(flow)gpu.free(tf);return out;}return gpu.read(out,1);
 });}
 const gaborShader=`uniform sampler2D driver,flow;uniform float size,scale,detail,bias,seedLow,seedHigh,hasDriver,hasFlow,cellFrequency,carrierFrequency,orientation,flowInfluence,guideInfluence,envelopeFalloff;
 float random(inout uint s){s+=0x6D2B79F5u;uint t=(s^(s>>15u))*(1u|s);t=(t+(t^(t>>7u))*(61u|t))^t;return float(t^(t>>14u))/4294967296.;}

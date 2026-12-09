@@ -1,28 +1,29 @@
+import {isVectorExpression} from './expression-types.js?v=unified-dispersion-1';
 import {operationSettings,hybridSettings,structuralSettings} from './operation-settings.js';
 import {noiseGLSL,noiseUniforms} from './noise.js';
-import {radialToShape} from './field-format.js?v=operation-controls-1';
-import {pipelineDemands,projectBundle} from './pipeline-demand.js?v=operation-controls-1';
-import {textureImagePipeline} from './gpu-pipeline.js?v=operation-controls-1';
-import {textureField} from './gpu-resident.js?v=operation-controls-1';
-import {residentNodeSupported} from './gpu-plan.js?v=operation-controls-1';
+import {radialToShape} from './field-format.js?v=unified-dispersion-1';
+import {pipelineDemands,projectBundle} from './pipeline-demand.js?v=unified-dispersion-1';
+import {textureImagePipeline} from './gpu-pipeline.js?v=unified-dispersion-1';
+import {textureField} from './gpu-resident.js?v=unified-dispersion-1';
+import {residentNodeSupported} from './gpu-plan.js?v=unified-dispersion-1';
 // A render-scoped GPU graph. Only CPU consumers cross the texture boundary;
 // transient targets release after rendering; bounded preview bundles may be pinned.
-import {GPU_CACHE_BYTES,GPU_CACHE_ENTRIES,textureBytes} from './gpu-cache.js?v=operation-controls-1';
-import {gpuRun,gpuAvailable} from './gpu.js?v=operation-controls-1';
-import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=operation-controls-1';
-import {sample} from './simulation.js?v=operation-controls-1';
-import {textureGuided} from './gpu-guided.js?v=operation-controls-1';
-import {textureCoupled} from './gpu-chemistry.js?v=operation-controls-1';
-import {textureDeposition} from './gpu-deposition.js?v=operation-controls-1';
-import {gpuGeometry} from './gpu-raster.js?v=operation-controls-1';
-import {gpuLayers} from './gpu-layers.js?v=operation-controls-1';
-import {normalized} from './gpu-resident.js?v=operation-controls-1';
-import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=operation-controls-1';
-import {textureBlur,gpuPostprocess} from './gpu-rendering.js?v=operation-controls-1';
-import {context,field,getFlow,geometryModel,simulationField} from './fields.js?v=operation-controls-1';
-import {transformVectors,mapSpace} from './spatial.js?v=operation-controls-1';
-import {rng,walk,palettes,VECTOR_OPS} from './genetics.js?v=operation-controls-1';
-import {validateProgram} from './hybrid-genome.js?v=operation-controls-1';
+import {GPU_CACHE_BYTES,GPU_CACHE_ENTRIES,textureBytes} from './gpu-cache.js?v=unified-dispersion-1';
+import {gpuRun,gpuAvailable} from './gpu.js?v=unified-dispersion-1';
+import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=unified-dispersion-1';
+import {sample} from './simulation.js?v=unified-dispersion-1';
+import {textureGuided} from './gpu-guided.js?v=unified-dispersion-1';
+import {textureCoupled} from './gpu-chemistry.js?v=unified-dispersion-1';
+import {textureDeposition} from './gpu-deposition.js?v=unified-dispersion-1';
+import {gpuGeometry} from './gpu-raster.js?v=unified-dispersion-1';
+import {gpuLayers} from './gpu-layers.js?v=unified-dispersion-1';
+import {normalized} from './gpu-resident.js?v=unified-dispersion-1';
+import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=unified-dispersion-1';
+import {textureBlur,gpuPostprocess} from './gpu-rendering.js?v=unified-dispersion-1';
+import {context,field,getFlow,geometryModel,simulationField} from './fields.js?v=unified-dispersion-1';
+import {transformVectors,mapSpace} from './spatial.js?v=unified-dispersion-1';
+import {rng,walk,palettes,VECTOR_OPS} from './genetics.js?v=unified-dispersion-1';
+import {validateProgram} from './hybrid-genome.js?v=unified-dispersion-1';
 const colors=palettes.map(p=>p.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)));
 // Finished pixels and reusable preview bundles have separate bounded caches.
 const previews=new Map();let previewBytes=0;
@@ -41,7 +42,7 @@ function sourceBundle(gpu,g,n,native,onProgress,cpuChannel){
  const source=gpuLayers(g.pipeline?.length?{...g,pipeline:[]}:g,n,onProgress,null,{nativeResolution:native,residentBundle:true,referenceSize:420,scaleStrokes:true},ctx,field,getFlow,colors,geometryModel,simulationField);
  if(!source)return null;
  const b={n,nativeResolution:native,color:resize(gpu,source.color,n,0,false),height:textureSymmetry(gpu,resize(gpu,source.height,n),g.symmetry),coverage:source.coverage,derived:new Map()};
- const nodes=g.layers.flatMap(l=>[...walk(l.field),...(l.treatment==='filaments'?[l.flow]:[])]),flowNode=nodes.find(x=>x.op==='fluid'||VECTOR_OPS.includes(x.op));
+ const nodes=g.layers.flatMap(l=>[...walk(l.field),...(l.treatment==='filaments'?[l.flow]:[])]),flowNode=nodes.find(x=>x.op==='fluid'||isVectorExpression(x));
  if(flowNode){const f=getFlow(flowNode,ctx),owner=g.layers.find(l=>l.flow===flowNode||walk(l.field).includes(flowNode)),v=transformVectors(f.u,f.v,f.n,owner?.symmetry),final=transformVectors(v.u,v.v,f.n,g.symmetry);b.u=resize(gpu,gpu.upload(final.u,f.n),n);b.v=resize(gpu,gpu.upload(final.v,f.n),n);}
  else{b.u=scaled(gpu,gradient(gpu,b.height,'y'),30);b.v=scaled(gpu,gradient(gpu,b.height,'x'),-30);}
  const chemistry=[...ctx.simCache.values()].find(x=>x.field&&x.u&&x.v);b.chemA=chemistry?resize(gpu,gpu.upload(chemistry.u,ctx.simN),n):constant(gpu,n,1);b.chemB=chemistry?resize(gpu,gpu.upload(chemistry.v,ctx.simN),n):constant(gpu,n,0);
@@ -63,8 +64,8 @@ const noiseCode=`uint hashSeed(){return uint(seedLow)+uint(seedHigh)*65536u;}flo
 function maskField(gpu,e,a,b,cpuChannel){const n=a.n;if(['isocontour','distanceTransform'].includes(e.op)||e.op==='radial'||e.op==='shapes'||e.op==='fbm'&&e.coordinateSpace!=='legacyMask')return textureField(gpu,e.op==='radial'?radialToShape(e,false):e,scalarContext(gpu,a,b,cpuChannel),field,getFlow,geometryModel,simulationField);if(e.op==='field')return textureField(gpu,e.field,scalarContext(gpu,a,b,cpuChannel),field,getFlow,geometryModel,simulationField);if(e.op==='channel')return channel(gpu,e.parent==='a'?a:b,e.channel,cpuChannel);
  if(['noise','fbm','cells','waves'].includes(e.op)){const r=rng(e.seed),cx=r(),cy=r(),phase=r()*6.28,out=gpu.scalar(n),mode=['noise','cells','waves'].indexOf(e.op==='fbm'?'noise':e.op);gpu.draw(`uniform float seedLow,seedHigh,size,scale,cx,cy,phase,mode;${noiseCode}void main(){vec2 p=floor(gl_FragCoord.xy)/size;float v=mode==0.?fbm(p*scale+2.):mode==1.?1.-abs(sin(p.x*scale+sin(p.y*5.))*cos(p.y*scale)):mode==2.?.5+.5*sin(dot(p,vec2(cos(phase),sin(phase)))*scale*3.):.5+.5*sin(length(p-vec2(cx,cy))*scale*8.);result=vec4(v,0,0,0);}`,out,{}, {size:n,...noiseUniforms(e),scale:e.frequency??e.scale,cx,cy,phase,mode,seedLow:(e.seed>>>0)&65535,seedHigh:(e.seed>>>0)>>>16});return out;}
  if(e.op==='normalize')return normalized(gpu,copy(gpu,maskField(gpu,e.a,a,b,cpuChannel)),e.reference===0?n:e.reference??192);
- const x=maskField(gpu,e.a,a,b,cpuChannel),y=e.b?maskField(gpu,e.b,a,b,cpuChannel):x,expressions={mix:'xx*(1.-amount)+yy*amount',multiply:'xx*yy',difference:'abs(xx-yy)',invert:'1.-xx',ridge:'1.-abs(xx*2.-1.)',threshold:'1./(1.+exp(-(xx-amount)*sharpness))',warp:`sampleGrid(x,p+vec2(yy-.5,(sampleGrid(y,p+vec2(maskOffsetX,maskOffsetY)*size).r-.5))*size*amount*maskDisplacementScale).r`};
- const result=draw(gpu,n,`float xx=at(x,q).r,yy=at(y,q).r;result=vec4(${expressions[e.op]},0,0,0);`,{x,y},{...operationSettings(e),amount:e.amount??0});return e.op==='multiply'?result:norm(gpu,result);
+ const x=maskField(gpu,e.a,a,b,cpuChannel),y=e.b?maskField(gpu,e.b,a,b,cpuChannel):x,expressions={add:'xx+yy',mix:'xx*(1.-amount)+yy*amount',multiply:'xx*yy',difference:'abs(xx-yy)',invert:'1.-xx',ridge:'1.-abs(xx*2.-1.)',threshold:'1./(1.+exp(-(xx-amount)*sharpness))',warp:`sampleBoundary(x,p+vec2(yy-.5,(sampleBoundary(y,p+vec2(maskOffsetX,maskOffsetY)*size,boundaryMode).r-.5))*size*amount*maskDisplacementScale,boundaryMode).r`};
+ const result=draw(gpu,n,`float xx=at(x,q).r,yy=at(y,q).r;result=vec4(${expressions[e.op]},0,0,0);`,{x,y},{...operationSettings(e),boundaryMode:e.boundary==='repeat'?0:e.boundary==='clamp'?2:1,amount:e.amount??0});return ['multiply','add'].includes(e.op)?result:norm(gpu,result);
 }
 function balanced(gpu,mask){
  // Only 256 histogram counts cross to CPU; parent images never do.
@@ -103,11 +104,11 @@ function compose(gpu,node,inputA,inputB,method,cpuChannel){const a=node.reverse?
  else if(method==='multiscale'){const radius=n*h.blurRadius,lowA=textureBlur(gpu,a.color,n,radius),lowB=textureBlur(gpu,b.color,n,radius*h.backgroundRadiusRatio),lowH=textureBlur(gpu,a.height,n,radius);color=drawSettings(gpu,n,'result=vec4(clamp(at(lowB,q).rgb*(.45+amount*.2)+at(b,q).rgb*.25+(at(a,q).rgb-at(lowA,q).rgb)*(.8+amount*1.3)+at(a,q).rgb*.12,0.,1.),0);',{lowA,lowB,a:a.color,b:b.color},{amount:m},false);height=drawSettings(gpu,n,'result=vec4(at(b,q).r+(at(a,q).r-at(low,q).r)*amount,0,0,0);',{a:a.height,b:b.height,low:lowH},{amount:m});}
  else if(method==='iridescent'){height=a.height;color=drawSettings(gpu,n,'vec2 d=vec2(sampleGrid(height,p+vec2(size/420.,0)).r-sampleGrid(height,p-vec2(size/420.,0)).r,sampleGrid(height,p+vec2(0,size/420.)).r-sampleGrid(height,p-vec2(0,size/420.)).r)*.5*slopeStrength;float co=1./sqrt(1.+dot(d,d)),inside=sqrt(1.-(1.-co*co)/(refractiveIndex*refractiveIndex)),thickness=baseThickness+at(density,q).r*thicknessRange,fresnel=.04+.96*pow(1.-co,5.);vec3 interference=.5+.5*cos(4.*3.141592653589793*refractiveIndex*thickness*inside/vec3(650,510,440));result=vec4(clamp(at(b,q).rgb*(.35+.45*co)+(.15+.55*interference)*(.35+fresnel*.65),0.,1.),0);',{height,density:a.density,b:b.color},{amount:m},false);}
  else if(method==='chromaticDispersion'){
-  const effect=gpuPostprocess(copy(gpu,b.color,false),n,[{op:'chromatic',amount:.55+m*.4,angle:node.detail}],true,node.seed);
+  const effect=gpuPostprocess(copy(gpu,b.color,false),n,[{op:'chromatic',amount:.55+m*.4,channelShift:h.channelShift,angle:node.detail}],true,node.seed);
   color=drawSettings(gpu,n,'vec3 fx=at(effect,q).rgb;if(variant>.5){float angle=at(orientation,q).r*6.283;vec2 d=vec2(cos(angle),sin(angle))*size*samplingDistance;fx=(fx+sampleGrid(effect,p+d).rgb+sampleGrid(effect,p-d).rgb)/3.;}result=vec4(clamp(fx,0.,1.),0);',{effect,orientation:channel(gpu,a,'orientation',cpuChannel)},{amount:m,variant:node.variant%2},false);
  }
  else {const mask=norm(gpu,maskField(gpu,node.mask,a,b,cpuChannel));if(method==='mask'){const spatial=balanced(gpu,mask);color=drawSettings(gpu,n,'float s=at(spatial,q).r,alpha=clamp((s-.5)*contrast+.5,.03,.97);if(variant==1.)alpha=clamp(alpha+edgeInfluence*(at(edgeA,q).r-at(edgeB,q).r),0.,1.);if(variant==2.)alpha=.5+bandAmplitude*sin(s*bandFrequency*3.141592653589793);result=vec4(clamp(at(a,q).rgb*alpha+at(b,q).rgb*(1.-alpha),0.,1.),0);',{spatial,a:a.color,b:b.color,edgeA:channel(gpu,a,'edge',cpuChannel),edgeB:channel(gpu,b,'edge',cpuChannel)},{detail:node.detail,variant:node.variant},false);height=drawSettings(gpu,n,'float m=at(mask,q).r;result=at(a,q)*m+at(b,q)*(1.-m);',{mask,a:a.height,b:b.height});}
- else{const effect=gpuPostprocess(copy(gpu,b.color,false),n,[{op:node.effect,amount:.55+m*.4,angle:node.detail}],true,node.seed);color=drawSettings(gpu,n,'float t=clamp(at(mask,q).r*maskGain,0.,1.);vec3 fx=at(effect,q).rgb;if(variant>.5){float angle=at(orientation,q).r*6.283;vec2 d=vec2(cos(angle),sin(angle))*size*samplingDistance;fx=(fx+sampleGrid(effect,p+d).rgb+sampleGrid(effect,p-d).rgb)/3.;}result=vec4(clamp(at(b,q).rgb*(1.-t)+fx*t+at(a,q).rgb*guideContribution*t,0.,1.),0);',{effect,mask,orientation:channel(gpu,a,'orientation',cpuChannel),a:a.color,b:b.color},{amount:m,variant:node.variant%2},false);}}
+ else{const effect=gpuPostprocess(copy(gpu,b.color,false),n,[{op:node.effect,amount:.55+m*.4,channelShift:h.channelShift,angle:node.detail}],true,node.seed);color=drawSettings(gpu,n,'float t=clamp(at(mask,q).r*maskGain,0.,1.);vec3 fx=at(effect,q).rgb;if(variant>.5){float angle=at(orientation,q).r*6.283;vec2 d=vec2(cos(angle),sin(angle))*size*samplingDistance;fx=(fx+sampleGrid(effect,p+d).rgb+sampleGrid(effect,p-d).rgb)/3.;}result=vec4(clamp(at(b,q).rgb*(1.-t)+fx*t+at(a,q).rgb*guideContribution*t,0.,1.),0);',{effect,mask,orientation:channel(gpu,a,'orientation',cpuChannel),a:a.color,b:b.color},{amount:m,variant:node.variant%2},false);}}
  const out=method==='chromaticDispersion'?{...b,color,derived:new Map()}:resultBundle(gpu,a,b,color,height,override);if(a.reference&&b.reference)out.reference=compose(gpu,{...node,reverse:false},a.reference,b.reference,method,cpuChannel);return out;
 }
 function symmetrical(gpu,b,s){if(!s)return b;const out={...b,derived:new Map(),structure:undefined,color:textureSymmetry(gpu,b.color,s,step=>colors[(step.paletteOffset??1)%colors.length])};for(const k of ['height','density','coverage','chemA','chemB'])out[k]=textureSymmetry(gpu,b[k],s);

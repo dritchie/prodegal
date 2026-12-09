@@ -1,7 +1,8 @@
+import {isVectorExpression,acceptsVelocity} from './expression-types.js?v=unified-dispersion-1';
 import {validateOperationSettings} from './operation-settings.js';
-import {validateGeneratorSettings} from './generator-settings.js';
+import {validateGeneratorSettings} from './generator-settings.js?v=unified-dispersion-1';
 // Additive schema checks. Old v2/v3 recipes retain their existing interpretation.
-const stages=new Set(['deform','transform','glaze','relief','iridescent','bloom','soften','directional','chromatic','grain','vignette']);
+const stages=new Set(['deform','transform','glaze','relief','iridescent','bloom','soften','directional','chromatic','chromaticDispersion','grain','vignette']);
 const warps=new Set(['twist','bend','taper','pinch','ripple','wave','noise','displace','curl','flow']);
 const vectors=new Set(['fluid','gradient','curl','vector','vectorMix','vectorTransform','vectorChannel']);
 const channels=new Set(['height','density','coverage','edge','distance','speed','vorticity','chemA','chemB','luminance','normalX','normalY','orientation','age','region','thickness','tangent']);
@@ -31,16 +32,23 @@ export function validateComposition(program){
   if(['isocontour','distanceTransform'].includes(value.op))need(value.a&&typeof value.a.op==='string','missing scalar input');
   if(value.op==='isocontour'&&value.width!==undefined)need(Number.isFinite(value.width)&&value.width>0,'invalid contour width');
   if(value.op==='distanceTransform'){if(value.threshold!==undefined)need(Number.isFinite(value.threshold)&&value.threshold>=0&&value.threshold<=1,'invalid contour threshold');}
-  if(value.op==='growth'){if(value.initialContours)need(typeof value.initialContours.op==='string','invalid initial contours');if(value.isoLevel!==undefined)need(Number.isFinite(value.isoLevel),'invalid iso-level');if(value.initialField)need(typeof value.initialField.op==='string'&&!vectors.has(value.initialField.op),'initial curve field must be scalar');if(value.growthBias!==undefined)need(Number.isFinite(value.growthBias),'invalid Growth bias');if(value.growthVelocity!==undefined)need(Array.isArray(value.growthVelocity)&&value.growthVelocity.length===2&&value.growthVelocity.every(Number.isFinite),'invalid Growth velocity');}
+  if(value.op==='growth'){if(value.initialContours)need(typeof value.initialContours.op==='string','invalid initial contours');if(value.isoLevel!==undefined)need(Number.isFinite(value.isoLevel),'invalid iso-level');if(value.initialField)need(typeof value.initialField.op==='string'&&!acceptsVelocity(value.initialField),'initial curve field must be scalar');if(value.growthBias!==undefined)need(Number.isFinite(value.growthBias),'invalid Growth bias');if(value.growthVelocity!==undefined)need(Array.isArray(value.growthVelocity)&&value.growthVelocity.length===2&&value.growthVelocity.every(Number.isFinite),'invalid Growth velocity');}
   if(value.op==='reaction')for(const key of ['feedRate','killRate'])if(value[key]!==undefined)need(Number.isFinite(value[key])&&value[key]>=0&&value[key]<=1,'invalid reaction '+key);
   if(value.op==='fluid'&&value.viscosity!==undefined){need(Number.isInteger(value.vortexCount)&&value.vortexCount>=1&&value.vortexCount<=64,'Fluid vortex count must be 1–64');for(const key of ['dyeFrequencyX','dyeFrequencyY','viscosity'])need(Number.isFinite(value[key])&&value[key]>=0,'invalid Fluid '+key);need(['dye','vorticity','speed'].includes(value.output),'unknown Fluid output');}
   if(value.pipeline){need(Array.isArray(value.pipeline)&&value.pipeline.length<=8,'at most eight image stages');for(const s of value.pipeline){need(s&&stages.has(s.op),'unknown image stage');if(s.op==='transform')need(s.symmetry,'missing transform');if(s.op==='deform')need(s.warps?.length,'missing deformation');}}
-  if(value.warps){need(Array.isArray(value.warps)&&value.warps.length<=3,'at most three coordinate maps');for(const w of value.warps){need(warps.has(w.type),'unknown coordinate map');if(['displace','curl'].includes(w.type))need(w.driver,'missing warp driver');if(w.type==='flow')need(w.flow&&vectors.has(w.flow.op),'invalid warp velocity');}}
-  if(value.flow)need(vectors.has(value.flow.op),'invalid velocity input');
+  if(value.op==='warp'&&value.boundary!==undefined)need(['mirror','repeat','clamp'].includes(value.boundary),'invalid Warp boundary');
+  if(value.warps){need(Array.isArray(value.warps)&&value.warps.length<=3,'at most three coordinate maps');for(const w of value.warps){need(warps.has(w.type),'unknown coordinate map');if(['displace','curl'].includes(w.type))need(w.driver,'missing warp driver');if(w.type==='flow')need(w.flow&&acceptsVelocity(w.flow),'invalid warp velocity');}}
+  if(value.flow)need(acceptsVelocity(value.flow),'invalid velocity input');
+  if(value.op==='chromaticDispersion'&&!value.image){if(value.guide)need(typeof value.guide.op==='string'&&!acceptsVelocity(value.guide),'invalid dispersion sampling guide');for(const key of ['channelShift','samplingDistance'])if(value[key]!==undefined)need(Number.isFinite(value[key])&&value[key]>=0,'invalid dispersion '+key);}
+  if(value.alpha!==undefined&&(value.op==='applyPalette'||value.treatment==='applyPalette'))need(typeof value.alpha==='number'?Number.isFinite(value.alpha)&&value.alpha>=0&&value.alpha<=1:value.alpha&&typeof value.alpha.op==='string'&&!acceptsVelocity(value.alpha),'invalid palette alpha');
   if(['gradient','curl'].includes(value.op))need(value.field,'missing scalar vector driver');
   if(value.op==='vector')need(value.x&&value.y,'missing vector components');
-  if(value.op==='vectorMix')need(vectors.has(value.a?.op)&&vectors.has(value.b?.op),'invalid vector mix');
-  if(value.op==='vectorTransform')need(vectors.has(value.a?.op)&&value.symmetry,'invalid vector transform');
+  if(value.op==='directionField')need(value.field&&typeof value.field.op==='string','missing direction field');
+  if(['contourBands','hatching','stipplePattern','traceFlow'].includes(value.op)){need(value.field&&typeof value.field.op==='string','missing pattern field');if(value.op==='traceFlow')need(value.flow&&acceptsVelocity(value.flow),'missing tracing velocity');for(const key of ['strokeCount','steps','dotCount'])if(value[key]!==undefined)need(Number.isInteger(value[key])&&value[key]>=0&&value[key]<=100000,'invalid pattern '+key);for(const key of ['lineWidth','lineSharpness','lineFrequency','strokeRadius','speedScale','radiusMin','radiusRange'])if(value[key]!==undefined)need(Number.isFinite(value[key])&&value[key]>=0,'invalid pattern '+key);for(const key of ['baseCoverage','dotOpacity','strokeOpacity'])if(value[key]!==undefined)need(value[key]>=0&&value[key]<=1,'invalid pattern '+key);}
+  if(value.op==='patternChannel')need(['coverage','value'].includes(value.channel)&&['contourBands','hatching','stipplePattern','traceFlow'].includes(value.source?.op),'invalid pattern channel');
+  if(['add','mix'].includes(value.op)){need(value.a&&value.b,'missing arithmetic input');if(isVectorExpression(value)||isVectorExpression(value.a)||isVectorExpression(value.b))need(acceptsVelocity(value.a)&&acceptsVelocity(value.b),'arithmetic inputs must have matching types');}
+  if(['vectorMix','vectorAdd'].includes(value.op))need(acceptsVelocity(value.a)&&acceptsVelocity(value.b),'invalid vector mix');
+  if(value.op==='vectorTransform'||value.op==='transform'&&isVectorExpression(value))need(acceptsVelocity(value.a)&&value.symmetry,'invalid vector transform');
   if(value.op==='field')need(value.field,'missing shared scalar expression');
   if(value.op==='channel'||value.op==='artworkChannel')need(channels.has(value.channel),'unknown artwork channel');
   if(value.op==='artworkChannel')need(value.artwork,'missing artwork reference');

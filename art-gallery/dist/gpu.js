@@ -1,4 +1,4 @@
-import {GpuBundleCache} from './gpu-cache.js?v=operation-controls-1';
+import {GpuBundleCache} from './gpu-cache.js?v=unified-dispersion-1';
 // A worker-local WebGL2 compute backend. CPU code remains the reference/fallback.
 // Float targets, nearest texel access, explicit bilinear sampling and no blending.
 let enabled=false,backend=null,failed=false,depth=0;
@@ -14,6 +14,17 @@ ivec2 wrap(ivec2 p,ivec2 n){return (p%n+n)%n;}
 vec4 at(sampler2D a,ivec2 p){return texelFetch(a,wrap(p,textureSize(a,0)),0);}
 vec4 sampleClamped(sampler2D a,vec2 p);
 vec4 sampleGrid(sampler2D a,vec2 p){vec2 f=fract(p);ivec2 q=ivec2(floor(p));return mix(mix(at(a,q),at(a,q+ivec2(1,0)),f.x),mix(at(a,q+ivec2(0,1)),at(a,q+ivec2(1,1)),f.x),f.y);}
+vec4 boundaryTexel(sampler2D a,ivec2 q,float mode){
+ ivec2 n=textureSize(a,0);
+ if(mode<.5)return at(a,q);
+ if(mode>1.5)q=clamp(q,ivec2(0),n-1);
+ else {q=wrap(q,n*2);q=min(q,n*2-1-q);}
+ return texelFetch(a,q,0);
+}
+vec4 sampleBoundary(sampler2D a,vec2 p,float mode){
+ vec2 f=fract(p);ivec2 q=ivec2(floor(p));
+ return mix(mix(boundaryTexel(a,q,mode),boundaryTexel(a,q+ivec2(1,0),mode),f.x),mix(boundaryTexel(a,q+ivec2(0,1),mode),boundaryTexel(a,q+ivec2(1,1),mode),f.x),f.y);
+}
 vec4 sampleClamped(sampler2D a,vec2 p){return sampleGrid(a,clamp(p,vec2(0),vec2(textureSize(a,0))-1.));}
 `;
 class Compute {

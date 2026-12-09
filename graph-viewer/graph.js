@@ -1,3 +1,5 @@
+import {splitPattern,patternOps,patternColorField,patternCoverageField} from '../art-gallery/dist/pattern-format.js';
+import {isVectorExpression} from '../art-gallery/dist/expression-types.js?v=unified-dispersion-1';
 import {hybridSettings} from '../art-gallery/dist/operation-settings.js';
 import {generatorInputs} from './generator-controls.js';
 import {decodePrograms,shapeFromCoverage,isIdentityComposite} from '../art-gallery/dist/program-format.js';
@@ -7,12 +9,12 @@ const simulations=new Set(['reaction','fluid','growth','branches','fracture','ph
 const post=new Set(['bloom','soften','directional','chromatic','grain','vignette','effects','chromaticDispersion']);
 const generators=new Set(['fbm','ridged','noise','cells','waves','gyroid','shapes','julia','constant','gabor','tiles']);
 export function category(op){return spatial.has(op)?'spatial':simulations.has(op)?'simulation':post.has(op)?'post':generators.has(op)?'generator':['applyPalette','contours','relief','ink','filaments','stipple','iridescent','glaze'].includes(op)?'material':'operation'}
-export const title=op=>({isocontour:'Isocontour',distanceTransform:'Distance Transform',growth:'Differential Curve Growth',chromaticDispersion:'Chromatic Dispersion',legacyGuidedComposite:'Legacy Guided Composite',relief:'Relief Lighting',applyPalette:'Apply Palette',fbm:'Fractal noise',ridged:'Ridged noise',reaction:'Reaction–diffusion',vectorMix:'Vector mix',vectorTransform:'Vector transform',artworkChannel:'Artwork channel',vectorChannel:'Vector channel'}[op]??op.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase()));
+export const title=op=>({contourBands:'Contour Bands',hatching:'Hatching',stipplePattern:'Stipple',traceFlow:'Trace Flow',directionField:'Direction Field',add:'Add',vectorAdd:'Add',isocontour:'Isocontour',distanceTransform:'Distance Transform',growth:'Differential Curve Growth',chromaticDispersion:'Chromatic Dispersion',legacyGuidedComposite:'Legacy Guided Composite',relief:'Relief Lighting',applyPalette:'Apply Palette',fbm:'Fractal noise',ridged:'Ridged noise',reaction:'Reaction–diffusion',vectorMix:'Mix',vectorTransform:'Transform',artworkChannel:'Artwork channel',vectorChannel:'Vector channel'}[op]??op.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase()));
 // Only expose controls consumed by this hybrid stage, not its shared storage record.
-const hybridControls={chromaticDispersion:['amount','variant'],mask:['detail','variant'],shade:['amount','detail','materialChannel'],guided:['amount','detail','seed','guideChannel','variant'],advect:['amount'],relief:['amount','detail','variant'],multiscale:['amount','detail'],coupled:['detail','seed','guideChannel'],effects:['amount','detail','variant','effect','seed'],grow:['amount','detail','seed','structure'],fracture:['amount','detail','seed','variant'],deposit:['amount','detail','seed'],recursive:['amount','detail','seed'],iridescent:['amount']};
+const hybridControls={chromaticDispersion:['variant'],mask:['detail','variant'],shade:['amount','detail','materialChannel'],guided:['amount','detail','seed','guideChannel','variant'],advect:['amount'],relief:['amount','detail','variant'],multiscale:['amount','detail'],coupled:['detail','seed','guideChannel'],effects:['amount','detail','variant','effect','seed'],grow:['amount','detail','seed','structure'],fracture:['amount','detail','seed','variant'],deposit:['amount','detail','seed'],recursive:['amount','detail','seed'],iridescent:['amount']};
 const hybridParams=(node,method)=>({...Object.fromEntries((hybridControls[method]??[]).filter(key=>node[key]!==undefined).map(key=>[key,node[key]])),...hybridSettings(node,method)});
 const hybridLabel=(node,method)=>method==='relief'?'Emboss':method==='effects'?`Masked ${{chromatic:'chromatic dispersion',directional:'directional blur',soften:'soft diffusion'}[node.effect]??node.effect??'effects'}`:title(method);
-export const outputLabel=channel=>({edge:'Edges',chemA:'Chemical A',chemB:'Chemical B'}[channel]??title(channel));
+export const outputLabel=channel=>({value:'Color value',edge:'Edges',chemA:'Chemical A',chemB:'Chemical B'}[channel]??title(channel));
 export function bundleConnections(edges){
  const connections=[],pairs=new Map();
  for(const edge of edges){const key=edge.source+':'+edge.target;let connection=pairs.get(key);if(!connection){connection={source:edge.source,target:edge.target,channels:[]};pairs.set(key,connection);connections.push(connection);}edge.connection=connections.indexOf(connection);connection.channels.push({port:edge.port,output:edge.output});}
@@ -22,7 +24,8 @@ export function buildGraph(program){
  program=decodePrograms(program);
  let nodes=[],edges=[];let serial=0;const fluidSources=new Map();
  const add=(op,params,preview,inputs=[],label=title(op))=>{const id='n'+serial++,node={id,op,label,kind:category(op),params:{...params},preview,inputs};nodes.push(node);for(const [port,source] of inputs)if(source)edges.push({source,target:id,port});return id;};
- function scalar(expr,binding=null,mode='field',bindingNodes=null){
+ function scalar(expr,binding=null,mode='field',bindingNodes=null,shared=null){
+  const sharedKey=shared&&JSON.stringify(expr);if(shared?.has(sharedKey))return shared.get(sharedKey);
   if(!expr||typeof expr.op!=='string')throw new Error('Missing field operation');
   if(expr.op==='fluid'){
    const {output='dye',...physical}=expr,key=JSON.stringify(physical);let source=fluidSources.get(key);
@@ -30,7 +33,7 @@ export function buildGraph(program){
    return add('fluidChannel',{channel:output},{type:mode,expr,binding},[['source',source]]);
   }
 
-  const inputs=[];for(const key of ['a','b','field','flow','driver','initialContours','initialField','seedField','feedField','x','y'])if(expr[key]?.op&&(generatorInputs(expr.op)===null||generatorInputs(expr.op).includes(key)))inputs.push([key,scalar(expr[key],binding,mode==='mask'&&key!=='field'?'mask':'field',bindingNodes)]);
+  const inputs=[];for(const key of ['source','a','b','field','flow','driver','initialContours','initialField','seedField','feedField','x','y'])if(expr[key]?.op&&(generatorInputs(expr.op)===null||generatorInputs(expr.op).includes(key)))inputs.push([key,scalar(expr[key],binding,mode==='mask'&&key!=='field'?'mask':'field',bindingNodes,shared)]);
   if(['channel','vectorChannel'].includes(expr.op)&&!expr.artwork&&bindingNodes?.[expr.parent??'self'])inputs.push(['artwork',bindingNodes[expr.parent??'self']]);
   if(expr.artwork)inputs.push(['artwork',artwork(expr.artwork)]);
   const base={...expr};delete base.warps;
@@ -39,7 +42,7 @@ export function buildGraph(program){
    const deps=[['input',result]];if(warp.driver)deps.push(['driver',scalar(warp.driver,binding,'field',bindingNodes)]);if(warp.flow)deps.push(['flow',scalar(warp.flow,binding,'field',bindingNodes)]);
    result=add('deform',{...(expr.op==='deform'?{boundary:expr.boundary??'repeat'}:{}),...warp},{type:mode,expr:{...expr,warps:expr.warps.slice(0,index+1)},binding},deps,'Deform');
   }
-  return result;
+  if(shared)shared.set(sharedKey,result);return result;
  }
  function stages(list,previous,makeProgram,binding=null){
   for(const [index,stage] of (list??[]).entries()){
@@ -48,7 +51,7 @@ export function buildGraph(program){
    const steps=stage.op==='deform'?(stage.warps??[]).map((w,i)=>({params:{op:'deform',boundary:stage.boundary??'repeat',...w},partial:{...stage,warps:stage.warps.slice(0,i+1)}})):[{params:stage,partial:stage}];
    for(const {params,partial} of steps){
     const deps=[['input',previous]];
-    for(const key of ['mask','field','driver','flow'])if(params[key])deps.push([key,scalar(params[key],stageBinding,'field',bindNodes)]);
+    for(const key of ['mask','field','driver','flow','guide'])if(params[key])deps.push([key,scalar(params[key],stageBinding,'field',bindNodes)]);
     const full=makeProgram(index);
     // Replace only this stage in the preview, retaining the preceding stages.
     const replace=g=>{if(g.version===2){if(g.pipeline?.[index]===stage)return {...g,pipeline:g.pipeline.map((s,i)=>i===index?partial:s)};if(g.effects?.[index]===stage)return {...g,effects:g.effects.map((s,i)=>i===index?partial:s)};return {...g,layers:g.layers.map(l=>l.pipeline?.[index]===stage?{...l,pipeline:l.pipeline.map((s,i)=>i===index?partial:s)}:l)};}const root=g.graph.root,n=g.graph.nodes[root];return {...g,graph:{...g.graph,nodes:{...g.graph.nodes,[root]:{...n,pipeline:n.pipeline.map((s,i)=>i===index?partial:s)}}}};};
@@ -58,7 +61,7 @@ export function buildGraph(program){
  }
 
  function source(g){
-  let previous=null;
+  let previous=null;const randomBefore=[];
   const base={...g,layers:[],effects:[],pipeline:[],symmetry:undefined,composition:undefined};
   const coverage=g.composition?scalar(shapeFromCoverage(g.composition)):null;
   for(const [index,l] of g.layers.entries()){
@@ -67,11 +70,22 @@ export function buildGraph(program){
    let mask=rawMask?add('linearRemap',{inputMin:0,inputMax:1,outputMin:.12,outputMax:1},{type:'compositeMask',field:l.mask,symmetry:l.symmetry},[['a',rawMask]]):null;
    if(mask&&coverage)mask=add('multiply',{}, {type:'compositeMask',field:l.mask,symmetry:l.symmetry,coverage:g.composition},[['a',mask],['b',coverage]]);
    else mask??=coverage;
-   const deps=[['field',scalar(l.field)]];if(l.treatment==='filaments'&&l.flow)deps.push(['flow',scalar(l.flow)]);
+   const pattern=splitPattern(l,g.renderSeed??g.seed,randomBefore.slice()),shared=new Map();
+   const deps=[['field',scalar(l.field,null,'field',null,shared)]];if(l.treatment==='applyPalette'&&l.alpha?.op)deps.push(['alpha',scalar(l.alpha,null,'field',null,shared)]);if(!pattern&&l.treatment==='filaments'&&l.flow)deps.push(['flow',scalar(l.flow)]);
    const isolated={...l,opacity:1,blend:'normal',mask:null,pipeline:[],symmetry:undefined};
    const fieldSource=deps[0][1];
    const {opacity,blend,mask:layerMask,pipeline,symmetry,...imageParams}=l;
-   let last=add(l.treatment,imageParams,{type:'program',program:{...base,layers:[isolated]}},deps);
+   let last;
+   if(pattern){
+    scalar(pattern,null,'field',null,shared);
+    const colorField=patternColorField(pattern),paletteLayer={...isolated,treatment:'applyPalette',field:colorField,alpha:patternCoverageField(pattern)};
+    last=add('applyPalette',{palette:l.palette,...(l.colors?{colors:l.colors}:{})},{type:'program',program:{...base,layers:[paletteLayer]}},[['field',scalar(colorField,null,'field',null,shared)],['alpha',scalar(patternCoverageField(pattern),null,'field',null,shared)]]);
+    if(l.treatment==='contours'&&index===0){
+     const constant=scalar({op:'constant',value:0}),background=add('applyPalette',{palette:l.palette,...(l.colors?{colors:l.colors}:{})},{type:'program',program:{...base,layers:[{...paletteLayer,alpha:1,field:{op:'constant',value:0}}]}},[['field',constant]]);
+     last=add('composite',{mask:1,opacity:1,blend:'normal'},{type:'program',program:{...base,layers:[isolated]}},[['layer',last],['base',background]]);
+    }
+    if(l.patternSeed===undefined&&['traceFlow','stipplePattern'].includes(pattern.op)){const {randomBefore:unused,...entry}=pattern;randomBefore.push(entry);}
+   }else last=add(l.treatment,imageParams,{type:'program',program:{...base,layers:[isolated]}},deps);
    Object.assign(nodes.find(n=>n.id===last),{layerHeight:fieldSource,layerSource:fieldSource});
    last=stages(l.pipeline,last,i=>({...base,layers:[{...isolated,pipeline:l.pipeline.slice(0,i+1)}]}));
    if(l.symmetry)last=add('symmetry',l.symmetry,{type:'program',program:{...base,layers:[{...isolated,pipeline:l.pipeline,symmetry:l.symmetry}]}},[['input',last]]);
@@ -82,7 +96,7 @@ export function buildGraph(program){
    if(mask)compositeInputs.push(['mask',mask]);
 
    previous=add('composite',{...(!mask?{mask:1}:{}),opacity:l.opacity,blend:index===0?'normal':l.blend},{type:'program',program:{...base,layers:g.layers.slice(0,index+1),composition:g.composition}},compositeInputs);
-   nodes.find(n=>n.id===previous).layerEnd=true;
+   Object.assign(nodes.find(n=>n.id===previous),{layerEnd:true});
   }
   previous=stages(g.effects,previous,i=>({...g,effects:g.effects.slice(0,i+1),symmetry:undefined,pipeline:[]}));
   if(g.symmetry)previous=add('symmetry',g.symmetry,{type:'program',program:{...g,pipeline:[]}},[['input',previous]]);

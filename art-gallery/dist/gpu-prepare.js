@@ -1,12 +1,12 @@
-import {generatorSettings} from './generator-settings.js';
+import {generatorSettings} from './generator-settings.js?v=unified-dispersion-1';
 import {reactionRates} from './reaction-format.js';
 import {fluidSettings} from './fluid-format.js';
 import {decodePrograms} from './program-format.js';
-import {expressionKey} from './composition-schema.js?v=operation-controls-1';
-import {computeSimulation,computeDiagnostics} from './gpu-compute.js?v=operation-controls-1';
-import {reaction,fluidInitial,finishFluid,normalize} from './simulation.js?v=operation-controls-1';
-import {installSimulation,hasSimulation,context,reactionInputs} from './fields.js?v=operation-controls-1';
-import {transformScalar,transformVectors} from './spatial.js?v=operation-controls-1';
+import {expressionKey} from './composition-schema.js?v=unified-dispersion-1';
+import {computeSimulation,computeDiagnostics} from './gpu-compute.js?v=unified-dispersion-1';
+import {reaction,fluidInitial,finishFluid,normalize} from './simulation.js?v=unified-dispersion-1';
+import {installSimulation,hasSimulation,context,reactionInputs} from './fields.js?v=unified-dispersion-1';
+import {transformScalar,transformVectors} from './spatial.js?v=unified-dispersion-1';
 export {computeDiagnostics};
 export async function gpuReactionResult(n,node,steps=generatorSettings({...node,op:'reaction'}).iterations,coupling=null){
  const cfg=generatorSettings({...node,op:'reaction'}),len=n*n,{u,v}=reaction(n,node,0,coupling),initial=new Float32Array(len*4),feeds=new Float32Array(len*4);
@@ -17,9 +17,9 @@ export async function gpuReactionResult(n,node,steps=generatorSettings({...node,
 }
 export async function prepareGpuSimulations(programs,onProgress=()=>{}){
  const nodes=new Map(),seen=new Set();
- function visit(node){if(!node||typeof node!=='object')return;for(const k of ['a','b','driver','flow','field','initialContours','initialField','seedField','feedField','x','y','mask'])visit(node[k]);for(const w of node.warps??[]){visit(w.driver);visit(w.flow);}if(node.artwork)program(node.artwork);if(['reaction','fluid'].includes(node.op)&&!boundInput(node))nodes.set(`${node.op}:${JSON.stringify(node)}`,node);}
+ function visit(node){if(!node||typeof node!=='object')return;for(const k of ['source','a','b','guide','driver','flow','field','initialContours','initialField','seedField','feedField','x','y','mask'])visit(node[k]);for(const w of node.warps??[]){visit(w.driver);visit(w.flow);}if(node.artwork)program(node.artwork);if(['reaction','fluid'].includes(node.op)&&!boundInput(node))nodes.set(`${node.op}:${JSON.stringify(node)}`,node);}
  function stages(ss){for(const s of ss??[])visit(s);}
- function program(g){if(!g)return;const key=JSON.stringify(g);if(seen.has(key))return;seen.add(key);if(g.version===3){for(const node of Object.values(g.graph.nodes))if(node.kind==='source')program(node.genome);else{visit(node.mask);stages(node.pipeline);}return;}for(const l of g.layers??[]){visit(l.field);visit(l.mask);if(l.treatment==='filaments')visit(l.flow);stages(l.pipeline);}stages(g.pipeline);}
+ function program(g){if(!g)return;const key=JSON.stringify(g);if(seen.has(key))return;seen.add(key);if(g.version===3){for(const node of Object.values(g.graph.nodes))if(node.kind==='source')program(node.genome);else{visit(node.mask);stages(node.pipeline);}return;}for(const l of g.layers??[]){visit(l.field);visit(l.alpha);visit(l.mask);if(l.treatment==='filaments')visit(l.flow);stages(l.pipeline);}stages(g.pipeline);stages(g.effects);}
  for(const g of programs)program(decodePrograms(g));
  for(const [key,node] of nodes){const cacheKey=`96:${key}`;if(hasSimulation(cacheKey))continue;onProgress(`Simulating ${node.op==='fluid'?'fluid':'reaction–diffusion'} on GPU`);
   const n=96,len=n*n,initial=new Float32Array(len*4);let data;
@@ -36,5 +36,5 @@ export async function prepareGpuSimulations(programs,onProgress=()=>{}){
 
 function boundInput(n){if(!n||typeof n!=='object')return false;if(['channel','vectorChannel'].includes(n.op)&&!n.artwork)return true;return Object.entries(n).some(([k,v])=>k!=='artwork'&&(Array.isArray(v)?v.some(boundInput):v&&typeof v==='object'&&boundInput(v)));}
 export async function prepareScalarSimulations(expr,ctx){
- const seen=new Set();async function visit(n){if(!n||typeof n!=='object')return;const key=expressionKey(n,ctx);if(seen.has(key))return;seen.add(key);for(const k of ['a','b','field','driver','initialContours','initialField','seedField','feedField'])await visit(n[k]);for(const w of n.warps??[])await visit(w.driver);if(n.op==='reaction'){const cacheKey=`${ctx.simN}:reaction:${key}`;if(!hasSimulation(cacheKey)){const value=await gpuReactionResult(ctx.simN,n,generatorSettings(n).iterations,reactionInputs(n,ctx));if(value)installSimulation(cacheKey,value);}}}await visit(expr);
+ const seen=new Set();async function visit(n){if(!n||typeof n!=='object')return;const key=expressionKey(n,ctx);if(seen.has(key))return;seen.add(key);for(const k of ['source','a','b','field','driver','initialContours','initialField','seedField','feedField'])await visit(n[k]);for(const w of n.warps??[])await visit(w.driver);if(n.op==='reaction'){const cacheKey=`${ctx.simN}:reaction:${key}`;if(!hasSimulation(cacheKey)){const value=await gpuReactionResult(ctx.simN,n,generatorSettings(n).iterations,reactionInputs(n,ctx));if(value)installSimulation(cacheKey,value);}}}await visit(expr);
 }

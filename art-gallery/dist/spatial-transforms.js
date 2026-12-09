@@ -1,7 +1,7 @@
 // Structured pullback maps: output coordinates -> coordinates in the source.
 // No random displacement. Parameters and view domains are in artwork units.
 export const SPATIAL_TRANSFORMS=['kelvin','mobius','logPolar','wallpaper','hyperbolic','joukowski'];
-export const SPATIAL_LABELS={kelvin:'Circle inversion',mobius:'Möbius mapping',logPolar:'Scale / spiral repetition',wallpaper:'Wallpaper symmetry',hyperbolic:'Hyperbolic symmetry',joukowski:'Joukowski mapping'};
+export const SPATIAL_LABELS={kelvin:'Kelvin transform',mobius:'Möbius mapping',logPolar:'Scale / spiral repetition',wallpaper:'Wallpaper symmetry',hyperbolic:'Hyperbolic symmetry',joukowski:'Joukowski mapping'};
 export const isStructured=s=>!!s&&(SPATIAL_TRANSFORMS.includes(s.mode)||s.mode==='sequence');
 const tau=2*Math.PI,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mod=(x,n=1)=>((x%n)+n)%n;
 const value=(s,k,d,a=-Infinity,b=Infinity)=>clamp(Number.isFinite(s[k])?s[k]:d,a,b);

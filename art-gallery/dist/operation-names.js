@@ -17,6 +17,10 @@ export function renameOperations(value){
    }else if(!['titles','collections','favoriteFolders','descriptors','audit'].includes(key))next=visit(next);
    if(next!==item[key]){if(result===item)result=Array.isArray(item)?item.slice():{...item};result[key]=next;}
   }
+  if(['chromatic','chromaticDispersion'].includes(item.op)&&!item.image){const {amount,angle,...rest}=result;result={...rest,op:'chromaticDispersion',channelShift:item.channelShift??Math.max(1,Math.round(420*(item.amount??.5)*.009))/420};}
+  if(item.op==='vectorAdd')result={...result,op:'add',inputType:'velocity'};
+  if(item.op==='vectorMix')result={...result,op:'mix',inputType:'velocity',amount:item.amount??1};
+  if(item.op==='vectorTransform')result={...result,op:'transform',inputType:'velocity'};
   seen.set(item,result);return result;
  }
  return visit(value);

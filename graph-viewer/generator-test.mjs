@@ -28,3 +28,10 @@ test('every Shapes profile and example has the same complete inspector schema',(
  for(const params of [{shape:'circle',profile:'soft'},{shape:'circle',profile:'bands',frequency:4},{shape:'star',profile:'outline'},{shape:'box',profile:'fill'},{}])
   assert.deepEqual(Object.keys(controls('shapes',params)),expected);
 });
+
+test('deposition inspector exposes the GPU grid size',()=>{
+ for(const gpuResolution of [undefined,96,768]){
+ const n={id:'test',op:'deposition',params:{seed:1,detail:.5,bias:.5,...(gpuResolution?{gpuResolution}:{})},inputs:[]};
+ assert(parameterRows(n,{nodes:[n],edges:[]},[]).some(r=>r.label==='GPU simulation resolution'&&r.value===((gpuResolution??384)+' × '+(gpuResolution??384))));
+ }
+});

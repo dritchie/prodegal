@@ -1,3 +1,4 @@
+import {hybridSettings} from './operation-settings.js';
 // Explicit effect/composite operations lower to the existing fused CPU/GPU kernel.
 // A hybrid operation sequence uses A=current result (after the first operation),
 // B=the original second input; reverse applies only to the first operation.
@@ -11,9 +12,9 @@ export function guidedCompositeFormat(value,encode){
   for(const [key,v] of Object.entries(item)){if(skipped.has(key))continue;const next=visit(v);if(next!==v){if(out===item)out=Array.isArray(item)?item.slice():{...item};out[key]=next;}}
   if(out.kind==='hybrid'){
    if(encode&&out.effect==='chromatic'&&[out.method,...(out.stack??[])].includes('effects')){
-    const {method,stack,effect,...rest}=out;
+    const {method,stack,effect,...rest}=out,settings=hybridSettings(out,'chromaticDispersion');
     out={...rest,operations:[method,...stack].flatMap(op=>op==='effects'?[
-     {op:'chromaticDispersion',image:'b',guide:'a'},
+     {op:'chromaticDispersion',image:'b',guide:out.variant%2?'a':null,channelShift:settings.channelShift,samplingDistance:settings.samplingDistance},
      {op:'legacyGuidedComposite',foreground:'previous',background:'b',guide:'a',maskGain:1.5,guideContribution:.18}
     ]:[{op}])};
    }else if(!encode&&out.operations){
@@ -22,7 +23,10 @@ export function guidedCompositeFormat(value,encode){
     for(let i=0;i<out.operations.length;i++){
      const s=out.operations[i],c=out.operations[i+1];
      if(s.op==='chromaticDispersion'&&c?.op==='legacyGuidedComposite'){
-      if(s.image!=='b'||s.guide!=='a'||c.foreground!=='previous'||c.background!=='b'||c.guide!=='a'||c.maskGain!==1.5||c.guideContribution!==.18)throw new Error('Invalid Legacy Guided Composite');
+      if(s.image!=='b'||(s.guide!=='a'&&s.guide!==null)||c.foreground!=='previous'||c.background!=='b'||c.guide!=='a'||c.maskGain!==1.5||c.guideContribution!==.18)throw new Error('Invalid Legacy Guided Composite');
+      if(s.guide===null&&out.variant%2)throw new Error('Missing dispersion guide');
+      const controls={...out.controls?.effects};for(const key of ['channelShift','samplingDistance'])if(s[key]!==undefined)controls[key]=s[key];
+      if(Object.keys(controls).length)out={...out,controls:{...out.controls,effects:controls}};
       methods.push('effects');legacy=true;i++;
      }else{if(s.op==='legacyGuidedComposite')throw new Error('Legacy Guided Composite requires a preceding dispersion');methods.push(s.op);}
     }

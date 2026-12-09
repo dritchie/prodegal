@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {applyImagePipeline} from './dist/engine.js?v=operation-controls-1';
-import {pipelineDemands,geometryNeedsParents} from './dist/pipeline-demand.js?v=operation-controls-1';
-import {evaluateArtwork,evaluateArtworkChannel} from './dist/hybrid-renderer.js?v=operation-controls-1';
-import {makeHybrid} from './dist/hybrid-genome.js?v=operation-controls-1';
-import {rng} from './dist/genetics.js?v=operation-controls-1';
-import {prepareSpatial,resampleSpatial} from './dist/spatial-transforms.js?v=operation-controls-1';
+import {applyImagePipeline} from './dist/engine.js?v=polymorphic-transform-1';
+import {pipelineDemands,geometryNeedsParents} from './dist/pipeline-demand.js?v=polymorphic-transform-1';
+import {evaluateArtwork,evaluateArtworkChannel} from './dist/hybrid-renderer.js?v=polymorphic-transform-1';
+import {makeHybrid} from './dist/hybrid-genome.js?v=polymorphic-transform-1';
+import {rng} from './dist/genetics.js?v=polymorphic-transform-1';
+import {prepareSpatial,resampleSpatial} from './dist/spatial-transforms.js?v=polymorphic-transform-1';
 const leaf=seed=>({op:'waves',seed,scale:.37,detail:.6,bias:.4});
 const source=seed=>({version:2,seed,layers:[{field:leaf(seed),treatment:'contours',palette:seed%5,opacity:1,blend:'normal',frequency:.5,light:.3}],effects:[],lineage:{kind:'discovery',parents:[]}});
 const bend={op:'deform',warps:[{type:'bend',amount:.4}]};

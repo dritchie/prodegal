@@ -1,3 +1,4 @@
+import {isVectorExpression} from './expression-types.js?v=unified-dispersion-1';
 // Legacy Bias coupled three independent controls. Resolve it only on import;
 // explicit values always win, including zero viscosity and zero dye frequency.
 export function fluidSettings(node){const bias=node.bias??.5;return {
@@ -18,9 +19,10 @@ export function fluidFormat(value,encode=false){
   const seen=caches[role];if(seen.has(item))return seen.get(item);let out=item;seen.set(item,item);
   for(const [key,v] of Object.entries(item)){
    if(['titles','collections','favoriteFolders','descriptors','audit','lineage'].includes(key))continue;
-   const childRole=key==='source'&&item.op==='fluidChannel'?'source':key==='flow'||(['vectorMix','vectorTransform'].includes(item.op)&&['a','b'].includes(key))?'vector':'scalar';
+   const childRole=key==='source'&&item.op==='fluidChannel'?'source':key==='flow'||((['vectorMix','vectorAdd'].includes(item.op)||(isVectorExpression(item)||role==='vector')&&['transform','vectorTransform','add','mix'].includes(item.op))&&['a','b'].includes(key))?'vector':'scalar';
    const next=visit(v,childRole);if(next!==v){if(out===item)out=Array.isArray(item)?item.slice():{...item};out[key]=next;}
   }
+  if(['transform','add','mix'].includes(out.op)&&role==='vector'&&out.inputType!=='velocity')out={...out,inputType:'velocity'};
   if(out.op==='fluidChannel'){
    if(out.source?.op!=='fluid'||!['dye','vorticity','speed','velocity'].includes(out.channel))throw new Error('Invalid Fluid channel reference');
    if((role==='vector')!==(out.channel==='velocity'))throw new Error('Fluid channel type does not match its consuming input');

@@ -1,4 +1,4 @@
-import {grammarCandidates} from './name-grammar.js?v=operation-controls-1';
+import {grammarCandidates} from './name-grammar.js?v=unified-dispersion-1';
 // Ingredient vocabulary and deterministic candidate generation. The old grammar
 // remains solely to preserve the displayed titles of existing saved favorites.
 const lexicon={
@@ -44,7 +44,7 @@ for(const key in lexicon)lexicon[key]=lexicon[key].map(list=>list.split(',').map
 const fieldThemes={growth:'fold',branches:'fractal',fracture:'stone',flame:'fractal',tiles:'labyrinth',deposition:'ink',gabor:'lines',physarum:'growth',fluid:'water',reaction:'growth',fbm:'cloud',ridged:'stone',cells:'cells',waves:'waves',gyroid:'labyrinth',julia:'fractal',shapes:'geometry',advect:'water',fold:'fold',warp:'waves',terrace:'stone'};
 const shapeThemes={circle:'circle',ring:'circle',box:'geometry',roundedBox:'geometry',triangle:'polygon',pentagon:'polygon',hexagon:'polygon',octagon:'polygon',diamond:'polygon',star:'star',heart:'heart',crescent:'crescent',cross:'cross',capsule:'capsule'};
 const treatmentThemes={applyPalette:'spectrum',contours:'lines',filaments:'lines',ink:'ink',relief:'relief',stipple:'dots'};
-const effectThemes={bloom:'glow',soften:'blur',directional:'streak',chromatic:'spectrum',grain:'dots',vignette:'shadow'};
+const effectThemes={bloom:'glow',soften:'blur',directional:'streak',chromatic:'spectrum',chromaticDispersion:'spectrum',grain:'dots',vignette:'shadow'};
 const paletteThemes=['sea','violet','green','rose','blue','monochrome','violet','earth'];
 const methodThemes={mask:'mask',shade:'geometry',guided:'lines',advect:'water',relief:'relief',multiscale:'fractal',coupled:'growth',effects:'glow'};
 function collect(g,root=null){const themes=new Map(),seen=new Set();const add=(key,w=1)=>{if(key)themes.set(key,(themes.get(key)??0)+w)};

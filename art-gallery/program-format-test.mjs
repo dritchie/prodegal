@@ -14,7 +14,7 @@ test('all examples roundtrip, serialize explicit operations, and retain artwork 
   assert.deepEqual(decodePrograms(next),decodePrograms(program));assert.equal(encodePrograms(next),next);assert.equal(id(next),id(program));assert.equal(JSON.stringify(program),before);
   const visit=g=>{if(g.version===3){for(const n of Object.values(g.graph.nodes))if(n.kind==='source')visit(n.genome);return;}
    assert.equal(g.layerFormat,LAYER_FORMAT);assert(!('composition' in g));
-   for(const l of g.layers){assert(l.image.op);if(l.composite)assert.equal(l.composite.op,'composite');assert(!('opacity' in l.image));assert(!('blend' in l.image));assert(!('mask' in l.image));}
+   for(const l of g.layers){assert(l.image.op);if(l.composite)assert.equal(l.composite.op,'composite');if(l.image.op==='composite'){assert.equal(l.image.foreground.op,'applyPalette');assert.equal(l.image.background.op,'applyPalette');assert.deepEqual(l.image.mask,{op:'constant',value:1});assert.equal(l.image.foreground.alpha.channel,'coverage');assert(!('coverage' in l.image.foreground));}else{assert(!('opacity' in l.image));assert(!('blend' in l.image));assert(!('mask' in l.image));}}
   };visit(next);
  }
 });
@@ -30,7 +30,7 @@ test('saved sessions migrate atomically after validation, preserve metadata, and
  const g=examples.find(e=>e.name==='Stacked hybrid materials').program,key=id(g),state={generation:4,rounds:[[g]],favorites:{[key]:g},votes:{[key]:{g,vote:1}},titles:{[key]:{text:'My Composition'}},collections:{c:{name:'Island'}},favoriteFolders:{[key]:'c'}};
  // Build a genuine pre-migration packed record, including shared DAG sources.
  const old=decodePrograms(packState(state));let backup,stored,writes=0;
- const storage={load:async()=>old,backup:async(value,name)=>{assert.equal(name,'before-operation-controls-v1');backup=value;},save:async value=>{assert.equal(backup,old);stored=value;writes++;}};
+ const storage={load:async()=>old,backup:async(value,name)=>{assert.equal(name,'before-unified-dispersion-v1');backup=value;},save:async value=>{assert.equal(backup,old);stored=value;writes++;}};
  const restored=await loadSession(storage,null,unpackState,x=>x);
  assert.deepEqual(restored,unpackState(old));assert.equal(writes,1);assert.deepEqual(unpackState(stored),restored);assert.equal(encodePrograms(stored),stored);
  await loadSession({...storage,load:async()=>stored},null,unpackState,x=>x);assert.equal(writes,1);

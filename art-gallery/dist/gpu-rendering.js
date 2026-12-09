@@ -1,7 +1,7 @@
 import {operationSettings,hybridSettings,structuralSettings} from './operation-settings.js';
-import {grainValues} from './resolution.js?v=operation-controls-1';
-import {rng} from './genetics.js?v=operation-controls-1';
-import {gpuRun} from './gpu.js?v=operation-controls-1';
+import {grainValues} from './resolution.js?v=unified-dispersion-1';
+import {rng} from './genetics.js?v=unified-dispersion-1';
+import {gpuRun} from './gpu.js?v=unified-dispersion-1';
 const shade=`uniform float lineFrequency,lineWidth,lineSharpness,hatchSlope,baseCoverage,slopeStrength,lightElevation,ambient,diffuse,specular,shininess,refractiveIndex,baseThickness,thicknessRange,baseAbsorption,concentrationScale;uniform sampler2D field;uniform vec3 c0,c1,c2,c3,c4;uniform float size,frequency,lightAngle,treatment,firstLayer,nativeScale;
 vec3 color(float v){float t=clamp(v,0.,1.)*3.999;int i=int(floor(t));vec3 a=i==0?c0:i==1?c1:i==2?c2:c3,b=i==0?c1:i==1?c2:i==2?c3:c4;return mix(a,b,fract(t));}
 void main(){vec2 xy=floor(gl_FragCoord.xy),p=xy/size*float(textureSize(field,0).x);float fn=float(textureSize(field,0).x),v=sampleClamped(field,p).r,a=1.,freq=lineFrequency;vec3 col=color(v);
@@ -28,10 +28,10 @@ else if(mode==3.){float shift=size*channelShift;c.r=sampleGrid(inputMap,vec2(min
 else if(mode==4.){vec2 d=vec2(p)/size-vec2(centerX,centerY);c*=1.-dot(d,d)*amount*falloff;}
 else if(mode==5.)c+=at(grainMap,p).rrr;
 result=vec4(c,at(inputMap,p).a);}`;
-export function gpuPostprocess(input,n,effects,resident=false,seed=0){if(effects.some(e=>['bloom','soften'].includes(e.op)&&n*Math.max(operationSettings(e).blurRadius,operationSettings(e).secondaryRadius)>64))return null;if((n<192&&!resident)||(!resident&&!effects.some(e=>['bloom','soften','directional'].includes(e.op)))||effects.some(e=>!['bloom','soften','directional','chromatic','vignette',...(resident?['grain']:[])].includes(e.op)))return null;return gpuRun('postprocess',gpu=>{
+export function gpuPostprocess(input,n,effects,resident=false,seed=0){effects=effects.map(e=>e.op==='chromaticDispersion'?{...e,op:'chromatic'}:e);if(effects.some(e=>e.guide&&!e._orientation))return null;if(effects.some(e=>['bloom','soften'].includes(e.op)&&n*Math.max(operationSettings(e).blurRadius,operationSettings(e).secondaryRadius)>64))return null;if((n<192&&!resident)||(!resident&&!effects.some(e=>['bloom','soften','directional'].includes(e.op)))||effects.some(e=>!['bloom','soften','directional','chromatic','vignette',...(resident?['grain']:[])].includes(e.op)))return null;return gpuRun('postprocess',gpu=>{
  const random=rng(seed+873);let a=gpu.upload(input,n,3);for(const e of effects){const cfg=operationSettings(e);let soft=a;if(e.op==='bloom'){const b=gpu.texture(n);gpu.draw(bright,b,{inputMap:a},cfg);const first=blur(gpu,b,n,n*cfg.blurRadius);gpu.free(b);soft=blur(gpu,first,n,n*cfg.secondaryRadius);gpu.free(first);}else if(e.op==='soften'){const first=blur(gpu,a,n,n*cfg.blurRadius);soft=blur(gpu,first,n,n*cfg.secondaryRadius);gpu.free(first);}
  let grainMap=a;if(e.op==='grain'){const noise=grainValues(n,e.seed===undefined?random:rng(e.seed+873),e.amount);grainMap=gpu.upload(noise,n);}
- const out=gpu.texture(n);gpu.draw(effectShader,out,{inputMap:a,soft,grainMap},{...cfg,mode:['bloom','soften','directional','chromatic','vignette','grain'].indexOf(e.op),amount:e.amount,angle:e.angle??0,size:n});if(grainMap!==a)gpu.free(grainMap);if(soft!==a)gpu.free(soft);gpu.free(a);a=out;}
+ let out=gpu.texture(n);gpu.draw(effectShader,out,{inputMap:a,soft,grainMap},{...cfg,mode:['bloom','soften','directional','chromatic','vignette','grain'].indexOf(e.op),amount:e.amount,angle:e.angle??0,size:n});if(e._orientation){const guide=gpu.upload(e._orientation,n),next=gpu.texture(n);gpu.draw('uniform sampler2D source,guide;uniform float size,distance;void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec2 p=vec2(q);float angle=at(guide,q).r*6.283;vec2 d=vec2(cos(angle),sin(angle))*size*distance;result=vec4((at(source,q).rgb+sampleGrid(source,p+d).rgb+sampleGrid(source,p-d).rgb)/3.,at(source,q).a);}',next,{source:out,guide},{size:n,distance:e.samplingDistance??.0125});gpu.free(out);out=next;}if(grainMap!==a)gpu.free(grainMap);if(soft!==a)gpu.free(soft);gpu.free(a);a=out;}
  return resident?a:gpu.read(a,3);
 });}
 

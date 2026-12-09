@@ -1,5 +1,6 @@
+import {patternFormat} from './pattern-format.js';
 import {migrateOperationSettings} from './operation-settings.js';
-import {migrateGeneratorSettings} from './generator-settings.js';
+import {migrateGeneratorSettings} from './generator-settings.js?v=unified-dispersion-1';
 import {migrateFracture} from './fracture-format.js';
 import {migrateBranches} from './branches-format.js';
 import {migrateGrowth} from './growth-format.js';
@@ -7,17 +8,17 @@ import {migrateReaction} from './reaction-format.js';
 import {migrateFluid,encodeFluid} from './fluid-format.js';
 import {migrateNoise} from './noise-format.js';
 import {encodeGuidedComposites,decodeGuidedComposites} from './guided-composite-format.js';
-import {encodeDeformations,decodeDeformations} from './deformation-format.js?v=operation-controls-1';
-import {migrateFields,shapeFromCoverage,coverageFromShape} from './field-format.js?v=operation-controls-1';
-export {shapeFromCoverage} from './field-format.js?v=operation-controls-1';
-import {renameOperations} from './operation-names.js?v=operation-controls-1';
+import {encodeDeformations,decodeDeformations} from './deformation-format.js?v=unified-dispersion-1';
+import {migrateFields,shapeFromCoverage,coverageFromShape} from './field-format.js?v=unified-dispersion-1';
+export {shapeFromCoverage} from './field-format.js?v=unified-dispersion-1';
+import {renameOperations} from './operation-names.js?v=unified-dispersion-1';
 // Persistent language format. Rendering/genetic kernels lower these explicit
 // operations to their existing execution records so GPU fusion stays available.
 export const LAYER_FORMAT='explicit-compositing-v4';
 const v3Format='explicit-compositing-v3';
 const v2Format='explicit-compositing-v2';
 // Only the first layer can bypass compositing without changing accumulated channels.
-export const isIdentityComposite=(layer,index,program)=>index===0&&layer.opacity===1&&layer.blend==='normal'&&!layer.mask&&!program.composition&&!layer.symmetry&&!layer.pipeline?.length&&['applyPalette','contours','relief','iridescent','glaze'].includes(layer.treatment);
+export const isIdentityComposite=(layer,index,program)=>index===0&&layer.opacity===1&&layer.blend==='normal'&&!layer.mask&&!program.composition&&!layer.symmetry&&!layer.pipeline?.length&&['applyPalette','contours','relief','iridescent','glaze','ink','filaments','stipple'].includes(layer.treatment);
 const previousFormat='explicit-compositing-v1';
 export const coverageModes={island:'radialFade',void:'radialCutout',diagonal:'angledBand',clusters:'multipleSpots'};
 const legacyModes=Object.fromEntries(Object.entries(coverageModes).map(([a,b])=>[b,a]));
@@ -71,5 +72,8 @@ function transform(value,encode){
  }
  return visit(value);
 }
-export const encodePrograms=value=>migrateOperationSettings(migrateGeneratorSettings(encodeFluid(encodeGuidedComposites(encodeDeformations(transform(migrateNoise(migrateFields(migrateFracture(migrateBranches(migrateGrowth(migrateReaction(renameOperations(value))))))),true))))));
-export const decodePrograms=value=>migrateOperationSettings(migrateGeneratorSettings(migrateFluid(migrateNoise(migrateFields(transform(decodeDeformations(decodeGuidedComposites(migrateFracture(migrateBranches(migrateGrowth(migrateReaction(renameOperations(value))))))),false))))));
+const encodeBase=value=>migrateOperationSettings(migrateGeneratorSettings(encodeFluid(encodeGuidedComposites(encodeDeformations(transform(migrateNoise(migrateFields(migrateFracture(migrateBranches(migrateGrowth(migrateReaction(renameOperations(value))))))),true))))));
+const decodeBase=value=>migrateOperationSettings(migrateGeneratorSettings(migrateFluid(migrateNoise(migrateFields(transform(decodeDeformations(decodeGuidedComposites(migrateFracture(migrateBranches(migrateGrowth(migrateReaction(renameOperations(value))))))),false))))));
+
+export const encodePrograms=value=>{const result=patternFormat(encodeBase(patternFormat(value,false)),true);return JSON.stringify(result)===JSON.stringify(value)?value:result;};
+export const decodePrograms=value=>decodeBase(patternFormat(value,false));

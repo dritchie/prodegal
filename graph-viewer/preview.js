@@ -1,21 +1,23 @@
-import {transformScalar} from './engine/spatial.js?v=operation-controls-1';
-import {sampleClamped} from './engine/resolution.js?v=operation-controls-1';
-import {compositionMask} from './engine/materials.js?v=operation-controls-1';
+import {isVectorExpression} from './engine/expression-types.js?v=unified-dispersion-1';
+import {transformScalar} from './engine/spatial.js?v=unified-dispersion-1';
+import {sampleClamped} from './engine/resolution.js?v=unified-dispersion-1';
+import {compositionMask} from './engine/materials.js?v=unified-dispersion-1';
 // Match the gallery's module URLs: GPU flags and simulation caches are singletons.
-import {context,field,getFlow,bindingKey,reactionInputs} from './engine/fields.js?v=operation-controls-1';
-import {renderPixels,VECTOR_OPS} from './engine/engine.js?v=operation-controls-1';
-import {renderHybrid,renderHybridAsync,evaluateArtwork,evaluateGraphAsync,channel,maskField} from './engine/hybrid-renderer.js?v=operation-controls-1';
-import {sample,reaction} from './engine/simulation.js?v=operation-controls-1';
-import {configureGpu,gpuDiagnostics} from './engine/gpu.js?v=operation-controls-1';
-import {prepareGpuSimulations,prepareScalarSimulations,computeDiagnostics} from './engine/gpu-prepare.js?v=operation-controls-1';
+import {context,field,getFlow,bindingKey,reactionInputs} from './engine/fields.js?v=unified-dispersion-1';
+import {renderPixels,VECTOR_OPS} from './engine/engine.js?v=unified-dispersion-1';
+import {renderHybrid,renderHybridAsync,evaluateArtwork,evaluateGraphAsync,channel,maskField} from './engine/hybrid-renderer.js?v=unified-dispersion-1';
+import {sample,reaction} from './engine/simulation.js?v=unified-dispersion-1';
+import {configureGpu,gpuDiagnostics} from './engine/gpu.js?v=unified-dispersion-1';
+import {prepareGpuSimulations,prepareScalarSimulations,computeDiagnostics} from './engine/gpu-prepare.js?v=unified-dispersion-1';
 function bind(ctx,a,b){Object.assign(ctx,{bindingKey:bindingKey(a)+bindingKey(b),resolveBundle:p=>p==='a'?a:b,resolveChannel:(p,k)=>channel(p==='a'?a:b,k)});}
 function scalarPreview(descriptor,size,ctx,a,b){
- const expr=descriptor.expr,vector=VECTOR_OPS.includes(expr.op);let values;
+ const expr=descriptor.expr,vector=isVectorExpression(expr);let values;
  if(vector){const f=getFlow(expr,ctx);values=Float32Array.from({length:size*size},(_,i)=>Math.hypot(sample(f.u,f.n,(i%size)/size*f.n,Math.floor(i/size)/size*f.n),sample(f.v,f.n,(i%size)/size*f.n,Math.floor(i/size)/size*f.n)));let max=0;for(const v of values)max=Math.max(max,v);if(max)values=values.map(v=>v/max);}
  else values=descriptor.type==='mask'?maskField(expr,a,b):field(expr,ctx);
  if(descriptor.output&&descriptor.output!=='field'){
   const key=descriptor.output;
-  if(expr.op==='fluid'&&key!=='velocity'){values=field({...expr,output:key},ctx);}
+  if(['contourBands','hatching','stipplePattern','traceFlow'].includes(expr.op)){values=field({op:'patternChannel',source:expr,channel:key==='field'?'coverage':key},ctx);}
+  else if(expr.op==='fluid'&&key!=='velocity'){values=field({...expr,output:key},ctx);}
   else if(expr.op==='fluid'){const f=getFlow(expr,ctx),source=key==='dye'?f.dye:key==='speed'?f.speed:key==='vorticity'?f.curl:null;values=Float32Array.from({length:size*size},(_,i)=>{const x=(i%size)/size*f.n,y=Math.floor(i/size)/size*f.n;return source?sample(source,f.n,x,y):Math.hypot(sample(f.u,f.n,x,y),sample(f.v,f.n,x,y));});if(key==='velocity'){let max=0;for(const v of values)max=Math.max(max,v);if(max)values=values.map(v=>v/max);}}
   else if(expr.op==='reaction'&&['chemA','chemB'].includes(key)){field(expr,ctx);const sim=[...ctx.simCache.values()].find(v=>v.field&&v.u&&v.v)??reaction(ctx.simN,expr,520,reactionInputs(expr,ctx)),source=key==='chemA'?sim.u:sim.v;values=Float32Array.from({length:size*size},(_,i)=>sample(source,ctx.simN,(i%size)/size*ctx.simN,Math.floor(i/size)/size*ctx.simN));}
   else if(['age','region','thickness','tangent'].includes(key))values=field({...expr,channel:key==='tangent'?'orientation':key},ctx);

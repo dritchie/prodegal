@@ -21,15 +21,15 @@ const velocity={
  curl:{op:'curl',amount:.6,field:source('cells')},
  vector:{op:'vector',amount:.6,x:source('waves'),y:source('radial')},
 };
-velocity.vectorMix={op:'vectorMix',amount:.5,a:velocity.gradient,b:velocity.curl};
-velocity.vectorTransform={op:'vectorTransform',a:velocity.curl,symmetry:{mode:'rotate',count:5,angle:.3}};
+velocity.vectorMix={op:'mix',inputType:'velocity',amount:.5,a:velocity.gradient,b:velocity.curl};
+velocity.vectorTransform={op:'transform',a:velocity.curl,symmetry:{mode:'rotate',count:5,angle:.3}};
 velocity.vectorChannel={op:'vectorChannel',artwork:specimen(source('fluid'))};
 for(const [op,flow] of Object.entries(velocity))add('Velocity fields',({vector:'Vector components',vectorMix:'Velocity blend',vectorTransform:'Transformed velocity',vectorChannel:'Artwork velocity'})[op]??op[0].toUpperCase()+op.slice(1),specimen({op:'advect',amount:.35,a:source('shapes',{shape:'star',profile:'bands'}),flow}));
 add('Field operations','Saved artwork channel',specimen({op:'artworkChannel',artwork:specimen(source('cells')),channel:'edge'}));
-for(const mode of ['mirrorX','mirrorY','mirrorXY','rotate','dihedral','kelvin','mobius','logPolar','wallpaper','hyperbolic','joukowski'])add('Spatial operations',({mirrorX:'Horizontal mirror',mirrorY:'Vertical mirror',mirrorXY:'Both mirrors',rotate:'Rotational symmetry',dihedral:'Dihedral symmetry',kelvin:'Circle inversion',mobius:'Möbius mapping',logPolar:'Spiral repetition',wallpaper:'Wallpaper symmetry',hyperbolic:'Hyperbolic symmetry',joukowski:'Joukowski mapping'})[mode],specimen({op:['mirrorX','mirrorY','mirrorXY','rotate','dihedral'].includes(mode)?'symmetry':'transform',a:source('shapes',{shape:'star',profile:'bands'}),symmetry:{mode,count:5,angle:.3,zoom:1,radius:.25,boundary:'mirror',group:'p6m',frequency:3,ratio:2.3,sectors:3,spiral:.4,p:5,q:4,view:'disk'}}));
+for(const mode of ['mirrorX','mirrorY','mirrorXY','rotate','dihedral','kelvin','mobius','logPolar','wallpaper','hyperbolic','joukowski'])add('Spatial operations',({mirrorX:'Horizontal mirror',mirrorY:'Vertical mirror',mirrorXY:'Both mirrors',rotate:'Rotational symmetry',dihedral:'Dihedral symmetry',kelvin:'Kelvin transform',mobius:'Möbius mapping',logPolar:'Spiral repetition',wallpaper:'Wallpaper symmetry',hyperbolic:'Hyperbolic symmetry',joukowski:'Joukowski mapping'})[mode],specimen({op:['mirrorX','mirrorY','mirrorXY','rotate','dihedral'].includes(mode)?'symmetry':'transform',a:source('shapes',{shape:'star',profile:'bands'}),symmetry:{mode,count:5,angle:.3,zoom:1,radius:.25,boundary:'mirror',group:'p6m',frequency:3,ratio:2.3,sectors:3,spiral:.4,p:5,q:4,view:'disk'}}));
 for(const type of ['twist','bend','taper','pinch','ripple','wave','noise','displace','curl','flow'])add('Coordinate deformations',type[0].toUpperCase()+type.slice(1)+' deformation',specimen({op:'deform',a:source('shapes',{shape:'box',profile:'bands'}),warps:[{type,amount:.45,frequency:.4,phase:.2,seed:45,...(['displace','curl'].includes(type)?{driver:source('fbm')}:{ }),...(type==='flow'?{flow:source('fluid')}:{})}]}));
 for(const treatment of ['applyPalette','contours','relief','ink','filaments','stipple','iridescent','glaze']){const program=specimen(source('cells'));Object.assign(program.layers[0],{treatment,...(treatment==='filaments'?{flow:velocity.curl}:{})});add('Materials',treatment==='applyPalette'?'Apply Palette':treatment==='relief'?'Relief Lighting':treatment[0].toUpperCase()+treatment.slice(1),program);}
-for(const op of ['bloom','soften','directional','chromatic','grain','vignette']){const program=specimen(source('gyroid'));program.effects=[{op,amount:.65,angle:.3}];add('Post-processing',op[0].toUpperCase()+op.slice(1),program);}
+for(const op of ['bloom','soften','directional','chromaticDispersion','grain','vignette']){const program=specimen(source('gyroid'));program.effects=[{op,amount:.65,angle:.3}];add('Post-processing',op==='chromaticDispersion'?'Chromatic Dispersion':op[0].toUpperCase()+op.slice(1),program);}
 const methods={mask:'Spatial mask',shade:'Shade',guided:'Field-guided filaments',advect:'Cross-advection',relief:'Emboss',multiscale:'Multiscale synthesis',coupled:'Coupled growth',effects:'Spatial effects',grow:'Guided structural growth',fracture:'Fracture and expose',deposit:'Pigment on substrate',recursive:'Recursive transformation',iridescent:'Thin-film material'};
 function hybrid(a,b,method,extra={}){
  const seed=++nextSeed,root=`v3-${seed}`,importGraph=g=>g.version===3?structuredClone(g.graph):{root:`v2-${g.seed}`,nodes:{[`v2-${g.seed}`]:{kind:'source',genome:structuredClone(g)}}},ga=importGraph(a),gb=importGraph(b);
@@ -72,3 +72,11 @@ add('Combinations','Tiles · distance-warped waves',specimen({op:'warp',amount:.
 const branchRelief=specimen({op:'linearRemap',a:distanceImage(source('branches',{seed:17,attractorCount:150,maxPoints:320,maxChildren:2,minForkSpacing:.08})),inputMin:0,inputMax:.16,outputMin:1,outputMax:0});
 Object.assign(branchRelief.layers[0],{treatment:'relief',colors:['#263b43','#527581','#7e9c9e','#a9b9b5','#e3d8b8'],frequency:0,light:.62});
 add('Combinations','Branches · distance relief',branchRelief);
+
+const coloredTrace=trace=>{const g=specimen({op:'patternChannel',source:trace,channel:'value'});g.layers[0].alpha={op:'patternChannel',source:trace,channel:'coverage'};return g;};
+add('Field operations','Trace Flow · fluid',coloredTrace({op:'traceFlow',field:source('waves'),flow:source('fluid'),seed:301,strokeCount:500,steps:65,strokeOpacity:.4,strokeRadius:1,speedScale:1}));
+add('Field operations','Trace Flow · gradient',coloredTrace({op:'traceFlow',field:source('gyroid'),flow:{op:'gradient',field:source('shapes',{shape:'circle',profile:'fill'}),amount:1},seed:302,strokeCount:400,steps:55,strokeOpacity:.5,strokeRadius:1,speedScale:1}));
+
+add('Field operations','Add',specimen({op:'add',a:{op:'linearRemap',a:source('waves'),inputMin:0,inputMax:1,outputMin:0,outputMax:.5},b:{op:'linearRemap',a:source('cells'),inputMin:0,inputMax:1,outputMin:0,outputMax:.5}}));
+
+const guidedDispersion=specimen(source('gyroid'));guidedDispersion.pipeline=[{op:'chromaticDispersion',channelShift:.008,guide:source('waves'),samplingDistance:.015}];add('Post-processing','Chromatic Dispersion · guided',guidedDispersion);

@@ -1,4 +1,4 @@
-import {rng} from './legacy-engine.js?v=operation-controls-1';
+import {rng} from './legacy-engine.js?v=unified-dispersion-1';
 // Scalar fields have literal arithmetic. Only imports expand the old modulation.
 export const FIELD_FORMAT='literal-v1';
 export function migrateFields(value){

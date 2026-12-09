@@ -38,14 +38,14 @@ export async function loadSession(storage,legacy,decode,migrate){
  const saved=await storage.load();
  if(saved!==undefined){
   const updated=encodePrograms(saved),state=decode(updated);
-  if(updated!==saved){await storage.backup(saved,'before-operation-controls-v1');await storage.save(updated);}
+  if(updated!==saved){await storage.backup(saved,'before-unified-dispersion-v1');await storage.save(updated);}
   return state;
  }
  for(const key of ['prodegal-v4','prodegal-v3','prodegal-v2']){
   const raw=legacy().getItem(key);if(!raw)continue;
   const saved=JSON.parse(raw),updated=encodePrograms(saved),decoded=decode(updated);
   const state=key==='prodegal-v4'?decoded:migrate(decoded);
-  if(updated!==saved){await storage.backup(saved,'before-operation-controls-v1');await storage.save(encodePrograms(state));}
+  if(updated!==saved){await storage.backup(saved,'before-unified-dispersion-v1');await storage.save(encodePrograms(state));}
   return state;
  }
  return null;

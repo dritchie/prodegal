@@ -23,7 +23,7 @@ test('viewer effect preview is unmasked and composite retains original result an
  assert(graph.edges.some(e=>e.source===dispersion.id&&e.target===composite.id&&e.port==='foreground'));
  assert(!graph.edges.some(e=>e.target===dispersion.id&&e.port==='mask'));
  assert(!parameterRows(dispersion,graph,[]).some(r=>r.label==='Effect'));
- assert(parameterRows(composite,graph,[]).some(r=>r.label==='Guide contribution'&&r.value==='0.18'));
+ assert(parameterRows(composite,graph,[]).some(r=>r.label==='Guide color contribution'&&r.value==='0.18'));
  const g=decodePrograms(template),n=g.graph.nodes[g.graph.root],a=evaluateArtwork({...g,graph:{...g.graph,root:n.a}},16),b=evaluateArtwork({...g,graph:{...g.graph,root:n.b}},16);
  channel(b,'luminance');channel(b,'edge');
  const fx=compose({...n,method:'chromaticDispersion'},a,b),out=compose(n,a,b),mask=normalize(maskField(n.mask,a,b));
