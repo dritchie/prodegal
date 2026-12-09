@@ -1,6 +1,6 @@
 import {hybridMethodLabel} from '../art-gallery/dist/hybrid-methods.js';
 import {splitPattern,patternOps,patternColorField,patternCoverageField} from '../art-gallery/dist/pattern-format.js';
-import {isVectorExpression} from '../art-gallery/dist/expression-types.js?v=modular-hybrids-1';
+import {isVectorExpression} from '../art-gallery/dist/expression-types.js?v=legacy-fold-1';
 import {hybridSettings} from '../art-gallery/dist/operation-settings.js';
 import {generatorInputs} from './generator-controls.js';
 import {decodePrograms,shapeFromCoverage,isIdentityComposite} from '../art-gallery/dist/program-format.js';
@@ -10,7 +10,7 @@ const simulations=new Set(['reaction','fluid','growth','branches','fracture','ph
 const post=new Set(['bloom','soften','directional','chromatic','grain','vignette','effects','chromaticDispersion']);
 const generators=new Set(['fbm','ridged','noise','cells','waves','gyroid','shapes','julia','constant','gabor','tiles']);
 export function category(op){return spatial.has(op)?'spatial':simulations.has(op)?'simulation':post.has(op)?'post':generators.has(op)?'generator':['applyPalette','contours','relief','ink','filaments','stipple','iridescent','glaze'].includes(op)?'material':'operation'}
-export const title=op=>({contourBands:'Contour Bands',hatching:'Hatching',stipplePattern:'Stipple',traceFlow:'Trace Flow',directionField:'Direction Field',add:'Add',vectorAdd:'Add',isocontour:'Isocontour',distanceTransform:'Distance Transform',growth:'Differential Curve Growth',chromaticDispersion:'Chromatic Dispersion',legacyGuidedComposite:'Legacy Guided Composite',relief:'Relief Lighting',applyPalette:'Apply Palette',fbm:'Fractal noise',ridged:'Ridged noise',reaction:'Reaction–diffusion',vectorMix:'Mix',vectorTransform:'Transform',artworkChannel:'Artwork channel',vectorChannel:'Vector channel'}[op]??op.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase()));
+export const title=op=>({fold:'Legacy Fold',contourBands:'Contour Bands',hatching:'Hatching',stipplePattern:'Stipple',traceFlow:'Trace Flow',directionField:'Direction Field',add:'Add',vectorAdd:'Add',isocontour:'Isocontour',distanceTransform:'Distance Transform',growth:'Differential Curve Growth',chromaticDispersion:'Chromatic Dispersion',legacyGuidedComposite:'Legacy Guided Composite',relief:'Relief Lighting',applyPalette:'Apply Palette',fbm:'Fractal noise',ridged:'Ridged noise',reaction:'Reaction–diffusion',vectorMix:'Mix',vectorTransform:'Transform',artworkChannel:'Artwork channel',vectorChannel:'Vector channel'}[op]??op.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase()));
 // Only expose controls consumed by this hybrid stage, not its shared storage record.
 const hybridControls={chromaticDispersion:['variant'],mask:['detail','variant'],shade:['amount','detail','materialChannel'],guided:['amount','detail','seed','guideChannel','variant'],advect:['amount'],relief:['amount','detail','variant'],multiscale:['amount','detail'],coupled:['detail','seed','guideChannel'],effects:['amount','detail','variant','effect','seed'],grow:['amount','detail','seed','structure'],fracture:['amount','detail','seed','variant'],deposit:['amount','detail','seed'],recursive:['amount','detail','seed'],iridescent:['amount']};
 const hybridParams=(node,method)=>({...Object.fromEntries((hybridControls[method]??[]).filter(key=>node[key]!==undefined).map(key=>[key,node[key]])),...hybridSettings(node,method)});
@@ -23,6 +23,9 @@ export function bundleConnections(edges){
 }
 export function buildGraph(program){
  program=decodePrograms(program);
+ const paths=new WeakMap();
+ function index(value,path=[]){if(!value||typeof value!=='object'||paths.has(value))return;paths.set(value,path);for(const [key,child]of Object.entries(value))index(child,[...path,Array.isArray(value)?Number(key):key]);}index(program);
+ const bind=(id,value,extra={})=>{const node=nodes.find(n=>n.id===id),path=paths.get(value);if(node&&path)node.edit={path,...extra};return id;};
  let nodes=[],edges=[];let serial=0;const fluidSources=new Map();
  const add=(op,params,preview,inputs=[],label=title(op))=>{const id='n'+serial++,node={id,op,label,kind:category(op),params:{...params},preview,inputs};nodes.push(node);for(const [port,source] of inputs)if(source)edges.push({source,target:id,port});return id;};
  function scalar(expr,binding=null,mode='field',bindingNodes=null,shared=null){
@@ -30,7 +33,7 @@ export function buildGraph(program){
   if(!expr||typeof expr.op!=='string')throw new Error('Missing field operation');
   if(expr.op==='fluid'){
    const {output='dye',...physical}=expr,key=JSON.stringify(physical);let source=fluidSources.get(key);
-   if(!source){source=add('fluid',physical,{type:'field',expr:{...physical,output:'dye'},binding});fluidSources.set(key,source);}
+   if(!source){source=add('fluid',physical,{type:'field',expr:{...physical,output:'dye'},binding});bind(source,expr);fluidSources.set(key,source);}
    return add('fluidChannel',{channel:output},{type:mode,expr,binding},[['source',source]]);
   }
 
@@ -39,9 +42,10 @@ export function buildGraph(program){
   if(expr.artwork)inputs.push(['artwork',artwork(expr.artwork)]);
   const base={...expr};delete base.warps;
   let result=expr.op==='deform'?inputs.find(([key])=>key==='a')?.[1]:add(expr.op,base,{type:mode,expr:base,binding},inputs);
+  if(expr.op!=='deform')bind(result,expr);
   for(const [index,warp] of (expr.warps??[]).entries()){
    const deps=[['input',result]];if(warp.driver)deps.push(['driver',scalar(warp.driver,binding,'field',bindingNodes)]);if(warp.flow)deps.push(['flow',scalar(warp.flow,binding,'field',bindingNodes)]);
-   result=add('deform',{...(expr.op==='deform'?{boundary:expr.boundary??'repeat'}:{}),...warp},{type:mode,expr:{...expr,warps:expr.warps.slice(0,index+1)},binding},deps,'Deform');
+   result=add('deform',{...(expr.op==='deform'?{boundary:expr.boundary??'repeat'}:{}),...warp},{type:mode,expr:{...expr,warps:expr.warps.slice(0,index+1)},binding},deps,'Deform');bind(result,warp,{parentPath:paths.get(expr)});
   }
   if(shared)shared.set(sharedKey,result);return result;
  }
@@ -56,7 +60,7 @@ export function buildGraph(program){
     const full=makeProgram(index);
     // Replace only this stage in the preview, retaining the preceding stages.
     const replace=g=>{if(g.version===2){if(g.pipeline?.[index]===stage)return {...g,pipeline:g.pipeline.map((s,i)=>i===index?partial:s)};if(g.effects?.[index]===stage)return {...g,effects:g.effects.map((s,i)=>i===index?partial:s)};return {...g,layers:g.layers.map(l=>l.pipeline?.[index]===stage?{...l,pipeline:l.pipeline.map((s,i)=>i===index?partial:s)}:l)};}const root=g.graph.root,n=g.graph.nodes[root];return {...g,graph:{...g.graph,nodes:{...g.graph.nodes,[root]:{...n,pipeline:n.pipeline.map((s,i)=>i===index?partial:s)}}}};};
-    previous=add(stage.op,params,{type:'program',program:replace(full)},deps);nodes.find(n=>n.id===previous).pipeline=true;
+    previous=add(stage.op,params,{type:'program',program:replace(full)},deps);nodes.find(n=>n.id===previous).pipeline=true;bind(previous,stage.op==='deform'?stage.warps[steps.findIndex(step=>step.params===params)]:stage,{parentPath:paths.get(stage)});
    }
   }return previous;
  }
@@ -64,7 +68,7 @@ export function buildGraph(program){
  function source(g){
   let previous=null;const randomBefore=[];
   const base={...g,layers:[],effects:[],pipeline:[],symmetry:undefined,composition:undefined};
-  const coverage=g.composition?scalar(shapeFromCoverage(g.composition)):null;
+  const coverage=g.composition?bind(scalar(shapeFromCoverage(g.composition)),g.composition,{kind:'coverage'}):null;
   for(const [index,l] of g.layers.entries()){
    let rawMask=l.mask?scalar(l.mask):null;
    if(rawMask&&l.symmetry)rawMask=add('transform',{symmetry:l.symmetry},{type:'transformedField',field:l.mask,symmetry:l.symmetry},[['a',rawMask]]);
@@ -78,7 +82,8 @@ export function buildGraph(program){
    const {opacity,blend,mask:layerMask,pipeline,symmetry,...imageParams}=l;
    let last;
    if(pattern){
-    scalar(pattern,null,'field',null,shared);
+    const patternId=scalar(pattern,null,'field',null,shared);bind(patternId,l,{kind:'pattern'});
+    for(const node of nodes)if(node.op==='directionField'&&!node.edit&&node.params.field===l.field)bind(node.id,l,{kind:'patternDirection'});
     const colorField=patternColorField(pattern),paletteLayer={...isolated,treatment:'applyPalette',field:colorField,alpha:patternCoverageField(pattern)};
     last=add('applyPalette',{palette:l.palette,...(l.colors?{colors:l.colors}:{})},{type:'program',program:{...base,layers:[paletteLayer]}},[['field',scalar(colorField,null,'field',null,shared)],['alpha',scalar(patternCoverageField(pattern),null,'field',null,shared)]]);
     if(l.treatment==='contours'&&index===0){
@@ -87,9 +92,11 @@ export function buildGraph(program){
     }
     if(l.patternSeed===undefined&&['traceFlow','stipplePattern'].includes(pattern.op)){const {randomBefore:unused,...entry}=pattern;randomBefore.push(entry);}
    }else last=add(l.treatment,imageParams,{type:'program',program:{...base,layers:[isolated]}},deps);
+   if(!nodes.find(n=>n.id===last).edit)bind(last,l,{kind:nodes.find(n=>n.id===last).op==='composite'?'patternComposite':'palette'});
+   for(const node of nodes)if(node.op==='applyPalette'&&!node.edit)bind(node.id,l,{kind:'palette'});
    Object.assign(nodes.find(n=>n.id===last),{layerHeight:fieldSource,layerSource:fieldSource});
    last=stages(l.pipeline,last,i=>({...base,layers:[{...isolated,pipeline:l.pipeline.slice(0,i+1)}]}));
-   if(l.symmetry)last=add('symmetry',l.symmetry,{type:'program',program:{...base,layers:[{...isolated,pipeline:l.pipeline,symmetry:l.symmetry}]}},[['input',last]]);
+   if(l.symmetry)last=bind(add('symmetry',l.symmetry,{type:'program',program:{...base,layers:[{...isolated,pipeline:l.pipeline,symmetry:l.symmetry}]}},[['input',last]]),l.symmetry);
    if(isIdentityComposite(l,index,g)){previous=last;nodes.find(n=>n.id===last).layerEnd=true;continue;}
    previous??=scalar({op:'constant',value:0});
    const compositeInputs=[['layer',last]];
@@ -97,10 +104,10 @@ export function buildGraph(program){
    if(mask)compositeInputs.push(['mask',mask]);
 
    previous=add('composite',{...(!mask?{mask:1}:{}),opacity:l.opacity,blend:index===0?'normal':l.blend},{type:'program',program:{...base,layers:g.layers.slice(0,index+1),composition:g.composition}},compositeInputs);
-   Object.assign(nodes.find(n=>n.id===previous),{layerEnd:true});
+   bind(previous,l,{kind:'composite'});Object.assign(nodes.find(n=>n.id===previous),{layerEnd:true});
   }
   previous=stages(g.effects,previous,i=>({...g,effects:g.effects.slice(0,i+1),symmetry:undefined,pipeline:[]}));
-  if(g.symmetry)previous=add('symmetry',g.symmetry,{type:'program',program:{...g,pipeline:[]}},[['input',previous]]);
+  if(g.symmetry)previous=bind(add('symmetry',g.symmetry,{type:'program',program:{...g,pipeline:[]}},[['input',previous]]),g.symmetry);
   previous=stages(g.pipeline,previous,i=>({...g,pipeline:g.pipeline.slice(0,i+1)}));
   return previous;
  }
@@ -126,13 +133,13 @@ export function buildGraph(program){
       const previewNode={...n,stack:n.stack.slice(0,i),pipeline:[],symmetry:undefined};
       if(i)previewNode.stack[i-1]='chromaticDispersion';else previewNode.method='chromaticDispersion';
       const dispersion=add('chromaticDispersion',hybridParams(n,'chromaticDispersion'),{type:'program',program:sub(key,previewNode)},[['a',stageA],['b',stageB]],'Chromatic Dispersion');
-      nodes.find(node=>node.id===dispersion).hybrid=true;
-      last=add('legacyGuidedComposite',{maskGain:1.5,guideContribution:.18},{type:'program',program:stageProgram},[...deps,['foreground',dispersion]],'Legacy Guided Composite');
+      nodes.find(node=>node.id===dispersion).hybrid=true;bind(dispersion,n,{kind:'hybrid',method:'effects'});
+      last=add('legacyGuidedComposite',{maskGain:hybridSettings(n,'effects').maskGain,guideContribution:hybridSettings(n,'effects').guideContribution},{type:'program',program:stageProgram},[...deps,['foreground',dispersion]],'Legacy Guided Composite');
      }else last=add(method,hybridParams(n,method),{type:'program',program:stageProgram},deps,hybridLabel(n,method));
-     nodes.find(node=>node.id===last).hybrid=true;
+     nodes.find(node=>node.id===last).hybrid=true;bind(last,n,{kind:'hybrid',method});
      priorProgram=stageProgram;
     }
-    if(n.symmetry)last=add('symmetry',n.symmetry,{type:'program',program:sub(key,{...n,pipeline:[]})},[['input',last]]);
+    if(n.symmetry)last=bind(add('symmetry',n.symmetry,{type:'program',program:sub(key,{...n,pipeline:[]})},[['input',last]]),n.symmetry);
     last=stages(n.pipeline,last,i=>sub(key,{...n,pipeline:n.pipeline.slice(0,i+1)}),binding);
    }active.delete(key);memo.set(key,last);return last;
   }return visit(g.graph.root);
@@ -140,5 +147,5 @@ export function buildGraph(program){
  const root=artwork(program);const output=add('output',{}, {type:'program',program},[['input',root]],'Output');
  ({nodes,edges}=explicitDataflow(nodes,edges));
  // Placement and edge routes are calculated together by ELK in the layout worker.
- return {nodes,edges,connections:bundleConnections(edges),root:output};
+ return {nodes,edges,connections:bundleConnections(edges),root:output,program};
 }

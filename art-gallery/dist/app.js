@@ -1,17 +1,17 @@
 import {encodePrograms,coverageModes} from './program-format.js';
-import {spatialLabel} from './spatial-transforms.js?v=modular-hybrids-1';
-import {createStorage,loadSession,storageMessage} from './storage.js?v=modular-hybrids-1';
-import {DEFAULT_TITLE_PROMPTS,loadTitlePrompts,saveTitlePrompts,loadNamingMode} from './title-settings.js?v=modular-hybrids-1';
-import {NameService} from './name-service.js?v=modular-hybrids-1';
-import {initTitles,titleFor,titleJobs,acceptTitle,pruneTitles,automaticTitleJobs} from './title-state.js?v=modular-hybrids-1';
-import {trainPreferences} from './preferences.js?v=modular-hybrids-1';
-import {exportLibrary,importLibrary} from './library.js?v=modular-hybrids-1';
-import {initCollections,moveFavorite,deleteCollection,collectionItems} from './collections.js?v=modular-hybrids-1';
-import {nextBatch,describe,labels} from './genetics.js?v=modular-hybrids-1';
-import {id,ingredients,METHODS,isProgram} from './hybrid-genome.js?v=modular-hybrids-1';
-import {speculativePlan,likedVariations,packState,unpackState} from './exploration.js?v=modular-hybrids-1';
-import {toggleVote,toggleFavorite,resetFeedback,migrateChoices} from './choices.js?v=modular-hybrids-1';
-import {render as legacyRender,families} from './legacy-engine.js?v=modular-hybrids-1';
+import {spatialLabel} from './spatial-transforms.js?v=legacy-fold-1';
+import {createStorage,loadSession,storageMessage} from './storage.js?v=legacy-fold-1';
+import {DEFAULT_TITLE_PROMPTS,loadTitlePrompts,saveTitlePrompts,loadNamingMode} from './title-settings.js?v=legacy-fold-1';
+import {NameService} from './name-service.js?v=legacy-fold-1';
+import {initTitles,titleFor,titleJobs,acceptTitle,pruneTitles,automaticTitleJobs} from './title-state.js?v=legacy-fold-1';
+import {trainPreferences} from './preferences.js?v=legacy-fold-1';
+import {exportLibrary,importLibrary} from './library.js?v=legacy-fold-1';
+import {initCollections,moveFavorite,deleteCollection,collectionItems} from './collections.js?v=legacy-fold-1';
+import {nextBatch,describe,labels} from './genetics.js?v=legacy-fold-1';
+import {id,ingredients,METHODS,isProgram} from './hybrid-genome.js?v=legacy-fold-1';
+import {speculativePlan,likedVariations,packState,unpackState} from './exploration.js?v=legacy-fold-1';
+import {toggleVote,toggleFavorite,resetFeedback,migrateChoices} from './choices.js?v=legacy-fold-1';
+import {render as legacyRender,families} from './legacy-engine.js?v=legacy-fold-1';
 const $=s=>document.querySelector(s),storage=createStorage();
 let state;
 try{
@@ -51,7 +51,7 @@ const feedback=()=>Object.values(state.votes).filter(f=>isProgram(f.g));
 // bounded in memory; export re-evaluates the same deterministic program.
 let serial=0;const queue=[],cache=new Map(),slots=[];
 function finish(slot,error,result){const task=slot.task;slot.task=null;if(task){clearTimeout(task.timer);error?task.reject(error):task.resolve(result)}pump()}
-function setupSlot(){const slot={worker:new Worker('./render-worker.js?v=modular-hybrids-1',{type:'module'}),task:null};slot.worker.onmessage=({data})=>{if(data.job!==slot.task?.job)return;if(data.selection){slot.task.onSelection?.(data.selection);return}if(data.progress){slot.task.onProgress?.(data.progress);return}if(data.error)finish(slot,new Error(data.error));else finish(slot,null,data)};slot.worker.onerror=e=>{e.preventDefault();slot.dead=true;slot.worker.terminate();finish(slot,new Error(e.message||'The rendering worker failed.'))};return slot}
+function setupSlot(){const slot={worker:new Worker('./render-worker.js?v=legacy-fold-1',{type:'module'}),task:null};slot.worker.onmessage=({data})=>{if(data.job!==slot.task?.job)return;if(data.selection){slot.task.onSelection?.(data.selection);return}if(data.progress){slot.task.onProgress?.(data.progress);return}if(data.error)finish(slot,new Error(data.error));else finish(slot,null,data)};slot.worker.onerror=e=>{e.preventDefault();slot.dead=true;slot.worker.terminate();finish(slot,new Error(e.message||'The rendering worker failed.'))};return slot}
 try{slots.push(setupSlot(),setupSlot())}catch(error){toast(`Could not start renderer: ${error.message}`)}
 function pump(){names.setPaused(queue.length>0||slots.some(s=>s.task));if(slots.length&&!slots.some(s=>!s.dead)){while(queue.length)queue.shift().reject(new Error('Renderer unavailable. Reload to restart.'));names.setPaused(false);return}for(const slot of slots){if(slot.dead||slot.task||!queue.length)continue;const task=queue.shift();slot.task=task;task.timer=setTimeout(()=>{slot.dead=true;slot.worker.terminate();finish(slot,new Error('Rendering timed out. Reload to restart the renderer.'))},task.nativeResolution?600000:120000);slot.worker.postMessage({job:task.job,g:task.g,size:task.size,groups:task.groups,rejected:task.rejected,model:task.model,nativeResolution:task.nativeResolution,renderer})}}
 // Terminate active workers to interrupt CPU work and outstanding GPU jobs.

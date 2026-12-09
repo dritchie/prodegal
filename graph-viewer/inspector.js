@@ -1,8 +1,8 @@
-import {isVectorExpression} from '../art-gallery/dist/expression-types.js?v=modular-hybrids-1';
+import {isVectorExpression} from '../art-gallery/dist/expression-types.js?v=legacy-fold-1';
 import {operationSpec} from './operation-help.js';
 import {generatorSpec,generatorDisabled,generatorInputs} from './generator-controls.js';
-import {inspectorControls,warpControls,mappingControls,operationDisabled} from './inspector-controls.js?v=modular-hybrids-1';
-import {fieldDescription} from './help.js?v=modular-hybrids-1';
+import {inspectorControls,warpControls,mappingControls,operationDisabled} from './inspector-controls.js?v=legacy-fold-1';
+import {fieldDescription} from './help.js?v=legacy-fold-1';
 import {title,outputLabel} from './graph.js';
 const hybridRoles={
  chromaticDispersion:['Sampling guide','Image to disperse'],legacyGuidedComposite:['Color guide','Background'],
@@ -143,23 +143,25 @@ export function parameterRows(node,model,palettes){
   if(['op','kind','treatment','a','b','stack','colors','_compose','coordinateSpace','inputType'].includes(key)||driven.has(key)||value==null)continue;
   if(key==='palette'){
    const colors=node.params.colors??palettes[value];
-   rows.push(colors?{label:'Palette',colors,description:fieldDescription(node,key,'Palette')}:{label:'Palette',value:'Unknown palette',description:fieldDescription(node,key,'Palette')});continue;
+   rows.push(colors?{edit:{key:'palette',path:['palette'],value,context:node},label:'Palette',colors,description:fieldDescription(node,key,'Palette')}:{label:'Palette',value:'Unknown palette',description:fieldDescription(node,key,'Palette')});continue;
   }
   if(typeof value==='object'){
-   const append=(params,group)=>{for(const [k,v] of Object.entries(params)){if(v==null||['op','kind','a','b','field','driver','flow','steps','colors'].includes(k))continue;if(typeof v==='object')continue;const context={...node,...(params.mode?{op:'transform'}:{}),params};const row=displayParameter(context,k,v);rows.push({...row,group,...(operationDisabled(context,k)?{disabled:true,value:'---'}:{}),description:fieldDescription(context,k,row.label)});}};
-   const mapping=(spec,group)=>{if(spec.mode==='sequence'){for(const [i,step] of (spec.steps??[]).entries())mapping(step,`${group} ${i+1}`);}else append(mappingControls(spec),group);};
-   if(key==='simulation'){const op=node.op==='fracture'?'fracture':node.op==='deposit'?'deposition':node.op==='recursive'?'flame':node.params.structure??'branches';const context={...node,op,hybrid:false,params:value};for(const [k,v]of Object.entries(inspectorControls(context))){if(typeof v==='object'||k==='seed')continue;const row=displayParameter(context,k,v);const disabled=generatorDisabled(context,k)||operationDisabled(context,k);rows.push({...row,...(disabled?{disabled:true,value:'---'}:{}),group:'Simulation',description:fieldDescription(context,k,row.label)});}}
-   if(key==='symmetry')mapping(value,'Mapping');
-   if(key==='transforms'&&node.op==='flame')for(const [i,t] of value.entries())append(t,`Transform ${i+1}`);
-   if(key==='warps')for(const [i,w] of value.slice(0,3).entries())append(warpControls(w),`Warp ${i+1}`);
-   if(key==='steps'&&node.params.mode==='sequence')for(const [i,step] of value.entries())mapping(step,`Mapping ${i+1}`);
+   const append=(params,group,prefix=[])=>{for(const [k,v] of Object.entries(params)){if(v==null||['op','kind','a','b','field','driver','flow','steps','colors'].includes(k))continue;if(typeof v==='object')continue;const context={...node,...(params.mode?{op:'transform'}:{}),params};const row=displayParameter(context,k,v);rows.push({...row,edit:{key:k,path:[...prefix,k],value:v,context},group,...(operationDisabled(context,k)?{disabled:true,value:'---'}:{}),description:fieldDescription(context,k,row.label)});}};
+   const mapping=(spec,group,prefix=[])=>{if(spec.mode==='sequence'){for(const [i,step] of (spec.steps??[]).entries())mapping(step,`${group} ${i+1}`,[...prefix,'steps',i]);}else append(mappingControls(spec),group,prefix);};
+   if(key==='simulation'){const op=node.op==='fracture'?'fracture':node.op==='deposit'?'deposition':node.op==='recursive'?'flame':node.params.structure??'branches';const context={...node,op,hybrid:false,params:value};for(const [k,v]of Object.entries(inspectorControls(context))){if(typeof v==='object'||k==='seed')continue;const row=displayParameter(context,k,v);const disabled=generatorDisabled(context,k)||operationDisabled(context,k);rows.push({...row,edit:{key:k,path:['simulation',k],value:v,context},...(disabled?{disabled:true,value:'---'}:{}),group:'Simulation',description:fieldDescription(context,k,row.label)});}}
+   if(key==='symmetry')mapping(value,'Mapping',['symmetry']);
+   if(key==='transforms'&&node.op==='flame')for(const [i,t] of value.entries())append(t,`Transform ${i+1}`,['transforms',i]);
+   if(key==='warps')for(const [i,w] of value.slice(0,3).entries())append(warpControls(w),`Warp ${i+1}`,['warps',i]);
+   if(key==='steps'&&node.params.mode==='sequence')for(const [i,step] of value.entries())mapping(step,`Mapping ${i+1}`,['steps',i]);
    continue;
   }
   const row=displayParameter(node,key,value);
   const disabled=operationDisabled(node,key)||generatorDisabled(node,key)||(node.op==='fracture'&&!node.hybrid&&!node.params.driver&&['guideInfluence','gradientStep'].includes(key))||(node.op==='reaction'&&!!node.params.seedField&&['seed','scale'].includes(key))||(node.op==='growth'&&(key==='seed'&&!!node.params.initialContours));
-  rows.push({...row,...(disabled?{value:'---',disabled:true}:{}),description:disabled?'Unused with the current inputs or mode. '+fieldDescription(node,key,row.label):fieldDescription(node,key,row.label)});
+  rows.push({...row,edit:{key,path:[key],value,context:node},...(disabled?{value:'---',disabled:true}:{}),description:disabled?'Unused with the current inputs or mode. '+fieldDescription(node,key,row.label):fieldDescription(node,key,row.label)});
  }
- if(node.params.colors&&!('palette' in node.params))rows.push({label:'Palette',colors:node.params.colors,description:fieldDescription(node,'palette','Palette')});
+ if(node.params.colors&&!('palette' in node.params))rows.push({edit:{key:'palette',path:['palette'],value:node.params.palette??0,context:node},label:'Palette',colors:node.params.colors,description:fieldDescription(node,'palette','Palette')});
+ const fallback={growth:[['driver','growthBias',.5],['flow','growthVelocity',[0,0]]],branches:[['driver','attractorDensity',.5],['flow','branchVelocity',[0,0]]],fracture:[['driver','fractureBias',.5]]}[node.op]??[];
+ for(const [port,key,value]of fallback){const row=rows.find(r=>r.edge===undefined&&r.label===inputLabel(node,port));if(row)row.edit={key,path:[key],value:node.params[key]??value,context:node};}
  const label=primary?inputLabel(node,primary):null;
  return label?rows.sort((a,b)=>Number(!(a.label===label||a.label.startsWith(label+' · ')))-Number(!(b.label===label||b.label.startsWith(label+' · ')))):rows;
 }

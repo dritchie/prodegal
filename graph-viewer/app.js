@@ -1,11 +1,13 @@
-import {nodeDescription} from './help.js?v=modular-hybrids-1';
+import {EditorHistory,nodeKey} from './editor.js?v=legacy-fold-1';
+import {parameterControl,groupParameterRows} from './parameter-controls.js?v=legacy-fold-1';
+import {nodeDescription} from './help.js?v=legacy-fold-1';
 import {setupInspectorTooltips} from './tooltips.js';
 import {layoutInput,applyLayout,connectionPoints,routePath} from './layout.js';
-import {renameOperations} from './engine/operation-names.js?v=modular-hybrids-1';
+import {renameOperations} from './engine/operation-names.js?v=legacy-fold-1';
 import {buildGraph,title,outputLabel} from './graph.js';
-import {examples} from './examples.js?v=modular-hybrids-1';
-import {parameterSections} from './inspector.js?v=modular-hybrids-1';
-import {palettes} from './engine/genetics.js?v=modular-hybrids-1';
+import {examples} from './examples.js?v=legacy-fold-1';
+import {parameterSections} from './inspector.js?v=legacy-fold-1';
+import {palettes} from './engine/genetics.js?v=legacy-fold-1';
 import {setupSplitter} from './splitter.js';
 import {readSettings,saveSettings,backendLabel} from './settings.js';
 import {validateProgram} from './engine/hybrid-genome.js';
@@ -14,6 +16,11 @@ let storage;try{storage=window.localStorage;}catch{}
 const settings=readSettings(storage);
 let model,selected,worker,renderTimer,busy=false,job=0,lastResult,view={x:30,y:30,k:1},cache=new Map();
 const buttons=new Map();
+let history,documentKey='example:0',dirty=false;const documents=new Map();let initialValues=new Map();
+function updateHistory(){ dirty=!!history&&JSON.stringify(history.program)!==history.savedJSON; $('#undo').disabled=!history?.undoStack.length;$('#redo').disabled=!history?.redoStack.length;$('#save').disabled=!history;$('#save').textContent=dirty?'Save JSON *':'Save JSON'; }
+function persist(){try{storage?.setItem('prodegal.graph-editor.draft',JSON.stringify({program:history.export(),name:$('#examples').selectedOptions[0]?.textContent??'Edited graph'}));}catch{}}
+let editFrame;function commitParameter(node,changes){if(!history.commit(node,changes))return;dirty=true;persist();cancelAnimationFrame(editFrame);editFrame=requestAnimationFrame(()=>load(history.program,{editing:true}));updateHistory();}
+
 const hideInspectorTooltip=setupInspectorTooltips($('#preview-panel'));
 $('#selection').tabIndex=0;
 function transform(){world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;$('#zoom').textContent=Math.round(view.k*100)+'%';}
@@ -56,6 +63,7 @@ function renderNode(n,request,cacheKey=n.id){
  current.postMessage({job:request,id:n.id,preview:n.preview,size:420,renderer:settings.renderer});
 } 
 function select(id,output=null){
+ if($('#parameters').contains(document.activeElement))document.activeElement.blur();
  hideInspectorTooltip();
  selected=id;const original=model.nodes.find(n=>n.id===id);output=original.outputs.includes(output)?output:original.outputs.includes('color')?'color':original.outputs[0]??null;const n=output===null?original:{...original,label:original.label,preview:original.channelPreviews?.[output]??{type:'field',expr:{op:'artworkChannel',artwork:original.preview.program,channel:output}}},cacheKey=id+':'+(output??'node');for(const [key,button] of buttons)button.setAttribute('aria-pressed',String(key===id));for(const edge of $('#links').children)edge.classList.toggle('active',edge.dataset.target===id||edge.dataset.source===id);
  const channelSelect=$('#preview-channel');channelSelect.replaceChildren();for(const key of original.outputs)channelSelect.add(new Option(outputLabel(key),key));channelSelect.value=output??'';channelSelect.hidden=original.outputs.length<2;$('#selection').textContent=n.label;$('#selection').dataset.help=nodeDescription(original);canvas.setAttribute('aria-label',n.label+' output');$('#parameters').replaceChildren();
@@ -68,9 +76,10 @@ function select(id,output=null){
    details.append(summary,list);$('#parameters').append(details);
    details.ontoggle=()=>{sectionState.set(key,details.open);hideInspectorTooltip();clearEdgeHover();};
   }else{list.className='plain-parameters';$('#parameters').append(list);}
-  for(const row of section.rows){
-  const item=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');item.className='parameter';if(row.disabled){item.classList.add('disabled');item.setAttribute('aria-disabled','true');}item.dataset.help=row.description;item.tabIndex=0;dt.textContent=row.label;
+  for(const row of groupParameterRows(section.rows)){
+  const item=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');item.className='parameter';if(row.disabled){item.classList.add('disabled');item.setAttribute('aria-disabled','true');}dt.dataset.help=row.description;item.tabIndex=0;dt.textContent=row.label;
   if(row.edge!==undefined){item.classList.add('driven');item.dataset.edge=row.edge;item.tabIndex=0;dd.textContent='From '+row.source;item.onpointerenter=()=>highlightEdge(row.edge,item);item.onpointerleave=clearPointerHover;item.onfocus=()=>{focusedRow=item;refreshHighlights();};item.onblur=()=>{focusedRow=null;refreshHighlights();};}
+  else if(row.edit&&history){const initialKey=nodeKey(original)+':'+JSON.stringify(row.edit.path);if(!initialValues.has(initialKey))initialValues.set(initialKey,row.edit.value);const control=parameterControl(original,row,{commit:changes=>commitParameter(original,changes),palettes,initial:initialValues.get(initialKey)});if(control){dd.className='editable-value';dd.append(control);item.tabIndex=-1;}else if(row.colors){dd.className='palette-swatches';for(const color of row.colors){const swatch=document.createElement('span');swatch.style.backgroundColor=color;dd.append(swatch);}}else{dd.textContent=row.value;if(!row.disabled)dt.dataset.help+=' This value is fixed by the original compatibility recipe.';}}
   else if(row.colors){dd.className='palette-swatches';dd.setAttribute('aria-label','Palette: '+row.colors.join(', '));for(const color of row.colors){const swatch=document.createElement('span');swatch.style.backgroundColor=color;dd.append(swatch);}}
   else dd.textContent=row.value;
   item.append(dt,dd);list.append(item);
@@ -92,14 +101,16 @@ function computeLayout(next){
   current.postMessage(layoutInput(next));
  });
 }
-async function load(program){
- sectionState.clear();
+async function load(program,{editing=false,restoreHistory=null}={}){
+ const oldModel=model,oldSelected=model?.nodes.find(n=>n.id===selected),oldOutput=$('#preview-channel').value,oldView={...view},oldScroll=$('#preview-panel').scrollTop;
+ if(!editing)sectionState.clear();
  const request=++loadRequest;
  try{
  validateProgram(program);const next=buildGraph(program);
  if(next.nodes.length>1500)throw new Error('This graph is too large to display.');
- $('#message').textContent='Arranging…';$('#layout').disabled=true;
- applyLayout(next,await computeLayout(next));if(request!==loadRequest)return;
+ if(editing&&oldModel){const previous=new Map(oldModel.nodes.map(n=>[nodeKey(n),n]));for(const n of next.nodes){const old=previous.get(nodeKey(n));Object.assign(n,old?{x:old.x,y:old.y,initialPosition:old.initialPosition}:{x:oldSelected?.x??30,y:(oldSelected?.y??30)+next.nodes.indexOf(n)*10,initialPosition:{x:30,y:30}});}next.width=oldModel.width;next.height=oldModel.height;for(const e of next.connections){const old=oldModel.connections.find(x=>x.source===e.source&&x.target===e.target);if(old)e.route=old.route;}}
+ else{$('#message').textContent='Arranging…';$('#layout').disabled=true;applyLayout(next,await computeLayout(next));}if(request!==loadRequest)return;
+ if(!editing){history=restoreHistory??new EditorHistory(next.program);initialValues=history.initialValues??=new Map();if(documentKey==='draft'&&!restoreHistory)history.savedJSON=null;documents.set(documentKey,history);}else history.program=next.program;updateHistory();
  if(drag){const pointer=drag.pointer;drag=null;graph.classList.remove('dragging');if(graph.hasPointerCapture(pointer))graph.releasePointerCapture(pointer);}clearTimeout(renderTimer);stopWorker();model=next;cache.clear();lastResult=null;updateBackend();buttons.clear();$('#nodes').replaceChildren();$('#links').replaceChildren();
  for(const n of model.nodes){const button=document.createElement('button');button.className='node';button.dataset.kind=n.kind;button.dataset.op=n.op;button.dataset.node=n.id;button.dataset.noInputs=String(!n.inputs.length);button.dataset.noOutputs=String(!n.outputs.length);button.style.width=n.width+'px';button.style.left=n.x+'px';button.style.top=n.y+'px';button.setAttribute('aria-pressed','false');const strong=document.createElement('strong');strong.textContent=n.label;const heading=document.createElement('span');heading.className='node-heading';heading.append(strong);button.append(heading);const small=document.createElement('small');small.textContent=n.op==='output'?'Image':n.kind;heading.append(small);if(n.op!=='output'){const stamp=document.createElement('span');stamp.className='node-stamp';stamp.setAttribute('aria-hidden','true');heading.append(stamp);}button.style.height=n.height+'px';for(const [connected,kind] of [[n.inputs.length,'in'],[n.outputs.length,'out']])if(connected){const dot=document.createElement('i');dot.className='port '+kind;dot.style.top=(n.height/2-3.5)+'px';dot.setAttribute('aria-hidden','true');button.append(dot);}button.onfocus=()=>{const left=n.x*view.k+view.x,right=left+n.width*view.k,top=n.y*view.k+view.y;if(left<0||right>graph.clientWidth||top<0||top+70*view.k>graph.clientHeight){view.x=(graph.clientWidth-n.width*view.k)/2-n.x*view.k;view.y=(graph.clientHeight-70*view.k)/2-n.y*view.k;transform();}};button.onclick=e=>{select(n.id);};$('#nodes').append(button);buttons.set(n.id,button);}
  for(const [index,e] of model.connections.entries()){
@@ -108,7 +119,7 @@ async function load(program){
   group.onpointerenter=()=>{if(!drag)highlightEdge(index);};
   group.onpointerleave=clearPointerHover;$('#links').append(group);
  }updateLinks();
- $('#message').textContent='';view={x:28,y:Math.max(30,(graph.clientHeight-model.height*.85)/2),k:.85};transform();select(model.root);return true;
+ $('#message').textContent='';view=editing?oldView:{x:28,y:Math.max(30,(graph.clientHeight-model.height*.85)/2),k:.85};transform();const selection=editing?model.nodes.find(n=>nodeKey(n)===nodeKey(oldSelected??{})):null;select(selection?.id??model.root,editing?oldOutput:null);if(editing)$('#preview-panel').scrollTop=oldScroll;return true;
  }catch(error){if(request===loadRequest)$('#message').textContent=error.message;return false;}
  finally{if(request===loadRequest)$('#layout').disabled=false;}
 }
@@ -118,9 +129,9 @@ for(const [i,example] of examples.entries()){
  if(!exampleGroups.has(groupName)){const group=document.createElement('optgroup');group.label=groupName;exampleGroups.set(groupName,group);$('#examples').append(group);}
  exampleGroups.get(groupName).append(new Option(example.name,String(i)));
 }
-$('#examples').onchange=()=>{const index=Number($('#examples').value);if(Number.isInteger(index)&&examples[index])load(examples[index].program);};
+$('#examples').onchange=()=>{const index=Number($('#examples').value);if(Number.isInteger(index)&&examples[index]){documentKey='example:'+index;const saved=documents.get(documentKey);load(saved?.program??examples[index].program,{restoreHistory:saved});}else{const saved=documents.get($('#examples').value);if(saved){documentKey=$('#examples').value;load(saved.program,{restoreHistory:saved});}}};
 $('#open').onclick=()=>$('#file').click();
-async function openFile(file){if(!file)return;try{if(file.size>5e6)throw new Error('Choose a JSON file smaller than 5 MB.');const data=JSON.parse(await file.text());const program=renameOperations(data.genome??data.g??data);if(!await load(program))return;let option=$('#examples option[value="file"]');if(!option){option=new Option('','file');$('#examples').add(option);}option.textContent=file.name;$('#examples').value='file';}catch(error){$('#message').textContent=error.message;}finally{$('#file').value='';}}
+async function openFile(file){if(!file)return;try{if(file.size>5e6)throw new Error('Choose a JSON file smaller than 5 MB.');const data=JSON.parse(await file.text());const program=renameOperations(data.genome??data.g??data);documentKey='file:'+file.name+':'+Date.now();if(!await load(program))return;const option=new Option(file.name,documentKey);$('#examples').add(option);$('#examples').value=documentKey;}catch(error){$('#message').textContent=error.message;}finally{$('#file').value='';}}
 $('#file').onchange=e=>openFile(e.target.files[0]);
 graph.ondragover=e=>e.preventDefault();graph.ondrop=e=>{e.preventDefault();openFile(e.dataTransfer.files[0]);};
 $('#layout').onclick=()=>{for(const n of model.nodes){Object.assign(n,n.initialPosition);positionNode(n);}updateLinks();};
@@ -147,7 +158,7 @@ graph.onpointermove=e=>{
 function endDrag(e){if(!drag||e.pointerId!==drag.pointer)return;drag=null;graph.classList.remove('dragging');if(graph.hasPointerCapture(e.pointerId))graph.releasePointerCapture(e.pointerId);}
 graph.onpointerup=graph.onpointercancel=graph.onlostpointercapture=endDrag;
 
-document.addEventListener('keydown',e=>{if($('#settings-dialog').open)return;if(e.target.matches('input,select')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.toLowerCase()==='f')fit();if(e.key==='+'||e.key==='=')zoom(1.2);if(e.key==='-')zoom(1/1.2);});
+document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]'))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.target.matches('input,textarea')){e.preventDefault();(e.shiftKey?$('#redo'):$('#undo')).click();return;}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'&&!e.target.matches('input,textarea')){e.preventDefault();$('#redo').click();return;}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();$('#save').click();return;}if(e.target.matches('input,select')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.toLowerCase()==='f')fit();if(e.key==='+'||e.key==='=')zoom(1.2);if(e.key==='-')zoom(1/1.2);});
 $('#preview-channel').onchange=e=>{if(selected)select(selected,e.target.value||null);};
 $('#renderer').value=settings.renderer;
 $('#settings').onclick=()=>{$('#settings-dialog').showModal();};
@@ -156,4 +167,8 @@ $('#settings-dialog').addEventListener('click',e=>{if(e.target!==e.currentTarget
 $('#renderer').onchange=()=>{settings.renderer=$('#renderer').value;saveSettings(storage,settings);clearTimeout(renderTimer);stopWorker();cache.clear();lastResult=null;updateBackend();if(selected)select(selected);};
 window.addEventListener('pagehide',()=>{clearTimeout(renderTimer);stopWorker();cancelLayout?.();});
 setupSplitter($('main'),$('#divider'),$('#toggle-inspector'),hideInspectorTooltip);
-load(examples[0].program);
+$('#undo').onclick=()=>{if(history?.undo()){dirty=true;persist();load(history.program,{editing:true});updateHistory();}};
+$('#redo').onclick=()=>{if(history?.redo()){dirty=true;persist();load(history.program,{editing:true});updateHistory();}};
+$('#save').onclick=()=>{if(!history)return;const url=URL.createObjectURL(new Blob([JSON.stringify(history.export(),null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=($('#examples').selectedOptions[0]?.textContent??'artwork').replace(/\.json$/i,'')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);history.savedJSON=JSON.stringify(history.program);updateHistory();};
+let draft;try{draft=JSON.parse(storage?.getItem('prodegal.graph-editor.draft'));if(draft)validateProgram(draft.program);}catch{draft=null;}
+if(draft){documentKey='draft';$('#examples').add(new Option(draft.name+' (draft)','draft'));$('#examples').value='draft';load(draft.program);}else load(examples[0].program);

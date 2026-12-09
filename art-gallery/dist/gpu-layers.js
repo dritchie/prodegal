@@ -1,12 +1,12 @@
 import {rgbColors} from './color-harmony.js';
-import {textureImagePipeline,textureComponent,textureResize,pipelineSupported} from './gpu-pipeline.js?v=modular-hybrids-1';
-import {context} from './fields.js?v=modular-hybrids-1';
-import {rng} from './genetics.js?v=modular-hybrids-1';
-import {particleLayer} from './gpu-particles.js?v=modular-hybrids-1';
-import {gpuRun} from './gpu.js?v=modular-hybrids-1';
-import {textureField} from './gpu-resident.js?v=modular-hybrids-1';
-import {gpuShade,gpuPostprocess} from './gpu-rendering.js?v=modular-hybrids-1';
-import {textureSymmetry} from './gpu-spatial.js?v=modular-hybrids-1';
+import {textureImagePipeline,textureComponent,textureResize,pipelineSupported} from './gpu-pipeline.js?v=legacy-fold-1';
+import {context} from './fields.js?v=legacy-fold-1';
+import {rng} from './genetics.js?v=legacy-fold-1';
+import {particleLayer} from './gpu-particles.js?v=legacy-fold-1';
+import {gpuRun} from './gpu.js?v=legacy-fold-1';
+import {textureField} from './gpu-resident.js?v=legacy-fold-1';
+import {gpuShade,gpuPostprocess} from './gpu-rendering.js?v=legacy-fold-1';
+import {textureSymmetry} from './gpu-spatial.js?v=legacy-fold-1';
 const composite=`uniform sampler2D previous,layer,maskMap;uniform float size,opacity,hasMask,blendMode,compositionMode;uniform vec4 composition;uniform vec2 compositionExtra;
 void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec2 uv=vec2(q)/size;vec4 a=at(previous,q),b=at(layer,q);float m=hasMask>.5?.12+.88*sampleClamped(maskMap,uv*float(textureSize(maskMap,0).x)).r:1.;
 if(compositionMode>=0.){vec2 delta=uv-composition.xy;float d=length(delta);if(compositionMode==1.)d=abs(dot(delta,vec2(cos(compositionExtra.x),sin(compositionExtra.x))));if(compositionMode==2.)d=min(d,min(length(uv-(1.-composition.xy))*.8,length(uv-.5)*1.4));float c=1./(1.+exp((d-composition.z)/composition.w));if(compositionMode==3.)c=1.-c;m*=1.-compositionExtra.y+compositionExtra.y*c;}

@@ -1,12 +1,12 @@
 import {operationSettings,hybridSettings,structuralSettings} from './operation-settings.js';
-import {mappedJacobian} from './spatial-transforms.js?v=modular-hybrids-1';
-import {normalized,textureField} from './gpu-resident.js?v=modular-hybrids-1';
-import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=modular-hybrids-1';
-import {mapSpace} from './spatial.js?v=modular-hybrids-1';
-import {gpuPostprocess} from './gpu-rendering.js?v=modular-hybrids-1';
-import {textureDeformationPlan,textureDeform,textureDeformVectors,releaseDeformationPlan} from './gpu-deform.js?v=modular-hybrids-1';
-import {context,field,getFlow,simulationField,bindingKey,deformationMap} from './fields.js?v=modular-hybrids-1';
-import {channel as cpuChannel} from './hybrid-renderer.js?v=modular-hybrids-1';
+import {mappedJacobian} from './spatial-transforms.js?v=legacy-fold-1';
+import {normalized,textureField} from './gpu-resident.js?v=legacy-fold-1';
+import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=legacy-fold-1';
+import {mapSpace} from './spatial.js?v=legacy-fold-1';
+import {gpuPostprocess} from './gpu-rendering.js?v=legacy-fold-1';
+import {textureDeformationPlan,textureDeform,textureDeformVectors,releaseDeformationPlan} from './gpu-deform.js?v=legacy-fold-1';
+import {context,field,getFlow,simulationField,bindingKey,deformationMap} from './fields.js?v=legacy-fold-1';
+import {channel as cpuChannel} from './hybrid-renderer.js?v=legacy-fold-1';
 const effects=['bloom','soften','directional','chromatic','chromaticDispersion','grain','vignette'];
 export function pipelineSupported(stages=[],n=420){return stages.every(s=>['deform','transform','glaze','relief','iridescent',...effects].includes(s.op)&&!(s.op==='bloom'&&n*Math.max(operationSettings(s).blurRadius,operationSettings(s).secondaryRadius)>64)&&!(s.op==='soften'&&n*Math.max(operationSettings(s).blurRadius,operationSettings(s).secondaryRadius)>64));}
 export function textureCopy(gpu,t){const out=t.scalar?gpu.scalar(t.n):gpu.texture(t.n);gpu.draw('uniform sampler2D source;void main(){result=at(source,ivec2(gl_FragCoord.xy));}',out,{source:t});return out;}

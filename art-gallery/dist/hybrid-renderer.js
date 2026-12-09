@@ -1,25 +1,25 @@
-import {isVectorExpression} from './expression-types.js?v=modular-hybrids-1';
+import {isVectorExpression} from './expression-types.js?v=legacy-fold-1';
 import {operationSettings,hybridSettings,structuralSettings} from './operation-settings.js';
-import {radialToShape} from './field-format.js?v=modular-hybrids-1';
+import {radialToShape} from './field-format.js?v=legacy-fold-1';
 import {decodePrograms} from './program-format.js';
-import {pipelineDemands,projectBundle,geometryNeedsParents} from './pipeline-demand.js?v=modular-hybrids-1';
-import {auditMetrics,auditScore,auditScoreUpperBound} from './audit-scoring.js?v=modular-hybrids-1';
-import {mixedGraphBoundaries} from './gpu-plan.js?v=modular-hybrids-1';
-import {gpuAvailable} from './gpu.js?v=modular-hybrids-1';
-import {gradient as grad,normalizeGrid} from './resolution.js?v=modular-hybrids-1';
-import {gpuGuided,guidedPositions} from './gpu-guided.js?v=modular-hybrids-1';
-import {residentHybrid} from './gpu-graph.js?v=modular-hybrids-1';
-import {gpuReactionResult,prepareScalarSimulations} from './gpu-prepare.js?v=modular-hybrids-1';
-import {gpuAdvect} from './gpu-hybrid.js?v=modular-hybrids-1';
-import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=modular-hybrids-1';
-import {thinFilm} from './materials.js?v=modular-hybrids-1';
-import {pixelColors,preferenceScore} from './preferences.js?v=modular-hybrids-1';
-import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=modular-hybrids-1';
-import {renderPixels as renderSource,blur,postprocess,applyImagePipeline} from './engine.js?v=modular-hybrids-1';
-import {context,field,getFlow,fbm,bindingKey} from './fields.js?v=modular-hybrids-1';
-import {reaction,sample,sampleBoundary} from './simulation.js?v=modular-hybrids-1';
-import {rng,clamp,walk,palettes,VECTOR_OPS} from './genetics.js?v=modular-hybrids-1';
-import {METHODS,validateProgram} from './hybrid-genome.js?v=modular-hybrids-1';
+import {pipelineDemands,projectBundle,geometryNeedsParents} from './pipeline-demand.js?v=legacy-fold-1';
+import {auditMetrics,auditScore,auditScoreUpperBound} from './audit-scoring.js?v=legacy-fold-1';
+import {mixedGraphBoundaries} from './gpu-plan.js?v=legacy-fold-1';
+import {gpuAvailable} from './gpu.js?v=legacy-fold-1';
+import {gradient as grad,normalizeGrid} from './resolution.js?v=legacy-fold-1';
+import {gpuGuided,guidedPositions} from './gpu-guided.js?v=legacy-fold-1';
+import {residentHybrid} from './gpu-graph.js?v=legacy-fold-1';
+import {gpuReactionResult,prepareScalarSimulations} from './gpu-prepare.js?v=legacy-fold-1';
+import {gpuAdvect} from './gpu-hybrid.js?v=legacy-fold-1';
+import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=legacy-fold-1';
+import {thinFilm} from './materials.js?v=legacy-fold-1';
+import {pixelColors,preferenceScore} from './preferences.js?v=legacy-fold-1';
+import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=legacy-fold-1';
+import {renderPixels as renderSource,blur,postprocess,applyImagePipeline} from './engine.js?v=legacy-fold-1';
+import {context,field,getFlow,fbm,bindingKey} from './fields.js?v=legacy-fold-1';
+import {reaction,sample,sampleBoundary} from './simulation.js?v=legacy-fold-1';
+import {rng,clamp,walk,palettes,VECTOR_OPS} from './genetics.js?v=legacy-fold-1';
+import {METHODS,validateProgram} from './hybrid-genome.js?v=legacy-fold-1';
 // Parent bundles retain color, geometry, coverage, velocity and chemistry.
 // Derived channels are computed lazily; the bounded LRU also shares unchanged
 // parent simulations between speculative offspring in the same worker.

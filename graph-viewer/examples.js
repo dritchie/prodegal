@@ -4,7 +4,7 @@ const base=(seed,field)=>({version:2,seed,layers:[layer(field)],effects:[],linea
 export const examples=[
  {name:'Warped cells',program:{...base(31,{op:'terrace',amount:.36,a:{op:'warp',amount:.48,a:leaf('cells',12),b:leaf('fbm',72)}}),effects:[{op:'bloom',amount:.36},{op:'vignette',amount:.22}]}},
  {name:'Reaction–diffusion',program:{...base(51,leaf('reaction',41,{seedField:leaf('shapes',12,{shape:'circle',profile:'fill'}),feedField:leaf('fbm',66)})),effects:[{op:'bloom',amount:.3}]}},
- {name:'Interference',program:{...base(81,{op:'fold',amount:.4,a:{op:'difference',amount:.5,a:leaf('waves',8),b:leaf('gyroid',13)}}),layers:[{...layer({op:'fold',amount:.4,a:{op:'difference',amount:.5,a:leaf('waves',8),b:leaf('gyroid',13)}}),treatment:'iridescent'}],effects:[{op:'soften',amount:.3}]}}
+ {name:'Interference',program:{...base(81,{op:'symmetry',symmetry:{mode:'dihedral',count:6,angle:Math.PI/6},a:{op:'difference',amount:.5,a:leaf('waves',8),b:leaf('gyroid',13)}}),layers:[{...layer({op:'symmetry',symmetry:{mode:'dihedral',count:6,angle:Math.PI/6},a:{op:'difference',amount:.5,a:leaf('waves',8),b:leaf('gyroid',13)}}),treatment:'iridescent'}],effects:[{op:'soften',amount:.3}]}}
 ];
 
 // Deliberately small, deterministic programs: each entry exposes its named operation.
@@ -15,7 +15,7 @@ const source=(op,extra={})=>{const result=leaf(op,++nextSeed,extra);return op===
 const specimen=field=>base(++nextSeed,field);
 const sources={fbm:'Fractal noise',ridged:'Ridged turbulence',cells:'Voronoi cells',waves:'Waves',gyroid:'Gyroid',shapes:'Distance geometry',julia:'Julia fractal',reaction:'Reaction–diffusion seeds',fluid:'Fluid dye',growth:'Differential Curve Growth',branches:'Branching veins',fracture:'Stress fractures',flame:'Fractal flame',tiles:'Tile grammar',deposition:'Pigment deposition',gabor:'Gabor fibers',physarum:'Chemotactic networks',noise:'Single-octave noise',radial:'Circle bands',constant:'Constant'};
 for(const [op,name] of Object.entries(sources))add('Generators & simulations',name,specimen(source(op==='noise'?'fbm':op,op==='noise'?{octaves:1}:op==='constant'?{value:.55}:op==='shapes'?{shape:'star',profile:'bands'}:{})));
-for(const op of ['mix','multiply','difference','warp','fold','terrace','invert','ridge','threshold'])add('Field operations',op[0].toUpperCase()+op.slice(1),specimen({op,amount:.45,a:source('cells'),...(['mix','multiply','difference','warp'].includes(op)?{b:source('waves')}:{})}));
+for(const op of ['mix','multiply','difference','warp','fold','terrace','invert','ridge','threshold'])add(op==='fold'?'Legacy':'Field operations',op==='fold'?'Legacy · Fold':op[0].toUpperCase()+op.slice(1),specimen({op,amount:.45,a:source('cells'),...(['mix','multiply','difference','warp'].includes(op)?{b:source('waves')}:{})}));
 const velocity={
  gradient:{op:'gradient',amount:.6,field:source('fbm')},
  curl:{op:'curl',amount:.6,field:source('cells')},
