@@ -1,19 +1,19 @@
 import {operationSettings,hybridSettings,structuralSettings} from './operation-settings.js';
 import {decodePrograms} from './program-format.js';
 import {rgbColors} from './color-harmony.js';
-import {pipelineDemands,projectBundle} from './pipeline-demand.js?v=unified-dispersion-1';
-import {channel as bundleChannel} from './hybrid-renderer.js?v=unified-dispersion-1';
-import {resampleSpatial,mappedJacobian,prepareSpatial} from './spatial-transforms.js?v=unified-dispersion-1';
-import {deformationMap,bindingKey} from './fields.js?v=unified-dispersion-1';
-import {rgbAt,grainValues,sampleClamped} from './resolution.js?v=unified-dispersion-1';
-import {gpuLayers} from './gpu-layers.js?v=unified-dispersion-1';
-import {gpuShade,gpuBlur,gpuPostprocess} from './gpu-rendering.js?v=unified-dispersion-1';
-import {thinFilm,pigmentGlaze,compositionMask} from './materials.js?v=unified-dispersion-1';
-import {transformImage,transformScalar,transformVectors,recolor} from './spatial.js?v=unified-dispersion-1';
-import {palettes,rng,clamp} from './genetics.js?v=unified-dispersion-1';
-import {context,field,getFlow,shadeField,geometryModel,simulationField} from './fields.js?v=unified-dispersion-1';
-import {sample} from './simulation.js?v=unified-dispersion-1';
-export * from './genetics.js?v=unified-dispersion-1';
+import {pipelineDemands,projectBundle} from './pipeline-demand.js?v=modular-hybrids-1';
+import {channel as bundleChannel} from './hybrid-renderer.js?v=modular-hybrids-1';
+import {resampleSpatial,mappedJacobian,prepareSpatial} from './spatial-transforms.js?v=modular-hybrids-1';
+import {deformationMap,bindingKey} from './fields.js?v=modular-hybrids-1';
+import {rgbAt,grainValues,sampleClamped} from './resolution.js?v=modular-hybrids-1';
+import {gpuLayers} from './gpu-layers.js?v=modular-hybrids-1';
+import {gpuShade,gpuBlur,gpuPostprocess} from './gpu-rendering.js?v=modular-hybrids-1';
+import {thinFilm,pigmentGlaze,compositionMask} from './materials.js?v=modular-hybrids-1';
+import {transformImage,transformScalar,transformVectors,recolor} from './spatial.js?v=modular-hybrids-1';
+import {palettes,rng,clamp} from './genetics.js?v=modular-hybrids-1';
+import {context,field,getFlow,shadeField,geometryModel,simulationField} from './fields.js?v=modular-hybrids-1';
+import {sample} from './simulation.js?v=modular-hybrids-1';
+export * from './genetics.js?v=modular-hybrids-1';
 const colors=palettes.map(p=>p.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)));
 function color(p,t){t=clamp(t)*3.999;const i=Math.floor(t),f=t-i;return p[i].map((v,c)=>v*(1-f)+p[i+1][c]*f)}
 function mix(a,b,mode){switch(mode){case'screen':return 1-(1-a)*(1-b);case'multiply':return a*b;case'difference':return Math.abs(a-b);case'softlight':return (1-2*b)*a*a+2*b*a;default:return b}}

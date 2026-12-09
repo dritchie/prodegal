@@ -36,7 +36,7 @@ test('layer and global image chains preserve pixels, expose flat controls, and p
  }
 });
 test('hybrid pipelines split into per-deformation previews',()=>{
- const g=structuredClone(examples.find(e=>e.name==='Stacked hybrid materials').program);
+ const g=structuredClone(examples.find(e=>e.name==='Legacy · Stacked hybrid materials').program);
  g.graph.nodes[g.graph.root].pipeline=[{op:'deform',warps}];
  const encoded=encodePrograms(g);singleNodes(encoded);assert.deepEqual(decodePrograms(encoded),decodePrograms(g));
  const nodes=buildGraph(encoded).nodes.filter(n=>n.pipeline&&n.op==='deform');assert.equal(nodes.length,3);

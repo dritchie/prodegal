@@ -1,4 +1,4 @@
-import {grammarCandidates} from './name-grammar.js?v=unified-dispersion-1';
+import {grammarCandidates} from './name-grammar.js?v=modular-hybrids-1';
 // Ingredient vocabulary and deterministic candidate generation. The old grammar
 // remains solely to preserve the displayed titles of existing saved favorites.
 const lexicon={

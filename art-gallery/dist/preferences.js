@@ -1,5 +1,5 @@
-import {spatialFeatures} from './spatial-transforms.js?v=unified-dispersion-1';
-import {palettes} from './legacy-engine.js?v=unified-dispersion-1';
+import {spatialFeatures} from './spatial-transforms.js?v=modular-hybrids-1';
+import {palettes} from './legacy-engine.js?v=modular-hybrids-1';
 const sigmoid=x=>1/(1+Math.exp(-Math.max(-20,Math.min(20,x))));
 export function colorFeatures(rgb){const f={};let total=0;for(const [r,g,b,weight=1] of rgb){const max=Math.max(r,g,b),min=Math.min(r,g,b),delta=max-min;total+=weight;const add=(k,v)=>f[k]=(f[k]??0)+v*weight;add('color:light',max);add('color:saturation',delta/(max||1));if(delta<.06)add('color:neutral',1);else{let hue=max===r?((g-b)/delta+6)%6:max===g?(b-r)/delta+2:(r-g)/delta+4;const bin=Math.floor(hue*2)%12;add(`color:hue${bin}`,1)}}for(const k in f)f[k]/=total||1;return f}
 export function pixelColors(pixels){const samples=[];const stride=Math.max(1,Math.floor(pixels.length/4/1024));for(let i=0;i<pixels.length;i+=4*stride)samples.push([pixels[i]/255,pixels[i+1]/255,pixels[i+2]/255]);return colorFeatures(samples)}

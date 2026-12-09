@@ -1,4 +1,4 @@
-import {generatorSettings} from '../art-gallery/dist/generator-settings.js?v=unified-dispersion-1';
+import {generatorSettings} from '../art-gallery/dist/generator-settings.js?v=modular-hybrids-1';
 // This schema describes consumed recipe fields, not the generic discovery record.
 const structural=new Set(['growth','branches','fracture','tiles','flame','physarum','deposition','gabor']);
 const catalog=new Set(['fbm','noise','ridged','constant','cells','waves','gyroid','shapes','julia','reaction','fluid',...structural]);

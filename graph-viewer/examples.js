@@ -37,9 +37,9 @@ function hybrid(a,b,method,extra={}){
 }
 const parentA=specimen(source('cells')),parentB=specimen(source('waves'));
 parentB.layers[0].palette=3;
-for(const [method,name] of Object.entries(methods))add('Hybrids',name,hybrid(parentA,parentB,method));
-add('Combinations','Hybrid of hybrids',hybrid(hybrid(parentA,parentB,'shade'),specimen(source('gyroid')),'mask',{mask:{op:'field',field:{op:'ridge',a:{op:'channel',parent:'b',channel:'height'}}}}));
-add('Combinations','Stacked hybrid materials',hybrid(parentA,parentB,'relief',{stack:['iridescent','effects']}));
+for(const [method,name] of Object.entries(methods))add(['shade','relief','multiscale'].includes(method)?'Hybrids':'Legacy',(['shade','relief','multiscale'].includes(method)?'':'Legacy · ')+name,hybrid(parentA,parentB,method));
+add('Legacy','Legacy · Hybrid of hybrids',hybrid(hybrid(parentA,parentB,'shade'),specimen(source('gyroid')),'mask',{mask:{op:'field',field:{op:'ridge',a:{op:'channel',parent:'b',channel:'height'}}}}));
+add('Legacy','Legacy · Stacked hybrid materials',hybrid(parentA,parentB,'relief',{stack:['iridescent','effects']}));
 const layered=specimen(source('growth',{driver:source('fbm'),flow:velocity.curl}));
 layered.layers.push({...layer(source('gabor')),palette:3,blend:'screen',opacity:.6,mask:source('radial')});
 layered.composition={mode:'island',x:.5,y:.5,radius:.35,softness:.15,strength:.7};
@@ -80,3 +80,34 @@ add('Field operations','Trace Flow · gradient',coloredTrace({op:'traceFlow',fie
 add('Field operations','Add',specimen({op:'add',a:{op:'linearRemap',a:source('waves'),inputMin:0,inputMax:1,outputMin:0,outputMax:.5},b:{op:'linearRemap',a:source('cells'),inputMin:0,inputMax:1,outputMin:0,outputMax:.5}}));
 
 const guidedDispersion=specimen(source('gyroid'));guidedDispersion.pipeline=[{op:'chromaticDispersion',channelShift:.008,guide:source('waves'),samplingDistance:.015}];add('Post-processing','Chromatic Dispersion · guided',guidedDispersion);
+
+
+// Modular replacements for retired hybrid recipes. These use the ordinary
+// language; the original examples above retain their exact legacy renderers.
+const hybridFieldA=structuredClone(parentA.layers[0].field);
+const hybridFieldB=structuredClone(parentB.layers[0].field);
+const hybridPalette=(field,palette=7,extra={})=>({...layer(field),palette,...extra});
+const modularExample=(name,layers,pipeline=[])=>add('Hybrids',name,{version:2,fieldFormat:'literal-v1',seed:++nextSeed,layers,effects:[],pipeline,lineage:{kind:'combination',parents:[]}});
+const hybridFlow={op:'curl',field:hybridFieldA,amount:.4};
+const blendMask={op:'threshold',a:hybridFieldA,amount:.5,sharpness:12};
+modularExample('Spatial mask',[hybridPalette(hybridFieldB,3),hybridPalette(hybridFieldA,7,{alpha:blendMask})]);
+const traces={op:'traceFlow',field:hybridFieldA,flow:{op:'mix',inputType:'velocity',amount:.25,a:hybridFlow,b:{op:'gradient',field:hybridFieldB,amount:.3}},seed:56,strokeCount:550,steps:85,strokeOpacity:.45,strokeRadius:1.2,speedScale:4};
+modularExample('Field-guided filaments',[hybridPalette(hybridFieldB,3),hybridPalette({op:'patternChannel',source:traces,channel:'value'},7,{alpha:{op:'patternChannel',source:traces,channel:'coverage'}})]);
+modularExample('Cross-advection',[hybridPalette({op:'advect',a:hybridFieldB,flow:hybridFlow,amount:.35,steps:14,stepSize:.6},3)]);
+const reactionField=source('reaction',{seedField:hybridFieldA,feedField:hybridFieldB});
+modularExample('Coupled growth',[hybridPalette(hybridFieldB,3),hybridPalette(reactionField,7,{alpha:reactionField})]);
+modularExample('Spatial effects',[hybridPalette(hybridFieldB,3),hybridPalette(hybridFieldB,3,{alpha:blendMask,pipeline:[{op:'chromaticDispersion',channelShift:.018}]})]);
+const branches=source('branches',{driver:hybridFieldA,flow:{op:'curl',field:hybridFieldB,amount:.2},attractorCount:180,maxPoints:400,maxChildren:2});
+modularExample('Guided structural growth',[hybridPalette(hybridFieldB,3),hybridPalette(hybridFieldA,7,{alpha:branches})]);
+const cracks=source('fracture',{driver:hybridFieldA,iterations:160,initialCracks:14});
+modularExample('Fracture and expose',[hybridPalette(hybridFieldB,3),hybridPalette(hybridFieldA,7,{alpha:cracks})]);
+const deposited=source('deposition',{driver:hybridFieldA,flow:{op:'curl',field:hybridFieldB,amount:.15},gpuResolution:384});
+modularExample('Pigment on substrate',[hybridPalette(hybridFieldB,3),hybridPalette(deposited,7,{alpha:deposited,blend:'multiply',opacity:1,colors:['#e9e2d0','#b8bbc0','#647885','#244357','#102634']})]);
+const flameField=source('flame',{driver:hybridFieldA});
+modularExample('Guided fractal flame',[hybridPalette(hybridFieldB,3),hybridPalette(flameField,7,{alpha:flameField})]);
+modularExample('Thin-film material',[hybridPalette(hybridFieldB,3)],[{op:'iridescent',field:hybridFieldA,amount:1,frequency:.6}]);
+modularExample('Layered field blend',[hybridPalette({op:'mix',a:hybridFieldA,b:hybridFieldB,amount:.6},7),hybridPalette(source('gyroid'),3,{alpha:{op:'ridge',a:source('gyroid')}})]);
+modularExample('Stacked materials',[hybridPalette(hybridFieldB,3)],[{op:'relief',field:hybridFieldA,amount:1,light:.3},{op:'iridescent',field:hybridFieldA,amount:.5,frequency:.6},{op:'chromaticDispersion',channelShift:.006}]);
+
+// Keep compatibility examples available without putting them ahead of current recipes.
+examples.sort((a,b)=>Number(a.group==='Legacy')-Number(b.group==='Legacy'));

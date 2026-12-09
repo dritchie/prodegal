@@ -1,4 +1,4 @@
-import {isVectorExpression} from '../art-gallery/dist/expression-types.js?v=unified-dispersion-1';
+import {isVectorExpression} from '../art-gallery/dist/expression-types.js?v=modular-hybrids-1';
 import {operationSettings,deformationSettings} from '../art-gallery/dist/operation-settings.js';
 import {generatorControls} from './generator-controls.js';
 // Inspector-only defaults. Never modify the recipe or renderer inputs.

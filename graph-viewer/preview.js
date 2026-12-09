@@ -1,14 +1,14 @@
-import {isVectorExpression} from './engine/expression-types.js?v=unified-dispersion-1';
-import {transformScalar} from './engine/spatial.js?v=unified-dispersion-1';
-import {sampleClamped} from './engine/resolution.js?v=unified-dispersion-1';
-import {compositionMask} from './engine/materials.js?v=unified-dispersion-1';
+import {isVectorExpression} from './engine/expression-types.js?v=modular-hybrids-1';
+import {transformScalar} from './engine/spatial.js?v=modular-hybrids-1';
+import {sampleClamped} from './engine/resolution.js?v=modular-hybrids-1';
+import {compositionMask} from './engine/materials.js?v=modular-hybrids-1';
 // Match the gallery's module URLs: GPU flags and simulation caches are singletons.
-import {context,field,getFlow,bindingKey,reactionInputs} from './engine/fields.js?v=unified-dispersion-1';
-import {renderPixels,VECTOR_OPS} from './engine/engine.js?v=unified-dispersion-1';
-import {renderHybrid,renderHybridAsync,evaluateArtwork,evaluateGraphAsync,channel,maskField} from './engine/hybrid-renderer.js?v=unified-dispersion-1';
-import {sample,reaction} from './engine/simulation.js?v=unified-dispersion-1';
-import {configureGpu,gpuDiagnostics} from './engine/gpu.js?v=unified-dispersion-1';
-import {prepareGpuSimulations,prepareScalarSimulations,computeDiagnostics} from './engine/gpu-prepare.js?v=unified-dispersion-1';
+import {context,field,getFlow,bindingKey,reactionInputs} from './engine/fields.js?v=modular-hybrids-1';
+import {renderPixels,VECTOR_OPS} from './engine/engine.js?v=modular-hybrids-1';
+import {renderHybrid,renderHybridAsync,evaluateArtwork,evaluateGraphAsync,channel,maskField} from './engine/hybrid-renderer.js?v=modular-hybrids-1';
+import {sample,reaction} from './engine/simulation.js?v=modular-hybrids-1';
+import {configureGpu,gpuDiagnostics} from './engine/gpu.js?v=modular-hybrids-1';
+import {prepareGpuSimulations,prepareScalarSimulations,computeDiagnostics} from './engine/gpu-prepare.js?v=modular-hybrids-1';
 function bind(ctx,a,b){Object.assign(ctx,{bindingKey:bindingKey(a)+bindingKey(b),resolveBundle:p=>p==='a'?a:b,resolveChannel:(p,k)=>channel(p==='a'?a:b,k)});}
 function scalarPreview(descriptor,size,ctx,a,b){
  const expr=descriptor.expr,vector=isVectorExpression(expr);let values;

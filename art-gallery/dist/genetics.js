@@ -1,19 +1,19 @@
-import {isVectorExpression} from './expression-types.js?v=unified-dispersion-1';
-import {generatorSettings,integerControls,unitControls,signedControls} from './generator-settings.js?v=unified-dispersion-1';
+import {isVectorExpression} from './expression-types.js?v=modular-hybrids-1';
+import {generatorSettings,integerControls,unitControls,signedControls} from './generator-settings.js?v=modular-hybrids-1';
 import {fractureSettings} from './fracture-format.js';
 import {branchSettings} from './branches-format.js';
 import {reactionRates} from './reaction-format.js';
 import {fluidSettings} from './fluid-format.js';
 import {assignPalette} from './color-harmony.js';
-import {randomTransform,spatialLabel,spatialFeatures} from './spatial-transforms.js?v=unified-dispersion-1';
-import {STRUCTURES} from './structures.js?v=unified-dispersion-1';
-import {WARP_TYPES,WARP_LABELS} from './coordinate-warps.js?v=unified-dispersion-1';
-import {poeticName} from './names.js?v=unified-dispersion-1';
-import {SHAPES,randomSpatial} from './spatial.js?v=unified-dispersion-1';
+import {randomTransform,spatialLabel,spatialFeatures} from './spatial-transforms.js?v=modular-hybrids-1';
+import {STRUCTURES} from './structures.js?v=modular-hybrids-1';
+import {WARP_TYPES,WARP_LABELS} from './coordinate-warps.js?v=modular-hybrids-1';
+import {poeticName} from './names.js?v=modular-hybrids-1';
+import {SHAPES,randomSpatial} from './spatial.js?v=modular-hybrids-1';
 // Bounded, typed genetic programs. Every field node produces a scalar texture;
 // vector fields are explicit inputs to advection and streamline renderers.
-export {rng, palettes} from './legacy-engine.js?v=unified-dispersion-1';
-import {rng,palettes} from './legacy-engine.js?v=unified-dispersion-1';
+export {rng, palettes} from './legacy-engine.js?v=modular-hybrids-1';
+import {rng,palettes} from './legacy-engine.js?v=modular-hybrids-1';
 export const SOURCES=['reaction','fluid','fbm','ridged','cells','waves','gyroid','shapes','julia',...STRUCTURES];
 export const OPERATORS=['mix','multiply','difference','warp','advect','fold','terrace','symmetry','transform','deform','invert','ridge','threshold'];
 export const TREATMENTS=['applyPalette','contours','relief','ink','filaments','stipple','iridescent','glaze'];

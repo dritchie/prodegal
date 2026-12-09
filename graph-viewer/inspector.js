@@ -1,8 +1,8 @@
-import {isVectorExpression} from '../art-gallery/dist/expression-types.js?v=unified-dispersion-1';
+import {isVectorExpression} from '../art-gallery/dist/expression-types.js?v=modular-hybrids-1';
 import {operationSpec} from './operation-help.js';
 import {generatorSpec,generatorDisabled,generatorInputs} from './generator-controls.js';
-import {inspectorControls,warpControls,mappingControls,operationDisabled} from './inspector-controls.js?v=unified-dispersion-1';
-import {fieldDescription} from './help.js?v=unified-dispersion-1';
+import {inspectorControls,warpControls,mappingControls,operationDisabled} from './inspector-controls.js?v=modular-hybrids-1';
+import {fieldDescription} from './help.js?v=modular-hybrids-1';
 import {title,outputLabel} from './graph.js';
 const hybridRoles={
  chromaticDispersion:['Sampling guide','Image to disperse'],legacyGuidedComposite:['Color guide','Background'],

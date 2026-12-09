@@ -1,6 +1,6 @@
-import {generatorSettings} from './generator-settings.js?v=unified-dispersion-1';
-import {rng} from './genetics.js?v=unified-dispersion-1';
-import {normalized} from './gpu-resident.js?v=unified-dispersion-1';
+import {generatorSettings} from './generator-settings.js?v=modular-hybrids-1';
+import {rng} from './genetics.js?v=modular-hybrids-1';
+import {normalized} from './gpu-resident.js?v=modular-hybrids-1';
 // Configurable GPU simulation grid; independent of output image resolution.
 // State packs water, mobile pigment, and accumulated pigment in RGB; every
 // timestep reads only the previous target. No simulation fields cross to CPU.

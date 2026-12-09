@@ -1,5 +1,5 @@
 import {hybridSettings} from './operation-settings.js';
-import {pipelineSupported} from './gpu-pipeline.js?v=unified-dispersion-1';
+import {pipelineSupported} from './gpu-pipeline.js?v=modular-hybrids-1';
 // A mixed graph keeps every simulation's complete input cone on the established
 // evaluator. Only image operations downstream of those boundaries move to GPU.
 const methods=new Set(['mask','shade','advect','relief','multiscale','effects','chromaticDispersion','iridescent','grow','fracture','deposit','recursive','coupled','guided']);

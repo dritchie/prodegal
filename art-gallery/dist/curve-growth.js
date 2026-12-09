@@ -1,4 +1,4 @@
-import {generatorSettings} from './generator-settings.js?v=unified-dispersion-1';
+import {generatorSettings} from './generator-settings.js?v=modular-hybrids-1';
 // Marching squares on a non-periodic grid. Shared edge IDs preserve topology;
 // the bilinear asymptotic decider resolves ambiguous saddle cells.
 export function extractContours(values,n,level=.5){

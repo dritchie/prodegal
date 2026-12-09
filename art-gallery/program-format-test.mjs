@@ -19,7 +19,7 @@ test('all examples roundtrip, serialize explicit operations, and retain artwork 
  }
 });
 test('legacy and migrated programs render identically, including all mask modes and bundle channels',()=>{
- const selected=examples.filter(e=>['Layered growth & image pipeline','Stacked hybrid materials','Hybrid of hybrids','Contours','Filaments'].includes(e.name)).map(e=>e.program);
+ const selected=examples.filter(e=>['Layered growth & image pipeline','Legacy · Stacked hybrid materials','Legacy · Hybrid of hybrids','Contours','Filaments'].includes(e.name)).map(e=>e.program);
  const template=examples.find(e=>e.name==='Layered growth & image pipeline').program;
  for(const mode of ['island','void','diagonal','clusters'])selected.push({...template,composition:{...template.composition,mode}});
  for(const g of selected){const next=encodePrograms(g);for(const nativeResolution of [false,true])assert.deepEqual(render(next,{nativeResolution}),render(g,{nativeResolution}));
@@ -27,7 +27,7 @@ test('legacy and migrated programs render identically, including all mask modes 
  }
 });
 test('saved sessions migrate atomically after validation, preserve metadata, and back up original recipes',async()=>{
- const g=examples.find(e=>e.name==='Stacked hybrid materials').program,key=id(g),state={generation:4,rounds:[[g]],favorites:{[key]:g},votes:{[key]:{g,vote:1}},titles:{[key]:{text:'My Composition'}},collections:{c:{name:'Island'}},favoriteFolders:{[key]:'c'}};
+ const g=examples.find(e=>e.name==='Legacy · Stacked hybrid materials').program,key=id(g),state={generation:4,rounds:[[g]],favorites:{[key]:g},votes:{[key]:{g,vote:1}},titles:{[key]:{text:'My Composition'}},collections:{c:{name:'Island'}},favoriteFolders:{[key]:'c'}};
  // Build a genuine pre-migration packed record, including shared DAG sources.
  const old=decodePrograms(packState(state));let backup,stored,writes=0;
  const storage={load:async()=>old,backup:async(value,name)=>{assert.equal(name,'before-unified-dispersion-v1');backup=value;},save:async value=>{assert.equal(backup,old);stored=value;writes++;}};

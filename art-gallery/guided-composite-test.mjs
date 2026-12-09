@@ -7,7 +7,7 @@ import {normalize} from './dist/simulation.js';
 import {examples} from '../graph-viewer/examples.js';
 import {buildGraph} from '../graph-viewer/graph.js';
 import {parameterRows} from '../graph-viewer/inspector.js';
-const template=examples.find(e=>e.name==='Spatial effects').program;
+const template=examples.find(e=>e.name==='Legacy · Spatial effects').program;
 test('legacy dispersion migrates to explicit effect and compatibility operations, retaining pixels',()=>{
  for(const reverse of [false,true])for(const variant of [0,1,2,3])for(const stack of [[],['effects'],['shade','effects']]){
   const g=structuredClone(template),n=g.graph.nodes[g.graph.root];Object.assign(n,{reverse,variant,stack});

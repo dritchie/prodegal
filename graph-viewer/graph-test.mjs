@@ -64,7 +64,7 @@ test('example library covers all gallery operation catalogs and validates',async
 test('hybrid stages expose their own controls, mask dependencies, and cumulative previews',async()=>{
  const {parameterRows}=await import('./inspector.js');
  for(const reverse of [false,true]){
-  const g=structuredClone(examples.find(e=>e.name==='Stacked hybrid materials').program),root=g.graph.nodes[g.graph.root];root.reverse=reverse;
+  const g=structuredClone(examples.find(e=>e.name==='Legacy · Stacked hybrid materials').program),root=g.graph.nodes[g.graph.root];root.reverse=reverse;
   const before=JSON.stringify(g),model=buildGraph(g),stages=model.nodes.filter(n=>['relief','iridescent','legacyGuidedComposite'].includes(n.op));
   assert.equal(stages.length,3);
   const [relief,iridescent,effect]=stages;
@@ -104,7 +104,7 @@ test('channel extractions become named ports while preserving channel previews a
  }
 });
 test('composited image bundles carry height and simulations expose their results',()=>{
- const g=examples.find(e=>e.name==='Hybrid of hybrids').program,model=buildGraph(g),gyroid=model.nodes.find(n=>n.op==='gyroid'),ridge=model.nodes.find(n=>n.op==='ridge');
+ const g=examples.find(e=>e.name==='Legacy · Hybrid of hybrids').program,model=buildGraph(g),gyroid=model.nodes.find(n=>n.op==='gyroid'),ridge=model.nodes.find(n=>n.op==='ridge');
  const palette=model.nodes.find(n=>n.op==='applyPalette'&&n.inputs.some(([,id])=>id===gyroid.id));
  const pigment=palette;
  assert(model.edges.some(e=>e.source===pigment.id&&e.target===ridge.id&&e.output==='height'));
@@ -128,13 +128,13 @@ test('bundled connections preserve channel roles and share inspector highlights'
    assert.equal(rows.length,details.length);assert(rows.every(row=>row.source.includes(' · ')));
   }
  }
- const model=buildGraph(examples.find(e=>e.name==='Hybrid of hybrids').program);
+ const model=buildGraph(examples.find(e=>e.name==='Legacy · Hybrid of hybrids').program);
  assert(model.connections.some(e=>e.channels.length>1));assert(model.connections.length<model.edges.length);
 });
 test('inspector groups by source identity and names meaningful input roles',async()=>{
  const {parameterRows,inputLabel}=await import('./inspector.js');
  for(const example of examples){const model=buildGraph(example.program);for(const node of model.nodes){const rows=parameterRows(node,model,[]).filter(row=>row.edge!==undefined);let previous=null;const seen=new Set();for(const row of rows){assert(!/Input [AB]/.test(row.label),example.name+': '+row.label);if(row.edge!==previous){assert(!seen.has(row.edge),'Disconnected source group');seen.add(row.edge);previous=row.edge;}}}}
- const model=buildGraph(examples.find(e=>e.name==='Hybrid of hybrids').program),node=model.nodes.find(n=>n.op==='shade');
+ const model=buildGraph(examples.find(e=>e.name==='Legacy · Hybrid of hybrids').program),node=model.nodes.find(n=>n.op==='shade');
  assert.deepEqual(parameterRows(node,model,[]).filter(row=>row.edge!==undefined).map(row=>row.label),['Geometry · Color','Geometry · Density','Geometry · Height','Material · Color','Material · Height']);
  assert.equal(inputLabel({op:'mask',hybrid:true},'a.color'),'Foreground · Color');
  assert.equal(inputLabel({op:'mask',hybrid:true},'b.color'),'Background · Color');
@@ -150,7 +150,7 @@ test('inspector translates enum values using the operation semantics',async()=>{
  assert.equal(displayParameter({op:'effects'},'effect','chromatic').value,'Chromatic dispersion');
  assert.equal(displayParameter({op:'channel'},'channel','chemB').value,'Chemical B');
  for(const key of ['seed','amount','frequency'])assert.equal(displayParameter({op:'mask',hybrid:true},key,1).value,'1');
- const program=examples.find(e=>e.name==='Hybrid of hybrids').program,before=JSON.stringify(program),model=buildGraph(program),node=model.nodes.find(n=>n.op==='mask');
+ const program=examples.find(e=>e.name==='Legacy · Hybrid of hybrids').program,before=JSON.stringify(program),model=buildGraph(program),node=model.nodes.find(n=>n.op==='mask');
  assert(parameterRows(node,model,[]).some(row=>row.label==='Blend mode'&&row.value==='Edge-aware'));assert.equal(JSON.stringify(program),before);
 });
 
@@ -174,7 +174,7 @@ test('every example input describes its operation role rather than a generic dat
 });
 test('stacked materials retain channel bundles and contiguous inspector roles',async()=>{
  const {parameterRows}=await import('./inspector.js');
- const program=examples.find(e=>e.name==='Stacked hybrid materials').program,before=JSON.stringify(program),model=buildGraph(program);
+ const program=examples.find(e=>e.name==='Legacy · Stacked hybrid materials').program,before=JSON.stringify(program),model=buildGraph(program);
  const relief=model.nodes.find(n=>n.hybrid&&n.op==='relief'),film=model.nodes.find(n=>n.hybrid&&n.op==='iridescent');
  for(const node of [relief,film]){
   const connections=model.connections.filter(e=>e.target===node.id);

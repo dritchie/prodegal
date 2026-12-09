@@ -10,7 +10,7 @@ test('Chromatic migrates to explicit channel shift with identical sampling',()=>
  assert.deepEqual(postprocess(input,24,[{op:'chromaticDispersion',channelShift:0}],3),input);
 });
 test('guided sampling is the same operation as the extracted hybrid effect',()=>{
- const template=examples.find(e=>e.name==='Spatial effects').program,g=decodePrograms(template),node=g.graph.nodes[g.graph.root],n=24,a=evaluateArtwork({...g,graph:{...g.graph,root:node.a}},n),b=evaluateArtwork({...g,graph:{...g.graph,root:node.b}},n);
+ const template=examples.find(e=>e.name==='Legacy · Spatial effects').program,g=decodePrograms(template),node=g.graph.nodes[g.graph.root],n=24,a=evaluateArtwork({...g,graph:{...g.graph,root:node.a}},n),b=evaluateArtwork({...g,graph:{...g.graph,root:node.b}},n);
  for(const variant of [0,1]){const h=hybridSettings(node,'chromaticDispersion'),stage={op:'chromaticDispersion',channelShift:h.channelShift,samplingDistance:h.samplingDistance,...(variant?{guide:{op:'channel',parent:'a',channel:'orientation'}}:{})},ctx={resolveChannel:()=>channel(a,'orientation')};
   const standalone=postprocess(b.color,n,[stage],node.seed,ctx),hybrid=compose({...node,method:'chromaticDispersion',variant},a,b).color;assert.deepEqual(standalone,hybrid);
  }

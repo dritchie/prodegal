@@ -1,16 +1,16 @@
-import {textureDeposition} from './gpu-deposition.js?v=unified-dispersion-1';
+import {textureDeposition} from './gpu-deposition.js?v=modular-hybrids-1';
 import {operationSettings,hybridSettings,structuralSettings} from './operation-settings.js';
-import {textureDeformationPlan,textureDeform,releaseDeformationPlan} from './gpu-deform.js?v=unified-dispersion-1';
-import {isStructured} from './spatial-transforms.js?v=unified-dispersion-1';
-import {textureSymmetry} from './gpu-spatial.js?v=unified-dispersion-1';
-import {terraceRange} from './resolution.js?v=unified-dispersion-1';
-import {gpuGeometry} from './gpu-raster.js?v=unified-dispersion-1';
+import {textureDeformationPlan,textureDeform,releaseDeformationPlan} from './gpu-deform.js?v=modular-hybrids-1';
+import {isStructured} from './spatial-transforms.js?v=modular-hybrids-1';
+import {textureSymmetry} from './gpu-spatial.js?v=modular-hybrids-1';
+import {terraceRange} from './resolution.js?v=modular-hybrids-1';
+import {gpuGeometry} from './gpu-raster.js?v=modular-hybrids-1';
 // Textures are scoped to one synchronous field/shading transaction. Never put
 // them in CPU caches: a fallback, cancellation, or worker replacement owns none.
-import {gpuRun} from './gpu.js?v=unified-dispersion-1';
-import {gpuLeaf,gpuOperator} from './gpu-fields.js?v=unified-dispersion-1';
-import {gpuShape} from './gpu-shapes.js?v=unified-dispersion-1';
-import {gpuShade} from './gpu-rendering.js?v=unified-dispersion-1';
+import {gpuRun} from './gpu.js?v=modular-hybrids-1';
+import {gpuLeaf,gpuOperator} from './gpu-fields.js?v=modular-hybrids-1';
+import {gpuShape} from './gpu-shapes.js?v=modular-hybrids-1';
+import {gpuShade} from './gpu-rendering.js?v=modular-hybrids-1';
 const operators=new Set(['add','mix','multiply','difference','warp','fold','terrace','advect','symmetry','transform']);
 const residentOperator=n=>operators.has(n.op)&&(n.op!=='symmetry'||isStructured(n.symmetry));
 const reduce=`uniform sampler2D inputMap;uniform float first;void main(){ivec2 q=ivec2(gl_FragCoord.xy)*2,n=textureSize(inputMap,0);vec2 range=vec2(3.402823e38,-3.402823e38);for(int y=0;y<2;y++)for(int x=0;x<2;x++){ivec2 p=q+ivec2(x,y);if(any(greaterThanEqual(p,n)))continue;vec2 v=texelFetch(inputMap,p,0).rg;if(first>.5)v=vec2(v.r);range=vec2(min(range.x,v.x),max(range.y,v.y));}result=vec4(range,0,0);}`;

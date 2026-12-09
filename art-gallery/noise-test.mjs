@@ -9,7 +9,7 @@ test('old fractal constants and source alias preserve exact values',()=>{
  for(const op of ['fbm','noise','ridged']){const before={...legacy,op},next=decodePrograms(program(before)).layers[0].field;assert.equal(next.op,op==='noise'?'fbm':op);assert(!('detail'in next));assert(!('scale'in next));assert.deepEqual(field(before,context(32)),field(next,context(32)));}
 });
 test('hybrid-mask alias retains literal frequency and old coordinates',()=>{
- const g=structuredClone(examples.find(e=>e.name==='Spatial effects').program);const old={op:'noise',seed:92,scale:7};g.graph.nodes[g.graph.root].mask=old;
+ const g=structuredClone(examples.find(e=>e.name==='Legacy · Spatial effects').program);const old={op:'noise',seed:92,scale:7};g.graph.nodes[g.graph.root].mask=old;
  const encoded=encodePrograms(g),next=decodePrograms(encoded).graph.nodes[g.graph.root].mask;assert.equal(next.op,'fbm');assert.equal(next.coordinateSpace,'legacyMask');assert.equal(next.frequency,7);assert.deepEqual(maskField(old,{n:32},{}),maskField(next,{n:32},{}));assert.equal(encodePrograms(encoded),encoded);
 });
 test('every noise control changes its output and one octave is ordinary noise',()=>{

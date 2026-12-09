@@ -1,5 +1,5 @@
 import {deformationSettings} from './operation-settings.js';
-import {spatialSampling,texturePyramid} from './gpu-spatial-transforms.js?v=unified-dispersion-1';
+import {spatialSampling,texturePyramid} from './gpu-spatial-transforms.js?v=modular-hybrids-1';
 const types=['twist','bend','taper','pinch','ripple','wave','noise','displace','curl','flow'];
 const noise=`
 float whash(ivec2 p,uint s){uint h=uint(p.x)*374761393u+uint(p.y)*668265263u+s;h=(h^(h>>13u))*1274126177u;return float(h^(h>>16u))/4294967295.;}

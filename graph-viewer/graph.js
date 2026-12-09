@@ -1,5 +1,6 @@
+import {hybridMethodLabel} from '../art-gallery/dist/hybrid-methods.js';
 import {splitPattern,patternOps,patternColorField,patternCoverageField} from '../art-gallery/dist/pattern-format.js';
-import {isVectorExpression} from '../art-gallery/dist/expression-types.js?v=unified-dispersion-1';
+import {isVectorExpression} from '../art-gallery/dist/expression-types.js?v=modular-hybrids-1';
 import {hybridSettings} from '../art-gallery/dist/operation-settings.js';
 import {generatorInputs} from './generator-controls.js';
 import {decodePrograms,shapeFromCoverage,isIdentityComposite} from '../art-gallery/dist/program-format.js';
@@ -13,7 +14,7 @@ export const title=op=>({contourBands:'Contour Bands',hatching:'Hatching',stippl
 // Only expose controls consumed by this hybrid stage, not its shared storage record.
 const hybridControls={chromaticDispersion:['variant'],mask:['detail','variant'],shade:['amount','detail','materialChannel'],guided:['amount','detail','seed','guideChannel','variant'],advect:['amount'],relief:['amount','detail','variant'],multiscale:['amount','detail'],coupled:['detail','seed','guideChannel'],effects:['amount','detail','variant','effect','seed'],grow:['amount','detail','seed','structure'],fracture:['amount','detail','seed','variant'],deposit:['amount','detail','seed'],recursive:['amount','detail','seed'],iridescent:['amount']};
 const hybridParams=(node,method)=>({...Object.fromEntries((hybridControls[method]??[]).filter(key=>node[key]!==undefined).map(key=>[key,node[key]])),...hybridSettings(node,method)});
-const hybridLabel=(node,method)=>method==='relief'?'Emboss':method==='effects'?`Masked ${{chromatic:'chromatic dispersion',directional:'directional blur',soften:'soft diffusion'}[node.effect]??node.effect??'effects'}`:title(method);
+const hybridLabel=(node,method)=>method==='chromaticDispersion'?'Chromatic Dispersion':hybridMethodLabel(method);
 export const outputLabel=channel=>({value:'Color value',edge:'Edges',chemA:'Chemical A',chemB:'Chemical B'}[channel]??title(channel));
 export function bundleConnections(edges){
  const connections=[],pairs=new Map();

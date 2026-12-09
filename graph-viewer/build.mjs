@@ -16,12 +16,14 @@ for(const [source,target] of [['lib/elk.bundled.js','elk.bundled.js'],['LICENSE.
 
 await writeFile(root+'dist/graph.js',(await readFile(root+'graph.js','utf8')).replace('../art-gallery/dist/program-format.js','./engine/program-format.js').replace('../art-gallery/dist/operation-settings.js','./engine/operation-settings.js'));
 
-await writeFile(root+'dist/generator-controls.js',(await readFile(root+'generator-controls.js','utf8')).replace('../art-gallery/dist/generator-settings.js?v=unified-dispersion-1','./engine/generator-settings.js?v=unified-dispersion-1'));
+await writeFile(root+'dist/generator-controls.js',(await readFile(root+'generator-controls.js','utf8')).replace('../art-gallery/dist/generator-settings.js?v=modular-hybrids-1','./engine/generator-settings.js?v=modular-hybrids-1'));
 
 await writeFile(root+'dist/inspector-controls.js',(await readFile(root+'inspector-controls.js','utf8')).replace('../art-gallery/dist/operation-settings.js','./engine/operation-settings.js'));
 
 for(const name of ['graph.js','dataflow.js','inspector.js','inspector-controls.js']){
- const path=root+'dist/'+name;await writeFile(path,(await readFile(path,'utf8')).replace('../art-gallery/dist/expression-types.js?v=unified-dispersion-1','./engine/expression-types.js?v=unified-dispersion-1'));
+ const path=root+'dist/'+name;await writeFile(path,(await readFile(path,'utf8')).replace('../art-gallery/dist/expression-types.js?v=modular-hybrids-1','./engine/expression-types.js?v=modular-hybrids-1'));
 }
 
 for(const name of ['graph.js','dataflow.js']){const p=root+'dist/'+name;await writeFile(p,(await readFile(p,'utf8')).replace('../art-gallery/dist/pattern-format.js','./engine/pattern-format.js'));}
+
+{const p=root+'dist/graph.js';await writeFile(p,(await readFile(p,'utf8')).replace('../art-gallery/dist/hybrid-methods.js','./engine/hybrid-methods.js'));}
