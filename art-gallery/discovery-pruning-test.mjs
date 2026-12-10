@@ -73,3 +73,16 @@ test('difference ignores alpha and invalid thresholds fail explicitly',async()=>
  assert.equal(imageDifference([0,0,0,0],[0,0,0,255]),0);
  await assert.rejects(pruneDiscovery(program([layer(constant(0))]),{threshold:NaN}),/threshold/);
 });
+
+
+test('unrenderable removal proposals retain the last working graph at either audit size',async()=>{
+ for(const failureSize of [96,420]){
+  const g=program([layer(constant(.4))]);g.effects=[{op:'grain',amount:.1}];
+  const result=await pruneDiscovery(g,{render:(p,n)=>{
+   if(!p.effects.length&&n===failureSize)throw new Error('Invalid numerical input after bypass');
+   return new Uint8ClampedArray([100,100,100,255]);
+  }});
+  assert.deepEqual(result.genome.effects,g.effects);assert.equal(result.removed,0);assert(result.checks>0);
+ }
+ await assert.rejects(pruneDiscovery(program([layer(constant(.4))]),{render:()=>{throw new Error('Original failed');}}),/Original failed/);
+});

@@ -1,0 +1,6 @@
+import {makeGenome,rng,leaf} from '../../dist/genetics.js';
+import {buildStructure} from '../../dist/composed-generator.js';
+import {configureGpu,gpuDiagnostics} from '../../dist/gpu.js?v=warp-distance-1';
+import {prepareGpuSimulations} from '../../dist/gpu-prepare.js?v=warp-distance-1';
+import {renderPixels} from '../../dist/engine.js';
+self.onmessage=async({data})=>{try{configureGpu(true);for(const seed of data.seeds){const g=makeGenome(rng(seed)),s=buildStructure(rng(seed),leaf),skeleton={version:2,fieldFormat:'literal-v1',seed:g.seed,layers:[{field:s.field,treatment:'applyPalette',palette:0,colors:g.layers[0].colors,opacity:1,blend:'normal'}],effects:[]},start=performance.now();await prepareGpuSimulations([g,skeleton]);const n=420,structure=renderPixels(skeleton,n),pixels=renderPixels(g,n);self.postMessage({seed,n,pixels,structure,genome:g,family:g.lineage.family,material:g.lineage.material,insertions:g.lineage.insertions.map(i=>i.kind+' at depth '+i.depth).join(', '),ms:Math.round(performance.now()-start)},[pixels.buffer,structure.buffer]);}self.postMessage({status:`Completed ${data.seeds.length} previews`,diagnostics:gpuDiagnostics()});}catch(e){self.postMessage({error:e.stack});}};

@@ -67,12 +67,16 @@ async function pruneDiscoveryImpl(input,{threshold=DISCOVERY_PRUNING_THRESHOLD,s
  const reference=await draw(g,size);let acceptedAudit=reference;
  async function accept(candidate){
   checks++;onProgress('Checking which branches affect the image…');
-  const audit=await draw(candidate,size);
+  // Bypassing an operator can remove a numerical prerequisite (for example,
+  // normalization before a simulation). A failed proposal must not discard
+  // the last renderable graph. Errors rendering the original still propagate.
+  let audit;try{audit=await draw(candidate,size);}catch{return false;}
   if(!negligibleDifference(reference,audit,comparison))return false;
   // Fine marks can disappear in the cheap audit. Verify only its survivors.
   if(verifySize>size){
    previewReference??=await draw(original,verifySize);
-   if(!negligibleDifference(previewReference,await draw(candidate,verifySize),comparison))return false;
+   let preview;try{preview=await draw(candidate,verifySize);}catch{return false;}
+   if(!negligibleDifference(previewReference,preview,comparison))return false;
   }
   g=candidate;acceptedAudit=audit;removed++;return true;
  }

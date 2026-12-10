@@ -78,7 +78,7 @@ export function contourCurves(node,ctx){
  });
 }
 export function patternBundle(node,ctx){
- const key='pattern:'+expressionKey(node,ctx);ctx.patternCache??=new Map();if(ctx.patternCache.has(key))return ctx.patternCache.get(key);
+ const key='pattern:'+ctx.n+':'+expressionKey(node,ctx);ctx.patternCache??=new Map();if(ctx.patternCache.has(key))return ctx.patternCache.get(key);
  const random=rng(node.seed??0),run=(spec,random)=>{
   const size=['traceFlow','stipplePattern'].includes(spec.op)?192:Math.max(192,ctx.n),c={...ctx,n:size,cache:new Map()},f=field(spec.field,c);
   return rasterPattern(spec,ctx.n,{field:f,n:size,velocity:spec.flow?velocitySampler(spec.flow,c):null},random);

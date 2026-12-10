@@ -1,21 +1,89 @@
-# Node-aware generation
+# Two-pass procedural discovery
 
-The gallery and graph viewer import `dist/genetics.js`. This is now a small
-switch, rather than the implementation. The default is `genetics-nodes.js`.
+The gallery and graph editor still import `dist/genetics.js`. Its node-aware
+implementation now delegates fresh discovery to `dist/composed-generator.js`.
+This is a **local experiment awaiting visual feedback**, not an approved deployment.
+Saved recipes are unchanged; new collections use the selected generator.
 
-To restore the previous generator, change its single export to:
+## Structure, then appearance throughout the graph
 
-```js
-export * from './generator-legacy.js';
-```
+`buildStructure` chooses a spatial skeleton from terrain, currents, organisms,
+geometry, networks, interference, strata, and pigment. These families organize
+roles rather than whitelist the whole language. Symmetry is optional, sampled
+across all eleven supported modes, and may occur twice with a warp between the
+operations. The first pass couples multiple fields through displacement, carving,
+difference and mixing. A middle scale can follow the larger field through
+displacement, rather than becoming stationary noise. Sparse networks supply
+distance fields instead of isolated strokes. Four spatial plans mix continuous
+fields with inlays, soft confluences and warped ribbons. Regional plans combine
+areas with different detail scales and value ranges; contour detail follows
+the inset forms. This supplies compositional hierarchy without making symmetry
+more likely.
 
-Change it back to `./genetics-nodes.js` to enable the new generator. Reload the
-application after switching. This also switches hybrid mask/parameter sampling:
-the legacy adapter exports a null policy, which retains the original hybrid
-choices and defaults. `genetics-legacy.js` preserves the previous generator's
-behavior, including its random-number consumption. Saved artwork recipes are
-not rewritten by switching generators; existing gallery rounds remain as saved.
-Generate a new collection to see the selected generator's output.
+An optional linework conversion uses the existing scalar backbone: 55% leave it
+alone, 25% replace one bounded subtree with a line-producing route, and 20% mix
+that route with the original subtree. Choices include isocontours, contour bands,
+hatching, flow tracing, growth curves, branches, fractures, tile paths, outlined
+shapes and cellular boundaries. Subsequent warps, symmetries and materials still
+act on those marks. These are sampling modes, not guarantees about the final
+image's style. The existing composition plans and palette distribution remain.
+
+`addAppearance` preserves the first-pass candidate unchanged about 30% of the
+time. Otherwise it attempts one or two typed scalar edge rewrites, subject to
+a complexity budget. The first pass is already a complete image candidate;
+additional material processing is not mandatory. It usually chooses an
+interior edge when one exists. Insertions include microrelief, deposition guided
+by the upstream form, traced velocity fields, engraved pattern channels,
+erosion, coordinate deformation, scalar operations, and image-derived channels.
+An internally shaded or combined image can feed luminance/height/edge/distance
+back into the scalar graph, before later spatial operations. Velocity edges and
+contour inputs are treated explicitly rather than rewritten as generic scalars.
+
+The image outputs receive palette, relief, iridescent, glaze, ink, contour,
+filament, or stipple treatments. Supporting layers reuse the underlying form;
+local image stages precede later compositing. Finishing effects are optional and
+subdued. Terracing is occasional, not the default appearance.
+
+Whole-artwork colors retain the `samplePalette` / `assignPalette` architecture,
+but now use authored progressions with bounded perceptual variation, described
+in `COLOR-HARMONY.md`. Color stop order is preserved. Embedded saved-artwork
+references retain their own colors; ordinary layers and hybrid source nodes
+share the new palette. Material responses still transform the input colors.
+Iridescence as a main treatment is blended over a palette-colored substrate.
+
+## Vocabulary coverage
+
+Every current canonical operation has a nonzero discovery route. This includes
+all source generators, scalar operators, typed vector Add/Mix/Transform,
+all ten deformation modes, all eleven symmetry modes, pattern nodes, materials,
+effects, routing/compositing nodes, and the three active image-combination nodes
+(Shade, Emboss, Multiscale Synthesis). The latter occur in bounded internal image
+graphs rather than requiring prior user feedback. Legacy operations are excluded;
+renamed aliases use their canonical operations.
+
+`discovery-coverage-test.mjs` compares 1,600 seeded discoveries against the public
+source/operator/material/effect/pattern/deformation/hybrid catalogs and the
+canonical routing operations. It also checks typed variants and serialization.
+This catches vocabulary omissions; it does not claim that every sample is good.
+
+The evolution depth budget is eighteen so that a composed motif survives mutation.
+Crossover preserves an untouched recipient layer even when a parent has only
+one layer. The existing growth-input geometry checks still repair unaffordable
+initial contour connections.
+
+## Visual review
+
+`benchmarks/generator-review/` contains a reproducible CPU contact-sheet renderer
+and a browser-rendered review gallery. See its README for commands. The review
+freezes consecutive seeds and retains all results, with before/after comparison,
+recipe inspection, likes/dislikes, notes, and feedback export. Rendering uses
+WebGL2 when available and records diagnostics. It does not alter gallery votes,
+favorites, or the hosted Site.
+
+Early experiments simplified the graphs too far, producing flat bands and
+contour maps. That direction was rejected. The current pass restores the full
+material vocabulary and inserts texture upstream of later transformations.
+Visual quality remains subjective; the review gallery is the approval point.
 
 ## Sampling policy
 
@@ -44,7 +112,7 @@ claim that every valid program will be attractive.
 
 ## Graph vocabulary
 
-Fresh generation and evolution can use:
+The shared sampling helpers and evolution can use:
 
 - Differential growth initialized from a random circle or extracted contours
   (45% contour initialization when a Growth source is created with inputs).
@@ -64,7 +132,7 @@ Fresh generation and evolution can use:
 - Structured spatial transforms with broader geometric parameters; independently
   sampled material, postprocessing, deformation and active hybrid controls.
 
-The base layer is unmasked; subsequent layers provide overlays. Zero to two
+The base layer is unmasked; subsequent layers provide overlays. Optional
 finishing effects leave room for the geometry to remain visible. Palette harmony,
 bounded graph depth, candidate diversity and feedback selection remain in place.
 Dislikes retain a penalty in exploration slots as well as preference slots.
@@ -115,7 +183,9 @@ replace or remove initial contours and supported simulation inputs. Patterns,
 effects, transforms and hybrid controls also participate in mutation.
 
 The generator uses the existing recipe format, save/load conversion, and renderer.
-Renderer implementation and defaults are unchanged by this work.
+Rendering defaults remain unchanged. Pattern raster cache keys now include the
+output size, preventing a raster from a different-sized nested evaluation from
+being reused during terrace calibration or contour extraction.
 
 ## Checks
 
