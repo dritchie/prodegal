@@ -1,5 +1,5 @@
 import {hybridSettings} from './operation-settings.js';
-import {pipelineSupported} from './gpu-pipeline.js?v=gallery-reuse-1';
+import {pipelineSupported} from './gpu-pipeline.js?v=warp-distance-1';
 // A mixed graph keeps every simulation's complete input cone on the established
 // evaluator. Only image operations downstream of those boundaries move to GPU.
 const methods=new Set(['mask','shade','advect','relief','multiscale','effects','chromaticDispersion','iridescent','grow','fracture','deposit','recursive','coupled','guided']);

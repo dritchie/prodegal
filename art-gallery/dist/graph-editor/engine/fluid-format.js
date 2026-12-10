@@ -1,4 +1,4 @@
-import {isVectorExpression} from './expression-types.js?v=gallery-reuse-1';
+import {isVectorExpression} from './expression-types.js?v=warp-distance-1';
 // Legacy Bias coupled three independent controls. Resolve it only on import;
 // explicit values always win, including zero viscosity and zero dye frequency.
 export function fluidSettings(node){const bias=node.bias??.5;return {

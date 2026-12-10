@@ -1,0 +1,182 @@
+{
+  "rows": [
+    {
+      "i": 1,
+      "before": {
+        "render": 2081.8999996185303,
+        "prune": 992.5
+      },
+      "after": {
+        "render": 315.19999980926514,
+        "prune": 588.3000001907349
+      },
+      "initial": {
+        "max": 1,
+        "rms": 0.0009622504486493763,
+        "changed": 9.259259259259259e-07,
+        "large": 0
+      },
+      "final": {
+        "max": 0,
+        "rms": 0,
+        "changed": 0,
+        "large": 0
+      },
+      "sameGenome": true
+    },
+    {
+      "i": 2,
+      "before": {
+        "render": 420.1000003814697,
+        "prune": 364
+      },
+      "after": {
+        "render": 125.5,
+        "prune": 310.80000019073486
+      },
+      "initial": {
+        "max": 64,
+        "rms": 0.0507049075960206,
+        "changed": 2.5617283950617284e-05,
+        "large": 6.17283950617284e-07
+      },
+      "final": {
+        "max": 64,
+        "rms": 0.0507049075960206,
+        "changed": 2.5617283950617284e-05,
+        "large": 6.17283950617284e-07
+      },
+      "sameGenome": true
+    },
+    {
+      "i": 4,
+      "before": {
+        "render": 272.30000019073486,
+        "prune": 189
+      },
+      "after": {
+        "render": 73,
+        "prune": 118.90000057220459
+      },
+      "initial": {
+        "max": 2,
+        "rms": 0.010886621079036348,
+        "changed": 0.00011481481481481481,
+        "large": 0
+      },
+      "final": {
+        "max": 1,
+        "rms": 0.0009622504486493763,
+        "changed": 9.259259259259259e-07,
+        "large": 0
+      },
+      "sameGenome": true
+    },
+    {
+      "i": 17,
+      "before": {
+        "render": 421.8999996185303,
+        "prune": 584.8000001907349
+      },
+      "after": {
+        "render": 57,
+        "prune": 541.0999994277954
+      },
+      "initial": {
+        "max": 1,
+        "rms": 0.0024845199749997664,
+        "changed": 6.172839506172839e-06,
+        "large": 0
+      },
+      "final": {
+        "max": 1,
+        "rms": 0.002832788618662658,
+        "changed": 8.02469135802469e-06,
+        "large": 0
+      },
+      "sameGenome": true
+    }
+  ],
+  "diagnostics": [
+    {
+      "backend": "webgl2",
+      "calls": {
+        "fieldOperator": 9,
+        "shade": 31,
+        "field": 12,
+        "residentField": 35,
+        "particleRaster": 6,
+        "postprocess": 19,
+        "layerPipeline": 17,
+        "geometryRaster": 2
+      },
+      "milliseconds": {
+        "fieldOperator": 3.5999984741210938,
+        "shade": 208.9000015258789,
+        "field": 40.70000076293945,
+        "residentField": 947.3999977111816,
+        "particleRaster": 8.899999618530273,
+        "postprocess": 70.5,
+        "layerPipeline": 4532.899996757507,
+        "geometryRaster": 3
+      },
+      "error": null,
+      "uploads": 110,
+      "readbacks": 56,
+      "draws": 2780,
+      "uploadBytes": 56591448,
+      "readbackBytes": 44764416,
+      "previewCache": null,
+      "parentCache": {
+        "entries": 0,
+        "bytes": 0,
+        "maxBytes": 50331648,
+        "maxEntries": 6,
+        "hits": 0,
+        "misses": 0,
+        "evictions": 0
+      }
+    },
+    {
+      "backend": "webgl2",
+      "calls": {
+        "fieldOperator": 14,
+        "shade": 31,
+        "shape": 4,
+        "field": 12,
+        "residentField": 37,
+        "particleRaster": 6,
+        "postprocess": 19,
+        "layerPipeline": 17,
+        "geometryRaster": 4
+      },
+      "milliseconds": {
+        "fieldOperator": 4,
+        "shade": 10.099998474121094,
+        "shape": 8,
+        "field": 6.300000190734863,
+        "residentField": 575.2000007629395,
+        "particleRaster": 9.699999809265137,
+        "postprocess": 74.5999984741211,
+        "layerPipeline": 886.8000001907349,
+        "geometryRaster": 5.30000114440918
+      },
+      "error": null,
+      "uploads": 96,
+      "readbacks": 54,
+      "draws": 3407,
+      "uploadBytes": 29761944,
+      "readbackBytes": 37726272,
+      "previewCache": null,
+      "parentCache": {
+        "entries": 0,
+        "bytes": 0,
+        "maxBytes": 50331648,
+        "maxEntries": 6,
+        "hits": 0,
+        "misses": 0,
+        "evictions": 0
+      }
+    }
+  ]
+}

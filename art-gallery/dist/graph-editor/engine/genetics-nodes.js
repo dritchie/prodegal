@@ -1,17 +1,17 @@
 import {sampleParameters,mutateParameters,sampleHybridControls,sampleSpatial,priorsFor} from './node-sampling.js';
 export const generationPolicy={sampleHybridControls,expression:randomMask,prepare:node=>repairGrowthInputs(node,randomContourCandidate,rng(node.seed??0))};
-import {isVectorExpression} from './expression-types.js?v=gallery-reuse-1';
+import {isVectorExpression} from './expression-types.js?v=warp-distance-1';
 import {assignPalette} from './color-harmony.js';
-import {randomTransform as legacyRandomTransform,spatialLabel,spatialFeatures} from './spatial-transforms.js?v=gallery-reuse-1';
-import {STRUCTURES} from './structures.js?v=gallery-reuse-1';
+import {randomTransform as legacyRandomTransform,spatialLabel,spatialFeatures} from './spatial-transforms.js?v=warp-distance-1';
+import {STRUCTURES} from './structures.js?v=warp-distance-1';
 import {repairGrowthInputs} from './growth-input-policy.js';
-import {WARP_TYPES,WARP_LABELS} from './coordinate-warps.js?v=gallery-reuse-1';
-import {poeticName} from './names.js?v=gallery-reuse-1';
-import {SHAPES,randomSpatial as legacyRandomSpatial} from './spatial.js?v=gallery-reuse-1';
+import {WARP_TYPES,WARP_LABELS} from './coordinate-warps.js?v=warp-distance-1';
+import {poeticName} from './names.js?v=warp-distance-1';
+import {SHAPES,randomSpatial as legacyRandomSpatial} from './spatial.js?v=warp-distance-1';
 // Bounded, typed genetic programs. Every field node produces a scalar texture;
 // vector fields are explicit inputs to advection and streamline renderers.
-export {rng, palettes} from './legacy-engine.js?v=gallery-reuse-1';
-import {rng,palettes} from './legacy-engine.js?v=gallery-reuse-1';
+export {rng, palettes} from './legacy-engine.js?v=warp-distance-1';
+import {rng,palettes} from './legacy-engine.js?v=warp-distance-1';
 export const SOURCES=['reaction','fluid','fbm','ridged','cells','waves','gyroid','shapes','julia',...STRUCTURES];
 export const OPERATORS=['mix','multiply','difference','warp','advect','terrace','symmetry','transform','deform','invert','ridge','threshold','add','normalize','linearRemap','isocontour','distanceTransform','patternChannel'];
 export const TREATMENTS=['applyPalette','contours','relief','ink','filaments','stipple','iridescent','glaze'];

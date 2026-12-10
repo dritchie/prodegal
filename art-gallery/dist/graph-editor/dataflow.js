@@ -1,5 +1,5 @@
 import {patternOps} from './engine/pattern-format.js';
-import {isVectorExpression} from './engine/expression-types.js?v=gallery-reuse-1';
+import {isVectorExpression} from './engine/expression-types.js?v=warp-distance-1';
 // Keep image channels on their upstream bundles, including carried channels.
 // Scalar channel readers are hidden, but must not bypass real image operations.
 const vectors=new Set(['gradient','curl','vector','vectorMix','vectorTransform','vectorChannel']);

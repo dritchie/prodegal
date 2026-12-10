@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>GPU warp and distance checks</title>
+<button>Validate GPU kernels</button> <a id="download" hidden>Download results</a><pre id="status">Ready</pre>
+<script type="module">
+const button=document.querySelector('button'),status=document.querySelector('#status'),download=document.querySelector('#download');
+button.onclick=()=>{button.disabled=true;const w=new Worker('./warp-distance-worker.js',{type:'module'});w.onmessage=({data})=>{status.textContent=data.progress??JSON.stringify(data,null,2);if(data.done||data.error){w.terminate();button.disabled=false;if(download.href)URL.revokeObjectURL(download.href);download.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));download.download='warp-distance-results.json';download.hidden=false;}};w.onerror=e=>{status.textContent=e.message;button.disabled=false;w.terminate();};w.postMessage({});};
+</script>

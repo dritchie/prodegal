@@ -1,6 +1,6 @@
-import {activeCoordinateWarps} from './coordinate-warps.js?v=gallery-reuse-1';
+import {activeCoordinateWarps} from './coordinate-warps.js?v=warp-distance-1';
 import {deformationSettings} from './operation-settings.js';
-import {spatialSampling,texturePyramid} from './gpu-spatial-transforms.js?v=gallery-reuse-1';
+import {spatialSampling,texturePyramid} from './gpu-spatial-transforms.js?v=warp-distance-1';
 const types=['twist','bend','taper','pinch','ripple','wave','noise','displace','curl','flow'];
 const noise=`
 float whash(ivec2 p,uint s){uint h=uint(p.x)*374761393u+uint(p.y)*668265263u+s;h=(h^(h>>13u))*1274126177u;return float(h^(h>>16u))/4294967295.;}
@@ -24,14 +24,19 @@ vec2 warpPoint(vec2 p,vec4 a,vec4 b,vec4 c,vec4 opts,sampler2D driver,sampler2D 
 }
 `;
 function mapShader(count){return noise+Array.from({length:count},(_,i)=>`uniform vec4 wa${i},wb${i},wc${i},wd${i};uniform sampler2D driver${i},flow${i};`).join('')+`vec2 mapped(vec2 p){${Array.from({length:count},(_,i)=>`p=warpPoint(p,wa${i},wb${i},wc${i},wd${i},driver${i},flow${i});`).join('')}return p;}`;}
-export function textureDeformationPlan(gpu,n,warps,resolveScalar,resolveFlow,vectors=false,inverseValues=null){
- const maps=activeCoordinateWarps(warps),uniforms={size:n},textures={},owned=[],empty=gpu.scalar(1);gpu.draw('void main(){result=vec4(0);}',empty);owned.push(empty);
+export function textureCoordinateMaps(gpu,n,warps=[],resolveScalar,resolveFlow){
+ const maps=activeCoordinateWarps(warps),uniforms={size:n},textures={},owned=[];
+ if(!maps.length)return {code:mapShader(0),textures,uniforms,owned};
+ const empty=gpu.scalar(1);gpu.draw('void main(){result=vec4(0);}',empty);owned.push(empty);
  for(const [i,w] of maps.entries()){const cfg=deformationSettings(w);uniforms['wd'+i]=[cfg.octaves??5,cfg.lacunarity??2.03,cfg.persistence??.5,0];
   uniforms['wa'+i]=[types.indexOf(w.type),Math.max(0,Math.min(1,w.amount??.5))*(w.reverse?-1:1),1+Math.max(0,Math.min(1,w.frequency??.5))*7,0];uniforms['wb'+i]=[(w.phase??0)*Math.PI*2,(w.angle??0)*Math.PI*2,w.cx??0,w.cy??0];uniforms['wc'+i]=[(w.seed??0)>>>0&65535,((w.seed??0)>>>0)>>>16,cfg.falloff??cfg.integrationSteps??cfg.offsetX??0,cfg.integrationDistance??cfg.offsetY??0];
   textures['driver'+i]=['displace','curl'].includes(w.type)?resolveScalar(w.driver):empty;
   if(w.type==='flow'){const f=resolveFlow(w.flow),data=new Float32Array(f.n*f.n*4);for(let k=0;k<f.u.length;k++){data[k*4]=f.u[k];data[k*4+1]=f.v[k];}textures['flow'+i]=gpu.texture(f.n,data);owned.push(textures['flow'+i]);}else textures['flow'+i]=empty;
  }
- const code=mapShader(maps.length),lookup=gpu.texture(n);gpu.draw(code+`uniform float size;void main(){vec2 uv=gl_FragCoord.xy/size-.5,p=mapped(uv);float e=.25/size,foot=max(length(mapped(uv+vec2(e,0))-p),length(mapped(uv+vec2(0,e))-p))/e;result=vec4(p,log2(max(1.,foot)),1);}`,lookup,textures,uniforms);
+ return {code:mapShader(maps.length),textures,uniforms,owned};
+}
+export function textureDeformationPlan(gpu,n,warps,resolveScalar,resolveFlow,vectors=false,inverseValues=null){
+ const {code,textures,uniforms,owned}=textureCoordinateMaps(gpu,n,warps,resolveScalar,resolveFlow),lookup=gpu.texture(n);gpu.draw(code+`uniform float size;void main(){vec2 uv=gl_FragCoord.xy/size-.5,p=mapped(uv);float e=.25/size,foot=max(length(mapped(uv+vec2(e,0))-p),length(mapped(uv+vec2(0,e))-p))/e;result=vec4(p,log2(max(1.,foot)),1);}`,lookup,textures,uniforms);
  // Near folds, float finite differences can invert the wrong side of a
  // singularity. The shared double-precision Jacobian is supplied only when
  // velocity channels are actually transported.

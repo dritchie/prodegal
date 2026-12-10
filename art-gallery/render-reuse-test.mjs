@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {coordinateMapper,activeCoordinateWarps} from './dist/coordinate-warps.js?v=gallery-reuse-1';
-import {context,field,particleField} from './dist/fields.js?v=gallery-reuse-1';
-import {withRetainedFields,previewRetentionEnabled,retainTexture,retainedTexture,retainedBundle,finishPreviewTransaction,retainedAuditDiagnostics,configurePreviewRetention} from './dist/gpu-preview-cache.js?v=gallery-reuse-1';
-import {pruneDiscovery} from './dist/discovery-pruning.js?v=gallery-reuse-1';
+import {coordinateMapper,activeCoordinateWarps} from './dist/coordinate-warps.js?v=warp-distance-1';
+import {context,field,particleField} from './dist/fields.js?v=warp-distance-1';
+import {withRetainedFields,previewRetentionEnabled,retainTexture,retainedTexture,retainedBundle,finishPreviewTransaction,retainedAuditDiagnostics,configurePreviewRetention} from './dist/gpu-preview-cache.js?v=warp-distance-1';
+import {pruneDiscovery} from './dist/discovery-pruning.js?v=warp-distance-1';
 
 test('disabled coordinate warps never evaluate expensive inputs or admit a fourth warp',()=>{
  const fail=()=>{throw Error('unused dependency evaluated');};

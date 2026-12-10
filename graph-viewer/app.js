@@ -1,13 +1,13 @@
-import {EditorHistory,nodeKey} from './editor.js?v=gallery-reuse-1';
-import {parameterControl,groupParameterRows} from './parameter-controls.js?v=gallery-reuse-1';
-import {nodeDescription} from './help.js?v=gallery-reuse-1';
+import {EditorHistory,nodeKey} from './editor.js?v=warp-distance-1';
+import {parameterControl,groupParameterRows} from './parameter-controls.js?v=warp-distance-1';
+import {nodeDescription} from './help.js?v=warp-distance-1';
 import {setupInspectorTooltips} from './tooltips.js';
 import {layoutInput,applyLayout,connectionPoints,routePath} from './layout.js';
-import {renameOperations} from './engine/operation-names.js?v=gallery-reuse-1';
-import {buildGraph,title,outputLabel} from './graph.js?v=gallery-reuse-1';
-import {examples} from './examples.js?v=gallery-reuse-1';
-import {parameterSections} from './inspector.js?v=gallery-reuse-1';
-import {palettes} from './engine/genetics.js?v=gallery-reuse-1';
+import {renameOperations} from './engine/operation-names.js?v=warp-distance-1';
+import {buildGraph,title,outputLabel} from './graph.js?v=warp-distance-1';
+import {examples} from './examples.js?v=warp-distance-1';
+import {parameterSections} from './inspector.js?v=warp-distance-1';
+import {palettes} from './engine/genetics.js?v=warp-distance-1';
 import {setupSplitter} from './splitter.js';
 import {readSettings,saveSettings,backendLabel} from './settings.js';
 import {validateProgram} from './engine/hybrid-genome.js';
@@ -55,7 +55,7 @@ let pendingPreview=null;
 function stopWorker(){pendingPreview=null;worker?.terminate();worker=null;busy=false;}
 function renderNode(n,request,cacheKey=n.id){
  if(busy){pendingPreview={n,request,cacheKey};return;}
- const current=worker??=new Worker(new URL('./worker.js?v=gallery-reuse-1',import.meta.url),{type:'module'});busy=true;
+ const current=worker??=new Worker(new URL('./worker.js?v=warp-distance-1',import.meta.url),{type:'module'});busy=true;
  current.onmessage=({data})=>{
   if(current!==worker)return;
   if(data.progress){if(data.job===job&&selected===data.id)$('#render-status').textContent=data.progress;return;}

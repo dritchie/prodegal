@@ -1,4 +1,4 @@
-import {parameterSchema,parseParameter,displayNumber} from './parameter-schema.js?v=gallery-reuse-1';
+import {parameterSchema,parseParameter,displayNumber} from './parameter-schema.js?v=warp-distance-1';
 const element=(tag,className)=>{const e=document.createElement(tag);if(className)e.className=className;return e;};
 function scrubControl(number,schema,label,finish){
  let scrubbing=null;

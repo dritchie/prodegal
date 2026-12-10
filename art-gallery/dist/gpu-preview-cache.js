@@ -1,4 +1,4 @@
-import {GpuBundleCache} from './gpu-cache.js?v=gallery-reuse-1';
+import {GpuBundleCache} from './gpu-cache.js?v=warp-distance-1';
 // Editor retention plus bounded, scoped field reuse for gallery pruning.
 let enabled=false,fieldsOnly=false,last;
 export function configurePreviewRetention(value){enabled=value;if(!value){last?.previewCache?.clear();last?.auditFieldCache?.clear();}}

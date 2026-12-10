@@ -1,4 +1,4 @@
-import {buildGraph} from './graph.js?v=gallery-reuse-1';
+import {buildGraph} from './graph.js?v=warp-distance-1';
 import {validateProgram} from '../art-gallery/dist/hybrid-genome.js';
 import {encodePrograms} from '../art-gallery/dist/program-format.js';
 import {hybridSettings} from '../art-gallery/dist/operation-settings.js';

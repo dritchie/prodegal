@@ -1,8 +1,8 @@
-import {withRetainedFields} from './gpu-preview-cache.js?v=gallery-reuse-1';
-import {renderPixels} from './engine.js?v=gallery-reuse-1';
+import {withRetainedFields} from './gpu-preview-cache.js?v=warp-distance-1';
+import {renderPixels} from './engine.js?v=warp-distance-1';
 import {decodePrograms} from './program-format.js';
-import {context} from './fields.js?v=gallery-reuse-1';
-import {STRUCTURES} from './structures.js?v=gallery-reuse-1';
+import {context} from './fields.js?v=warp-distance-1';
+import {STRUCTURES} from './structures.js?v=warp-distance-1';
 import {DEFAULT_PRUNING_SETTINGS} from './pruning-settings.js';
 
 // RGB RMS in [0,1], like the hybrid contribution audit. Keep one reference

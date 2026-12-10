@@ -1,6 +1,6 @@
-import {isVectorExpression,acceptsVelocity} from './expression-types.js?v=gallery-reuse-1';
+import {isVectorExpression,acceptsVelocity} from './expression-types.js?v=warp-distance-1';
 import {validateOperationSettings} from './operation-settings.js';
-import {validateGeneratorSettings} from './generator-settings.js?v=gallery-reuse-1';
+import {validateGeneratorSettings} from './generator-settings.js?v=warp-distance-1';
 // Additive schema checks. Old v2/v3 recipes retain their existing interpretation.
 const stages=new Set(['deform','transform','glaze','relief','iridescent','bloom','soften','directional','chromatic','chromaticDispersion','grain','vignette']);
 const warps=new Set(['twist','bend','taper','pinch','ripple','wave','noise','displace','curl','flow']);

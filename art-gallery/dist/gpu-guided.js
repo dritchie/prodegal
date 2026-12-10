@@ -1,8 +1,8 @@
 import {operationSettings,hybridSettings,structuralSettings} from './operation-settings.js';
-import {gradient} from './resolution.js?v=gallery-reuse-1';
-import {rng} from './genetics.js?v=gallery-reuse-1';
-import {sample} from './simulation.js?v=gallery-reuse-1';
-import {sampling,gpuRun,gpuAvailable} from './gpu.js?v=gallery-reuse-1';
+import {gradient} from './resolution.js?v=warp-distance-1';
+import {rng} from './genetics.js?v=warp-distance-1';
+import {sample} from './simulation.js?v=warp-distance-1';
+import {sampling,gpuRun,gpuAvailable} from './gpu.js?v=warp-distance-1';
 // Keep the seeded trajectory order and double-precision integration. The four
 // frozen drivers share one bilinear coordinate calculation per step.
 export function guidedPositions(node,n,native,density,drivers){

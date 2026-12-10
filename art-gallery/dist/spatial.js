@@ -1,5 +1,5 @@
-import {isStructured,randomTransform,spatialJacobian,mappedJacobian,resampleSpatial,resampleVectors} from './spatial-transforms.js?v=gallery-reuse-1';
-import {gpuTransformScalar,gpuTransformImage,gpuTransformVectors} from './gpu-spatial.js?v=gallery-reuse-1';
+import {isStructured,randomTransform,spatialJacobian,mappedJacobian,resampleSpatial,resampleVectors} from './spatial-transforms.js?v=warp-distance-1';
+import {gpuTransformScalar,gpuTransformImage,gpuTransformVectors} from './gpu-spatial.js?v=warp-distance-1';
 // Coordinate-domain replication. All mappings return canonical coordinates and
 // the inverse coordinate Jacobian for transporting vectors to each copy.
 export const SYMMETRIES=['mirrorX','mirrorY','mirrorXY','rotate','dihedral'];
