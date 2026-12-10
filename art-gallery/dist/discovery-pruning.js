@@ -1,0 +1,83 @@
+import {renderPixels} from './engine.js?v=render-demand-1';
+import {decodePrograms} from './program-format.js';
+import {context} from './fields.js?v=render-demand-1';
+import {STRUCTURES} from './structures.js?v=render-demand-1';
+
+// RGB RMS in [0,1], like the hybrid contribution audit. Keep one reference
+// throughout the pass so individually small removals cannot accumulate drift.
+export const DISCOVERY_PRUNING_THRESHOLD=.01;
+export function imageDifference(a,b){
+ if(a.length!==b.length)throw new Error('Audit images must have matching dimensions');
+ let sum=0;for(let i=0;i<a.length;i++)if(i%4!==3)sum+=(a[i]-b[i])**2;
+ return Math.sqrt(sum/(a.length/4*3))/255;
+}
+const scalarBypass=new Set(['mix','add','multiply','difference','warp','advect','terrace','symmetry','transform','deform','invert','ridge','threshold','normalize','linearRemap','distanceTransform']);
+const vectorBypass=new Set(['mix','add','transform','vectorMix','vectorAdd','vectorTransform']);
+const children=['a','b','source','field','alpha','mask','guide','driver','flow','initialContours','initialField','seedField','feedField','x','y'];
+const at=(root,path)=>path.reduce((value,key)=>value?.[key],root);
+// Copy only the edited path. Never mutate a shared node: removing an edge
+// drops its exclusively owned upstream branch, while other users retain it.
+function edit(root,path,change){
+ if(!path.length)return change(root);
+ const [key,...rest]=path,copy=Array.isArray(root)?root.slice():{...root};
+ copy[key]=edit(root[key],rest,change);return copy;
+}
+const without=(value,key)=>{const copy={...value};delete copy[key];return copy;};
+
+export async function pruneDiscovery(input,{threshold=DISCOVERY_PRUNING_THRESHOLD,size=96,verifySize=420,render,prepare=async()=>{},onProgress=()=>{}}={}){
+ if(input.version!==2)throw new Error('Discovery pruning requires a source artwork');
+ if(!Number.isFinite(threshold)||threshold<0)throw new Error('Invalid pruning threshold');
+ const original=decodePrograms(input);
+ let g=original,checks=0,removed=0,previewReference;
+ // Reuse immutable scalar/simulation results across edits in this one audit.
+ const contexts=new Map();
+ const draw=render??(async(program,n)=>{
+  await prepare(program);if(!contexts.has(n))contexts.set(n,context(Math.max(192,n)));
+  return renderPixels(program,n,()=>{},null,{context:contexts.get(n)});
+ });
+ const reference=await draw(g,size);
+ async function accept(candidate){
+  checks++;onProgress('Checking which branches affect the image…');
+  if(!(imageDifference(reference,await draw(candidate,size))<=threshold))return false;
+  // Fine marks can disappear in the cheap audit. Verify only its survivors.
+  if(verifySize>size){
+   previewReference??=await draw(original,verifySize);
+   if(!(imageDifference(previewReference,await draw(candidate,verifySize))<=threshold))return false;
+  }
+  g=candidate;removed++;return true;
+ }
+ async function list(path,min=0){
+  for(let i=(at(g,path)?.length??0)-1;i>=0;i--){
+   if(at(g,path).length>min&&await accept(edit(g,path,items=>items.filter((_,j)=>j!==i))))continue;
+   await visit([...path,i]);
+  }
+ }
+ async function visit(path,velocity=false){
+  let node=at(g,path);if(!node||typeof node!=='object')return;
+  // Bypass unary operations, or keep either same-typed input of a join.
+  // Coordinate warps/advect retain the material input, not the control input.
+  while((velocity?vectorBypass:scalarBypass).has(node.op)&&node.a){
+   const choices=node.b&&!['warp','advect'].includes(node.op)?['a','b']:['a'];
+   let accepted=false;
+   for(const key of choices)if(await accept(edit(g,path,value=>value[key]))){accepted=true;break;}
+   if(!accepted)break;node=at(g,path);
+  }
+  const optional=[];
+  if(STRUCTURES.includes(node.op))optional.push('driver','flow');
+  if(node.op==='reaction')optional.push('seedField','feedField');
+  if(node.op==='growth')optional.push('initialContours','initialField');
+  if(node.treatment)optional.push('mask');
+  for(const key of optional)if(node[key]){
+   await accept(edit(g,path,value=>without(value,key)));node=at(g,path);
+  }
+  for(const key of ['pipeline','warps'])if(node[key]?.length)await list([...path,key],key==='warps'&&node.op==='deform'?1:0);
+  node=at(g,path);
+  for(const key of children)if(node[key]&&typeof node[key]==='object'){
+   const childVelocity=key==='flow'||velocity&&['a','b'].includes(key);
+   await visit([...path,key],childVelocity);
+  }
+ }
+ // Output-first traversal: finishing stages, then compositions, then inputs.
+ await list(['pipeline']);await list(['effects']);await list(['layers'],1);
+ return {genome:g,checks,removed,difference:imageDifference(reference,await draw(g,size))};
+}

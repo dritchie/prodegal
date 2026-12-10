@@ -73,6 +73,29 @@ Hybrid structural growth still uses the renderer's existing guide-based route;
 the new initial-contour connection is emitted on ordinary Growth nodes. Retired
 hybrid methods and legacy operations are not reintroduced into discovery.
 
+## Discovery pruning
+
+New random artworks selected for the gallery run through `dist/discovery-pruning.js`
+in the render worker before their preview is shown. The pass walks backward from
+the output: finishing stages, layer compositions, then expression inputs. It tries
+removing layers/effects and optional generator inputs, and bypassing scalar or
+velocity operations with a compatible input. A rejected removal keeps that node
+but does not prevent checking its upstream inputs.
+
+Each proposal must stay within 0.01 normalized RGB RMS of the original image at
+96 pixels and at the 420-pixel preview size. The larger check runs only after the
+small check passes. Comparisons always use the original image, preventing many
+small removals from accumulating excessive change. This is an image-difference
+heuristic, not a guarantee of perceptual equivalence at every export resolution.
+
+Edits copy only the changed path: an upstream branch disappears when no surviving
+path references it, and shared inputs remain available to their other consumers.
+The resulting graph is kept without regrowing branches. Scalar and simulation
+results are reused during the pass. Pruning happens after candidate selection;
+the unselected pool, saved artworks, mutations, and hybrid audits are unchanged.
+The gallery stores the pruned graph, so inspection, later rendering, and exports
+all use the same recipe.
+
 ## Evolution
 
 Parameter mutation changes one to three controls on a selected node (two nodes
