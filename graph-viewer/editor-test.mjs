@@ -10,3 +10,20 @@ test('invalid paired bounds fail atomically and do not create undo entries',()=>
 test('palette selection clears custom colors; custom colors survive export',()=>{const m=graph('Pigment on substrate'),n=m.nodes.find(n=>n.op==='applyPalette'&&n.params.colors);let p=editProgram(m.program,n,[{path:['palette'],value:2}]);assert.equal(at(p,n.edit.path).colors,undefined);p=editProgram(m.program,n,[{path:['colors'],value:['#000000','#222222','#555555','#aaaaaa','#ffffff']}]);assert.equal(decodePrograms(new EditorHistory(p).export()).layers[1].colors[2],'#555555');});
 test('unconnected scalar/vector fallbacks are editable while connected inputs are read-only',()=>{const m=graph('Differential Curve Growth'),n=m.nodes.find(n=>n.op==='growth'),rows=parameterRows(n,m,palettes),r=rows.find(r=>r.edit?.key==='growthVelocity');assert.equal(parameterSchema(n,r).type,'vector');const p=editProgram(m.program,n,[{path:r.edit.path,value:[.1,-.2]}]);assert.deepEqual(p.layers[0].field.growthVelocity,[.1,-.2]);});
 test('Band and Spots select Soft atomically and undo restores the previous profile',()=>{for(const shape of ['band','spots']){const h=new EditorHistory(examples.find(e=>e.name==='Circle bands').program),before=JSON.stringify(h.program),m=buildGraph(h.program),n=m.nodes.find(n=>n.op==='shapes'),s=parameterSchema(n,parameterRows(n,m,palettes).find(r=>r.edit?.key==='shape'));assert(!s.options.find(o=>o.value===shape).disabled);assert(h.commit(n,[{path:['shape'],value:parseParameter(s,shape)}]));assert.equal(at(h.program,n.edit.path).shape,shape);assert.equal(at(h.program,n.edit.path).profile,'soft');assert.equal(h.undoStack.length,1);assert(h.undo());assert.equal(JSON.stringify(h.program),before);}});
+test('stored symmetry sequences expose individually editable chained nodes',()=>{
+ const base=examples.find(e=>e.name==='Perlin fractal noise').program;
+ for(const placement of ['global','layer','field','pipeline']){
+  const p=structuredClone(base),spec={mode:'sequence',steps:[{mode:'rotate',count:3},{mode:'sequence',steps:[{mode:'mirrorX'},{mode:'dihedral',count:5}]}]};
+  if(placement==='global')p.symmetry=spec;
+  if(placement==='layer')p.layers[0].symmetry=spec;
+  if(placement==='field')p.layers[0].field={op:'symmetry',a:p.layers[0].field,symmetry:spec};
+  if(placement==='pipeline')p.pipeline=[{op:'transform',symmetry:spec}];
+  const m=buildGraph(p),steps=m.nodes.filter(n=>n.sequenceStep);assert.equal(steps.length,3,placement);
+  assert.deepEqual(steps.map(n=>(n.params.symmetry??n.params).mode),['rotate','mirrorX','dihedral']);
+  for(let i=1;i<steps.length;i++)assert(m.edges.some(e=>e.source===steps[i-1].id&&e.target===steps[i].id));
+  const row=parameterRows(steps[0],m,palettes).find(r=>r.edit?.key==='count');assert(row,placement);
+  const next=editProgram(m.program,steps[0],[{path:row.edit.path,value:7}]);assert.equal(at(next,steps[0].edit.path).count,7);
+  const mode=parameterRows(steps[0],m,palettes).find(r=>r.edit?.key==='mode');assert(!parameterSchema(steps[0],mode).options.some(o=>o.value==='sequence'));
+  assert.deepEqual(renderPixels(m.program,24),renderPixels(p,24));
+ }
+});
