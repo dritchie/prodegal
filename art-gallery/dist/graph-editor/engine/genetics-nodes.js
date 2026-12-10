@@ -1,16 +1,17 @@
 import {sampleParameters,mutateParameters,sampleHybridControls,sampleSpatial,priorsFor} from './node-sampling.js';
-export const generationPolicy={sampleHybridControls,expression:randomMask};
-import {isVectorExpression} from './expression-types.js?v=render-demand-1';
+export const generationPolicy={sampleHybridControls,expression:randomMask,prepare:node=>repairGrowthInputs(node,randomContourCandidate,rng(node.seed??0))};
+import {isVectorExpression} from './expression-types.js?v=sparse-growth-1';
 import {assignPalette} from './color-harmony.js';
-import {randomTransform as legacyRandomTransform,spatialLabel,spatialFeatures} from './spatial-transforms.js?v=render-demand-1';
-import {STRUCTURES} from './structures.js?v=render-demand-1';
-import {WARP_TYPES,WARP_LABELS} from './coordinate-warps.js?v=render-demand-1';
-import {poeticName} from './names.js?v=render-demand-1';
-import {SHAPES,randomSpatial as legacyRandomSpatial} from './spatial.js?v=render-demand-1';
+import {randomTransform as legacyRandomTransform,spatialLabel,spatialFeatures} from './spatial-transforms.js?v=sparse-growth-1';
+import {STRUCTURES} from './structures.js?v=sparse-growth-1';
+import {repairGrowthInputs} from './growth-input-policy.js';
+import {WARP_TYPES,WARP_LABELS} from './coordinate-warps.js?v=sparse-growth-1';
+import {poeticName} from './names.js?v=sparse-growth-1';
+import {SHAPES,randomSpatial as legacyRandomSpatial} from './spatial.js?v=sparse-growth-1';
 // Bounded, typed genetic programs. Every field node produces a scalar texture;
 // vector fields are explicit inputs to advection and streamline renderers.
-export {rng, palettes} from './legacy-engine.js?v=render-demand-1';
-import {rng,palettes} from './legacy-engine.js?v=render-demand-1';
+export {rng, palettes} from './legacy-engine.js?v=sparse-growth-1';
+import {rng,palettes} from './legacy-engine.js?v=sparse-growth-1';
 export const SOURCES=['reaction','fluid','fbm','ridged','cells','waves','gyroid','shapes','julia',...STRUCTURES];
 export const OPERATORS=['mix','multiply','difference','warp','advect','terrace','symmetry','transform','deform','invert','ridge','threshold','add','normalize','linearRemap','isocontour','distanceTransform','patternChannel'];
 export const TREATMENTS=['applyPalette','contours','relief','ink','filaments','stipple','iridescent','glaze'];
@@ -45,15 +46,33 @@ export function leaf(r,op=pick(r,SOURCES),inputs=true){
  sampleParameters(node,r);
  // The controls above are now explicit. Do not keep obsolete coupled knobs.
  delete node.scale;delete node.detail;delete node.bias;
- if(op==='growth'&&inputs&&r()<.45)node.initialContours=randomContours(r);
+ if(op==='growth'&&inputs&&r()<.45){node.initialContours=randomContourCandidate(r);repairGrowthInputs(node,randomContourCandidate,r);}
  if(op==='flame'&&r()<.55)node.transforms=Array.from({length:node.transformCount},()=>({angle:r()*Math.PI*2,scale:node.transformScaleMin+r()*node.transformScaleRange,x:(r()-.5)*node.transformTranslationRange,y:(r()-.5)*node.transformTranslationRange,variation:Math.floor(r()*4)}));
  return node;
 }
 export function randomContours(r){
- // Large legible starting paths, including open curves and multiple loops.
- const kind=pick(r,['shape','shape','rings','waves','gyroid']);let a;
+ const node={op:'growth',initialContours:randomContourCandidate(r)};
+ repairGrowthInputs(node,randomContourCandidate,r);return node.initialContours;
+}
+function randomContourCandidate(r){
+ // Diverse contour candidates; bound() measures their actual extracted geometry.
+ const kind=pick(r,['shape','rings','waves','gyroid','noise','branches','fracture','tiles','growth','traceFlow','contourBands','hatching']);
+ if(['branches','fracture','tiles','growth'].includes(kind)){
+  const n=leaf(r,kind,false);delete n.channel;
+  if(kind==='branches')Object.assign(n,{iterations:40,maxPoints:180,attractorCount:100,maxChildren:2,baseWidth:.002,thicknessScale:.0003});
+  if(kind==='fracture')Object.assign(n,{iterations:25,initialCracks:2,maxTips:8,branchProbability:.015,crackWidth:.002});
+  if(kind==='tiles')Object.assign(n,{gridSize:3,strokeWidth:.002,connectionProbability:.3});
+  if(kind==='growth')Object.assign(n,{iterations:25,retainHistory:false,maxCurvePoints:180,strokeWidth:.002});
+  return n;
+ }
+ if(['traceFlow','contourBands','hatching'].includes(kind)){
+  const field={...leaf(r,'waves',false),planeFrequency:1,radialFrequency:1,modulation:0};
+  return {op:kind,seed:Math.floor(r()*2147483647),field,lineFrequency:2,lineWidth:.035,lineSharpness:80,baseCoverage:0,hatchSlope:.5,strokeCount:8,steps:24,strokeOpacity:1,strokeRadius:.7,speedScale:1,...(kind==='traceFlow'?{flow:{op:'directionField',field:{op:'constant',value:r()},amount:1,turns:1}}:{})};
+ }
+ let a;
  if(kind==='shape')a={...leaf(r,'shapes',false),shape:pick(r,['circle','star','box','triangle','heart','cross']),profile:'fill',coordinateScale:.9+r()*.9};
  else if(kind==='rings')a={op:'shapes',shape:'circle',profile:'bands',x:.35+r()*.3,y:.35+r()*.3,frequency:1.5+r()*2,phase:r()*Math.PI*2};
+ else if(kind==='noise')a={...leaf(r,'fbm',false),frequency:1+r()*2,octaves:2};
  else a={...leaf(r,kind,false),frequency:1.2+r()*1.8,...(kind==='waves'?{planeFrequency:2,radialFrequency:2,modulation:r()*.4}:{})};
  return {op:'isocontour',a,isoLevel:.4+r()*.2,width:.001+r()*.002};
 }
@@ -121,7 +140,7 @@ export function makeGenome(r=Math.random){
  for(let i=0;i<count;i++){const at=Math.floor(r()*effects.length),op=effects.splice(at,1)[0];g.effects.push(sampleParameters({op,amount:.2+r()*.5,angle:r()},r));}
  return assignPalette(bound(g),r);
 }
-export function bound(g){g.layers=g.layers.slice(0,4);const trim=(n,depth=0)=>{if(depth>=4&&(n.a||n.driver||n.field||n.initialContours||n.initialField||n.seedField||n.feedField))return leaf(rng(n.seed??g.seed),isVectorExpression(n)?'fluid':'fbm');for(const k of ['field','initialContours','initialField','seedField','feedField','x','y'])if(n[k])n[k]=trim(n[k],depth+1);if(n.warps){n.warps=n.warps.slice(0,3);for(const w of n.warps){if(w.driver)w.driver=trim(w.driver,depth+1);if(w.flow)w.flow=trim(w.flow,depth+1)}}if(n.driver)n.driver=trim(n.driver,depth+1);if(n.flow)n.flow=trim(n.flow,depth+1);if(n.a)n.a=trim(n.a,depth+1);if(n.b)n.b=trim(n.b,depth+1);return n};for(const l of g.layers){l.field=trim(l.field);if(l.mask)l.mask=trim(l.mask);if(l.flow)l.flow=trim(l.flow);if(l.pipeline){l.pipeline=l.pipeline.slice(-8);for(const s of l.pipeline){for(const k of ['mask','field'])if(s[k])s[k]=trim(s[k]);if(s.warps)s.warps=s.warps.slice(0,3);}}}if(g.pipeline)g.pipeline=g.pipeline.slice(-8);g.effects=g.effects.slice(0,5);return g}
+export function bound(g){g.layers=g.layers.slice(0,4);const trim=(n,depth=0)=>{if(depth>=4&&(n.a||n.driver||n.field||n.initialContours||n.initialField||n.seedField||n.feedField))return leaf(rng(n.seed??g.seed),isVectorExpression(n)?'fluid':'fbm');for(const k of ['field','initialContours','initialField','seedField','feedField','x','y'])if(n[k]&&!(n.op==='growth'&&['initialContours','initialField'].includes(k)))n[k]=trim(n[k],depth+1);if(n.warps){n.warps=n.warps.slice(0,3);for(const w of n.warps){if(w.driver)w.driver=trim(w.driver,depth+1);if(w.flow)w.flow=trim(w.flow,depth+1)}}if(n.driver)n.driver=trim(n.driver,depth+1);if(n.flow)n.flow=trim(n.flow,depth+1);if(n.a)n.a=trim(n.a,depth+1);if(n.b)n.b=trim(n.b,depth+1);return n};for(const l of g.layers){l.field=trim(l.field);if(l.mask)l.mask=trim(l.mask);if(l.flow)l.flow=trim(l.flow);if(l.pipeline){l.pipeline=l.pipeline.slice(-8);for(const s of l.pipeline){for(const k of ['mask','field'])if(s[k])s[k]=trim(s[k]);if(s.warps)s.warps=s.warps.slice(0,3);}}}if(g.pipeline)g.pipeline=g.pipeline.slice(-8);g.effects=g.effects.slice(0,5);return repairGrowthInputs(g,randomContourCandidate,rng(g.seed))}
 export function signature(g){return JSON.stringify({layers:g.layers,effects:g.effects,composition:g.composition,symmetry:g.symmetry,pipeline:g.pipeline,renderSeed:g.renderSeed,colorPalette:g.colorPalette})}
 export function id(g){return g.version===2?`v2-${g.seed}`:`v1-${g.seed}-${g.family}-${g.palette}`}
 export function crossover(a,b,r=Math.random){const g=clone(a);g.seed=Math.floor(r()*2147483647);const target=pick(r,g.layers),donor=pick(r,b.layers);const candidates=scalarNodes(donor.field);const subtree=clone(pick(r,candidates));const slots=[{parent:target,key:'field'}];function collect(n){for(const k of ['a','b'])if(n[k]){slots.push({parent:n,key:k});collect(n[k])}}collect(target.field);const slot=pick(r,slots);slot.parent[slot.key]=subtree;

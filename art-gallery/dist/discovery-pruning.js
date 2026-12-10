@@ -1,7 +1,7 @@
-import {renderPixels} from './engine.js?v=render-demand-1';
+import {renderPixels} from './engine.js?v=sparse-growth-1';
 import {decodePrograms} from './program-format.js';
-import {context} from './fields.js?v=render-demand-1';
-import {STRUCTURES} from './structures.js?v=render-demand-1';
+import {context} from './fields.js?v=sparse-growth-1';
+import {STRUCTURES} from './structures.js?v=sparse-growth-1';
 import {DEFAULT_PRUNING_SETTINGS} from './pruning-settings.js';
 
 // RGB RMS in [0,1], like the hybrid contribution audit. Keep one reference

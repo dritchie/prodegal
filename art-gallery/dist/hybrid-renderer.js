@@ -1,26 +1,26 @@
-import {usesReference} from './graph-demand.js?v=render-demand-1';
-import {isVectorExpression} from './expression-types.js?v=render-demand-1';
+import {usesReference} from './graph-demand.js?v=sparse-growth-1';
+import {isVectorExpression} from './expression-types.js?v=sparse-growth-1';
 import {operationSettings,hybridSettings,structuralSettings} from './operation-settings.js';
-import {radialToShape} from './field-format.js?v=render-demand-1';
+import {radialToShape} from './field-format.js?v=sparse-growth-1';
 import {decodePrograms} from './program-format.js';
-import {pipelineDemands,projectBundle,geometryNeedsParents} from './pipeline-demand.js?v=render-demand-1';
-import {auditMetrics,auditScore,auditScoreUpperBound} from './audit-scoring.js?v=render-demand-1';
-import {mixedGraphBoundaries} from './gpu-plan.js?v=render-demand-1';
-import {gpuAvailable} from './gpu.js?v=render-demand-1';
-import {gradient as grad,normalizeGrid} from './resolution.js?v=render-demand-1';
-import {gpuGuided,guidedPositions} from './gpu-guided.js?v=render-demand-1';
-import {residentHybrid} from './gpu-graph.js?v=render-demand-1';
-import {gpuReactionResult,prepareScalarSimulations} from './gpu-prepare.js?v=render-demand-1';
-import {gpuAdvect} from './gpu-hybrid.js?v=render-demand-1';
-import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=render-demand-1';
-import {thinFilm} from './materials.js?v=render-demand-1';
-import {pixelColors,preferenceScore} from './preferences.js?v=render-demand-1';
-import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=render-demand-1';
-import {renderPixels as renderSource,blur,postprocess,applyImagePipeline} from './engine.js?v=render-demand-1';
-import {context,field,getFlow,fbm,bindingKey} from './fields.js?v=render-demand-1';
-import {reaction,sample,sampleBoundary} from './simulation.js?v=render-demand-1';
-import {rng,clamp,walk,palettes,VECTOR_OPS} from './genetics.js?v=render-demand-1';
-import {METHODS,validateProgram} from './hybrid-genome.js?v=render-demand-1';
+import {pipelineDemands,projectBundle,geometryNeedsParents} from './pipeline-demand.js?v=sparse-growth-1';
+import {auditMetrics,auditScore,auditScoreUpperBound} from './audit-scoring.js?v=sparse-growth-1';
+import {mixedGraphBoundaries} from './gpu-plan.js?v=sparse-growth-1';
+import {gpuAvailable} from './gpu.js?v=sparse-growth-1';
+import {gradient as grad,normalizeGrid} from './resolution.js?v=sparse-growth-1';
+import {gpuGuided,guidedPositions} from './gpu-guided.js?v=sparse-growth-1';
+import {residentHybrid} from './gpu-graph.js?v=sparse-growth-1';
+import {gpuReactionResult,prepareScalarSimulations} from './gpu-prepare.js?v=sparse-growth-1';
+import {gpuAdvect} from './gpu-hybrid.js?v=sparse-growth-1';
+import {geometry,rasterizeGeometry,simulateStructure,flame} from './structures.js?v=sparse-growth-1';
+import {thinFilm} from './materials.js?v=sparse-growth-1';
+import {pixelColors,preferenceScore} from './preferences.js?v=sparse-growth-1';
+import {transformScalar,transformVectors,transformImage,recolor} from './spatial.js?v=sparse-growth-1';
+import {renderPixels as renderSource,blur,postprocess,applyImagePipeline} from './engine.js?v=sparse-growth-1';
+import {context,field,getFlow,fbm,bindingKey} from './fields.js?v=sparse-growth-1';
+import {reaction,sample,sampleBoundary} from './simulation.js?v=sparse-growth-1';
+import {rng,clamp,walk,palettes,VECTOR_OPS} from './genetics.js?v=sparse-growth-1';
+import {METHODS,validateProgram} from './hybrid-genome.js?v=sparse-growth-1';
 // Parent bundles retain color, geometry, coverage, velocity and chemistry.
 // Derived channels are computed lazily; the bounded LRU also shares unchanged
 // parent simulations between speculative offspring in the same worker.

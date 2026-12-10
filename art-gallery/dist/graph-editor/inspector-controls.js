@@ -1,4 +1,4 @@
-import {isVectorExpression} from './engine/expression-types.js?v=render-demand-1';
+import {isVectorExpression} from './engine/expression-types.js?v=sparse-growth-1';
 import {operationSettings,deformationSettings} from './engine/operation-settings.js';
 import {generatorControls} from './generator-controls.js';
 // Inspector-only defaults. Never modify the recipe or renderer inputs.

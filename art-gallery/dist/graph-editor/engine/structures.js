@@ -1,10 +1,10 @@
-import {generatorSettings} from './generator-settings.js?v=render-demand-1';
+import {generatorSettings} from './generator-settings.js?v=sparse-growth-1';
 import {fractureSettings} from './fracture-format.js';
 import {branchSettings} from './branches-format.js';
 // Deterministic, bounded geometry and simulations. Coordinates are normalized;
 // retained segments can be rasterized again for native-resolution exports.
-import {rng} from './legacy-engine.js?v=render-demand-1';
-import {sample,normalize} from './simulation.js?v=render-demand-1';
+import {rng} from './legacy-engine.js?v=sparse-growth-1';
+import {sample,normalize} from './simulation.js?v=sparse-growth-1';
 export const STRUCTURES=['growth','branches','fracture','flame','tiles','deposition','gabor','physarum'];
 const tau=Math.PI*2,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const segment=(a,b,age=0,region=0,width=.002)=>({a:[...a],b:[...b],age,region,width});

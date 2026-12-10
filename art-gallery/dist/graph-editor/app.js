@@ -1,13 +1,13 @@
-import {EditorHistory,nodeKey} from './editor.js?v=render-demand-1';
-import {parameterControl,groupParameterRows} from './parameter-controls.js?v=render-demand-1';
-import {nodeDescription} from './help.js?v=render-demand-1';
+import {EditorHistory,nodeKey} from './editor.js?v=sparse-growth-1';
+import {parameterControl,groupParameterRows} from './parameter-controls.js?v=sparse-growth-1';
+import {nodeDescription} from './help.js?v=sparse-growth-1';
 import {setupInspectorTooltips} from './tooltips.js';
 import {layoutInput,applyLayout,connectionPoints,routePath} from './layout.js';
-import {renameOperations} from './engine/operation-names.js?v=render-demand-1';
-import {buildGraph,title,outputLabel} from './graph.js';
-import {examples} from './examples.js?v=render-demand-1';
-import {parameterSections} from './inspector.js?v=render-demand-1';
-import {palettes} from './engine/genetics.js?v=render-demand-1';
+import {renameOperations} from './engine/operation-names.js?v=sparse-growth-1';
+import {buildGraph,title,outputLabel} from './graph.js?v=sparse-growth-1';
+import {examples} from './examples.js?v=sparse-growth-1';
+import {parameterSections} from './inspector.js?v=sparse-growth-1';
+import {palettes} from './engine/genetics.js?v=sparse-growth-1';
 import {setupSplitter} from './splitter.js';
 import {readSettings,saveSettings,backendLabel} from './settings.js';
 import {validateProgram} from './engine/hybrid-genome.js';
@@ -51,17 +51,20 @@ function positionNode(n){const button=buttons.get(n.id);button.style.left=n.x+'p
 function zoom(factor,x=graph.clientWidth/2,y=graph.clientHeight/2){const k=Math.min(2.5,Math.max(.1,view.k*factor));view.x=x-(x-view.x)*k/view.k;view.y=y-(y-view.y)*k/view.k;view.k=k;transform();}
 function updateBackend(){ $('#backend').textContent=backendLabel(lastResult,settings.renderer);$('#render-time').textContent=lastResult?Math.round(lastResult.milliseconds)+' ms':'—'; }
 function showPixels(result){lastResult=result;ctx.putImageData(new ImageData(result.pixels,420,420),0,0);canvas.setAttribute('aria-busy','false');$('#render-status').textContent='';updateBackend();}
-function stopWorker(){worker?.terminate();worker=null;busy=false;}
+let pendingPreview=null;
+function stopWorker(){pendingPreview=null;worker?.terminate();worker=null;busy=false;}
 function renderNode(n,request,cacheKey=n.id){
- const current=worker??=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});busy=true;
+ if(busy){pendingPreview={n,request,cacheKey};return;}
+ const current=worker??=new Worker(new URL('./worker.js?v=sparse-growth-1',import.meta.url),{type:'module'});busy=true;
  current.onmessage=({data})=>{
-  if(current!==worker||data.job!==job||selected!==data.id)return;
-  if(data.progress){$('#render-status').textContent=data.progress;return;}
+  if(current!==worker)return;
+  if(data.progress){if(data.job===job&&selected===data.id)$('#render-status').textContent=data.progress;return;}
   busy=false;
-  if(data.error){$('#render-status').textContent=data.error;canvas.setAttribute('aria-busy','false');stopWorker();return;}
-  cache.set(cacheKey,data);if(cache.size>30)cache.delete(cache.keys().next().value);showPixels(data);
+  if(data.error){const next=pendingPreview;stopWorker();if(data.job===job){$('#render-status').textContent=data.error;canvas.setAttribute('aria-busy','false');}else if(next&&next.request===job)renderNode(next.n,next.request,next.cacheKey);return;}
+  cache.set(cacheKey,data);if(cache.size>160)cache.delete(cache.keys().next().value);if(data.job===job&&selected===data.id)showPixels(data);
+  const next=pendingPreview;pendingPreview=null;if(next&&next.request===job)renderNode(next.n,next.request,next.cacheKey);
  };
- current.onerror=()=>{if(current!==worker||request!==job)return;$('#render-status').textContent='Preview could not be rendered.';canvas.setAttribute('aria-busy','false');stopWorker();};
+ current.onerror=()=>{if(current!==worker)return;const next=pendingPreview;stopWorker();if(request===job){$('#render-status').textContent='Preview could not be rendered.';canvas.setAttribute('aria-busy','false');}else if(next&&next.request===job)renderNode(next.n,next.request,next.cacheKey);};
  current.postMessage({job:request,id:n.id,preview:n.preview,size:420,renderer:settings.renderer});
 } 
 function select(id,output=null){
@@ -87,7 +90,7 @@ function select(id,output=null){
   item.append(dt,dd);list.append(item);
   }
  }
- clearTimeout(renderTimer);const request=++job;if(busy)stopWorker();
+ clearTimeout(renderTimer);const request=++job;pendingPreview=null;
  if(cache.has(cacheKey)){showPixels(cache.get(cacheKey));return;}ctx.clearRect(0,0,420,420);canvas.setAttribute('aria-busy','true');$('#render-status').textContent='Rendering…';
  renderTimer=setTimeout(()=>renderNode(n,request,cacheKey),40);
 }

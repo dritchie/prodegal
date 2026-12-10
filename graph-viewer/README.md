@@ -1,6 +1,6 @@
-# Graph viewer
+# Graph editor
 
-A read-only node viewer, maintained separately from `art-gallery`.
+One editor codebase for standalone development and the gallery’s embedded editor. Runtime configuration selects the mode: `/graph-editor/` is standalone; `/graph-editor/?gallery` enables the gallery message bridge and Save & Exit.
 
 ```sh
 cd graph-viewer
@@ -12,11 +12,11 @@ Open http://localhost:5174. Select a node to render its output. Click and drag a
 
 Use **Settings → Renderer** to choose **Fastest available (GPU)** (the default) or **CPU**. The choice is saved in this browser. Settings also shows the backend and last render time. Automatic mode enables the gallery’s WebGL2 resident graph renderer, mixed CPU/GPU graph fallback, and WebGPU simulation preparation. Unsupported operations or unavailable GPU capabilities fall back to CPU. Switching modes resets the worker and preview cache so CPU mode uses a fresh reference renderer.
 
-Open or drop a JSON artwork (version 2 or 3, optionally wrapped in `genome` or `g`). The 90 included examples exercise fields, spatial operations, simulations, materials, and effects. Parameters are read-only. No gallery data is modified.
+Open or drop a JSON artwork (version 2 or 3, optionally wrapped in `genome` or `g`). The 90 included examples exercise fields, spatial operations, simulations, materials, and effects. Parameters are editable, with rendering on edit completion. Standalone mode exports JSON; gallery mode saves through the gallery integration.
 
-`build.mjs` copies the existing gallery engine into the ignored `dist/engine/` directory. Rebuild after engine changes. The renderer shares the gallery engine source. Run `npm ci` before building to install the pinned ELK layout dependency.
+`build.mjs` produces one canonical build in `art-gallery/dist/graph-editor/`, including the gallery engine. The ignored local `dist` path is a symlink to that build. Rebuild after engine changes. The renderer shares the gallery engine source. Run `npm ci` before building to install the pinned ELK layout dependency.
 
-For deployment, build and copy `dist/` to `dist/graph-viewer/` in the separate temporary Site checkout after copying the reviewed gallery source. The hosted path is `/graph-viewer/`; the gallery UI remains separate. Never initialize a Git repository inside either app folder.
+For deployment, run `node graph-viewer/build.mjs` and copy the reviewed `art-gallery/` source to the separate temporary Site checkout. Both modes load `/graph-editor/`; `/graph-viewer/` is only a backward-compatible redirect. Do not deploy a second editor bundle. Never initialize a Git repository inside either app folder.
 
 Checks: `npm run build && npm test`.
 

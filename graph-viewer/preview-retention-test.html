@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><title>Preview reuse checks</title><pre id="result">Running…</pre><script type="module">
+import {renderPreviewAsync,previewDiagnostics,clearPreviewCache} from './dist/preview.js';
+import {clearGpuCache} from './dist/engine/gpu.js?v=sparse-growth-1';
+import {buildGraph} from './graph.js';import {examples} from './examples.js';
+const report=document.querySelector('#result'),lines=[];const assert=(v,m)=>{if(!v)throw Error(m);};
+try{
+for(const name of ['Warped cells','Interference','Layered growth & image pipeline']){
+ clearGpuCache();clearPreviewCache();const model=buildGraph(examples.find(e=>e.name===name).program);
+ await renderPreviewAsync(model.nodes.find(n=>n.id===model.root).preview,420);
+ assert(previewDiagnostics().render.backend==='webgl2','GPU unavailable: '+JSON.stringify(previewDiagnostics()));
+ const node=model.nodes.find(n=>n.op==='growth')??model.nodes.find(n=>['cells','waves'].includes(n.op));
+ const before=previewDiagnostics().render,hot=await renderPreviewAsync(node.preview,420),after=previewDiagnostics().render;
+ const reused=after.previewCache.hits>before.previewCache.hits||after.draws===before.draws;
+ const hotDraws=after.draws-before.draws;clearGpuCache();clearPreviewCache();
+ const coldBefore=previewDiagnostics().render.draws,cold=await renderPreviewAsync(node.preview,420),coldDraws=previewDiagnostics().render.draws-coldBefore;
+ assert(hot.every((v,i)=>v===cold[i]),name+' cached output differs');
+ assert(reused,name+' missed cache');lines.push(name+': '+(reused?'cache hit':'cache MISS')+', '+hotDraws+' GPU draws; cold '+coldDraws+' draws; pixels identical');report.textContent=lines.join('\n');
+}
+const model=buildGraph(examples.find(e=>e.name==='Layered growth & image pipeline').program),root=model.nodes.find(n=>n.id===model.root);
+for(const op of ['applyPalette','deform','transform','relief','bloom']){
+ await renderPreviewAsync(root.preview,420);const node=model.nodes.find(n=>n.op===op&&n.preview.type==='program');if(!node)continue;
+ const warm=await renderPreviewAsync(node.preview,420);clearGpuCache();clearPreviewCache();const cold=await renderPreviewAsync(node.preview,420);
+ assert(warm.every((v,i)=>v===cold[i]),op+' warm/cold pixels differ');assert(previewDiagnostics().render.backend==='webgl2',op+' fell back');lines.push(op+': warm/cold pixels identical');
+}
+const edited=structuredClone(root.preview);edited.program.layers[0].palette=2;
+const changed=await renderPreviewAsync(edited,420);clearGpuCache();clearPreviewCache();const fresh=await renderPreviewAsync(edited,420);assert(changed.every((v,i)=>v===fresh[i]),'Edit reused stale results');lines.push('Parameter edit invalidation: pixels identical to fresh render');
+report.textContent='PASS\n'+lines.join('\n');
+}catch(e){report.textContent='FAIL '+e.stack+'\n'+JSON.stringify(previewDiagnostics());}
+</script>

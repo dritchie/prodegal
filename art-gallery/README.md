@@ -621,3 +621,30 @@ controls. See `benchmarks/gpu/demand.html` and `graph-demand-test.mjs`.
 ### Embedded graph editor
 
 “Inside this artwork” shows a graph image and opens the shared editor in gallery mode. Save & Exit persists the edited artwork; Exit without Saving discards its isolated draft. After changing the editor or gallery engine, run `npm run build:graph-editor` from `art-gallery/` (requires the existing `graph-viewer` dependencies). Deploy the resulting `dist/graph-editor/` along with the gallery.
+
+### Random growth input policy
+
+Gallery generation now evaluates proposed differential-growth inputs at the
+renderer’s 128px contour extraction resolution. It accepts nonempty inputs with
+at most 16 paths, 10 image-widths of total path length, 600 points after resampling
+at the growth node’s spacing, and 6,000 potential points across those paths
+(using each path’s initial count or `maxCurvePoints`, whichever is larger).
+Raster inputs additionally need at most 20% coverage at the renderer’s 0.25
+thinning threshold. Explicit Isocontour and geometric paths are assessed directly;
+a filled shape behind Isocontour is valid if its extracted boundary is modest.
+These are generation budgets, not editor schema restrictions or render limits.
+
+Candidates include shape/noise/wave contours, branches, fractures, tile paths,
+short growth outputs, streamlines, contour bands, and hatching. Expensive input
+simulations and saved-artwork references are rejected before partial evaluation.
+After three replacement attempts, generation uses a simple loop (or the built-in
+circle for extreme inherited spacing). A 256-entry metrics cache limits repeated
+checks. Depth limiting preserves growth’s contour input instead of substituting
+noise; mutation and crossover recheck the final result. Existing saved recipes
+and manual editor connections are not migrated or restricted.
+
+`node --test growth-input-policy-test.mjs node-generator-test.mjs` covers the
+reported slow artwork, depth limiting, candidate variety, deterministic evolution,
+parent immutability, and fallback behavior. The browser check at
+`benchmarks/gpu/growth-policy.html` exercises 240 discovery/mutation/crossover
+outputs per renderer setting and checks CPU/GPU-enabled generation agreement.

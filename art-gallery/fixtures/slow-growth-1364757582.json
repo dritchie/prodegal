@@ -1,0 +1,442 @@
+{
+  "format": "prodegal-program",
+  "version": 2,
+  "title": "Untitled 1364757582",
+  "genome": {
+    "version": 2,
+    "fieldFormat": "literal-v1",
+    "seed": 1364757582,
+    "layers": [
+      {
+        "image": {
+          "op": "applyPalette",
+          "field": {
+            "op": "normalize",
+            "a": {
+              "op": "distanceTransform",
+              "amount": 0.16714197810248418,
+              "a": {
+                "op": "difference",
+                "amount": 0.5788133214846762,
+                "a": {
+                  "op": "fbm",
+                  "seed": 1626206488,
+                  "frequency": 7.6272591,
+                  "basis": "value",
+                  "octaves": 5,
+                  "lacunarity": 2.2507344,
+                  "persistence": 0.5
+                },
+                "b": {
+                  "op": "waves",
+                  "seed": 315907323,
+                  "frequency": 11.667328549840963,
+                  "modulation": 0.6394620550843941,
+                  "planeFrequency": 5,
+                  "radialFrequency": 6,
+                  "radialCenterX": -0.2,
+                  "radialCenterY": 0.17503283,
+                  "planeAmplitude": 0.22473986,
+                  "radialAmplitude": 0.25
+                }
+              },
+              "threshold": 0.53580943
+            }
+          },
+          "palette": 0,
+          "frequency": 0.5282868569109784,
+          "light": 0.004966056672011332,
+          "colors": [
+            "#292133",
+            "#563582",
+            "#d79ebe",
+            "#b04eb7",
+            "#e9e5ee"
+          ]
+        }
+      },
+      {
+        "image": {
+          "op": "applyPalette",
+          "palette": 1,
+          "light": 0.6073628203973476,
+          "colors": [
+            "#292133",
+            "#563582",
+            "#b04eb7",
+            "#d79ebe",
+            "#e9e5ee"
+          ],
+          "field": {
+            "op": "patternChannel",
+            "source": {
+              "op": "stipplePattern",
+              "field": {
+                "op": "normalize",
+                "a": {
+                  "op": "add",
+                  "amount": 0.7358176595522897,
+                  "a": {
+                    "op": "terrace",
+                    "amount": 0.21925669488940583,
+                    "a": {
+                      "op": "growth",
+                      "seed": 648368919,
+                      "driver": {
+                        "op": "cells",
+                        "seed": 1922128783,
+                        "siteCount": 56,
+                        "distanceMode": "boundaries"
+                      },
+                      "flow": {
+                        "op": "fluidChannel",
+                        "channel": "velocity",
+                        "source": {
+                          "op": "fluid",
+                          "seed": 1140867482,
+                          "iterations": 32,
+                          "timeStep": 0.57606616,
+                          "spinMin": 1,
+                          "spinRange": 2,
+                          "vortexRadiusMin": 0.090710118,
+                          "vortexRadiusRange": 0.16,
+                          "dyeAmplitudeX": 0.25,
+                          "dyeAmplitudeY": 0.25,
+                          "dyeFrequencyX": 33.102787,
+                          "dyeFrequencyY": 21.672101,
+                          "vortexCount": 8,
+                          "viscosity": 0.07055860143620521
+                        }
+                      },
+                      "channel": "density",
+                      "iterations": 180,
+                      "subdivisionSpacing": 0.018256319,
+                      "neighborSpacing": 0.03145483377863577,
+                      "guideInfluence": 0.012,
+                      "springStrength": 0.29162606,
+                      "repulsionStrength": 0.15,
+                      "repulsionRadius": 0.022779559,
+                      "flowInfluence": 0.00098303346,
+                      "strokeWidth": 0.0017791317,
+                      "retainHistory": true,
+                      "historyInterval": 21,
+                      "initialPoints": 38,
+                      "initialRadius": 0.23,
+                      "initialJitter": 0.022484622,
+                      "subdivisionJitter": 0.001159001,
+                      "outwardForce": 0.001,
+                      "maxCurvePoints": 420,
+                      "growthBias": 0.56235785,
+                      "growthVelocity": [
+                        0,
+                        0
+                      ],
+                      "initialContours": {
+                        "op": "fbm",
+                        "seed": 1140867482,
+                        "frequency": 13.104496856071055,
+                        "basis": "value",
+                        "octaves": 4,
+                        "lacunarity": 1.8354224,
+                        "persistence": 0.5
+                      }
+                    },
+                    "levels": 7
+                  },
+                  "b": {
+                    "op": "growth",
+                    "seed": 1356464677,
+                    "channel": "thickness",
+                    "iterations": 170,
+                    "subdivisionSpacing": 0.015639641,
+                    "neighborSpacing": 0.03771508598321663,
+                    "guideInfluence": 0.012,
+                    "springStrength": 0.3,
+                    "repulsionStrength": 0.15,
+                    "repulsionRadius": 0.025,
+                    "flowInfluence": 0.001,
+                    "strokeWidth": 0.0034755447,
+                    "retainHistory": false,
+                    "historyInterval": 29,
+                    "initialPoints": 32,
+                    "initialRadius": 0.27874545,
+                    "initialJitter": 0.025151237,
+                    "subdivisionJitter": 0.001,
+                    "outwardForce": 0.001,
+                    "maxCurvePoints": 484,
+                    "growthBias": 0.56227884,
+                    "growthVelocity": [
+                      -0.15466101231430407,
+                      -0.19530058256052396
+                    ],
+                    "initialContours": {
+                      "op": "isocontour",
+                      "a": {
+                        "op": "shapes",
+                        "seed": 1546393350,
+                        "shape": "heart",
+                        "profile": "fill",
+                        "coordinateScale": 1.5327823523835935,
+                        "bandFrequency": 25.376870050173544,
+                        "fillSharpness": 23.459261,
+                        "outlineSharpness": 47.969571,
+                        "starIndentation": 0.31528206
+                      },
+                      "isoLevel": 0.46708883225053804,
+                      "width": 0.0022882768099840535
+                    }
+                  }
+                }
+              },
+              "dotCount": 18816,
+              "dotOpacity": 0.9,
+              "radiusMin": 0.40042746,
+              "radiusRange": 1.4724356,
+              "seed": 1364757582
+            },
+            "channel": "value"
+          },
+          "alpha": {
+            "op": "patternChannel",
+            "source": {
+              "op": "stipplePattern",
+              "field": {
+                "op": "normalize",
+                "a": {
+                  "op": "add",
+                  "amount": 0.7358176595522897,
+                  "a": {
+                    "op": "terrace",
+                    "amount": 0.21925669488940583,
+                    "a": {
+                      "op": "growth",
+                      "seed": 648368919,
+                      "driver": {
+                        "op": "cells",
+                        "seed": 1922128783,
+                        "siteCount": 56,
+                        "distanceMode": "boundaries"
+                      },
+                      "flow": {
+                        "op": "fluidChannel",
+                        "channel": "velocity",
+                        "source": {
+                          "op": "fluid",
+                          "seed": 1140867482,
+                          "iterations": 32,
+                          "timeStep": 0.57606616,
+                          "spinMin": 1,
+                          "spinRange": 2,
+                          "vortexRadiusMin": 0.090710118,
+                          "vortexRadiusRange": 0.16,
+                          "dyeAmplitudeX": 0.25,
+                          "dyeAmplitudeY": 0.25,
+                          "dyeFrequencyX": 33.102787,
+                          "dyeFrequencyY": 21.672101,
+                          "vortexCount": 8,
+                          "viscosity": 0.07055860143620521
+                        }
+                      },
+                      "channel": "density",
+                      "iterations": 180,
+                      "subdivisionSpacing": 0.018256319,
+                      "neighborSpacing": 0.03145483377863577,
+                      "guideInfluence": 0.012,
+                      "springStrength": 0.29162606,
+                      "repulsionStrength": 0.15,
+                      "repulsionRadius": 0.022779559,
+                      "flowInfluence": 0.00098303346,
+                      "strokeWidth": 0.0017791317,
+                      "retainHistory": true,
+                      "historyInterval": 21,
+                      "initialPoints": 38,
+                      "initialRadius": 0.23,
+                      "initialJitter": 0.022484622,
+                      "subdivisionJitter": 0.001159001,
+                      "outwardForce": 0.001,
+                      "maxCurvePoints": 420,
+                      "growthBias": 0.56235785,
+                      "growthVelocity": [
+                        0,
+                        0
+                      ],
+                      "initialContours": {
+                        "op": "fbm",
+                        "seed": 1140867482,
+                        "frequency": 13.104496856071055,
+                        "basis": "value",
+                        "octaves": 4,
+                        "lacunarity": 1.8354224,
+                        "persistence": 0.5
+                      }
+                    },
+                    "levels": 7
+                  },
+                  "b": {
+                    "op": "growth",
+                    "seed": 1356464677,
+                    "channel": "thickness",
+                    "iterations": 170,
+                    "subdivisionSpacing": 0.015639641,
+                    "neighborSpacing": 0.03771508598321663,
+                    "guideInfluence": 0.012,
+                    "springStrength": 0.3,
+                    "repulsionStrength": 0.15,
+                    "repulsionRadius": 0.025,
+                    "flowInfluence": 0.001,
+                    "strokeWidth": 0.0034755447,
+                    "retainHistory": false,
+                    "historyInterval": 29,
+                    "initialPoints": 32,
+                    "initialRadius": 0.27874545,
+                    "initialJitter": 0.025151237,
+                    "subdivisionJitter": 0.001,
+                    "outwardForce": 0.001,
+                    "maxCurvePoints": 484,
+                    "growthBias": 0.56227884,
+                    "growthVelocity": [
+                      -0.15466101231430407,
+                      -0.19530058256052396
+                    ],
+                    "initialContours": {
+                      "op": "isocontour",
+                      "a": {
+                        "op": "shapes",
+                        "seed": 1546393350,
+                        "shape": "heart",
+                        "profile": "fill",
+                        "coordinateScale": 1.5327823523835935,
+                        "bandFrequency": 25.376870050173544,
+                        "fillSharpness": 23.459261,
+                        "outlineSharpness": 47.969571,
+                        "starIndentation": 0.31528206
+                      },
+                      "isoLevel": 0.46708883225053804,
+                      "width": 0.0022882768099840535
+                    }
+                  }
+                }
+              },
+              "dotCount": 18816,
+              "dotOpacity": 0.9,
+              "radiusMin": 0.40042746,
+              "radiusRange": 1.4724356,
+              "seed": 1364757582
+            },
+            "channel": "coverage"
+          },
+          "symmetry": {
+            "mode": "mobius",
+            "angle": 2.7017114481147857,
+            "cx": -0.2,
+            "cy": 0.16117791,
+            "zoom": 1.2535227,
+            "variant": "plane",
+            "strength": 0.1,
+            "direction": 2.7729212,
+            "boundary": "mirror"
+          }
+        },
+        "composite": {
+          "op": "composite",
+          "background": {
+            "op": "previousComposite",
+            "index": 0
+          },
+          "mask": {
+            "op": "constant",
+            "value": 1
+          },
+          "opacity": 0.46349850707594253,
+          "blend": "difference"
+        },
+        "patternFormat": {
+          "version": 3,
+          "original": {
+            "frequency": 0.4208970469561932,
+            "dotCount": 18816,
+            "dotOpacity": 0.9,
+            "radiusMin": 0.40042746,
+            "radiusRange": 1.4724356
+          }
+        }
+      },
+      {
+        "image": {
+          "op": "applyPalette",
+          "symmetry": {
+            "mode": "mirrorXY",
+            "count": 3,
+            "rows": 2,
+            "angle": 2.5804883,
+            "variation": "none",
+            "paletteOffset": 2,
+            "contrast": 1.3993017348702548,
+            "material": "glow"
+          },
+          "field": {
+            "op": "cells",
+            "seed": 602345553,
+            "siteCount": 60,
+            "distanceMode": "boundaries"
+          },
+          "palette": 6,
+          "frequency": 0.4464563675927389,
+          "light": 0.6825707016879974,
+          "colors": [
+            "#292133",
+            "#563582",
+            "#d79ebe",
+            "#b04eb7",
+            "#e9e5ee"
+          ]
+        },
+        "composite": {
+          "op": "composite",
+          "background": {
+            "op": "previousComposite",
+            "index": 1
+          },
+          "mask": {
+            "op": "constant",
+            "value": 1
+          },
+          "opacity": 0.6907142474983843,
+          "blend": "difference"
+        }
+      }
+    ],
+    "effects": [],
+    "lineage": {
+      "kind": "discovery",
+      "generator": "nodes-v1",
+      "parents": []
+    },
+    "colorPalette": {
+      "version": 1,
+      "rule": "analogous",
+      "baseHue": 295.96135954087595,
+      "hues": [
+        265.96135954087595,
+        295.96135954087595,
+        325.96135954087595
+      ],
+      "saturation": 0.4227600607611067,
+      "lightness": [
+        0.16560731060621228,
+        0.35722455232993344,
+        0.5114767032232009,
+        0.7316454350699609,
+        0.914601423879432
+      ],
+      "colors": [
+        "#292133",
+        "#563582",
+        "#b04eb7",
+        "#d79ebe",
+        "#e9e5ee"
+      ]
+    },
+    "layerFormat": "explicit-compositing-v4"
+  }
+}

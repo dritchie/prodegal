@@ -1,4 +1,4 @@
-import {generatorSettings} from './generator-settings.js?v=render-demand-1';
+import {generatorSettings} from './generator-settings.js?v=sparse-growth-1';
 // Marching squares on a non-periodic grid. Shared edge IDs preserve topology;
 // the bilinear asymptotic decider resolves ambiguous saddle cells.
 export function extractContours(values,n,level=.5){
@@ -27,16 +27,23 @@ function resample(curve,spacing){
 export function growContours(curves,node,guide,velocity){
  const cfg=generatorSettings({...node,op:'growth'}),spacing=cfg.subdivisionSpacing,history=cfg.retainHistory,limit=12000;
  let paths=curves.map(c=>resample(c,spacing)).filter(Boolean);const segments=[];
+ const gridWidth=Math.ceil(1/cfg.repulsionRadius)+3,buckets=[],touched=[],empty=[];
+ // Transformed input contours may begin outside the canvas. Keep sparse
+ // overflow cells distinct; subsequent moving points are clamped as before.
+ const cell=(x,y)=>x>=0&&y>=0&&x<gridWidth&&y<gridWidth?y*gridWidth+x:`${x},${y}`;
  const total=()=>paths.reduce((sum,c)=>sum+c.points.length,0);if(total()>limit)throw Error('Initial contours exceed the 12,000-point growth budget; simplify the field or increase subdivision spacing.');
  for(let step=0;step<cfg.iterations;step++){
-  const buckets=new Map();for(let c=0;c<paths.length;c++)for(let i=0;i<paths[c].points.length;i++){const p=paths[c].points[i],key=`${Math.floor(p[0]/cfg.repulsionRadius)},${Math.floor(p[1]/cfg.repulsionRadius)}`;if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push([c,i,p]);}
+  for(const key of touched)buckets[key].length=0;touched.length=0;
+  for(let c=0;c<paths.length;c++)for(let i=0;i<paths[c].points.length;i++){const p=paths[c].points[i],key=cell(Math.floor(p[0]/cfg.repulsionRadius)+1,Math.floor(p[1]/cfg.repulsionRadius)+1),bucket=buckets[key]??=[];if(!bucket.length)touched.push(key);bucket.push(c,i,p);}
   const moved=paths.map((curve,c)=>{const ps=curve.points,len=ps.length;return {...curve,points:ps.map((p,i)=>{
    // Boundary-crossing contours remain open, with anchored endpoints.
    if(!curve.closed&&(i===0||i===len-1))return p;
    const before=(i+len-1)%len,after=(i+1)%len,g=guide(...p),rest=cfg.neighborSpacing+g*cfg.guideInfluence;let dx=0,dy=0;
    for(const j of [before,after]){const q=ps[j],d=Math.hypot(p[0]-q[0],p[1]-q[1])||1;dx+=(p[0]-q[0])/d*(rest-d)*cfg.springStrength;dy+=(p[1]-q[1])/d*(rest-d)*cfg.springStrength;}
    const bx=Math.floor(p[0]/cfg.repulsionRadius),by=Math.floor(p[1]/cfg.repulsionRadius);
-   for(let y=by-1;y<=by+1;y++)for(let x=bx-1;x<=bx+1;x++)for(const [cc,j,q]of buckets.get(`${x},${y}`)??[]){if(cc===c&&[i,before,after].includes(j))continue;const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d>0&&d<cfg.repulsionRadius){dx+=(p[0]-q[0])/d*(cfg.repulsionRadius-d)*cfg.repulsionStrength;dy+=(p[1]-q[1])/d*(cfg.repulsionRadius-d)*cfg.repulsionStrength;}}
+   // Numeric cells and reusable flat lists preserve the original y/x/point
+   // accumulation order without allocating strings and neighbor tuples.
+   for(let y=by-1;y<=by+1;y++)for(let x=bx-1;x<=bx+1;x++){const bucket=buckets[cell(x+1,y+1)]??empty;for(let k=0;k<bucket.length;k+=3){const cc=bucket[k],j=bucket[k+1],q=bucket[k+2];if(cc===c&&(j===i||j===before||j===after))continue;const qx=p[0]-q[0],qy=p[1]-q[1];if(Math.abs(qx)>=cfg.repulsionRadius||Math.abs(qy)>=cfg.repulsionRadius)continue;const d=Math.hypot(qx,qy);if(d>0&&d<cfg.repulsionRadius){dx+=(p[0]-q[0])/d*(cfg.repulsionRadius-d)*cfg.repulsionStrength;dy+=(p[1]-q[1])/d*(cfg.repulsionRadius-d)*cfg.repulsionStrength;}}}
    const v=velocity(...p);return [Math.max(0,Math.min(1,p[0]+dx+v[0]*cfg.flowInfluence)),Math.max(0,Math.min(1,p[1]+dy+v[1]*cfg.flowInfluence))];
   })};});
   // Retain every extracted curve; stop subdivision at the shared point budget.

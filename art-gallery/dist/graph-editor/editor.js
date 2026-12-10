@@ -1,4 +1,4 @@
-import {buildGraph} from './graph.js';
+import {buildGraph} from './graph.js?v=sparse-growth-1';
 import {validateProgram} from './engine/hybrid-genome.js';
 import {encodePrograms} from './engine/program-format.js';
 import {hybridSettings} from './engine/operation-settings.js';
@@ -9,7 +9,7 @@ export function editProgram(program,node,changes){
  if(!node.edit)throw Error('This node is a read-only compatibility view.');
  const next=structuredClone(program),target=at(next,node.edit.path);if(!target)throw Error('Parameter source no longer exists.');
  for(const {path,value}of changes){
-  let dest=target,writePath=path;
+  let dest=target,writePath=node.edit.kind==='mappingStep'&&path[0]==='symmetry'?path.slice(1):path;
   if(node.edit.kind==='coverage'){
    if(path[0]==='shape'){target.mode=value==='band'?'diagonal':value==='spots'?'clusters':node.params.invert?'void':'island';continue;}
    if(path[0]==='invert'){if(['island','void'].includes(target.mode))target.mode=value?'void':'island';continue;}
@@ -24,9 +24,9 @@ export function editProgram(program,node,changes){
   if(path[0]==='boundary'&&node.op==='deform'&&node.edit.parentPath)dest=at(next,node.edit.parentPath);
   set(dest,writePath,value);
   if(node.op==='shapes'&&path[0]==='shape'&&['band','spots'].includes(value))target.profile='soft';
-  if(path.at(-1)==='palette')delete at(dest,path.slice(0,-1)).colors;
+  if(path.at(-1)==='palette')delete at(dest,writePath.slice(0,-1)).colors;
   if(path.at(-1)==='mode'){
-   const obj=at(dest,path.slice(0,-1));if(value==='joukowski'&&typeof obj.direction!=='string')obj.direction='inverse';if(value==='mobius'&&typeof obj.direction!=='number')obj.direction=0;
+   const obj=at(dest,writePath.slice(0,-1));if(value==='joukowski'&&typeof obj.direction!=='string')obj.direction='inverse';if(value==='mobius'&&typeof obj.direction!=='number')obj.direction=0;
   }
  }
  function check(v){if(!v||typeof v!=='object')return;

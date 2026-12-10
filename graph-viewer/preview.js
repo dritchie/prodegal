@@ -1,17 +1,18 @@
+import {configurePreviewRetention} from './engine/gpu-preview-cache.js';
 import {PreviewContextCache} from './preview-cache.js';
-import {expressionKey} from './engine/composition-schema.js?v=render-demand-1';
-import {boundChannels} from './engine/graph-demand.js?v=render-demand-1';
-import {isVectorExpression} from './engine/expression-types.js?v=render-demand-1';
-import {transformScalar} from './engine/spatial.js?v=render-demand-1';
-import {sampleClamped} from './engine/resolution.js?v=render-demand-1';
-import {compositionMask} from './engine/materials.js?v=render-demand-1';
+import {expressionKey} from './engine/composition-schema.js?v=sparse-growth-1';
+import {boundChannels} from './engine/graph-demand.js?v=sparse-growth-1';
+import {isVectorExpression} from './engine/expression-types.js?v=sparse-growth-1';
+import {transformScalar} from './engine/spatial.js?v=sparse-growth-1';
+import {sampleClamped} from './engine/resolution.js?v=sparse-growth-1';
+import {compositionMask} from './engine/materials.js?v=sparse-growth-1';
 // Match the gallery's module URLs: GPU flags and simulation caches are singletons.
-import {context,field,getFlow,bindingKey,reactionInputs} from './engine/fields.js?v=render-demand-1';
-import {renderPixels,VECTOR_OPS} from './engine/engine.js?v=render-demand-1';
-import {renderHybrid,renderHybridAsync,evaluateArtwork,evaluateArtworkChannel,evaluateGraphAsync,channel,maskField} from './engine/hybrid-renderer.js?v=render-demand-1';
-import {sample,reaction} from './engine/simulation.js?v=render-demand-1';
-import {configureGpu,gpuDiagnostics} from './engine/gpu.js?v=render-demand-1';
-import {prepareGpuSimulations,prepareScalarSimulations,computeDiagnostics} from './engine/gpu-prepare.js?v=render-demand-1';
+import {context,field,getFlow,bindingKey,reactionInputs} from './engine/fields.js?v=sparse-growth-1';
+import {renderPixels,VECTOR_OPS} from './engine/engine.js?v=sparse-growth-1';
+import {renderHybrid,renderHybridAsync,evaluateArtwork,evaluateArtworkChannel,evaluateGraphAsync,channel,maskField} from './engine/hybrid-renderer.js?v=sparse-growth-1';
+import {sample,reaction} from './engine/simulation.js?v=sparse-growth-1';
+import {configureGpu,gpuDiagnostics} from './engine/gpu.js?v=sparse-growth-1';
+import {prepareGpuSimulations,prepareScalarSimulations,computeDiagnostics} from './engine/gpu-prepare.js?v=sparse-growth-1';
 const contexts=new PreviewContextCache(context);let backend=null;
 export function clearPreviewCache(){contexts.clear();}
 function previewContext(descriptor,size,renderer){return contexts.get(size,renderer,descriptor.binding);}
@@ -45,20 +46,20 @@ function scalarPreview(descriptor,size,ctx,a,b){
 export function renderPreview(descriptor,size=420,reused=null){
  if(descriptor.type==='transformedField'){const ctx=reused??context(size),a=transformScalar(field(descriptor.field,ctx),size,descriptor.symmetry),out=new Uint8ClampedArray(size*size*4);for(let i=0;i<a.length;i++){out[i*4]=out[i*4+1]=out[i*4+2]=a[i]*255;out[i*4+3]=255;}return out;}
  if(descriptor.type==='compositeMask'){const ctx=reused??context(Math.max(192,size)),values=descriptor.field?transformScalar(field(descriptor.field,ctx),ctx.n,descriptor.symmetry):null,out=new Uint8ClampedArray(size*size*4);for(let y=0;y<size;y++)for(let x=0;x<size;x++){const i=(y*size+x)*4,m=values?.length ? .12+.88*sampleClamped(values,ctx.n,x/size*ctx.n,y/size*ctx.n):1,v=m*compositionMask(descriptor.coverage,x/size,y/size)*255;out[i]=out[i+1]=out[i+2]=v;out[i+3]=255;}return out;}
- if(descriptor.type==='program')return descriptor.program.version===3?renderHybrid(descriptor.program,size):renderPixels(descriptor.program,size);
+ if(descriptor.type==='program')return descriptor.program.version===3?renderHybrid(descriptor.program,size):renderPixels(descriptor.program,size,()=>{},null,{context:reused??undefined});
  const ctx=reused??context(size);let a,b;
  if(descriptor.binding){if(reused)[a,b]=bindParents(descriptor,size,ctx);else{a=evaluateArtwork(descriptor.binding.a,size);b=evaluateArtwork(descriptor.binding.b,size);bind(ctx,a,b,descriptor.binding);}}
  return scalarPreview(descriptor,size,ctx,a,b);
 }
 export async function renderPreviewAsync(descriptor,size=420,{renderer='auto',onProgress=()=>{}}={}){
- const accelerated=renderer!=='cpu';if(backend!==renderer){contexts.clear();backend=renderer;}configureGpu(accelerated);
- const ctx=descriptor.type==='program'?null:previewContext(descriptor,descriptor.type==='compositeMask'?Math.max(192,size):size,renderer);
+ const accelerated=renderer!=='cpu';if(backend!==renderer){contexts.clear();backend=renderer;}configureGpu(accelerated);configurePreviewRetention(accelerated);
+ const ctx=previewContext(descriptor,['program','compositeMask'].includes(descriptor.type)?Math.max(192,size):size,renderer);
  try{
  if(['transformedField','compositeMask'].includes(descriptor.type)){if(accelerated&&descriptor.field)await prepareGpuSimulations([{version:2,layers:[{field:descriptor.field}]}],onProgress);return renderPreview(descriptor,size,ctx);}
  if(!accelerated)return renderPreview(descriptor,size,ctx);
  if(descriptor.type==='program'){
   await prepareGpuSimulations([descriptor.program],onProgress);
-  return descriptor.program.version===3?renderHybridAsync(descriptor.program,size,onProgress):renderPixels(descriptor.program,size,onProgress);
+  return descriptor.program.version===3?renderHybridAsync(descriptor.program,size,onProgress):renderPixels(descriptor.program,size,onProgress,null,{context:ctx});
  }
  // A scalar/vector root needs the same simulation preparation as a layer field.
  const needs=parentNeeds(descriptor),parents=Object.entries(descriptor.binding??{}).filter(([role])=>needs[role]?.size).map(([,g])=>g);

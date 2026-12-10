@@ -1,6 +1,6 @@
 import {hybridMethodLabel} from './engine/hybrid-methods.js';
 import {splitPattern,patternOps,patternColorField,patternCoverageField} from './engine/pattern-format.js';
-import {isVectorExpression} from './engine/expression-types.js?v=render-demand-1';
+import {isVectorExpression} from './engine/expression-types.js?v=sparse-growth-1';
 import {hybridSettings} from './engine/operation-settings.js';
 import {generatorInputs} from './generator-controls.js';
 import {decodePrograms,shapeFromCoverage,isIdentityComposite} from './engine/program-format.js';
@@ -25,9 +25,22 @@ export function buildGraph(program){
  program=decodePrograms(program);
  const paths=new WeakMap();
  function index(value,path=[]){if(!value||typeof value!=='object'||paths.has(value))return;paths.set(value,path);for(const [key,child]of Object.entries(value))index(child,[...path,Array.isArray(value)?Number(key):key]);}index(program);
- const bind=(id,value,extra={})=>{const node=nodes.find(n=>n.id===id),path=paths.get(value);if(node&&path)node.edit={path,...extra};return id;};
+ const bind=(id,value,extra={})=>{const node=nodes.find(n=>n.id===id),path=paths.get(value);if(node&&path&&!node.sequenceStep)node.edit={path,...extra};return id;};
  let nodes=[],edges=[];let serial=0;const fluidSources=new Map();
- const add=(op,params,preview,inputs=[],label=title(op))=>{const id='n'+serial++,node={id,op,label,kind:category(op),params:{...params},preview,inputs};nodes.push(node);for(const [port,source] of inputs)if(source)edges.push({source,target:id,port});return id;};
+ const add=(op,params,preview,inputs=[],label=title(op))=>{
+  const spec=params.symmetry??params;
+  if(['symmetry','transform','vectorTransform'].includes(op)&&spec.mode==='sequence'){
+   const flatten=s=>s.mode==='sequence'?(s.steps??[]).flatMap(flatten):[s],steps=flatten(spec);
+   const replace=(v,replacement)=>{if(v===spec)return replacement;if(!v||typeof v!=='object'||ArrayBuffer.isView(v))return v;return Array.isArray(v)?v.map(x=>replace(x,replacement)):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,replace(x,replacement)]));};
+   let previous=inputs.find(([key])=>key==='a'||key==='input')?.[1];
+   for(const [i,step] of steps.entries()){
+    const partial=i===steps.length-1?preview:replace(preview,{mode:'sequence',steps:steps.slice(0,i+1)});
+    previous=add(op,params.symmetry?{...params,symmetry:step}:step,partial,[[inputs.some(([key])=>key==='a')?'a':'input',previous]],label);
+    const node=nodes.find(n=>n.id===previous);node.sequenceStep=true;if(paths.has(step))node.edit={path:paths.get(step),kind:'mappingStep'};
+   }
+   return previous;
+  }
+  const id='n'+serial++,node={id,op,label,kind:category(op),params:{...params},preview,inputs};nodes.push(node);for(const [port,source] of inputs)if(source)edges.push({source,target:id,port});return id;};
  function scalar(expr,binding=null,mode='field',bindingNodes=null,shared=null){
   const sharedKey=shared&&JSON.stringify(expr);if(shared?.has(sharedKey))return shared.get(sharedKey);
   if(!expr||typeof expr.op!=='string')throw new Error('Missing field operation');

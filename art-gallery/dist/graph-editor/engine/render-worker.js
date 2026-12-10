@@ -1,7 +1,7 @@
-import {renderPixels} from './engine.js?v=render-demand-1';
-import {renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync,visualDescriptor} from './hybrid-renderer.js?v=render-demand-1';
-import {configureGpu,gpuDiagnostics} from './gpu.js?v=render-demand-1';
-import {prepareGpuSimulations,computeDiagnostics} from './gpu-prepare.js?v=render-demand-1';
+import {renderPixels} from './engine.js?v=sparse-growth-1';
+import {renderHybrid,renderHybridAsync,chooseAudited,chooseAuditedAsync,visualDescriptor} from './hybrid-renderer.js?v=sparse-growth-1';
+import {configureGpu,gpuDiagnostics} from './gpu.js?v=sparse-growth-1';
+import {prepareGpuSimulations,computeDiagnostics} from './gpu-prepare.js?v=sparse-growth-1';
 import {pruneDiscovery} from './discovery-pruning.js?v=ssim-1';
 // One app task per worker. Navigation still cancels by terminating the worker,
 // including pending GPU preparation; no stale completion reaches the gallery.

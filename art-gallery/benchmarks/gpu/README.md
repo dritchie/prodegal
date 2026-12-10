@@ -228,3 +228,49 @@ composability's cyclic-input error wording, GPU initialization's old module URL
 singleton, the Legacy Fold label assertion, and the general test's assertion.
 No expected values or tolerances were relaxed to hide these failures. The viewer
 suite and new demand/cache tests passed.
+
+### Slow contour-growth artwork (December 9, 2026)
+
+`slow-growth.html` compares the supplied program in
+`../../fixtures/slow-growth-1364757582.json` against a pre-change checkout served
+at `/baseline/` (`serve.py --baseline <checkout>`). Each run uses a fresh worker,
+prepares GPU simulations, renders, and compares every RGBA byte. The baseline
+for the recorded measurements was Site source commit
+`9fdd9dc08320b03ddea91933556fd8b4f6245f91`.
+`particle-regression.html` additionally checks stipple and filament color,
+masks, layer/image relief pipelines, and explicit height output.
+
+Recorded cold GPU-path timings (two runs, milliseconds, WebGL2 rendering and
+WebGPU fluid simulation; see `slow-growth-results.json`):
+
+| Size | Before | After | Approximate reduction |
+| --- | --- | --- | --- |
+| 420 | 6838, 6817 | 4009, 4018 | 41% |
+| 900 native | 11793, 11939 | 4423, 4350 | 63% |
+
+The original 420px path spent about 5.2 seconds growing contours on the CPU and
+1.38 seconds rasterizing geometry on the CPU. GPU fluid preparation took about
+43ms. Native rendering ran four growth simulations: both growth inputs were
+computed once for an unused output-size particle field, then again for the
+actual fixed 192px particle sampling field. The optimized path runs two.
+
+Changes preserve neighbor accumulation order while reusing numeric spatial
+buckets, eliminating neighbor tuple/string allocations, and rejecting points
+outside the repulsion square before evaluating distance. Particle layers now
+skip the output-size field only when neither height nor a layer pipeline needs
+it. Mask handling and height consumers retain their original behavior.
+
+All repeated before/after image comparisons in the recorded run were byte exact,
+as were all ten particle regression cases (including height arrays). An earlier
+cold native GPU run produced a different hash; this did not reproduce in the
+repeated baseline/baseline/after/after comparison. These are local wall-clock
+measurements, not GPU timestamp queries or a promise for every device. Nested
+profile times overlap and must not be summed. Profiling wrappers used for the
+recorded stage breakdown were confined to temporary source copies; the reusable
+harness reports production diagnostics and total timings without instrumentation.
+
+Contour growth still dominates the remaining ~4 seconds. A GPU implementation
+would require handling changing contour topology, spatial neighbor lookup,
+subdivision, and deterministic force accumulation; it is a separate algorithmic
+project. Reducing iterations or contour complexity would be faster but change
+the artwork, so neither was done here.

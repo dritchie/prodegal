@@ -1,12 +1,13 @@
+import {retainedBundle,retainBundle} from './gpu-preview-cache.js';
 import {operationSettings,hybridSettings,structuralSettings} from './operation-settings.js';
-import {mappedJacobian} from './spatial-transforms.js?v=render-demand-1';
-import {normalized,textureField} from './gpu-resident.js?v=render-demand-1';
-import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=render-demand-1';
-import {mapSpace} from './spatial.js?v=render-demand-1';
-import {gpuPostprocess} from './gpu-rendering.js?v=render-demand-1';
-import {textureDeformationPlan,textureDeform,textureDeformVectors,releaseDeformationPlan} from './gpu-deform.js?v=render-demand-1';
-import {context,field,getFlow,simulationField,bindingKey,deformationMap} from './fields.js?v=render-demand-1';
-import {channel as cpuChannel} from './hybrid-renderer.js?v=render-demand-1';
+import {mappedJacobian} from './spatial-transforms.js?v=sparse-growth-1';
+import {normalized,textureField} from './gpu-resident.js?v=sparse-growth-1';
+import {textureSymmetry,textureVectors} from './gpu-spatial.js?v=sparse-growth-1';
+import {mapSpace} from './spatial.js?v=sparse-growth-1';
+import {gpuPostprocess} from './gpu-rendering.js?v=sparse-growth-1';
+import {textureDeformationPlan,textureDeform,textureDeformVectors,releaseDeformationPlan} from './gpu-deform.js?v=sparse-growth-1';
+import {context,field,getFlow,simulationField,bindingKey,deformationMap} from './fields.js?v=sparse-growth-1';
+import {channel as cpuChannel} from './hybrid-renderer.js?v=sparse-growth-1';
 const effects=['bloom','soften','directional','chromatic','chromaticDispersion','grain','vignette'];
 export function pipelineSupported(stages=[],n=420){return stages.every(s=>['deform','transform','glaze','relief','iridescent',...effects].includes(s.op)&&!(s.op==='bloom'&&n*Math.max(operationSettings(s).blurRadius,operationSettings(s).secondaryRadius)>64)&&!(s.op==='soften'&&n*Math.max(operationSettings(s).blurRadius,operationSettings(s).secondaryRadius)>64));}
 export function textureCopy(gpu,t){const out=t.scalar?gpu.scalar(t.n):gpu.texture(t.n);gpu.draw('uniform sampler2D source;void main(){result=at(source,ivec2(gl_FragCoord.xy));}',out,{source:t});return out;}
@@ -31,6 +32,7 @@ export function textureImageChannel(gpu,b,key){if(b[key])return b[key];b.derived
 export function textureImagePipeline(gpu,input,stages=[],seed=0,parentContext=null,selfChannel=null){
  let b=input;
  for(const [index,s] of stages.entries()){
+  const cacheKey=parentContext?.previewPipelineKey?JSON.stringify([parentContext.previewPipelineKey,input.n,seed,stages.slice(0,index+1)]):null,hit=cacheKey?retainedBundle(gpu,cacheKey):null;if(hit){b=hit;continue;}
   const n=b.n,ctx={...context(n),...(parentContext??{}),n,cache:new Map(),vectorCache:new Map(),bindingKey:(parentContext?.bindingKey??'')+bindingKey(b)},read=new Map(),parentTexture=ctx.resolveTexture;
   const self=k=>selfChannel?selfChannel(b,k):textureImageChannel(gpu,b,k);
   ctx.resolveTexture=(p,k)=>p==='self'?self(k):parentTexture?.(p,k);
@@ -41,7 +43,7 @@ export function textureImagePipeline(gpu,input,stages=[],seed=0,parentContext=nu
    const map=t=>plan?textureDeform(gpu,t,plan,s.boundary??'repeat'):textureSymmetry(gpu,t,s.symmetry);
    out.color=map(b.color);for(const k of ['height','coverage','density','chemA','chemB','age','region','thickness','tangent'])if(b[k])out[k]=map(b[k]);
    if(b.u&&b.v)Object.assign(out,plan?textureDeformVectors(gpu,b.u,b.v,plan,s.boundary??'repeat'):textureVectors(gpu,b.u,b.v,s.symmetry,mapSpace));
-   if(plan)releaseDeformationPlan(gpu,plan);b=out;continue;
+   if(plan)releaseDeformationPlan(gpu,plan);b=out;if(cacheKey)retainBundle(gpu,cacheKey,b);continue;
   }
   const mask=s.mask?scalar(s.mask):null,material=['glaze','relief','iridescent'].includes(s.op);let color;
   if(material){const height=s.field?scalar(s.field):self('height');color=gpu.texture(n);
@@ -53,7 +55,7 @@ export function textureImagePipeline(gpu,input,stages=[],seed=0,parentContext=nu
     result=vec4(c,at(source,q).a);}`,color,{source:b.color,height},{...operationSettings(s),size:n,mode:['glaze','relief','iridescent'].indexOf(s.op),frequency:s.frequency??.5,lightAngle:s.light??.25});
   }else color=gpuPostprocess(textureCopy(gpu,b.color),n,[s.guide?{...s,_orientation:scalar(s.guide)}:s],true,seed+index*997);
   const amount=material?s.amount??1:1;if(mask||amount!==1){const mixed=gpu.texture(n);gpu.draw('uniform sampler2D source,effect,maskMap;uniform float amount,hasMask;void main(){ivec2 q=ivec2(gl_FragCoord.xy);float t=clamp((hasMask>.5?at(maskMap,q).r:1.)*amount,0.,1.);result=vec4(at(source,q).rgb*(1.-t)+at(effect,q).rgb*t,at(source,q).a);}',mixed,{source:b.color,effect:color,maskMap:mask??color},{amount,hasMask:mask?1:0});gpu.free(color);color=mixed;}
-  b={...b,color,derived:new Map()};
+  b={...b,color,derived:new Map()};if(cacheKey)retainBundle(gpu,cacheKey,b);
  }
  return b;
 }

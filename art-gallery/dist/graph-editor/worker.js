@@ -1,4 +1,4 @@
-import {renderPreviewAsync,previewDiagnostics} from './preview.js';
+import {renderPreviewAsync,previewDiagnostics} from './preview.js?v=sparse-growth-1';
 // The UI serializes jobs. Completed workers retain shaders, textures, and simulations;
 // changing renderer or cancelling a busy worker discards all backend-specific caches.
 self.onmessage=async({data})=>{

@@ -1,16 +1,18 @@
-import {textureDeposition} from './gpu-deposition.js?v=render-demand-1';
+import {retainedTexture,retainTexture,previewRetentionEnabled} from './gpu-preview-cache.js';
+import {expressionKey} from './composition-schema.js?v=sparse-growth-1';
+import {textureDeposition} from './gpu-deposition.js?v=sparse-growth-1';
 import {operationSettings,hybridSettings,structuralSettings} from './operation-settings.js';
-import {textureDeformationPlan,textureDeform,releaseDeformationPlan} from './gpu-deform.js?v=render-demand-1';
-import {isStructured} from './spatial-transforms.js?v=render-demand-1';
-import {textureSymmetry} from './gpu-spatial.js?v=render-demand-1';
-import {terraceRange} from './resolution.js?v=render-demand-1';
-import {gpuGeometry} from './gpu-raster.js?v=render-demand-1';
+import {textureDeformationPlan,textureDeform,releaseDeformationPlan} from './gpu-deform.js?v=sparse-growth-1';
+import {isStructured} from './spatial-transforms.js?v=sparse-growth-1';
+import {textureSymmetry} from './gpu-spatial.js?v=sparse-growth-1';
+import {terraceRange} from './resolution.js?v=sparse-growth-1';
+import {gpuGeometry} from './gpu-raster.js?v=sparse-growth-1';
 // Textures are scoped to one synchronous field/shading transaction. Never put
 // them in CPU caches: a fallback, cancellation, or worker replacement owns none.
-import {gpuRun} from './gpu.js?v=render-demand-1';
-import {gpuLeaf,gpuOperator} from './gpu-fields.js?v=render-demand-1';
-import {gpuShape} from './gpu-shapes.js?v=render-demand-1';
-import {gpuShade} from './gpu-rendering.js?v=render-demand-1';
+import {gpuRun} from './gpu.js?v=sparse-growth-1';
+import {gpuLeaf,gpuOperator} from './gpu-fields.js?v=sparse-growth-1';
+import {gpuShape} from './gpu-shapes.js?v=sparse-growth-1';
+import {gpuShade} from './gpu-rendering.js?v=sparse-growth-1';
 const operators=new Set(['add','mix','multiply','difference','warp','fold','terrace','advect','symmetry','transform']);
 const residentOperator=n=>operators.has(n.op)&&(n.op!=='symmetry'||isStructured(n.symmetry));
 const reduce=`uniform sampler2D inputMap;uniform float first;void main(){ivec2 q=ivec2(gl_FragCoord.xy)*2,n=textureSize(inputMap,0);vec2 range=vec2(3.402823e38,-3.402823e38);for(int y=0;y<2;y++)for(int x=0;x<2;x++){ivec2 p=q+ivec2(x,y);if(any(greaterThanEqual(p,n)))continue;vec2 v=texelFetch(inputMap,p,0).rg;if(first>.5)v=vec2(v.r);range=vec2(min(range.x,v.x),max(range.y,v.y));}result=vec4(range,0,0);}`;
@@ -27,7 +29,7 @@ export function textureField(gpu,node,ctx,cpuField,getFlow,geometryModel=null,si
  function count(n){const key=JSON.stringify(n);uses.set(key,(uses.get(key)??0)+1);if(uses.get(key)>1)return;if(n.op==='field')count(n.field);if(n.a&&(residentOperator(n)||['deform','invert','ridge','threshold','linearRemap','normalize'].includes(n.op))){count(n.a);if(n.b)count(n.b);}if(n.op==='deform')for(const w of n.warps??[])if(w.driver)count(w.driver);}
  count(node);
  function consume(n){const k=JSON.stringify(n);uses.set(k,uses.get(k)-1);if(!uses.get(k)){gpu.free(cache.get(k));cache.delete(k);}}
- function visit(n){const key=JSON.stringify(n);if(cache.has(key))return cache.get(key);let out;
+ function visit(n){const key=JSON.stringify(n);if(cache.has(key))return cache.get(key);const retainedKey=previewRetentionEnabled()?JSON.stringify(['field',ctx.n,!!ctx.nativeResolution,expressionKey(n,ctx)]):null,hit=retainedTexture(gpu,retainedKey);if(hit){cache.set(key,hit);return hit;}let out;
   if(ctx.cache.has(key))out=gpu.upload(ctx.cache.get(key),ctx.n);
   else if(n.op==='channel'&&ctx.resolveTexture){const t=ctx.resolveTexture(n.parent??'self',n.channel);out=gpu.scalar(ctx.n);gpu.draw('uniform sampler2D source;void main(){result=at(source,ivec2(gl_FragCoord.xy));}',out,{source:t});}
   else if(n.op==='field'){const t=visit(n.field);out=gpu.scalar(ctx.n);gpu.draw('uniform sampler2D source;void main(){result=at(source,ivec2(gl_FragCoord.xy));}',out,{source:t});consume(n.field);}
@@ -52,7 +54,7 @@ export function textureField(gpu,node,ctx,cpuField,getFlow,geometryModel=null,si
   else if(simulationField&&['reaction','fluid'].includes(n.op)){const sim=simulationField(n,ctx),input=gpu.upload(sim.values,sim.n);out=gpu.scalar(ctx.n);gpu.draw('uniform sampler2D source;uniform float size;void main(){result=sampleGrid(source,floor(gl_FragCoord.xy)/size*float(textureSize(source,0).x));}',out,{source:input},{size:ctx.n});gpu.free(input);out=normalized(gpu,out);}
   else if(n.op==='growth'&&(n.initialContours||n.initialField)&&geometryModel&&!geometryModel(n,ctx).segments.length)out=gpu.upload(new Float32Array(ctx.n*ctx.n),ctx.n);
   else{out=gpuLeaf(n,ctx.n,true)??gpuShape(n,ctx.n,true);if(!out&&geometryModel&&ctx.n>=768&&['growth','branches','fracture','tiles'].includes(n.op)&&n.channel!=='orientation'&&!(n.op==='fracture'&&n.channel==='region'))out=gpuGeometry(geometryModel(n,ctx),ctx.n,n.channel,true);if(out)out=normalized(gpu,out);else out=gpu.upload(cpuField(n,{...ctx,residentDisabled:true}),ctx.n);}
-  cache.set(key,out);return out;
+  retainTexture(gpu,retainedKey,out);cache.set(key,out);return out;
  }
  return visit(node);
 }

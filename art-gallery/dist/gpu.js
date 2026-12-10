@@ -1,12 +1,13 @@
-import {GpuBundleCache} from './gpu-cache.js?v=render-demand-1';
+import {finishPreviewTransaction,clearRetainedPreviews,retainedPreviewDiagnostics} from './gpu-preview-cache.js';
+import {GpuBundleCache} from './gpu-cache.js?v=sparse-growth-1';
 // A worker-local WebGL2 compute backend. CPU code remains the reference/fallback.
 // Float targets, nearest texel access, explicit bilinear sampling and no blending.
 let enabled=false,backend=null,failed=false,depth=0;
-const stats={backend:'cpu',calls:{},milliseconds:{},error:null,uploads:0,readbacks:0,uploadBytes:0,readbackBytes:0};
-export function configureGpu(value=true){enabled=value;if(!value&&!depth)backend?.cache.clear();}
-export function clearGpuCache(){if(depth)throw new Error('Clear GPU cache only between renders');backend?.cache.clear();}
+const stats={backend:'cpu',calls:{},milliseconds:{},error:null,uploads:0,readbacks:0,draws:0,uploadBytes:0,readbackBytes:0};
+export function configureGpu(value=true){enabled=value;if(!value&&!depth){backend?.cache.clear();clearRetainedPreviews(backend);}}
+export function clearGpuCache(){if(depth)throw new Error('Clear GPU cache only between renders');backend?.cache.clear();clearRetainedPreviews(backend);}
 export function gpuAvailable(){return enabled&&!failed&&typeof OffscreenCanvas!=='undefined';}
-export function gpuDiagnostics(){return {...stats,calls:{...stats.calls},milliseconds:{...stats.milliseconds},parentCache:backend?.cache.diagnostics()??null};}
+export function gpuDiagnostics(){return {...stats,calls:{...stats.calls},milliseconds:{...stats.milliseconds},previewCache:retainedPreviewDiagnostics(),parentCache:backend?.cache.diagnostics()??null};}
 const vertex=`#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.0-1.0,0,1);}`;
 export const sampling=`
@@ -33,7 +34,7 @@ class Compute {
   if(!gl||!gl.getExtension('EXT_color_buffer_float'))throw new Error('Floating-point WebGL2 unavailable');
   this.gl=gl;this.programs=new Map();this.targets=new Set();this.pins=new Map();this.cache=new GpuBundleCache(this);this.pool=[];this.poolBytes=0;this.framebuffer=gl.createFramebuffer();
   gl.bindFramebuffer(gl.FRAMEBUFFER,this.framebuffer);gl.disable(gl.DITHER);gl.disable(gl.BLEND);
-  canvas.addEventListener('webglcontextlost',()=>{failed=true;stats.backend='cpu';stats.error='GPU context lost; using CPU';this.cache.clear();this.release();});
+  canvas.addEventListener('webglcontextlost',()=>{failed=true;stats.backend='cpu';stats.error='GPU context lost; using CPU';this.cache.clear();clearRetainedPreviews(this);this.release();});
  }
  program(body,vertexSource=vertex){
   const gl=this.gl,key=body+vertexSource;if(this.programs.has(key))return this.programs.get(key);
@@ -52,7 +53,7 @@ class Compute {
  }
  scalar(n,data=null){return this.texture(n,data,false,true);}
  upload(a,n,channels=1){if(a?.texture){if(!this.targets.has(a))throw new Error('Expired GPU field');return a;}stats.uploads++;stats.uploadBytes+=n*n*(channels===1?4:16);if(channels===1)return this.scalar(n,a);const data=new Float32Array(n*n*4);for(let i=0;i<n*n;i++)for(let c=0;c<channels;c++)data[i*4+c]=a[i*channels+c];return this.texture(n,data);}
- draw(body,out,textures={},uniforms={},options={}){
+ draw(body,out,textures={},uniforms={},options={}){stats.draws++;
   const gl=this.gl,p=this.program(body,options.vertex);gl.useProgram(p.p);gl.bindFramebuffer(gl.FRAMEBUFFER,this.framebuffer);
   gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,out.texture,0);
   gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,options.depth??null);
@@ -80,8 +81,8 @@ class Compute {
 export function gpuRun(name,compute){
  if(!enabled||failed||typeof OffscreenCanvas==='undefined')return null;
  const nested=depth++>0,start=performance.now();try{backend??=new Compute();const result=compute(backend);stats.backend='webgl2';stats.calls[name]=(stats.calls[name]??0)+1;stats.milliseconds[name]=(stats.milliseconds[name]??0)+performance.now()-start;return result;}
- catch(error){if(nested)throw error;backend?.cache.clear();failed=true;stats.backend='cpu';stats.error=name+': '+String(error.message??error);console.warn('GPU renderer fell back to CPU:',stats.error);return null;}
- finally{if(--depth===0){if(!enabled)backend?.cache.clear();backend?.release();}}
+ catch(error){if(nested)throw error;backend?.cache.clear();clearRetainedPreviews(backend);failed=true;stats.backend='cpu';stats.error=name+': '+String(error.message??error);console.warn('GPU renderer fell back to CPU:',stats.error);return null;}
+ finally{if(--depth===0){finishPreviewTransaction(backend);if(!enabled)backend?.cache.clear();backend?.release();}}
 }
 
 // Synchronous reference calculations must not inherit backend arithmetic or clear live GPU caches.
