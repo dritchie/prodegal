@@ -617,3 +617,7 @@ references only inside simulation input cones (including simulations in stacks).
 Reference inputs, solver grids, iteration counts, and rendering formulas are
 unchanged. Full-reference/full-channel options remain available as engineering
 controls. See `benchmarks/gpu/demand.html` and `graph-demand-test.mjs`.
+
+### Embedded graph editor
+
+“Inside this artwork” shows a graph image and opens the shared editor in gallery mode. Save & Exit persists the edited artwork; Exit without Saving discards its isolated draft. After changing the editor or gallery engine, run `npm run build:graph-editor` from `art-gallery/` (requires the existing `graph-viewer` dependencies). Deploy the resulting `dist/graph-editor/` along with the gallery.

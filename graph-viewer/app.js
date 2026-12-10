@@ -14,11 +14,13 @@ import {validateProgram} from './engine/hybrid-genome.js';
 const $=s=>document.querySelector(s),graph=$('#graph'),world=$('#world'),canvas=$('canvas'),ctx=canvas.getContext('2d');
 let storage;try{storage=window.localStorage;}catch{}
 const settings=readSettings(storage);
+const galleryMode=new URLSearchParams(location.search).has('gallery')&&parent!==window;
+const tellGallery=data=>parent.postMessage({channel:'prodegal-editor',...data},location.origin);
 let model,selected,worker,renderTimer,busy=false,job=0,lastResult,view={x:30,y:30,k:1},cache=new Map();
 const buttons=new Map();
 let history,documentKey='example:0',dirty=false;const documents=new Map();let initialValues=new Map();
-function updateHistory(){ dirty=!!history&&JSON.stringify(history.program)!==history.savedJSON; $('#undo').disabled=!history?.undoStack.length;$('#redo').disabled=!history?.redoStack.length;$('#save').disabled=!history;$('#save').textContent=dirty?'Save JSON *':'Save JSON'; }
-function persist(){try{storage?.setItem('prodegal.graph-editor.draft',JSON.stringify({program:history.export(),name:$('#examples').selectedOptions[0]?.textContent??'Edited graph'}));}catch{}}
+function updateHistory(){ dirty=!!history&&JSON.stringify(history.program)!==history.savedJSON; $('#undo').disabled=!history?.undoStack.length;$('#redo').disabled=!history?.redoStack.length;$('#save').disabled=!history;$('#save').textContent=galleryMode?'Save & Exit':dirty?'Save JSON *':'Save JSON'; }
+function persist(){if(galleryMode)return;try{storage?.setItem('prodegal.graph-editor.draft',JSON.stringify({program:history.export(),name:$('#examples').selectedOptions[0]?.textContent??'Edited graph'}));}catch{}}
 let editFrame;function commitParameter(node,changes){if(!history.commit(node,changes))return;dirty=true;persist();cancelAnimationFrame(editFrame);editFrame=requestAnimationFrame(()=>load(history.program,{editing:true}));updateHistory();}
 
 const hideInspectorTooltip=setupInspectorTooltips($('#preview-panel'));
@@ -131,7 +133,7 @@ for(const [i,example] of examples.entries()){
 }
 $('#examples').onchange=()=>{const index=Number($('#examples').value);if(Number.isInteger(index)&&examples[index]){documentKey='example:'+index;const saved=documents.get(documentKey);load(saved?.program??examples[index].program,{restoreHistory:saved});}else{const saved=documents.get($('#examples').value);if(saved){documentKey=$('#examples').value;load(saved.program,{restoreHistory:saved});}}};
 $('#open').onclick=()=>$('#file').click();
-async function openFile(file){if(!file)return;try{if(file.size>5e6)throw new Error('Choose a JSON file smaller than 5 MB.');const data=JSON.parse(await file.text());const program=renameOperations(data.genome??data.g??data);documentKey='file:'+file.name+':'+Date.now();if(!await load(program))return;const option=new Option(file.name,documentKey);$('#examples').add(option);$('#examples').value=documentKey;}catch(error){$('#message').textContent=error.message;}finally{$('#file').value='';}}
+async function openFile(file){if(galleryMode||!file)return;try{if(file.size>5e6)throw new Error('Choose a JSON file smaller than 5 MB.');const data=JSON.parse(await file.text());const program=renameOperations(data.genome??data.g??data);documentKey='file:'+file.name+':'+Date.now();if(!await load(program))return;const option=new Option(file.name,documentKey);$('#examples').add(option);$('#examples').value=documentKey;}catch(error){$('#message').textContent=error.message;}finally{$('#file').value='';}}
 $('#file').onchange=e=>openFile(e.target.files[0]);
 graph.ondragover=e=>e.preventDefault();graph.ondrop=e=>{e.preventDefault();openFile(e.dataTransfer.files[0]);};
 $('#layout').onclick=()=>{for(const n of model.nodes){Object.assign(n,n.initialPosition);positionNode(n);}updateLinks();};
@@ -169,6 +171,15 @@ window.addEventListener('pagehide',()=>{clearTimeout(renderTimer);stopWorker();c
 setupSplitter($('main'),$('#divider'),$('#toggle-inspector'),hideInspectorTooltip);
 $('#undo').onclick=()=>{if(history?.undo()){dirty=true;persist();load(history.program,{editing:true});updateHistory();}};
 $('#redo').onclick=()=>{if(history?.redo()){dirty=true;persist();load(history.program,{editing:true});updateHistory();}};
-$('#save').onclick=()=>{if(!history)return;const url=URL.createObjectURL(new Blob([JSON.stringify(history.export(),null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=($('#examples').selectedOptions[0]?.textContent??'artwork').replace(/\.json$/i,'')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);history.savedJSON=JSON.stringify(history.program);updateHistory();};
+$('#save').onclick=()=>{if(!history)return;if(galleryMode){document.activeElement?.blur();$('#save').disabled=true;tellGallery({type:'save',program:history.export()});return;}const url=URL.createObjectURL(new Blob([JSON.stringify(history.export(),null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=($('#examples').selectedOptions[0]?.textContent??'artwork').replace(/\.json$/i,'')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);history.savedJSON=JSON.stringify(history.program);updateHistory();};
 let draft;try{draft=JSON.parse(storage?.getItem('prodegal.graph-editor.draft'));if(draft)validateProgram(draft.program);}catch{draft=null;}
-if(draft){documentKey='draft';$('#examples').add(new Option(draft.name+' (draft)','draft'));$('#examples').value='draft';load(draft.program);}else load(examples[0].program);
+if(galleryMode){
+ document.body.classList.add('gallery-mode');
+ for(const selector of ['#examples','#open','#file'])$(selector).hidden=true;
+ const exit=document.createElement('button');exit.textContent='Exit without Saving';exit.id='exit';exit.onclick=()=>tellGallery({type:'exit'});$('#save').after(exit);
+ $('#save').textContent='Save & Exit';
+ window.addEventListener('message',async event=>{if(event.origin!==location.origin||event.source!==parent||event.data?.channel!=='prodegal-gallery')return;
+ if(event.data.type==='load'){documentKey='gallery';if(await load(event.data.program))fit();}
+ if(event.data.type==='error'){$('#message').textContent=event.data.message;$('#save').disabled=false;}
+ });tellGallery({type:'ready'});
+}else if(draft){documentKey='draft';$('#examples').add(new Option(draft.name+' (draft)','draft'));$('#examples').value='draft';load(draft.program);}else load(examples[0].program);

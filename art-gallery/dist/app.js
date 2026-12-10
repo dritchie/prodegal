@@ -1,3 +1,4 @@
+import {graphImage,replaceArtwork} from './graph-integration.js';
 import {encodePrograms,coverageModes} from './program-format.js';
 import {spatialLabel} from './spatial-transforms.js?v=render-demand-1';
 import {createStorage,loadSession,storageMessage} from './storage.js?v=render-demand-1';
@@ -154,7 +155,35 @@ $('#library-file').onchange=async e=>{const file=e.target.files[0];e.target.valu
 $('#create-collection').onsubmit=e=>{e.preventDefault();const input=$('#collection-name'),name=input.value.trim();if(!name)return;const key=crypto.randomUUID();state.collections[key]={name};input.value='';save();openFolder(key)};
 $('#rename-collection').onclick=()=>{const folder=state.collections[selectedFolder];if(!folder)return;const name=prompt('Collection name',folder.name)?.trim();if(!name)return;folder.name=name.slice(0,80);save();openFolder(selectedFolder)};
 $('#delete-collection').onclick=()=>{if(!state.collections[selectedFolder])return;if(!confirm('Delete this collection? All of its favorites will be kept in Unfiled.'))return;deleteCollection(state,selectedFolder);save();openFolder('')};
-function programView(g){const container=$('#program-view');container.replaceChildren();if(g.version===3){hybridProgramView(g,container);return}if(g.version!==2){container.textContent='Saved from the original gallery. Its original rendering is preserved; it does not participate in program crossover.';return}const ancestry=document.createElement('p');ancestry.textContent=g.lineage.parents.length?`${g.lineage.kind}: ${g.lineage.parents.join(' × ')}${g.lineage.change?` · ${g.lineage.change} mutation`:''}`:'Newly sampled program; no parents.';container.append(ancestry);if(g.composition){const p=document.createElement('p');p.textContent='Coverage Mask: '+({radialFade:'Radial Fade',radialCutout:'Radial Cutout',angledBand:'Angled Band',multipleSpots:'Multiple Spots'}[coverageModes[g.composition.mode]])+' (applied during each layer’s compositing)';container.append(p)}if(g.symmetry){const p=document.createElement('p');p.textContent=`Whole-image mapping: ${spatialLabel(g.symmetry)}; ${g.symmetry.variation==='alternate'?'alternating palettes and '+g.symmetry.material+' material':'shared material'}`;container.append(p)}for(const [i,l]of g.layers.entries()){const section=document.createElement('section');const head=document.createElement('strong');head.textContent=`Layer ${i+1} · ${({contours:'Contour Bands → Apply Palette',ink:'Hatching → Apply Palette',filaments:'Trace Flow → Apply Palette',stipple:'Stipple → Apply Palette'}[l.treatment]??labels[l.treatment])} → Composite (${l.blend}, ${Math.round(l.opacity*100)}%)${l.symmetry?' · '+spatialLabel(l.symmetry):''}`;const code=document.createElement('p');code.textContent=describe(l.field);section.append(head,code);if(l.pipeline?.length){const stages=document.createElement('p');stages.textContent='Image stages, in order: '+l.pipeline.map(describeStage).join(' → ');section.append(stages)}if(l.mask){const mask=document.createElement('p');mask.textContent=`Masked by ${describe(l.mask)}`;section.append(mask)}if(l.treatment==='filaments'){const flow=document.createElement('p');flow.textContent=`Particle traces follow ${describe(l.flow)}; this layer’s field selects their colors.`;section.append(flow)}container.append(section)}const fx=document.createElement('p');fx.textContent=`Post-processing, in order: ${g.effects.map(e=>`${labels[e.op]} (${Math.round(e.amount*100)}%)`).join(' → ')}`;container.append(fx);if(g.pipeline?.length){const stages=document.createElement('p');stages.textContent='Output stages, in order: '+g.pipeline.map(describeStage).join(' → ');container.append(stages)}}
+let graphPreviewRequest=0;
+function programView(g){
+ const container=$('#program-view'),request=++graphPreviewRequest;container.replaceChildren();
+ if(!isProgram(g)){container.textContent='This legacy artwork does not have an editable program graph.';return;}
+ const button=document.createElement('button');button.className='graph-preview';button.textContent='Building graph preview…';button.disabled=true;container.append(button);
+ graphImage(g).then(src=>{if(request!==graphPreviewRequest)return;const image=new Image();image.alt='Entire artwork graph. Open graph editor';image.src=src;const caption=document.createElement('span');caption.textContent='Click to edit this graph';button.replaceChildren(image,caption);button.disabled=false;button.onclick=()=>openGraphEditor(g,button);}).catch(error=>{if(request!==graphPreviewRequest)return;button.textContent='Open graph editor';button.disabled=false;button.onclick=()=>openGraphEditor(g,button);toast(error.message);});
+}
+function openGraphEditor(g,trigger){
+ const dialog=document.createElement('dialog'),frame=document.createElement('iframe');dialog.className='graph-editor-dialog';dialog.setAttribute('aria-label','Edit artwork graph');frame.title='Artwork graph editor';frame.src='./graph-editor/?gallery';dialog.append(frame);document.body.append(dialog);
+ let saving=false;
+ const send=data=>frame.contentWindow.postMessage({channel:'prodegal-gallery',...data},location.origin);
+ const close=()=>{window.removeEventListener('message',receive);dialog.close();dialog.remove();trigger.focus();};
+ dialog.addEventListener('cancel',event=>{event.preventDefault();if(!saving)close();});
+ async function receive(event){
+  if(event.origin!==location.origin||event.source!==frame.contentWindow||event.data?.channel!=='prodegal-editor')return;
+  if(event.data.type==='ready')send({type:'load',program:g});
+  if(event.data.type==='exit'&&!saving)close();
+  if(event.data.type!=='save'||saving)return;
+  saving=true;pendingSaves++;
+  try{
+   names.cancel();const result=replaceArtwork(state,g,event.data.program);
+   await storage.save(packState(result.state));cancelRendering();state=result.state;cache.clear();
+   const expanded=$('#program-details').open,scroll=$('#detail').scrollTop;
+   close();showGallery();openArt(result.artwork);$('#program-details').open=expanded;$('#detail').scrollTop=scroll;toast('Artwork changes saved.');
+  }catch(error){send({type:'error',message:`Could not save changes. ${error.message} Try Save & Exit again.`});}
+  finally{saving=false;pendingSaves--;}
+ }
+ window.addEventListener('message',receive);dialog.showModal();
+}
 async function openArt(g){selected=g;const token=++detailToken;$('#art-title').textContent=displayName(g);$('#art-info').textContent=`Seed ${g.seed} · ${g.version===3?'Hybrid program graph':g.version===2?'Evolving field program':'Legacy artwork'}`;$('#large-art').textContent='Rendering a larger frozen image…';$('#download').disabled=true;programView(g);$('#program-details').open=false;if(!$('#detail').open)$('#detail').showModal();try{const canvas=await render(g,900,message=>{if(token===detailToken)$('#large-art').textContent=message},true);if(token!==detailToken)return;$('#large-art').replaceChildren(canvas);$('#download').disabled=false}catch(e){if(token===detailToken)$('#large-art').textContent=e.message}}
 function downloadBlob(blob,filename){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 $('#download').onclick=async()=>{const g=selected;$('#download').disabled=true;$('#download').textContent='Rendering PNG…';try{const c=await render(g,1600,message=>{$('#download').textContent=message},true),blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(!blob)throw new Error('PNG encoding failed');downloadBlob(blob,`prodegal-${g.seed}.png`);toast('1600 × 1600 PNG downloaded.')}catch(e){toast(e.message)}finally{$('#download').disabled=false;$('#download').textContent='Download PNG'}};
