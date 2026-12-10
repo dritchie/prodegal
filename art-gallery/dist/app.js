@@ -180,14 +180,14 @@ function openGraphEditor(g,trigger){
   try{
    names.cancel();const result=replaceArtwork(state,g,event.data.program);
    await storage.save(packState(result.state));cancelRendering();state=result.state;cache.clear();
-   const expanded=$('#program-details').open,scroll=$('#detail').scrollTop;
-   close();showGallery();openArt(result.artwork);$('#program-details').open=expanded;$('#detail').scrollTop=scroll;toast('Artwork changes saved.');
+   const scroll=$('#detail').scrollTop;
+   close();showGallery();openArt(result.artwork);$('#detail').scrollTop=scroll;toast('Artwork changes saved.');
   }catch(error){send({type:'error',message:`Could not save changes. ${error.message} Try Save & Exit again.`});}
   finally{saving=false;pendingSaves--;}
  }
  window.addEventListener('message',receive);dialog.showModal();
 }
-async function openArt(g){selected=g;const token=++detailToken;$('#art-title').textContent=displayName(g);$('#art-info').textContent=`Seed ${g.seed} · ${g.version===3?'Hybrid program graph':g.version===2?'Evolving field program':'Legacy artwork'}`;$('#large-art').textContent='Rendering a larger frozen image…';$('#download').disabled=true;programView(g);$('#program-details').open=false;if(!$('#detail').open)$('#detail').showModal();try{const canvas=await render(g,900,message=>{if(token===detailToken)$('#large-art').textContent=message},true);if(token!==detailToken)return;$('#large-art').replaceChildren(canvas);$('#download').disabled=false}catch(e){if(token===detailToken)$('#large-art').textContent=e.message}}
+async function openArt(g){selected=g;const token=++detailToken;$('#art-title').textContent=displayName(g);$('#art-info').textContent=`Seed ${g.seed} · ${g.version===3?'Hybrid program graph':g.version===2?'Evolving field program':'Legacy artwork'}`;$('#large-art').textContent='Rendering a larger frozen image…';$('#download').disabled=true;programView(g);if(!$('#detail').open)$('#detail').showModal();try{const canvas=await render(g,900,message=>{if(token===detailToken)$('#large-art').textContent=message},true);if(token!==detailToken)return;$('#large-art').replaceChildren(canvas);$('#download').disabled=false}catch(e){if(token===detailToken)$('#large-art').textContent=e.message}}
 function downloadBlob(blob,filename){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 $('#download').onclick=async()=>{const g=selected;$('#download').disabled=true;$('#download').textContent='Rendering PNG…';try{const c=await render(g,1600,message=>{$('#download').textContent=message},true),blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(!blob)throw new Error('PNG encoding failed');downloadBlob(blob,`prodegal-${g.seed}.png`);toast('1600 × 1600 PNG downloaded.')}catch(e){toast(e.message)}finally{$('#download').disabled=false;$('#download').textContent='Download PNG'}};
 $('#recipe').onclick=()=>downloadBlob(new Blob([JSON.stringify({format:'prodegal-program',version:selected.version??1,title:displayName(selected),genome:encodePrograms(selected)},null,2)],{type:'application/json'}),`prodegal-${selected.seed}.json`);
