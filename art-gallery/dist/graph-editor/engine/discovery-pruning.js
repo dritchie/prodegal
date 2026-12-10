@@ -2,14 +2,40 @@ import {renderPixels} from './engine.js?v=render-demand-1';
 import {decodePrograms} from './program-format.js';
 import {context} from './fields.js?v=render-demand-1';
 import {STRUCTURES} from './structures.js?v=render-demand-1';
+import {DEFAULT_PRUNING_SETTINGS} from './pruning-settings.js';
 
 // RGB RMS in [0,1], like the hybrid contribution audit. Keep one reference
 // throughout the pass so individually small removals cannot accumulate drift.
-export const DISCOVERY_PRUNING_THRESHOLD=.01;
+export const DISCOVERY_PRUNING_THRESHOLD=DEFAULT_PRUNING_SETTINGS.threshold;
+export const DISCOVERY_PRUNING_SSIM=DEFAULT_PRUNING_SETTINGS.ssimThreshold;
+export const DISCOVERY_PRUNING_RGB_CAP=DEFAULT_PRUNING_SETTINGS.rmsCap;
 export function imageDifference(a,b){
  if(a.length!==b.length)throw new Error('Audit images must have matching dimensions');
  let sum=0;for(let i=0;i<a.length;i++)if(i%4!==3)sum+=(a[i]-b[i])**2;
  return Math.sqrt(sum/(a.length/4*3))/255;
+}
+// Cheap luminance SSIM: non-overlapping 8x8 windows, population statistics,
+// standard K1=.01/K2=.03 for 8-bit pixels. Weight partial edge windows by area.
+// This block approximation deliberately avoids Gaussian/sliding-window work.
+export function structuralSimilarity(a,b,width=Math.sqrt(a.length/4)){
+ if(a.length!==b.length||!Number.isInteger(width)||width<1||a.length%(width*4))throw new Error('Invalid SSIM image dimensions');
+ const height=a.length/(width*4),c1=(.01*255)**2,c2=(.03*255)**2;
+ let score=0;
+ for(let y=0;y<height;y+=8)for(let x=0;x<width;x+=8){
+  let sa=0,sb=0,saa=0,sbb=0,sab=0,count=0;
+  for(let yy=y;yy<Math.min(y+8,height);yy++)for(let xx=x;xx<Math.min(x+8,width);xx++){
+   const i=(yy*width+xx)*4,u=.2126*a[i]+.7152*a[i+1]+.0722*a[i+2],v=.2126*b[i]+.7152*b[i+1]+.0722*b[i+2];
+   sa+=u;sb+=v;saa+=u*u;sbb+=v*v;sab+=u*v;count++;
+  }
+  const ma=sa/count,mb=sb/count,va=Math.max(0,saa/count-ma*ma),vb=Math.max(0,sbb/count-mb*mb),cov=sab/count-ma*mb;
+  score+=count*((2*ma*mb+c1)/(ma*ma+mb*mb+c1))*((2*cov+c2)/(va+vb+c2));
+ }
+ return Math.max(-1,Math.min(1,score/(width*height)));
+}
+export function negligibleDifference(a,b,{threshold=DISCOVERY_PRUNING_THRESHOLD,ssimThreshold=DISCOVERY_PRUNING_SSIM,rmsCap=DISCOVERY_PRUNING_RGB_CAP}={}){
+ const rms=imageDifference(a,b);
+ // Most proposals need only RMS. SSIM runs solely in the relaxed middle band.
+ return rms<=threshold||rms<=rmsCap&&structuralSimilarity(a,b)>=ssimThreshold;
 }
 const scalarBypass=new Set(['mix','add','multiply','difference','warp','advect','terrace','symmetry','transform','deform','invert','ridge','threshold','normalize','linearRemap','distanceTransform']);
 const vectorBypass=new Set(['mix','add','transform','vectorMix','vectorAdd','vectorTransform']);
@@ -24,9 +50,11 @@ function edit(root,path,change){
 }
 const without=(value,key)=>{const copy={...value};delete copy[key];return copy;};
 
-export async function pruneDiscovery(input,{threshold=DISCOVERY_PRUNING_THRESHOLD,size=96,verifySize=420,render,prepare=async()=>{},onProgress=()=>{}}={}){
+export async function pruneDiscovery(input,{threshold=DISCOVERY_PRUNING_THRESHOLD,ssimThreshold=DISCOVERY_PRUNING_SSIM,rmsCap=DISCOVERY_PRUNING_RGB_CAP,size=96,verifySize=420,render,prepare=async()=>{},onProgress=()=>{}}={}){
  if(input.version!==2)throw new Error('Discovery pruning requires a source artwork');
  if(!Number.isFinite(threshold)||threshold<0)throw new Error('Invalid pruning threshold');
+ if(!Number.isFinite(ssimThreshold)||ssimThreshold<0||ssimThreshold>1||!Number.isFinite(rmsCap)||rmsCap<0)throw new Error('Invalid perceptual pruning thresholds');
+ const comparison={threshold,ssimThreshold,rmsCap};
  const original=decodePrograms(input);
  let g=original,checks=0,removed=0,previewReference;
  // Reuse immutable scalar/simulation results across edits in this one audit.
@@ -38,11 +66,11 @@ export async function pruneDiscovery(input,{threshold=DISCOVERY_PRUNING_THRESHOL
  const reference=await draw(g,size);
  async function accept(candidate){
   checks++;onProgress('Checking which branches affect the image…');
-  if(!(imageDifference(reference,await draw(candidate,size))<=threshold))return false;
+  if(!negligibleDifference(reference,await draw(candidate,size),comparison))return false;
   // Fine marks can disappear in the cheap audit. Verify only its survivors.
   if(verifySize>size){
    previewReference??=await draw(original,verifySize);
-   if(!(imageDifference(previewReference,await draw(candidate,verifySize))<=threshold))return false;
+   if(!negligibleDifference(previewReference,await draw(candidate,verifySize),comparison))return false;
   }
   g=candidate;removed++;return true;
  }

@@ -12,24 +12,24 @@ const program=layers=>({version:2,fieldFormat:'literal-v1',seed:42,layers,effect
 
 test('a negligible composition drops its entire private upstream branch',async()=>{
  const g=program([layer(constant(.4)),{...layer({op:'mix',amount:.5,a:constant(.1),b:{op:'invert',a:constant(.8)}}),opacity:0}]);
- const original=structuredClone(g),result=await pruneDiscovery(g,{threshold:0});
+ const original=structuredClone(g),result=await pruneDiscovery(g,{threshold:0,rmsCap:0});
  assert.equal(result.genome.layers.length,1);assert.equal(result.difference,0);
  assert.deepEqual(g,original);assert.deepEqual(renderPixels(g,96),renderPixels(result.genome,96));
 });
 
 test('non-composite joins and unary nodes are bypassed, retaining meaningful input',async()=>{
  const g=program([layer({op:'add',a:{op:'invert',a:constant(.6)},b:constant(0)})]);
- const result=await pruneDiscovery(g,{threshold:0});
+ const result=await pruneDiscovery(g,{threshold:0,rmsCap:0});
  assert.equal(result.genome.layers[0].field.op,'invert');
  assert.ok(result.removed>0);assert.equal(result.difference,0);
- const identity=await pruneDiscovery(program([layer({op:'linearRemap',a:constant(.4),inputMin:0,inputMax:1,outputMin:0,outputMax:1})]),{threshold:0});
+ const identity=await pruneDiscovery(program([layer({op:'linearRemap',a:constant(.4),inputMin:0,inputMax:1,outputMin:0,outputMax:1})]),{threshold:0,rmsCap:0});
  assert.equal(identity.genome.layers[0].field.op,'constant');
 });
 
 test('removing a branch stops at shared dependencies and leaves the other path intact',async()=>{
  const shared={op:'invert',a:constant(.2)};
  const g=program([layer(shared),{...layer({op:'add',a:shared,b:constant(.1)}),opacity:0}]);
- const result=await pruneDiscovery(g,{threshold:0});
+ const result=await pruneDiscovery(g,{threshold:0,rmsCap:0});
  assert.equal(result.genome.layers.length,1);
  assert.equal(result.genome.layers[0].field.op,'invert');
  assert.equal(result.genome.layers[0].field.a.value,.2);
@@ -41,7 +41,7 @@ test('velocity joins preserve their output type and the surviving shared flow',a
  const flow={op:'vector',x:constant(.25),y:constant(.75)};
  const g=program([{...layer(constant(.4)),treatment:'filaments',flow:{op:'mix',inputType:'velocity',amount:0,a:flow,b:{op:'vector',x:constant(0),y:constant(0)}}}]);
  // A cheap renderer here isolates traversal/type handling from particle cost.
- const result=await pruneDiscovery(g,{threshold:0,render:()=>new Uint8ClampedArray([100,100,100,255])});
+ const result=await pruneDiscovery(g,{threshold:0,rmsCap:0,render:()=>new Uint8ClampedArray([100,100,100,255])});
  assert.equal(result.genome.layers[0].flow.op,'vector');
  assert.equal(result.genome.layers[0].flow.x.value,.25);
  assert.doesNotThrow(()=>validateProgram(result.genome));
@@ -49,7 +49,7 @@ test('velocity joins preserve their output type and the surviving shared flow',a
 
 test('successive small removals are compared to the original, preventing accumulated drift',async()=>{
  const g=program([layer(constant(.4))]);g.effects=[{op:'grain',amount:.1},{op:'grain',amount:.1}];
- const result=await pruneDiscovery(g,{threshold:.015,render:p=>new Uint8ClampedArray([p.effects.length*5,0,0,255])});
+ const result=await pruneDiscovery(g,{threshold:.015,rmsCap:.015,render:p=>new Uint8ClampedArray([p.effects.length*5,0,0,255])});
  assert.equal(result.genome.effects.length,1);assert.ok(result.difference<=.015);
 });
 
@@ -63,7 +63,7 @@ test('real sampled graphs remain deterministic, valid and serializable after pru
  for(const seed of [3,7]){
   const g=makeGenome(rng(seed)),before=JSON.stringify(g),first=await pruneDiscovery(g),second=await pruneDiscovery(g);
   assert.deepEqual(first,second);assert.equal(JSON.stringify(g),before);
-  assert.ok(first.difference<=.01);assert.doesNotThrow(()=>validateProgram(first.genome));
+  assert.ok(first.difference<=.02);assert.doesNotThrow(()=>validateProgram(first.genome));
   const restored=decodePrograms(encodePrograms(first.genome));assert.doesNotThrow(()=>validateProgram(restored));
   assert.deepEqual(renderPixels(first.genome,96),renderPixels(restored,96));
  }

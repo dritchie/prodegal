@@ -82,9 +82,18 @@ removing layers/effects and optional generator inputs, and bypassing scalar or
 velocity operations with a compatible input. A rejected removal keeps that node
 but does not prevent checking its upstream inputs.
 
-Each proposal must stay within 0.01 normalized RGB RMS of the original image at
-96 pixels and at the 420-pixel preview size. The larger check runs only after the
-small check passes. Comparisons always use the original image, preventing many
+Settings exposes the strict RMS limit (percent), minimum SSIM, and relaxed RMS
+limit (percent), with a separate restore-defaults button. Values persist in this
+browser and are captured when each discovery is sampled, so changes apply to
+new collections without changing in-flight or saved artworks.
+
+With the calibrated defaults, each proposal is accepted when RGB RMS is at most 0.01, or when luminance SSIM
+is at least 0.975 and RGB RMS is at most 0.02. The same rule is applied at
+96 pixels and at the 420-pixel preview size. SSIM uses non-overlapping 8×8
+blocks, population statistics, standard K1=0.01/K2=0.03, and area-weighted
+partial edge blocks. It runs only for proposals in the relaxed RMS band;
+identical/nearly identical and clearly different proposals need only RMS.
+The larger check runs only after the small check passes. Comparisons always use the original image, preventing many
 small removals from accumulating excessive change. This is an image-difference
 heuristic, not a guarantee of perceptual equivalence at every export resolution.
 
