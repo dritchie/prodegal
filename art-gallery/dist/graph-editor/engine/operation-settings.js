@@ -1,5 +1,5 @@
 import {reactionRates} from './reaction-format.js';
-import {generatorSettings} from './generator-settings.js?v=sparse-growth-1';
+import {generatorSettings} from './generator-settings.js?v=gallery-reuse-1';
 import {branchSettings} from './branches-format.js';
 import {fractureSettings} from './fracture-format.js';
 export function operationSettings(n){const raw=n.treatment??n.op,op=({contourBands:'contours',hatching:'ink',stipplePattern:'stipple',traceFlow:'filaments'})[raw]??raw,m=n.amount??.5;const defaults={

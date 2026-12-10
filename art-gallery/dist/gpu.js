@@ -1,5 +1,5 @@
-import {finishPreviewTransaction,clearRetainedPreviews,retainedPreviewDiagnostics} from './gpu-preview-cache.js';
-import {GpuBundleCache} from './gpu-cache.js?v=sparse-growth-1';
+import {finishPreviewTransaction,clearRetainedPreviews,retainedPreviewDiagnostics} from './gpu-preview-cache.js?v=gallery-reuse-1';
+import {GpuBundleCache} from './gpu-cache.js?v=gallery-reuse-1';
 // A worker-local WebGL2 compute backend. CPU code remains the reference/fallback.
 // Float targets, nearest texel access, explicit bilinear sampling and no blending.
 let enabled=false,backend=null,failed=false,depth=0;

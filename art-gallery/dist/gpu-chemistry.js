@@ -1,5 +1,5 @@
 import {operationSettings,hybridSettings,structuralSettings} from './operation-settings.js';
-import {normalized} from './gpu-resident.js?v=sparse-growth-1';
+import {normalized} from './gpu-resident.js?v=gallery-reuse-1';
 // Coupled chemistry uses parent density instead of random initial spots. Keep
 // both drivers and all 380 timesteps in the graph's WebGL context, avoiding a
 // WebGL → CPU → WebGPU → CPU → WebGL round trip. Audits retain their WebGPU path.

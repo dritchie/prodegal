@@ -1,13 +1,13 @@
-import {retainedTexture,retainTexture,previewRetentionEnabled} from './gpu-preview-cache.js';
+import {retainedTexture,retainTexture,previewRetentionEnabled} from './gpu-preview-cache.js?v=gallery-reuse-1';
 import {rgbColors} from './color-harmony.js';
-import {textureImagePipeline,textureComponent,textureResize,pipelineSupported} from './gpu-pipeline.js?v=sparse-growth-1';
-import {context} from './fields.js?v=sparse-growth-1';
-import {rng} from './genetics.js?v=sparse-growth-1';
-import {particleLayer} from './gpu-particles.js?v=sparse-growth-1';
-import {gpuRun} from './gpu.js?v=sparse-growth-1';
-import {textureField} from './gpu-resident.js?v=sparse-growth-1';
-import {gpuShade,gpuPostprocess} from './gpu-rendering.js?v=sparse-growth-1';
-import {textureSymmetry} from './gpu-spatial.js?v=sparse-growth-1';
+import {textureImagePipeline,textureComponent,textureResize,pipelineSupported} from './gpu-pipeline.js?v=gallery-reuse-1';
+import {context,particleField} from './fields.js?v=gallery-reuse-1';
+import {rng} from './genetics.js?v=gallery-reuse-1';
+import {particleLayer} from './gpu-particles.js?v=gallery-reuse-1';
+import {gpuRun} from './gpu.js?v=gallery-reuse-1';
+import {textureField} from './gpu-resident.js?v=gallery-reuse-1';
+import {gpuShade,gpuPostprocess} from './gpu-rendering.js?v=gallery-reuse-1';
+import {textureSymmetry} from './gpu-spatial.js?v=gallery-reuse-1';
 const composite=`uniform sampler2D previous,layer,maskMap;uniform float size,opacity,hasMask,blendMode,compositionMode;uniform vec4 composition;uniform vec2 compositionExtra;
 void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec2 uv=vec2(q)/size;vec4 a=at(previous,q),b=at(layer,q);float m=hasMask>.5?.12+.88*sampleClamped(maskMap,uv*float(textureSize(maskMap,0).x)).r:1.;
 if(compositionMode>=0.){vec2 delta=uv-composition.xy;float d=length(delta);if(compositionMode==1.)d=abs(dot(delta,vec2(cos(compositionExtra.x),sin(compositionExtra.x))));if(compositionMode==2.)d=min(d,min(length(uv-(1.-composition.xy))*.8,length(uv-.5)*1.4));float c=1./(1.+exp((d-composition.z)/composition.w));if(compositionMode==3.)c=1.-c;m*=1.-compositionExtra.y+compositionExtra.y*c;}
@@ -27,7 +27,7 @@ export function gpuLayers(g,n,onProgress,channels,options,ctx,field,getFlow,colo
    // Particle colors sample a fixed 192px field. Only build the output-size
    // field when a height consumer actually needs it.
    const particle=['filaments','stipple'].includes(l.treatment),f=!particle||height||l.pipeline?.length?textureField(gpu,l.field,ctx,field,getFlow,geometryModel,simulationField):null,mask=l.mask?textureSymmetry(gpu,textureField(gpu,l.mask,ctx,field,getFlow,geometryModel,simulationField),l.symmetry):null;
-   let raw=particle?particleLayer(gpu,f,ctx.n,n,l,(l.colors?rgbColors(l.colors):colors[l.palette]),l.patternSeed===undefined?random:rng(l.patternSeed),l.treatment==='filaments'?getFlow(l.flow,ctx):null,{...options,particleValues:field(l.field,context(192))}):gpuShade(f,ctx.n,n,l,(l.colors?rgbColors(l.colors):colors[l.palette]),i===0,options.nativeResolution,true);
+   let raw=particle?particleLayer(gpu,f,ctx.n,n,l,(l.colors?rgbColors(l.colors):colors[l.palette]),l.patternSeed===undefined?random:rng(l.patternSeed),l.treatment==='filaments'?getFlow(l.flow,ctx):null,{...options,particleValues:particleField(l.field,ctx)}):gpuShade(f,ctx.n,n,l,(l.colors?rgbColors(l.colors):colors[l.palette]),i===0,options.nativeResolution,true);
    if(!raw)throw new Error('Resident layer unavailable');
    // Defer RGB premultiplication to the fused Composite, never alpha twice.
    if(l.treatment==='applyPalette'&&l.alpha!==undefined){const map=textureField(gpu,typeof l.alpha==='number'?{op:'constant',value:l.alpha}:l.alpha,ctx,field,getFlow,geometryModel,simulationField),next=gpu.texture(n);gpu.draw('uniform sampler2D source,alphaMap;uniform float size;void main(){ivec2 q=ivec2(gl_FragCoord.xy);vec4 c=at(source,q);float a=clamp(sampleClamped(alphaMap,vec2(q)/size*float(textureSize(alphaMap,0).x)).r,0.,1.);result=vec4(c.rgb,c.a*a);}',next,{source:raw,alphaMap:map},{size:n});raw=next;}

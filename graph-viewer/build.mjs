@@ -18,12 +18,12 @@ for(const [source,target] of [['lib/elk.bundled.js','elk.bundled.js'],['LICENSE.
 
 await writeFile(output+'/graph.js',(await readFile(root+'graph.js','utf8')).replace('../art-gallery/dist/program-format.js','./engine/program-format.js').replace('../art-gallery/dist/operation-settings.js','./engine/operation-settings.js'));
 
-await writeFile(output+'/generator-controls.js',(await readFile(root+'generator-controls.js','utf8')).replace('../art-gallery/dist/generator-settings.js?v=sparse-growth-1','./engine/generator-settings.js?v=sparse-growth-1'));
+await writeFile(output+'/generator-controls.js',(await readFile(root+'generator-controls.js','utf8')).replace('../art-gallery/dist/generator-settings.js?v=gallery-reuse-1','./engine/generator-settings.js?v=gallery-reuse-1'));
 
 await writeFile(output+'/inspector-controls.js',(await readFile(root+'inspector-controls.js','utf8')).replace('../art-gallery/dist/operation-settings.js','./engine/operation-settings.js'));
 
 for(const name of ['graph.js','dataflow.js','inspector.js','inspector-controls.js']){
- const path=output+'/'+name;await writeFile(path,(await readFile(path,'utf8')).replace('../art-gallery/dist/expression-types.js?v=sparse-growth-1','./engine/expression-types.js?v=sparse-growth-1'));
+ const path=output+'/'+name;await writeFile(path,(await readFile(path,'utf8')).replace('../art-gallery/dist/expression-types.js?v=gallery-reuse-1','./engine/expression-types.js?v=gallery-reuse-1'));
 }
 
 for(const name of ['graph.js','dataflow.js']){const p=output+'/'+name;await writeFile(p,(await readFile(p,'utf8')).replace('../art-gallery/dist/pattern-format.js','./engine/pattern-format.js'));}

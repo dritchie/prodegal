@@ -1,5 +1,5 @@
 import {patternOps} from '../art-gallery/dist/pattern-format.js';
-import {isVectorExpression} from '../art-gallery/dist/expression-types.js?v=sparse-growth-1';
+import {isVectorExpression} from '../art-gallery/dist/expression-types.js?v=gallery-reuse-1';
 // Keep image channels on their upstream bundles, including carried channels.
 // Scalar channel readers are hidden, but must not bypass real image operations.
 const vectors=new Set(['gradient','curl','vector','vectorMix','vectorTransform','vectorChannel']);

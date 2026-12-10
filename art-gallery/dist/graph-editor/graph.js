@@ -1,6 +1,6 @@
 import {hybridMethodLabel} from './engine/hybrid-methods.js';
 import {splitPattern,patternOps,patternColorField,patternCoverageField} from './engine/pattern-format.js';
-import {isVectorExpression} from './engine/expression-types.js?v=sparse-growth-1';
+import {isVectorExpression} from './engine/expression-types.js?v=gallery-reuse-1';
 import {hybridSettings} from './engine/operation-settings.js';
 import {generatorInputs} from './generator-controls.js';
 import {decodePrograms,shapeFromCoverage,isIdentityComposite} from './engine/program-format.js';

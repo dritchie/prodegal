@@ -1,4 +1,4 @@
-import {pipelineDemands} from './pipeline-demand.js?v=sparse-growth-1';
+import {pipelineDemands} from './pipeline-demand.js?v=gallery-reuse-1';
 // Channel requirements are conservative at simulation boundaries. They may
 // retain an extra input, but never substitute a different field or resolution.
 export const GRAPH_CHANNELS=['color','height','density','coverage','u','v','chemA','chemB','age','region','thickness','tangent'];

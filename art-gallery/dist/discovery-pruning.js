@@ -1,7 +1,8 @@
-import {renderPixels} from './engine.js?v=sparse-growth-1';
+import {withRetainedFields} from './gpu-preview-cache.js?v=gallery-reuse-1';
+import {renderPixels} from './engine.js?v=gallery-reuse-1';
 import {decodePrograms} from './program-format.js';
-import {context} from './fields.js?v=sparse-growth-1';
-import {STRUCTURES} from './structures.js?v=sparse-growth-1';
+import {context} from './fields.js?v=gallery-reuse-1';
+import {STRUCTURES} from './structures.js?v=gallery-reuse-1';
 import {DEFAULT_PRUNING_SETTINGS} from './pruning-settings.js';
 
 // RGB RMS in [0,1], like the hybrid contribution audit. Keep one reference
@@ -50,7 +51,7 @@ function edit(root,path,change){
 }
 const without=(value,key)=>{const copy={...value};delete copy[key];return copy;};
 
-export async function pruneDiscovery(input,{threshold=DISCOVERY_PRUNING_THRESHOLD,ssimThreshold=DISCOVERY_PRUNING_SSIM,rmsCap=DISCOVERY_PRUNING_RGB_CAP,size=96,verifySize=420,render,prepare=async()=>{},onProgress=()=>{}}={}){
+async function pruneDiscoveryImpl(input,{threshold=DISCOVERY_PRUNING_THRESHOLD,ssimThreshold=DISCOVERY_PRUNING_SSIM,rmsCap=DISCOVERY_PRUNING_RGB_CAP,size=96,verifySize=420,render,prepare=async()=>{},onProgress=()=>{}}={}){
  if(input.version!==2)throw new Error('Discovery pruning requires a source artwork');
  if(!Number.isFinite(threshold)||threshold<0)throw new Error('Invalid pruning threshold');
  if(!Number.isFinite(ssimThreshold)||ssimThreshold<0||ssimThreshold>1||!Number.isFinite(rmsCap)||rmsCap<0)throw new Error('Invalid perceptual pruning thresholds');
@@ -63,16 +64,17 @@ export async function pruneDiscovery(input,{threshold=DISCOVERY_PRUNING_THRESHOL
   await prepare(program);if(!contexts.has(n))contexts.set(n,context(Math.max(192,n)));
   return renderPixels(program,n,()=>{},null,{context:contexts.get(n)});
  });
- const reference=await draw(g,size);
+ const reference=await draw(g,size);let acceptedAudit=reference;
  async function accept(candidate){
   checks++;onProgress('Checking which branches affect the image…');
-  if(!negligibleDifference(reference,await draw(candidate,size),comparison))return false;
+  const audit=await draw(candidate,size);
+  if(!negligibleDifference(reference,audit,comparison))return false;
   // Fine marks can disappear in the cheap audit. Verify only its survivors.
   if(verifySize>size){
    previewReference??=await draw(original,verifySize);
    if(!negligibleDifference(previewReference,await draw(candidate,verifySize),comparison))return false;
   }
-  g=candidate;removed++;return true;
+  g=candidate;acceptedAudit=audit;removed++;return true;
  }
  async function list(path,min=0){
   for(let i=(at(g,path)?.length??0)-1;i>=0;i--){
@@ -107,5 +109,9 @@ export async function pruneDiscovery(input,{threshold=DISCOVERY_PRUNING_THRESHOL
  }
  // Output-first traversal: finishing stages, then compositions, then inputs.
  await list(['pipeline']);await list(['effects']);await list(['layers'],1);
- return {genome:g,checks,removed,difference:imageDifference(reference,await draw(g,size))};
+ return {genome:g,checks,removed,difference:imageDifference(reference,acceptedAudit)};
+}
+
+export async function pruneDiscovery(input,options={}){
+ return options.retainFields===false?pruneDiscoveryImpl(input,options):withRetainedFields(()=>pruneDiscoveryImpl(input,options));
 }

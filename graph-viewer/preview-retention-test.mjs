@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {configurePreviewRetention,previewCache,retainTexture,retainedTexture,finishPreviewTransaction,clearRetainedPreviews} from '../art-gallery/dist/gpu-preview-cache.js';
+import {configurePreviewRetention,previewCache,retainTexture,retainedTexture,finishPreviewTransaction,clearRetainedPreviews} from '../art-gallery/dist/gpu-preview-cache.js?v=gallery-reuse-1';
 test('preview retention is opt-in and leased textures survive eviction until the render finishes',()=>{
  const gpu={targets:new Set(),pins:new Map(),pin(t){this.pins.set(t,(this.pins.get(t)??0)+1);},unpin(t){const count=this.pins.get(t)-1;if(count)this.pins.set(t,count);else{this.pins.delete(t);this.targets.delete(t);}}};
  const a={n:2,scalar:true},b={n:2,scalar:true};gpu.targets.add(a);gpu.targets.add(b);

@@ -1,18 +1,18 @@
-import {configurePreviewRetention} from './engine/gpu-preview-cache.js';
+import {configurePreviewRetention} from './engine/gpu-preview-cache.js?v=gallery-reuse-1';
 import {PreviewContextCache} from './preview-cache.js';
-import {expressionKey} from './engine/composition-schema.js?v=sparse-growth-1';
-import {boundChannels} from './engine/graph-demand.js?v=sparse-growth-1';
-import {isVectorExpression} from './engine/expression-types.js?v=sparse-growth-1';
-import {transformScalar} from './engine/spatial.js?v=sparse-growth-1';
-import {sampleClamped} from './engine/resolution.js?v=sparse-growth-1';
-import {compositionMask} from './engine/materials.js?v=sparse-growth-1';
+import {expressionKey} from './engine/composition-schema.js?v=gallery-reuse-1';
+import {boundChannels} from './engine/graph-demand.js?v=gallery-reuse-1';
+import {isVectorExpression} from './engine/expression-types.js?v=gallery-reuse-1';
+import {transformScalar} from './engine/spatial.js?v=gallery-reuse-1';
+import {sampleClamped} from './engine/resolution.js?v=gallery-reuse-1';
+import {compositionMask} from './engine/materials.js?v=gallery-reuse-1';
 // Match the gallery's module URLs: GPU flags and simulation caches are singletons.
-import {context,field,getFlow,bindingKey,reactionInputs} from './engine/fields.js?v=sparse-growth-1';
-import {renderPixels,VECTOR_OPS} from './engine/engine.js?v=sparse-growth-1';
-import {renderHybrid,renderHybridAsync,evaluateArtwork,evaluateArtworkChannel,evaluateGraphAsync,channel,maskField} from './engine/hybrid-renderer.js?v=sparse-growth-1';
-import {sample,reaction} from './engine/simulation.js?v=sparse-growth-1';
-import {configureGpu,gpuDiagnostics} from './engine/gpu.js?v=sparse-growth-1';
-import {prepareGpuSimulations,prepareScalarSimulations,computeDiagnostics} from './engine/gpu-prepare.js?v=sparse-growth-1';
+import {context,field,getFlow,bindingKey,reactionInputs} from './engine/fields.js?v=gallery-reuse-1';
+import {renderPixels,VECTOR_OPS} from './engine/engine.js?v=gallery-reuse-1';
+import {renderHybrid,renderHybridAsync,evaluateArtwork,evaluateArtworkChannel,evaluateGraphAsync,channel,maskField} from './engine/hybrid-renderer.js?v=gallery-reuse-1';
+import {sample,reaction} from './engine/simulation.js?v=gallery-reuse-1';
+import {configureGpu,gpuDiagnostics} from './engine/gpu.js?v=gallery-reuse-1';
+import {prepareGpuSimulations,prepareScalarSimulations,computeDiagnostics} from './engine/gpu-prepare.js?v=gallery-reuse-1';
 const contexts=new PreviewContextCache(context);let backend=null;
 export function clearPreviewCache(){contexts.clear();}
 function previewContext(descriptor,size,renderer){return contexts.get(size,renderer,descriptor.binding);}

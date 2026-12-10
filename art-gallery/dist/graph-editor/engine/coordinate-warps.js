@@ -4,8 +4,9 @@ import {deformationSettings} from './operation-settings.js';
 export const WARP_TYPES=['twist','bend','taper','pinch','ripple','wave','noise','displace','curl','flow'];
 export const WARP_LABELS={twist:'Radial twist',bend:'Parabolic bend',taper:'Variable taper',pinch:'Radial pinch',ripple:'Radial ripples',wave:'Crossed sine warp',noise:'Turbulent coordinates',displace:'Field displacement',curl:'Field curl warp',flow:'Fluid coordinate advection'};
 const limit=(x,a,b)=>Math.max(a,Math.min(b,x));
+export const activeCoordinateWarps=warps=>warps.slice(0,3).filter(w=>(w.amount??.5)>0);
 export function coordinateMapper(warps=[],{noise,scalar,velocity}={}){
- const maps=warps.slice(0,3).map(w=>{
+ const maps=activeCoordinateWarps(warps).map(w=>{
   const cfg=deformationSettings(w),strength=limit(w.amount??.5,0,1),a=strength*(w.reverse?-1:1),f=1+limit(w.frequency??.5,0,1)*7,phase=(w.phase??0)*Math.PI*2,angle=(w.angle??0)*Math.PI*2,c=Math.cos(angle),s=Math.sin(angle),cx=w.cx??0,cy=w.cy??0;
   const driver=['displace','curl'].includes(w.type)?scalar(w.driver):null,flow=w.type==='flow'?velocity(w.flow):null;
   return (u,v)=>{

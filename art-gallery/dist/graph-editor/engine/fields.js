@@ -1,24 +1,24 @@
 import {rasterPattern} from './patterns.js';
 import {patternOps} from './pattern-format.js';
 import {operationSettings,hybridSettings,structuralSettings} from './operation-settings.js';
-import {generatorSettings} from './generator-settings.js?v=sparse-growth-1';
+import {generatorSettings} from './generator-settings.js?v=gallery-reuse-1';
 import {segmentContours,contourSegments,imageContours,distanceTransform} from './contour-ops.js';
-import {extractContours,growContours} from './curve-growth.js?v=sparse-growth-1';
+import {extractContours,growContours} from './curve-growth.js?v=gallery-reuse-1';
 import {fluidOutputKey} from './fluid-format.js';
 import {noise,fbm} from './noise.js';
-import {softShape,circleBands,radialToShape} from './field-format.js?v=sparse-growth-1';
-import {expressionKey} from './composition-schema.js?v=sparse-growth-1';
-import {evaluateArtwork,evaluateArtworkChannel,channel as artworkChannel} from './hybrid-renderer.js?v=sparse-growth-1';
-import {resampleSpatial} from './spatial-transforms.js?v=sparse-growth-1';
-import {normalizeGrid,resizeScalar,gridRange,terraceRange} from './resolution.js?v=sparse-growth-1';
-import {residentField,residentShade} from './gpu-resident.js?v=sparse-growth-1';
-import {gpuShape} from './gpu-shapes.js?v=sparse-growth-1';
-import {gpuLeaf,gpuOperator,gpuGabor} from './gpu-fields.js?v=sparse-growth-1';
-import {STRUCTURES,geometry,rasterizeGeometry,simulateStructure,flame,gabor} from './structures.js?v=sparse-growth-1';
-import {coordinateMapper} from './coordinate-warps.js?v=sparse-growth-1';
-import {sdf,transformScalar,transformVectors} from './spatial.js?v=sparse-growth-1';
-import {rng,clamp} from './genetics.js?v=sparse-growth-1';
-import {reaction,fluid,sample,sampleBoundary,normalize} from './simulation.js?v=sparse-growth-1';
+import {softShape,circleBands,radialToShape} from './field-format.js?v=gallery-reuse-1';
+import {expressionKey} from './composition-schema.js?v=gallery-reuse-1';
+import {evaluateArtwork,evaluateArtworkChannel,channel as artworkChannel} from './hybrid-renderer.js?v=gallery-reuse-1';
+import {resampleSpatial} from './spatial-transforms.js?v=gallery-reuse-1';
+import {normalizeGrid,resizeScalar,gridRange,terraceRange} from './resolution.js?v=gallery-reuse-1';
+import {residentField,residentShade} from './gpu-resident.js?v=gallery-reuse-1';
+import {gpuShape} from './gpu-shapes.js?v=gallery-reuse-1';
+import {gpuLeaf,gpuOperator,gpuGabor} from './gpu-fields.js?v=gallery-reuse-1';
+import {STRUCTURES,geometry,rasterizeGeometry,simulateStructure,flame,gabor} from './structures.js?v=gallery-reuse-1';
+import {coordinateMapper} from './coordinate-warps.js?v=gallery-reuse-1';
+import {sdf,transformScalar,transformVectors} from './spatial.js?v=gallery-reuse-1';
+import {rng,clamp} from './genetics.js?v=gallery-reuse-1';
+import {reaction,fluid,sample,sampleBoundary,normalize} from './simulation.js?v=gallery-reuse-1';
 export {noise,fbm} from './noise.js';
 // Per-worker cache of immutable, resolution-independent simulation results.
 // Local contexts still record only their own dependencies, in traversal order.
@@ -32,6 +32,12 @@ function simulation(key,compute){
 export function installSimulation(key,value){simulation(key,()=>value);}
 export function hasSimulation(key){return simulationCache.has(key);}
 export function context(n=192){return {n,cache:new Map(),simCache:new Map(),simN:96,structures:new Map()}}
+// Reuse fixed-resolution particle sampling across variants in one audit.
+// Keep its legacy non-native evaluation separate from output-size contexts.
+export function particleField(node,ctx,shareSimulations=false){
+ const sampling=ctx.particleContext??={...context(192),...(shareSimulations?{simCache:ctx.simCache}:{})};
+ return field(node,sampling);
+}
 export function getFlow(node,ctx){if(node.op!=='fluid')return vectorField(node,ctx);const key=`fluid:${JSON.stringify(node)}`;if(!ctx.simCache.has(key)){const f=simulation(`${ctx.simN}:${key}`,()=>{const f=fluid(ctx.simN,node);if(node.symmetry){Object.assign(f,transformVectors(f.u,f.v,f.n,node.symmetry));for(const k of ['dye','curl','speed'])f[k]=transformScalar(f[k],f.n,node.symmetry)}return f;});ctx.simCache.set(key,f)};return ctx.simCache.get(key)}
 export function field(node,ctx){const key=expressionKey(node,ctx);if(ctx.cache.has(key))return ctx.cache.get(key);const resident=residentField(node,ctx,field,getFlow,simulationField);if(resident){ctx.cache.set(key,resident);return resident;}const n=ctx.n;const special=extendedField(node,ctx);if(special){ctx.cache.set(key,special);return special;}const leaf=gpuLeaf(node,n)??gpuShape(node,n);if(leaf){const normalized=normalizeGrid(leaf,n);ctx.cache.set(key,normalized);return normalized;}const out=new Float32Array(n*n);if(STRUCTURES.includes(node.op)){const driverCtx={...ctx,n:96,cache:new Map()},driver=node.driver?field(node.driver,driverCtx):null,flow=node.flow?getFlow(node.flow,ctx):null,guide=(u,v)=>driver?sample(driver,96,u*96,v*96):(node.op==='fracture'?node.fractureBias??.5:node.op==='branches'?node.attractorDensity??.5:node.op==='growth'?node.growthBias??.5:.5),velocity=(u,v)=>flow?[sample(flow.u,flow.n,u*flow.n,v*flow.n),sample(flow.v,flow.n,u*flow.n,v*flow.n)]:(node.op==='branches'?node.branchVelocity??[0,0]:node.op==='growth'?node.growthVelocity??[0,0]:[0,0]);if(['growth','branches','fracture','tiles'].includes(node.op)){const model=geometryModel(node,ctx,guide,velocity);ctx.structures??=new Map();ctx.structures.set(key,model);if(node.op==='growth'&&(node.initialContours||node.initialField)&&!model.segments.length){ctx.cache.set(key,out);return out;}out.set(rasterizeGeometry(model,n,node.channel));}else if(node.op==='flame'){const frozen=simulation('flame:'+key,()=>flame(node,192,guide));out.set(resizeScalar(frozen,192,n));}else if(node.op==='gabor'){const cfg=generatorSettings(node),accelerated=gpuGabor(node,n,driver,flow);if(accelerated)out.set(accelerated);else for(let y=0;y<n;y++)for(let x=0;x<n;x++)out[y*n+x]=gabor(x/n,y/n,node,guide,velocity,cfg);}else{const sk='structure:'+key;if(!ctx.simCache.has(sk))ctx.simCache.set(sk,simulation(`${ctx.simN}:${ctx.nativeResolution?1:0}:${sk}`,()=>simulateStructure(node,guide,velocity)));const sim=ctx.simCache.get(sk);for(let y=0;y<n;y++)for(let x=0;x<n;x++)out[y*n+x]=sample(sim,96,x/n*96,y/n*96);}}else if(node.a){const a=field(node.a,ctx),b=node.b?field(node.b,ctx):null,m=node.amount,cfg=operationSettings(node);
 const accelerated=gpuOperator(node,n,a,b,node.op==='advect'?getFlow(node.flow,ctx):null,ctx.nativeResolution);if(accelerated){out.set(accelerated)}else if(node.op==='symmetry'||node.op==='transform'){out.set(transformScalar(a,n,node.symmetry))}else if(node.op==='advect'){const flow=getFlow(node.flow,ctx);for(let y=0;y<n;y++)for(let x=0;x<n;x++){let xx=x/n*flow.n,yy=y/n*flow.n;for(let k=0;k<cfg.steps;k++){const u=sample(flow.u,flow.n,xx,yy),v=sample(flow.v,flow.n,xx,yy);xx-=u*cfg.stepSize;yy-=v*cfg.stepSize}out[y*n+x]=sample(a,n,xx/flow.n*n,yy/flow.n*n)}}else for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,av=a[i],bv=b?.[i]??0;switch(node.op){case'mix':out[i]=av*(1-m)+bv*m;break;case'multiply':out[i]=av*bv;break;case'difference':out[i]=Math.abs(av-bv);break;case'warp':{const dx=(bv-.5)*n*m*cfg.displacementScale,dy=(sampleBoundary(b,n,x+cfg.offsetX*n,y+cfg.offsetY*n,node.boundary)-.5)*n*m*cfg.displacementScale;out[i]=sampleBoundary(a,n,x+dx,y+dy,node.boundary);break}case'fold':{const xx=x-n/2,yy=y-n/2,rad=Math.hypot(xx,yy),sectors=cfg.sectors,angle=Math.abs(((Math.atan2(yy,xx)+Math.PI*2)%(Math.PI*2/sectors))-Math.PI/sectors);out[i]=sample(a,n,n/2+Math.cos(angle)*rad,n/2+Math.sin(angle)*rad);break}case'terrace':{const levels=cfg.levels;out[i]=Math.floor(av*levels+1e-6)/levels;break}}}

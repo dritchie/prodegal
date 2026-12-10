@@ -1,8 +1,8 @@
 import {operationSettings,hybridSettings,structuralSettings} from './operation-settings.js';
-import {generatorSettings} from './generator-settings.js?v=sparse-growth-1';
+import {generatorSettings} from './generator-settings.js?v=gallery-reuse-1';
 import {noiseGLSL,noiseUniforms} from './noise.js';
-import {gpuRun} from './gpu.js?v=sparse-growth-1';
-import {rng} from './genetics.js?v=sparse-growth-1';
+import {gpuRun} from './gpu.js?v=gallery-reuse-1';
+import {rng} from './genetics.js?v=gallery-reuse-1';
 const leafShader=`uniform float mode,scale,phase,detail,bias,seedLow,seedHigh;uniform vec2 rotation;uniform float siteCount,distanceMode,planeFrequency,radialFrequency,planeAmplitude,radialAmplitude,radialCenterX,radialCenterY,iterations,escapeRadius,viewScale,real,imaginary;uniform sampler2D sites;
 uint seed(){return uint(seedLow)+uint(seedHigh)*65536u;}
 float hash(ivec2 p,uint s){uint h=uint(p.x)*374761393u+uint(p.y)*668265263u+s;h=(h^(h>>13u))*1274126177u;return float(h^(h>>16u))/4294967295.;}

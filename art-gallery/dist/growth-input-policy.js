@@ -1,6 +1,6 @@
 // Gallery generation policy only. Import/render validation remains unrestricted.
-import {context,field,contourCurves} from './fields.js?v=sparse-growth-1';
-import {extractContours} from './curve-growth.js?v=sparse-growth-1';
+import {context,field,contourCurves} from './fields.js?v=gallery-reuse-1';
+import {extractContours} from './curve-growth.js?v=gallery-reuse-1';
 import {generatorSettings} from './generator-settings.js';
 export const growthInputLimits=Object.freeze({contours:16,length:10,points:600,potentialPoints:6000,coverage:.2});
 const cache=new Map();

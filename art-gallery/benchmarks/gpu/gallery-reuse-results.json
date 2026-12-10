@@ -1,0 +1,1725 @@
+{
+  "rows": [
+    {
+      "index": 0,
+      "before": {
+        "render": 106.89999961853027,
+        "prune": 246.30000019073486,
+        "final": 25.300000190734863
+      },
+      "after": {
+        "render": 108.10000038146973,
+        "prune": 215.30000019073486,
+        "final": 25.800000190734863
+      },
+      "sameGenome": true,
+      "sameInitial": true,
+      "sameFinal": true,
+      "beforeWork": {
+        "backend": "webgl2",
+        "calls": {
+          "field": 21,
+          "fieldOperator": 8,
+          "shade": 6,
+          "residentField": 12,
+          "particleRaster": 4,
+          "postprocess": 6,
+          "layerPipeline": 6
+        },
+        "milliseconds": {
+          "field": 6.399998664855957,
+          "fieldOperator": 5.000000953674316,
+          "shade": 3.299999237060547,
+          "residentField": 56.80000305175781,
+          "particleRaster": 4.300000190734863,
+          "postprocess": 20.899999618530273,
+          "layerPipeline": 200.4000005722046
+        },
+        "error": null,
+        "uploads": 3,
+        "readbacks": 18,
+        "draws": 415,
+        "uploadBytes": 1558656,
+        "readbackBytes": 6003072,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "afterWork": {
+        "backend": "webgl2",
+        "calls": {
+          "field": 9,
+          "fieldOperator": 5,
+          "shade": 6,
+          "residentField": 8,
+          "particleRaster": 4,
+          "postprocess": 6,
+          "layerPipeline": 6
+        },
+        "milliseconds": {
+          "field": 6.600001335144043,
+          "fieldOperator": 4.40000057220459,
+          "shade": 4.2000017166137695,
+          "residentField": 42.29999923706055,
+          "particleRaster": 5.199999809265137,
+          "postprocess": 18.80000114440918,
+          "layerPipeline": 190.39999961853027
+        },
+        "error": null,
+        "uploads": 2,
+        "readbacks": 14,
+        "draws": 253,
+        "uploadBytes": 1411200,
+        "readbackBytes": 5413248,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "auditCache": {
+        "entries": 0,
+        "bytes": 0,
+        "maxBytes": 50331648,
+        "maxEntries": 128,
+        "hits": 9,
+        "misses": 8,
+        "evictions": 0
+      }
+    },
+    {
+      "index": 1,
+      "before": {
+        "render": 606.8999996185303,
+        "prune": 1607.9000005722046,
+        "final": 81.79999923706055
+      },
+      "after": {
+        "render": 615.3999996185303,
+        "prune": 995.5,
+        "final": 80.40000057220459
+      },
+      "sameGenome": true,
+      "sameInitial": true,
+      "sameFinal": true,
+      "beforeWork": {
+        "backend": "webgl2",
+        "calls": {
+          "fieldOperator": 11,
+          "shade": 4,
+          "field": 8,
+          "residentField": 14,
+          "particleRaster": 2,
+          "postprocess": 6,
+          "layerPipeline": 4
+        },
+        "milliseconds": {
+          "fieldOperator": 4.100000381469727,
+          "shade": 3.3000001907348633,
+          "field": 5,
+          "residentField": 931.6999998092651,
+          "particleRaster": 6.300000190734863,
+          "postprocess": 37.39999961853027,
+          "layerPipeline": 1263.6999998092651
+        },
+        "error": null,
+        "uploads": 127,
+        "readbacks": 18,
+        "draws": 2751,
+        "uploadBytes": 34646416,
+        "readbackBytes": 4886784,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "afterWork": {
+        "backend": "webgl2",
+        "calls": {
+          "fieldOperator": 9,
+          "shade": 4,
+          "field": 4,
+          "residentField": 12,
+          "particleRaster": 2,
+          "postprocess": 6,
+          "layerPipeline": 4
+        },
+        "milliseconds": {
+          "fieldOperator": 3.8000011444091797,
+          "shade": 3,
+          "field": 3.6999998092651367,
+          "residentField": 424.19999980926514,
+          "particleRaster": 6.499999046325684,
+          "postprocess": 38.29999923706055,
+          "layerPipeline": 1095.900001525879
+        },
+        "error": null,
+        "uploads": 63,
+        "readbacks": 16,
+        "draws": 1414,
+        "uploadBytes": 18573712,
+        "readbackBytes": 4591872,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "auditCache": {
+        "entries": 0,
+        "bytes": 0,
+        "maxBytes": 50331648,
+        "maxEntries": 128,
+        "hits": 12,
+        "misses": 37,
+        "evictions": 0
+      }
+    },
+    {
+      "index": 2,
+      "before": {
+        "render": 209.30000019073486,
+        "prune": 334.5999994277954,
+        "final": 101.5
+      },
+      "after": {
+        "render": 214.69999980926514,
+        "prune": 336.4000005722046,
+        "final": 101.5
+      },
+      "sameGenome": true,
+      "sameInitial": true,
+      "sameFinal": true,
+      "beforeWork": {
+        "backend": "webgl2",
+        "calls": {
+          "shade": 4,
+          "postprocess": 2,
+          "layerPipeline": 2,
+          "residentField": 8
+        },
+        "milliseconds": {
+          "shade": 4,
+          "postprocess": 2.6999998092651367,
+          "layerPipeline": 309.3999996185303,
+          "residentField": 187.10000038146973
+        },
+        "error": null,
+        "uploads": 28,
+        "readbacks": 10,
+        "draws": 594,
+        "uploadBytes": 7383176,
+        "readbackBytes": 2590848,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "afterWork": {
+        "backend": "webgl2",
+        "calls": {
+          "shade": 4,
+          "postprocess": 2,
+          "layerPipeline": 2,
+          "residentField": 8
+        },
+        "milliseconds": {
+          "shade": 3.1999988555908203,
+          "postprocess": 3.5,
+          "layerPipeline": 314.6000003814697,
+          "residentField": 194.19999980926514
+        },
+        "error": null,
+        "uploads": 28,
+        "readbacks": 10,
+        "draws": 594,
+        "uploadBytes": 7383176,
+        "readbackBytes": 2590848,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "auditCache": {
+        "entries": 0,
+        "bytes": 0,
+        "maxBytes": 50331648,
+        "maxEntries": 128,
+        "hits": 0,
+        "misses": 16,
+        "evictions": 0
+      }
+    },
+    {
+      "index": 3,
+      "before": {
+        "render": 107.89999961853027,
+        "prune": 87.19999980926514,
+        "final": 5.5
+      },
+      "after": {
+        "render": 108.59999942779541,
+        "prune": 72.69999980926514,
+        "final": 6.700000762939453
+      },
+      "sameGenome": true,
+      "sameInitial": true,
+      "sameFinal": true,
+      "beforeWork": {
+        "backend": "webgl2",
+        "calls": {
+          "shade": 5,
+          "field": 4,
+          "residentField": 8,
+          "particleRaster": 3,
+          "postprocess": 5,
+          "layerPipeline": 5
+        },
+        "milliseconds": {
+          "shade": 4.300000190734863,
+          "field": 4.699999809265137,
+          "residentField": 39.20000076293945,
+          "particleRaster": 3.6999988555908203,
+          "postprocess": 6.300000190734863,
+          "layerPipeline": 140
+        },
+        "error": null,
+        "uploads": 12,
+        "readbacks": 13,
+        "draws": 92,
+        "uploadBytes": 4560192,
+        "readbackBytes": 4707648,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "afterWork": {
+        "backend": "webgl2",
+        "calls": {
+          "shade": 5,
+          "field": 3,
+          "residentField": 6,
+          "particleRaster": 3,
+          "postprocess": 5,
+          "layerPipeline": 5
+        },
+        "milliseconds": {
+          "shade": 4.30000114440918,
+          "field": 4.100000381469727,
+          "residentField": 22.59999942779541,
+          "particleRaster": 5,
+          "postprocess": 6.800000190734863,
+          "layerPipeline": 135.10000133514404
+        },
+        "error": null,
+        "uploads": 6,
+        "readbacks": 11,
+        "draws": 79,
+        "uploadBytes": 2559168,
+        "readbackBytes": 4412736,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "auditCache": {
+        "entries": 0,
+        "bytes": 0,
+        "maxBytes": 50331648,
+        "maxEntries": 128,
+        "hits": 5,
+        "misses": 5,
+        "evictions": 0
+      }
+    },
+    {
+      "index": 4,
+      "before": {
+        "render": 145.79999923706055,
+        "prune": 313.4000005722046,
+        "final": 61
+      },
+      "after": {
+        "render": 149.19999980926514,
+        "prune": 209.30000019073486,
+        "final": 58.5
+      },
+      "sameGenome": true,
+      "sameInitial": true,
+      "sameFinal": true,
+      "beforeWork": {
+        "backend": "webgl2",
+        "calls": {
+          "shade": 4,
+          "residentField": 15,
+          "particleRaster": 4,
+          "postprocess": 4,
+          "layerPipeline": 4
+        },
+        "milliseconds": {
+          "shade": 3.3999996185302734,
+          "residentField": 207.00000190734863,
+          "particleRaster": 4.59999942779541,
+          "postprocess": 5.999999046325684,
+          "layerPipeline": 325.1000003814697
+        },
+        "error": null,
+        "uploads": 19,
+        "readbacks": 19,
+        "draws": 141,
+        "uploadBytes": 5034240,
+        "readbackBytes": 5034240,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "afterWork": {
+        "backend": "webgl2",
+        "calls": {
+          "shade": 4,
+          "residentField": 8,
+          "particleRaster": 4,
+          "postprocess": 4,
+          "layerPipeline": 4
+        },
+        "milliseconds": {
+          "shade": 3.59999942779541,
+          "residentField": 100.4000015258789,
+          "particleRaster": 4.600001335144043,
+          "postprocess": 6.299999237060547,
+          "layerPipeline": 304.4000015258789
+        },
+        "error": null,
+        "uploads": 10,
+        "readbacks": 12,
+        "draws": 134,
+        "uploadBytes": 3707136,
+        "readbackBytes": 4002048,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "auditCache": {
+        "entries": 0,
+        "bytes": 0,
+        "maxBytes": 50331648,
+        "maxEntries": 128,
+        "hits": 2,
+        "misses": 11,
+        "evictions": 0
+      }
+    },
+    {
+      "index": 5,
+      "before": {
+        "render": 267.5999994277954,
+        "prune": 632.9000005722046,
+        "final": 62.69999980926514
+      },
+      "after": {
+        "render": 270.29999923706055,
+        "prune": 599.2000007629395,
+        "final": 52.5
+      },
+      "sameGenome": true,
+      "sameInitial": true,
+      "sameFinal": true,
+      "beforeWork": {
+        "backend": "webgl2",
+        "calls": {
+          "field": 13,
+          "shade": 27,
+          "fieldOperator": 12,
+          "shape": 13,
+          "postprocess": 9,
+          "layerPipeline": 9,
+          "residentField": 7
+        },
+        "milliseconds": {
+          "field": 14.699997901916504,
+          "shade": 4.200000762939453,
+          "fieldOperator": 2.8999996185302734,
+          "shape": 22.19999885559082,
+          "postprocess": 3.1999998092651367,
+          "layerPipeline": 501.0999984741211,
+          "residentField": 135.4000005722046
+        },
+        "error": null,
+        "uploads": 30,
+        "readbacks": 22,
+        "draws": 625,
+        "uploadBytes": 17260992,
+        "readbackBytes": 9609984,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "afterWork": {
+        "backend": "webgl2",
+        "calls": {
+          "field": 7,
+          "shade": 27,
+          "fieldOperator": 6,
+          "shape": 7,
+          "postprocess": 9,
+          "layerPipeline": 9,
+          "residentField": 7
+        },
+        "milliseconds": {
+          "field": 13.500000953674316,
+          "shade": 4.90000057220459,
+          "fieldOperator": 4,
+          "shape": 16.299999237060547,
+          "postprocess": 2.59999942779541,
+          "layerPipeline": 483.5,
+          "residentField": 134.10000038146973
+        },
+        "error": null,
+        "uploads": 15,
+        "readbacks": 22,
+        "draws": 380,
+        "uploadBytes": 7793280,
+        "readbackBytes": 9609984,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "auditCache": {
+        "entries": 0,
+        "bytes": 0,
+        "maxBytes": 50331648,
+        "maxEntries": 128,
+        "hits": 23,
+        "misses": 20,
+        "evictions": 0
+      }
+    },
+    {
+      "index": 6,
+      "before": {
+        "render": 75,
+        "prune": 127.69999980926514,
+        "final": 3.1999998092651367
+      },
+      "after": {
+        "render": 74.10000038146973,
+        "prune": 106.09999942779541,
+        "final": 2.8000001907348633
+      },
+      "sameGenome": true,
+      "sameInitial": true,
+      "sameFinal": true,
+      "beforeWork": {
+        "backend": "webgl2",
+        "calls": {
+          "field": 17,
+          "shade": 6,
+          "shape": 4,
+          "postprocess": 10,
+          "fieldOperator": 6,
+          "residentField": 8,
+          "particleRaster": 3,
+          "layerPipeline": 6
+        },
+        "milliseconds": {
+          "field": 5.999998092651367,
+          "shade": 3.1999998092651367,
+          "shape": 4.300000190734863,
+          "postprocess": 4.59999942779541,
+          "fieldOperator": 2.5,
+          "residentField": 57.69999980926514,
+          "particleRaster": 4.300000190734863,
+          "layerPipeline": 118.89999961853027
+        },
+        "error": null,
+        "uploads": 6,
+        "readbacks": 14,
+        "draws": 368,
+        "uploadBytes": 884736,
+        "readbackBytes": 5413248,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "afterWork": {
+        "backend": "webgl2",
+        "calls": {
+          "field": 9,
+          "shade": 6,
+          "shape": 2,
+          "postprocess": 10,
+          "fieldOperator": 2,
+          "residentField": 6,
+          "particleRaster": 3,
+          "layerPipeline": 6
+        },
+        "milliseconds": {
+          "field": 5.999999046325684,
+          "shade": 3.299999237060547,
+          "shape": 3.8999996185302734,
+          "postprocess": 4,
+          "fieldOperator": 2.59999942779541,
+          "residentField": 33.999999046325684,
+          "particleRaster": 4.100000381469727,
+          "layerPipeline": 104.79999923706055
+        },
+        "error": null,
+        "uploads": 2,
+        "readbacks": 12,
+        "draws": 216,
+        "uploadBytes": 294912,
+        "readbackBytes": 5118336,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "auditCache": {
+        "entries": 0,
+        "bytes": 0,
+        "maxBytes": 50331648,
+        "maxEntries": 128,
+        "hits": 8,
+        "misses": 9,
+        "evictions": 0
+      }
+    },
+    {
+      "index": 7,
+      "before": {
+        "render": 58.10000038146973,
+        "prune": 200.0999994277954,
+        "final": 8.100000381469727
+      },
+      "after": {
+        "render": 55.39999961853027,
+        "prune": 173.4000005722046,
+        "final": 7.299999237060547
+      },
+      "sameGenome": true,
+      "sameInitial": true,
+      "sameFinal": true,
+      "beforeWork": {
+        "backend": "webgl2",
+        "calls": {
+          "field": 28,
+          "shade": 10,
+          "fieldOperator": 7,
+          "postprocess": 5,
+          "layerPipeline": 5,
+          "residentField": 6
+        },
+        "milliseconds": {
+          "field": 6.100000381469727,
+          "shade": 4.300000190734863,
+          "fieldOperator": 4.100000381469727,
+          "postprocess": 2.8000001907348633,
+          "layerPipeline": 86.30000019073486,
+          "residentField": 17.800000190734863
+        },
+        "error": null,
+        "uploads": 0,
+        "readbacks": 11,
+        "draws": 572,
+        "uploadBytes": 0,
+        "readbackBytes": 4412736,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "afterWork": {
+        "backend": "webgl2",
+        "calls": {
+          "field": 16,
+          "shade": 10,
+          "fieldOperator": 4,
+          "postprocess": 5,
+          "layerPipeline": 5,
+          "residentField": 6
+        },
+        "milliseconds": {
+          "field": 5.699997901916504,
+          "shade": 3.40000057220459,
+          "fieldOperator": 3.6999988555908203,
+          "postprocess": 2.8000001907348633,
+          "layerPipeline": 76.39999961853027,
+          "residentField": 14
+        },
+        "error": null,
+        "uploads": 0,
+        "readbacks": 11,
+        "draws": 411,
+        "uploadBytes": 0,
+        "readbackBytes": 4412736,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "auditCache": {
+        "entries": 0,
+        "bytes": 0,
+        "maxBytes": 50331648,
+        "maxEntries": 128,
+        "hits": 9,
+        "misses": 12,
+        "evictions": 0
+      }
+    },
+    {
+      "index": 8,
+      "before": {
+        "render": 146.5999994277954,
+        "prune": 464.69999980926514,
+        "final": 22.5
+      },
+      "after": {
+        "render": 149,
+        "prune": 435.5,
+        "final": 22.90000057220459
+      },
+      "sameGenome": true,
+      "sameInitial": true,
+      "sameFinal": true,
+      "beforeWork": {
+        "backend": "webgl2",
+        "calls": {
+          "fieldOperator": 11,
+          "shade": 14,
+          "field": 8,
+          "postprocess": 7,
+          "layerPipeline": 7,
+          "residentField": 9
+        },
+        "milliseconds": {
+          "fieldOperator": 3.90000057220459,
+          "shade": 3.9000015258789062,
+          "field": 4.100001335144043,
+          "postprocess": 6.699999809265137,
+          "layerPipeline": 232.49999904632568,
+          "residentField": 37.09999942779541
+        },
+        "error": null,
+        "uploads": 27,
+        "readbacks": 16,
+        "draws": 320,
+        "uploadBytes": 11131776,
+        "readbackBytes": 6266304,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "afterWork": {
+        "backend": "webgl2",
+        "calls": {
+          "fieldOperator": 6,
+          "shade": 14,
+          "field": 4,
+          "postprocess": 7,
+          "layerPipeline": 7,
+          "residentField": 9
+        },
+        "milliseconds": {
+          "fieldOperator": 4.599998474121094,
+          "shade": 3.9000015258789062,
+          "field": 4.800000190734863,
+          "postprocess": 6.5,
+          "layerPipeline": 233.30000019073486,
+          "residentField": 35.29999923706055
+        },
+        "error": null,
+        "uploads": 13,
+        "readbacks": 16,
+        "draws": 232,
+        "uploadBytes": 5492160,
+        "readbackBytes": 6266304,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "auditCache": {
+        "entries": 0,
+        "bytes": 0,
+        "maxBytes": 50331648,
+        "maxEntries": 128,
+        "hits": 16,
+        "misses": 25,
+        "evictions": 0
+      }
+    },
+    {
+      "index": 9,
+      "before": {
+        "render": 45.10000038146973,
+        "prune": 164.19999980926514,
+        "final": 4.899999618530273
+      },
+      "after": {
+        "render": 46.10000038146973,
+        "prune": 140.0999994277954,
+        "final": 5.90000057220459
+      },
+      "sameGenome": true,
+      "sameInitial": true,
+      "sameFinal": true,
+      "beforeWork": {
+        "backend": "webgl2",
+        "calls": {
+          "shade": 6,
+          "field": 4,
+          "postprocess": 2,
+          "layerPipeline": 2,
+          "residentField": 4
+        },
+        "milliseconds": {
+          "shade": 3.1999998092651367,
+          "field": 5.699999809265137,
+          "postprocess": 3.1999998092651367,
+          "layerPipeline": 48.69999980926514,
+          "residentField": 11.5
+        },
+        "error": null,
+        "uploads": 6,
+        "readbacks": 6,
+        "draws": 139,
+        "uploadBytes": 221184,
+        "readbackBytes": 2001024,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "afterWork": {
+        "backend": "webgl2",
+        "calls": {
+          "shade": 6,
+          "field": 3,
+          "postprocess": 2,
+          "layerPipeline": 2,
+          "residentField": 4
+        },
+        "milliseconds": {
+          "shade": 3.1000003814697266,
+          "field": 5.399999618530273,
+          "postprocess": 3,
+          "layerPipeline": 51,
+          "residentField": 12.899999618530273
+        },
+        "error": null,
+        "uploads": 6,
+        "readbacks": 6,
+        "draws": 129,
+        "uploadBytes": 221184,
+        "readbackBytes": 2001024,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "auditCache": {
+        "entries": 0,
+        "bytes": 0,
+        "maxBytes": 50331648,
+        "maxEntries": 128,
+        "hits": 1,
+        "misses": 4,
+        "evictions": 0
+      }
+    },
+    {
+      "index": 10,
+      "before": {
+        "render": 178.69999980926514,
+        "prune": 406.1000003814697,
+        "final": 35.59999942779541
+      },
+      "after": {
+        "render": 176.5,
+        "prune": 389.3999996185303,
+        "final": 37.69999980926514
+      },
+      "sameGenome": true,
+      "sameInitial": true,
+      "sameFinal": true,
+      "beforeWork": {
+        "backend": "webgl2",
+        "calls": {
+          "shade": 8,
+          "field": 5,
+          "postprocess": 4,
+          "layerPipeline": 4,
+          "residentField": 6
+        },
+        "milliseconds": {
+          "shade": 4.5,
+          "field": 6.2000017166137695,
+          "postprocess": 33.19999885559082,
+          "layerPipeline": 257.3999996185303,
+          "residentField": 147.5999994277954
+        },
+        "error": null,
+        "uploads": 16,
+        "readbacks": 10,
+        "draws": 117,
+        "uploadBytes": 8498880,
+        "readbackBytes": 3707136,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "afterWork": {
+        "backend": "webgl2",
+        "calls": {
+          "shade": 8,
+          "field": 4,
+          "postprocess": 4,
+          "layerPipeline": 4,
+          "residentField": 6
+        },
+        "milliseconds": {
+          "shade": 4.300000190734863,
+          "field": 4.40000057220459,
+          "postprocess": 31.90000057220459,
+          "layerPipeline": 257.30000019073486,
+          "residentField": 150.00000095367432
+        },
+        "error": null,
+        "uploads": 14,
+        "readbacks": 10,
+        "draws": 105,
+        "uploadBytes": 7087680,
+        "readbackBytes": 3707136,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "auditCache": {
+        "entries": 0,
+        "bytes": 0,
+        "maxBytes": 50331648,
+        "maxEntries": 128,
+        "hits": 3,
+        "misses": 12,
+        "evictions": 0
+      }
+    },
+    {
+      "index": 11,
+      "before": {
+        "render": 112.20000076293945,
+        "prune": 453.8999996185303,
+        "final": 39.30000019073486
+      },
+      "after": {
+        "render": 111.40000057220459,
+        "prune": 414.69999980926514,
+        "final": 41.09999942779541
+      },
+      "sameGenome": true,
+      "sameInitial": true,
+      "sameFinal": true,
+      "beforeWork": {
+        "backend": "webgl2",
+        "calls": {
+          "shape": 3,
+          "shade": 5,
+          "field": 9,
+          "postprocess": 8,
+          "residentField": 15,
+          "particleRaster": 5,
+          "layerPipeline": 5
+        },
+        "milliseconds": {
+          "shape": 16.199999809265137,
+          "shade": 3.6999988555908203,
+          "field": 4.399999618530273,
+          "postprocess": 6.199999809265137,
+          "residentField": 39.39999866485596,
+          "particleRaster": 8.59999942779541,
+          "layerPipeline": 238.39999961853027
+        },
+        "error": null,
+        "uploads": 6,
+        "readbacks": 23,
+        "draws": 220,
+        "uploadBytes": 3675456,
+        "readbackBytes": 7856640,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "afterWork": {
+        "backend": "webgl2",
+        "calls": {
+          "shape": 3,
+          "shade": 5,
+          "field": 6,
+          "postprocess": 8,
+          "residentField": 7,
+          "particleRaster": 5,
+          "layerPipeline": 5
+        },
+        "milliseconds": {
+          "shape": 16.5,
+          "shade": 3.40000057220459,
+          "field": 4.399999618530273,
+          "postprocess": 7.799999237060547,
+          "residentField": 22.000000953674316,
+          "particleRaster": 9.09999942779541,
+          "layerPipeline": 233.30000019073486
+        },
+        "error": null,
+        "uploads": 4,
+        "readbacks": 15,
+        "draws": 167,
+        "uploadBytes": 2264256,
+        "readbackBytes": 6676992,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "auditCache": {
+        "entries": 0,
+        "bytes": 0,
+        "maxBytes": 50331648,
+        "maxEntries": 128,
+        "hits": 7,
+        "misses": 8,
+        "evictions": 0
+      }
+    },
+    {
+      "index": 12,
+      "before": {
+        "render": 41.09999942779541,
+        "prune": 65.60000038146973,
+        "final": 3.3000001907348633
+      },
+      "after": {
+        "render": 42.60000038146973,
+        "prune": 58.5,
+        "final": 4.899999618530273
+      },
+      "sameGenome": true,
+      "sameInitial": true,
+      "sameFinal": true,
+      "beforeWork": {
+        "backend": "webgl2",
+        "calls": {
+          "field": 10,
+          "shade": 8,
+          "postprocess": 4,
+          "layerPipeline": 4,
+          "residentField": 2
+        },
+        "milliseconds": {
+          "field": 6.400001525878906,
+          "shade": 3.09999942779541,
+          "postprocess": 4.59999942779541,
+          "layerPipeline": 52.80000114440918,
+          "residentField": 6.800000190734863
+        },
+        "error": null,
+        "uploads": 0,
+        "readbacks": 6,
+        "draws": 148,
+        "uploadBytes": 0,
+        "readbackBytes": 3117312,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "afterWork": {
+        "backend": "webgl2",
+        "calls": {
+          "field": 8,
+          "shade": 8,
+          "postprocess": 4,
+          "layerPipeline": 4,
+          "residentField": 2
+        },
+        "milliseconds": {
+          "field": 5.799999237060547,
+          "shade": 3.399998664855957,
+          "postprocess": 4.90000057220459,
+          "layerPipeline": 55.09999942779541,
+          "residentField": 7.699999809265137
+        },
+        "error": null,
+        "uploads": 0,
+        "readbacks": 6,
+        "draws": 126,
+        "uploadBytes": 0,
+        "readbackBytes": 3117312,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "auditCache": {
+        "entries": 0,
+        "bytes": 0,
+        "maxBytes": 50331648,
+        "maxEntries": 128,
+        "hits": 2,
+        "misses": 4,
+        "evictions": 0
+      }
+    },
+    {
+      "index": 13,
+      "before": {
+        "render": 33.80000019073486,
+        "prune": 56.19999980926514,
+        "final": 3.3999996185302734
+      },
+      "after": {
+        "render": 35.5,
+        "prune": 50.70000076293945,
+        "final": 4.799999237060547
+      },
+      "sameGenome": true,
+      "sameInitial": true,
+      "sameFinal": true,
+      "beforeWork": {
+        "backend": "webgl2",
+        "calls": {
+          "field": 11,
+          "shade": 8,
+          "postprocess": 4,
+          "layerPipeline": 4,
+          "residentField": 3
+        },
+        "milliseconds": {
+          "field": 5.199997901916504,
+          "shade": 3.4999990463256836,
+          "postprocess": 0.19999980926513672,
+          "layerPipeline": 43.69999980926514,
+          "residentField": 9.69999885559082
+        },
+        "error": null,
+        "uploads": 0,
+        "readbacks": 7,
+        "draws": 177,
+        "uploadBytes": 0,
+        "readbackBytes": 3264768,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "afterWork": {
+        "backend": "webgl2",
+        "calls": {
+          "field": 8,
+          "shade": 8,
+          "postprocess": 4,
+          "layerPipeline": 4,
+          "residentField": 3
+        },
+        "milliseconds": {
+          "field": 4.69999885559082,
+          "shade": 3.40000057220459,
+          "postprocess": 0.10000038146972656,
+          "layerPipeline": 45.69999980926514,
+          "residentField": 9.5
+        },
+        "error": null,
+        "uploads": 0,
+        "readbacks": 7,
+        "draws": 145,
+        "uploadBytes": 0,
+        "readbackBytes": 3264768,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "auditCache": {
+        "entries": 0,
+        "bytes": 0,
+        "maxBytes": 50331648,
+        "maxEntries": 128,
+        "hits": 3,
+        "misses": 6,
+        "evictions": 0
+      }
+    },
+    {
+      "index": 14,
+      "before": {
+        "render": 84.89999961853027,
+        "prune": 173,
+        "final": 8.699999809265137
+      },
+      "after": {
+        "render": 84.69999980926514,
+        "prune": 160.80000019073486,
+        "final": 8.399999618530273
+      },
+      "sameGenome": true,
+      "sameInitial": true,
+      "sameFinal": true,
+      "beforeWork": {
+        "backend": "webgl2",
+        "calls": {
+          "shade": 10,
+          "postprocess": 5,
+          "layerPipeline": 5,
+          "residentField": 2
+        },
+        "milliseconds": {
+          "shade": 5.500000953674316,
+          "postprocess": 4,
+          "layerPipeline": 111.49999809265137,
+          "residentField": 6.5
+        },
+        "error": null,
+        "uploads": 12,
+        "readbacks": 7,
+        "draws": 79,
+        "uploadBytes": 7350912,
+        "readbackBytes": 3822912,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "afterWork": {
+        "backend": "webgl2",
+        "calls": {
+          "shade": 10,
+          "postprocess": 5,
+          "layerPipeline": 5,
+          "residentField": 2
+        },
+        "milliseconds": {
+          "shade": 4.300000190734863,
+          "postprocess": 4.799999237060547,
+          "layerPipeline": 110.30000019073486,
+          "residentField": 6.399999618530273
+        },
+        "error": null,
+        "uploads": 8,
+        "readbacks": 7,
+        "draws": 79,
+        "uploadBytes": 4528512,
+        "readbackBytes": 3822912,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "auditCache": {
+        "entries": 0,
+        "bytes": 0,
+        "maxBytes": 50331648,
+        "maxEntries": 128,
+        "hits": 4,
+        "misses": 4,
+        "evictions": 0
+      }
+    },
+    {
+      "index": 15,
+      "before": {
+        "render": 155.19999980926514,
+        "prune": 707,
+        "final": 47
+      },
+      "after": {
+        "render": 151,
+        "prune": 419,
+        "final": 49.10000038146973
+      },
+      "sameGenome": true,
+      "sameInitial": true,
+      "sameFinal": true,
+      "beforeWork": {
+        "backend": "webgl2",
+        "calls": {
+          "field": 19,
+          "shade": 21,
+          "fieldOperator": 22,
+          "postprocess": 7,
+          "layerPipeline": 7,
+          "residentField": 8
+        },
+        "milliseconds": {
+          "field": 6.100000381469727,
+          "shade": 4.399999618530273,
+          "fieldOperator": 3.699997901916504,
+          "postprocess": 2.6999998092651367,
+          "layerPipeline": 428.39999866485596,
+          "residentField": 190.50000095367432
+        },
+        "error": null,
+        "uploads": 76,
+        "readbacks": 15,
+        "draws": 1715,
+        "uploadBytes": 24292312,
+        "readbackBytes": 6118848,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "afterWork": {
+        "backend": "webgl2",
+        "calls": {
+          "field": 8,
+          "shade": 21,
+          "fieldOperator": 16,
+          "postprocess": 7,
+          "layerPipeline": 7,
+          "residentField": 8
+        },
+        "milliseconds": {
+          "field": 5.299999237060547,
+          "shade": 3.5000009536743164,
+          "fieldOperator": 3.0000009536743164,
+          "postprocess": 3,
+          "layerPipeline": 226.0999994277954,
+          "residentField": 103.40000057220459
+        },
+        "error": null,
+        "uploads": 28,
+        "readbacks": 15,
+        "draws": 827,
+        "uploadBytes": 9394592,
+        "readbackBytes": 6118848,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "auditCache": {
+        "entries": 0,
+        "bytes": 0,
+        "maxBytes": 50331648,
+        "maxEntries": 128,
+        "hits": 25,
+        "misses": 30,
+        "evictions": 0
+      }
+    },
+    {
+      "index": 16,
+      "before": {
+        "render": 262.6000003814697,
+        "prune": 256.80000019073486,
+        "final": 20.09999942779541
+      },
+      "after": {
+        "render": 263,
+        "prune": 171.80000019073486,
+        "final": 20.5
+      },
+      "sameGenome": true,
+      "sameInitial": true,
+      "sameFinal": true,
+      "beforeWork": {
+        "backend": "webgl2",
+        "calls": {
+          "shade": 5,
+          "field": 6,
+          "fieldOperator": 6,
+          "residentField": 8,
+          "particleRaster": 3,
+          "postprocess": 5,
+          "layerPipeline": 5
+        },
+        "milliseconds": {
+          "shade": 5.800000190734863,
+          "field": 16.30000114440918,
+          "fieldOperator": 3.1000003814697266,
+          "residentField": 329.8999996185303,
+          "particleRaster": 3.9999990463256836,
+          "postprocess": 37.59999942779541,
+          "layerPipeline": 365.39999866485596
+        },
+        "error": null,
+        "uploads": 23,
+        "readbacks": 19,
+        "draws": 119,
+        "uploadBytes": 8414784,
+        "readbackBytes": 4928832,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "afterWork": {
+        "backend": "webgl2",
+        "calls": {
+          "shade": 5,
+          "field": 2,
+          "fieldOperator": 2,
+          "residentField": 6,
+          "particleRaster": 3,
+          "postprocess": 5,
+          "layerPipeline": 5
+        },
+        "milliseconds": {
+          "shade": 4.5,
+          "field": 12.199999809265137,
+          "fieldOperator": 3.1000003814697266,
+          "residentField": 248.89999961853027,
+          "particleRaster": 4.299999237060547,
+          "postprocess": 37.19999980926514,
+          "layerPipeline": 324.8000011444092
+        },
+        "error": null,
+        "uploads": 13,
+        "readbacks": 13,
+        "draws": 65,
+        "uploadBytes": 5823936,
+        "readbackBytes": 4486464,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "auditCache": {
+        "entries": 0,
+        "bytes": 0,
+        "maxBytes": 50331648,
+        "maxEntries": 128,
+        "hits": 4,
+        "misses": 7,
+        "evictions": 0
+      }
+    },
+    {
+      "index": 17,
+      "before": {
+        "render": 125.70000076293945,
+        "prune": 663.1999998092651,
+        "final": 54.5
+      },
+      "after": {
+        "render": 132.60000038146973,
+        "prune": 608,
+        "final": 55
+      },
+      "sameGenome": true,
+      "sameInitial": true,
+      "sameFinal": true,
+      "beforeWork": {
+        "backend": "webgl2",
+        "calls": {
+          "shade": 19,
+          "field": 11,
+          "postprocess": 7,
+          "layerPipeline": 7,
+          "residentField": 7
+        },
+        "milliseconds": {
+          "shade": 4.599997520446777,
+          "field": 21.100000381469727,
+          "postprocess": 0.09999942779541016,
+          "layerPipeline": 271.4999990463257,
+          "residentField": 44.59999942779541
+        },
+        "error": null,
+        "uploads": 19,
+        "readbacks": 18,
+        "draws": 703,
+        "uploadBytes": 10057536,
+        "readbackBytes": 8235648,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "afterWork": {
+        "backend": "webgl2",
+        "calls": {
+          "shade": 19,
+          "field": 8,
+          "postprocess": 7,
+          "layerPipeline": 7,
+          "residentField": 7
+        },
+        "milliseconds": {
+          "shade": 4.899999618530273,
+          "field": 22.099998474121094,
+          "postprocess": 0,
+          "layerPipeline": 276.6000003814697,
+          "residentField": 45.099998474121094
+        },
+        "error": null,
+        "uploads": 11,
+        "readbacks": 18,
+        "draws": 603,
+        "uploadBytes": 5529024,
+        "readbackBytes": 8235648,
+        "previewCache": null,
+        "parentCache": {
+          "entries": 0,
+          "bytes": 0,
+          "maxBytes": 50331648,
+          "maxEntries": 6,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "auditCache": {
+        "entries": 0,
+        "bytes": 0,
+        "maxBytes": 50331648,
+        "maxEntries": 128,
+        "hits": 11,
+        "misses": 16,
+        "evictions": 0
+      }
+    }
+  ],
+  "summary": {
+    "before": {
+      "render": 2763.4,
+      "prune": 6960.8,
+      "final": 588.4,
+      "uploads": 410,
+      "readbacks": 252,
+      "draws": 9295,
+      "uploadBytes": 144971248,
+      "readbackBytes": 91977984
+    },
+    "after": {
+      "render": 2788.2,
+      "prune": 5556.4,
+      "final": 585.8,
+      "uploads": 223,
+      "readbacks": 221,
+      "draws": 5959,
+      "uploadBytes": 82063928,
+      "readbackBytes": 87849216
+    }
+  },
+  "method": "18 frozen generated programs; 420px initial/final renders; default 96px pruning with 420px verification; fresh WebGL2 worker per side, alternating order. Wall times are one local run, not a cross-device guarantee."
+}

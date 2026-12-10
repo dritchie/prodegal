@@ -1,8 +1,8 @@
-import {isVectorExpression} from './engine/expression-types.js?v=sparse-growth-1';
+import {isVectorExpression} from './engine/expression-types.js?v=gallery-reuse-1';
 import {operationSpec} from './operation-help.js';
 import {generatorSpec,generatorDisabled,generatorInputs} from './generator-controls.js';
-import {inspectorControls,warpControls,mappingControls,operationDisabled} from './inspector-controls.js?v=sparse-growth-1';
-import {fieldDescription} from './help.js?v=sparse-growth-1';
+import {inspectorControls,warpControls,mappingControls,operationDisabled} from './inspector-controls.js?v=gallery-reuse-1';
+import {fieldDescription} from './help.js?v=gallery-reuse-1';
 import {title,outputLabel} from './graph.js';
 const hybridRoles={
  chromaticDispersion:['Sampling guide','Image to disperse'],legacyGuidedComposite:['Color guide','Background'],

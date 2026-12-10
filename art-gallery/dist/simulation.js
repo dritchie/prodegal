@@ -1,7 +1,7 @@
-import {generatorSettings} from './generator-settings.js?v=sparse-growth-1';
+import {generatorSettings} from './generator-settings.js?v=gallery-reuse-1';
 import {reactionRates} from './reaction-format.js';
 import {fluidSettings} from './fluid-format.js';
-import {rng} from './legacy-engine.js?v=sparse-growth-1';
+import {rng} from './legacy-engine.js?v=gallery-reuse-1';
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 // Warp boundary sampling: reflect texel indices, then interpolate. Repeat remains explicit.
 export function sampleBoundary(a,n,x,y,boundary='mirror'){

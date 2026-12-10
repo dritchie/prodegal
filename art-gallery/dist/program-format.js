@@ -1,6 +1,6 @@
 import {patternFormat} from './pattern-format.js';
 import {migrateOperationSettings} from './operation-settings.js';
-import {migrateGeneratorSettings} from './generator-settings.js?v=sparse-growth-1';
+import {migrateGeneratorSettings} from './generator-settings.js?v=gallery-reuse-1';
 import {migrateFracture} from './fracture-format.js';
 import {migrateBranches} from './branches-format.js';
 import {migrateGrowth} from './growth-format.js';
@@ -8,10 +8,10 @@ import {migrateReaction} from './reaction-format.js';
 import {migrateFluid,encodeFluid} from './fluid-format.js';
 import {migrateNoise} from './noise-format.js';
 import {encodeGuidedComposites,decodeGuidedComposites} from './guided-composite-format.js';
-import {encodeDeformations,decodeDeformations} from './deformation-format.js?v=sparse-growth-1';
-import {migrateFields,shapeFromCoverage,coverageFromShape} from './field-format.js?v=sparse-growth-1';
-export {shapeFromCoverage} from './field-format.js?v=sparse-growth-1';
-import {renameOperations} from './operation-names.js?v=sparse-growth-1';
+import {encodeDeformations,decodeDeformations} from './deformation-format.js?v=gallery-reuse-1';
+import {migrateFields,shapeFromCoverage,coverageFromShape} from './field-format.js?v=gallery-reuse-1';
+export {shapeFromCoverage} from './field-format.js?v=gallery-reuse-1';
+import {renameOperations} from './operation-names.js?v=gallery-reuse-1';
 // Persistent language format. Rendering/genetic kernels lower these explicit
 // operations to their existing execution records so GPU fusion stays available.
 export const LAYER_FORMAT='explicit-compositing-v4';

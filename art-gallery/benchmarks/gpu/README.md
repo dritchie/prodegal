@@ -274,3 +274,20 @@ would require handling changing contour topology, spatial neighbor lookup,
 subdivision, and deterministic force accumulation; it is a separate algorithmic
 project. Reducing iterations or contour complexity would be faster but change
 the artwork, so neither was done here.
+
+## December 9 gallery audit reuse
+
+`node art-gallery/benchmarks/gpu/gallery-reuse.mjs` prepares a temporary comparison against commit `10965900dbd420efe08ae95198ec4da9b092f5da`. Follow its printed server command and open the comparison page. It uses the 18 frozen programs in `gallery-reuse-fixtures.json`, fresh WebGL2 workers, alternating before/after order, 420px output, and default discovery pruning (96px audit, 420px verification). The worker checks SHA-256 equality of initial/final RGBA bytes and equality of pruned program JSON. Results are saved in the temporary directory. Import version tags in the worker must match the compared builds when adapting this harness to later revisions.
+
+The final local run is recorded in `gallery-reuse-results.json`. All 18 original images, pruned images, and pruning decisions matched exactly; every audit cache returned to zero entries/bytes. Aggregate pruning time fell from 6,960.8 to 5,556.4 ms (20.2%). Initial plus final rendering was essentially unchanged. Across the complete workload, GPU draws fell from 9,295 to 5,959 (35.9%), uploads from 410 to 223 (45.6%), readbacks from 252 to 221 (12.3%), and upload bytes from 145.0 to 82.1 MB (43.4%). These are serial local measurements, including worker initialization/compilation, not a promise about concurrent gallery wall time. An earlier background-throttled timing run was discarded.
+
+Changes: a field-only 48 MiB/128-entry GPU cache scoped to one discovery audit; deposition simulation reuse across audit sizes; fixed-resolution particle sampling reuse; skip zero-strength warp dependencies during preparation/evaluation; reuse the accepted final audit image. Whole layer bundles deliberately remain outside gallery retention because skipping their evaluation can change shared particle RNG advancement. New tests exercise eviction, nested scopes, failure cleanup, unused warp dependencies, and particle sampling. The GPU fallback test now imports the current module version so its mock adapter and renderer use the same singleton.
+
+Remaining opportunities, in priority order:
+
+- Analytic shapes with flow/curl/displacement/noise coordinate warps fall back to CPU; one sampled program spent about 1.08 seconds in repeated shape fallbacks during initial rendering and pruning. Extend GPU analytic evaluation rather than resampling an already rasterized shape, which changes fine details.
+- Exact distance transforms cross GPU/CPU boundaries and remain CPU work. One sampled program spent about 213 ms there. A GPU implementation must preserve current distance semantics; approximate jump flooding needs explicit image-quality validation.
+- Pattern rasterization and small structural rasters still use CPU paths. Contour bands/hatching are good shader candidates. Growth/contour topology is a larger algorithmic port, and rasterizing existing geometry is a separate opportunity.
+- The 96px audit uses CPU composition even when some inputs are GPU resident. Moving the entire small audit onto GPU could remove readbacks, but must preserve its filtering and pruning decisions.
+
+No shader equations, pruning thresholds, generator policy, or graph-editor connection rules changed in this pass.

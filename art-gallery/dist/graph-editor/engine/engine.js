@@ -1,19 +1,19 @@
 import {operationSettings,hybridSettings,structuralSettings} from './operation-settings.js';
 import {decodePrograms} from './program-format.js';
 import {rgbColors} from './color-harmony.js';
-import {pipelineDemands,projectBundle} from './pipeline-demand.js?v=sparse-growth-1';
-import {channel as bundleChannel} from './hybrid-renderer.js?v=sparse-growth-1';
-import {resampleSpatial,mappedJacobian,prepareSpatial} from './spatial-transforms.js?v=sparse-growth-1';
-import {deformationMap,bindingKey} from './fields.js?v=sparse-growth-1';
-import {rgbAt,grainValues,sampleClamped} from './resolution.js?v=sparse-growth-1';
-import {gpuLayers} from './gpu-layers.js?v=sparse-growth-1';
-import {gpuShade,gpuBlur,gpuPostprocess} from './gpu-rendering.js?v=sparse-growth-1';
-import {thinFilm,pigmentGlaze,compositionMask} from './materials.js?v=sparse-growth-1';
-import {transformImage,transformScalar,transformVectors,recolor} from './spatial.js?v=sparse-growth-1';
-import {palettes,rng,clamp} from './genetics.js?v=sparse-growth-1';
-import {context,field,getFlow,shadeField,geometryModel,simulationField} from './fields.js?v=sparse-growth-1';
-import {sample} from './simulation.js?v=sparse-growth-1';
-export * from './genetics.js?v=sparse-growth-1';
+import {pipelineDemands,projectBundle} from './pipeline-demand.js?v=gallery-reuse-1';
+import {channel as bundleChannel} from './hybrid-renderer.js?v=gallery-reuse-1';
+import {resampleSpatial,mappedJacobian,prepareSpatial} from './spatial-transforms.js?v=gallery-reuse-1';
+import {deformationMap,bindingKey} from './fields.js?v=gallery-reuse-1';
+import {rgbAt,grainValues,sampleClamped} from './resolution.js?v=gallery-reuse-1';
+import {gpuLayers} from './gpu-layers.js?v=gallery-reuse-1';
+import {gpuShade,gpuBlur,gpuPostprocess} from './gpu-rendering.js?v=gallery-reuse-1';
+import {thinFilm,pigmentGlaze,compositionMask} from './materials.js?v=gallery-reuse-1';
+import {transformImage,transformScalar,transformVectors,recolor} from './spatial.js?v=gallery-reuse-1';
+import {palettes,rng,clamp} from './genetics.js?v=gallery-reuse-1';
+import {context,field,particleField,getFlow,shadeField,geometryModel,simulationField} from './fields.js?v=gallery-reuse-1';
+import {sample} from './simulation.js?v=gallery-reuse-1';
+export * from './genetics.js?v=gallery-reuse-1';
 const colors=palettes.map(p=>p.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)));
 function color(p,t){t=clamp(t)*3.999;const i=Math.floor(t),f=t-i;return p[i].map((v,c)=>v*(1-f)+p[i+1][c]*f)}
 function mix(a,b,mode){switch(mode){case'screen':return 1-(1-a)*(1-b);case'multiply':return a*b;case'difference':return Math.abs(a-b);case'softlight':return (1-2*b)*a*a+2*b*a;default:return b}}
@@ -22,7 +22,7 @@ export function postprocess(input,n,effects,seed,parentContext=null){effects=eff
 function stamp(rgb,alpha,n,x,y,col,weight,radius){const rad=Math.max(.65*n/420,radius);for(let yy=Math.max(0,Math.floor(y-rad));yy<=Math.min(n-1,Math.ceil(y+rad));yy++)for(let xx=Math.max(0,Math.floor(x-rad));xx<=Math.min(n-1,Math.ceil(x+rad));xx++){const d=Math.hypot(xx-x,yy-y),a=Math.max(0,1-d/rad)*weight;if(!a)continue;const i=yy*n+xx;alpha[i]=Math.min(1,alpha[i]+a);for(let c=0;c<3;c++)rgb[i*3+c]=col[c]}}
 function renderPixelsCPU(g,size=420,onProgress=()=>{},channels=null,options={}){const ctx=options.context??context(options.nativeResolution?size:Math.max(192,size)),n=size,len=n*n,random=rng(g.renderSeed??g.seed),rgb=new Float32Array(len*3);let li=0;if(channels){channels.context=ctx;channels.coverage=new Float32Array(len);if(options.nativeResolution||options.needHeight||g.pipeline?.length){channels.height=new Float32Array(len);}}ctx.nativeResolution=!!options.nativeResolution;let totalHeight=0;
 for(const l of g.layers){const r=l.patternSeed===undefined?random:rng(l.patternSeed),cfg=operationSettings(l);onProgress(`Rendering layer ${++li} of ${g.layers.length}`);const resident=shadeField(l.field,ctx,n,l,(l.colors?rgbColors(l.colors):colors[l.palette]),li===1,options.nativeResolution,!!channels?.height||!!l.pipeline?.length),f=resident?resident.field:field(l.field,ctx),mask=l.mask?field(l.mask,ctx):null,p=(l.colors?rgbColors(l.colors):colors[l.palette]),layer=new Float32Array(len*3),alpha=new Float32Array(len),freq=cfg.lineFrequency;
-const particle=['filaments','stipple'].includes(l.treatment),pf=particle?field(l.field,{...context(192),simCache:ctx.simCache}):null;
+const particle=['filaments','stipple'].includes(l.treatment),pf=particle?particleField(l.field,ctx,true):null;
 const shaded=resident??gpuShade(f,ctx.n,n,l,p,li===1,options.nativeResolution);if(shaded){layer.set(shaded.rgb);alpha.set(shaded.alpha);}else if(l.treatment==='filaments'){const flow=getFlow(l.flow,ctx);for(let k=0;k<cfg.strokeCount;k++){let x=r()*n,y=r()*n;const start=sample(pf,192,x/n*192,y/n*192),col=color(p,start);for(let step=0;step<cfg.steps;step++){const u=sample(flow.u,flow.n,x/n*flow.n,y/n*flow.n),v=sample(flow.v,flow.n,x/n*flow.n,y/n*flow.n),fv=sample(pf,192,x/n*192,y/n*192);const reference=options.referenceSize??420,speed=(.9+reference/420)*n/reference*cfg.speedScale;const xx=x+(u+Math.cos(fv*6.283)*cfg.fieldInfluence)*speed,yy=y+(v+Math.sin(fv*6.283)*cfg.fieldInfluence)*speed;const distance=Math.hypot(xx-x,yy-y),parts=Math.max(1,Math.ceil(distance*420/n));for(let s=0;s<parts;s++)stamp(layer,alpha,n,x+(xx-x)*s/parts,y+(yy-y)*s/parts,col,cfg.strokeOpacity,n/420*cfg.strokeRadius);x=xx;y=yy;if(x<0||x>=n||y<0||y>=n)break}}}
 else if(l.treatment==='stipple'){for(let k=0;k<cfg.dotCount;k++){const x=r()*n,y=r()*n,v=sample(pf,192,x/n*192,y/n*192);if(r()>v)continue;stamp(layer,alpha,n,x,y,color(p,v),cfg.dotOpacity,(cfg.radiusMin+r()*cfg.radiusRange)*n/420)}}
 else for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,sx=x/n*ctx.n,sy=y/n*ctx.n,v=sampleClamped(f,ctx.n,sx,sy);let col=color(p,v),a=1;
