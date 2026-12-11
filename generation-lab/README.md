@@ -50,22 +50,38 @@ Build the graph editor when its engine sources change. Both outputs are included
 in the existing gallery Site deployment. Do not initialize a Git repo in either
 app; follow the root AGENTS.md publishing workflow.
 
-## Abstraction library
+## Abstraction library and continuous palettes
 
-Grammar v2 has 15 decision sites, 101 categorical coefficients and one interaction.
-It includes source construction, scalar-edge rewrites, velocity replacements,
-in-place source/warp edits, all coordinate deformations and symmetry modes,
-compositional masks, marks, materials, neutral grounds, palettes and finishing.
-Exact continuation sums use memoized suffix states; there is no rendered candidate
-pool or rejection sampling. Saved v1 traces still compile and step with v1.
+Grammar v3 replaces named palettes and discrete grounds with one continuous palette
+step. Twelve unit-cube coordinates generate coherent OKLCH main colors, a background,
+a contrasting mark ramp and an accent. Colors are gamut-mapped by reducing chroma.
+The renderer receives ordinary RGB colors, so existing editing/export still works.
 
-`coverage-test.mjs` constructs an executable route through each option and checks
-coverage against the language catalogs, including typed vector arithmetic,
-materials, routing, the three active hybrid methods, every deformation and every
-symmetry. Renamed aliases are covered by their canonical nodes; retired legacy
-operations are not part of the current language. Adding a current catalog node
-without an abstraction route fails this test.
+29 bounded, smooth color features describe lightness, saturation, contrast, hue
+spread, chroma-weighted circular hue neighborhoods, neutrality, and two role
+interactions. Backgrounds include neutral black/white/grays. The prior concentrates
+on coherent ranges rather than sampling unrelated RGB values. Its support is a
+continuous family, not every mathematically possible arrangement of colors.
 
-The library does not yet implement the review's proposed over-under weaving,
-instance selection, or active comparison acquisition. Crossing hatching is two
-crossing pattern channels, not an over-under weave.
+Structural choices retain exact continuation sums. Color utility is independent of
+structure, so its normalization cancels from those conditional probabilities.
+Nonzero color preferences use adaptive tempered sequential Monte Carlo: 96 particles,
+systematic resampling, and 12 symmetric Metropolis moves per particle per stage.
+This approximates exp(beta × color utility) times the prior; it does not claim exact
+continuous probabilities. Zero beta or zero color weights draws directly from the
+prior. The lab shows swatches, latent coordinates, recorded feature contributions,
+stage effective sample sizes, move acceptance, and an estimated density ratio.
+These diagnostics are not convergence guarantees. No artwork rendering is used
+in palette selection. Restart a seed after changing color weights to compare.
+
+Saved v1/v2 traces keep their frozen compilers and samplers. On loading the gallery,
+old named-palette feedback is converted to continuous descriptors and refitted;
+structural evidence and votes are retained. The lab can perform the same migration
+in memory without writing shared storage. New observations store continuous features.
+
+`coverage-test.mjs` constructs executable routes and checks every current language
+node, typed vector arithmetic, all deformations/symmetries, and active hybrid nodes.
+`palette-test.mjs` checks gamut, neutral/hue behavior, reproducibility, sampling
+against a numerical reference, learning, feedback migration and trace persistence.
+The library does not yet implement over-under weaving, individually selected
+instances, or active comparison acquisition.

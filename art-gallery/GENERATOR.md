@@ -8,13 +8,13 @@ this implementation and shares its persisted model.
 
 Each trace records its eligible alternatives, prior and personalized
 probabilities, random draws, selected abstractions, and graph construction seed.
-The sampler targets `q(t) ∝ p0(t) exp(beta * w·features(t))`. At each decision it sums all
-cheap semantic continuations exactly in log space, memoizing equivalent suffix
-states by eligibility and interaction dependencies. Consequently, rewarding a
+The sampler targets `q(t) ∝ p0(t) exp(beta * w·features(t))`. For structural decisions it sums
+semantic continuations exactly in log space, memoizing equivalent suffix states
+by eligibility and interaction dependencies. Consequently, rewarding a
 conditional late choice (such as tangent guidance) also increases the probability
 of the earlier opening and flowing-mark choices that make it available. No
-rendering occurs in preference fitting or choice planning. Ten of twelve gallery
-slots use the learned distribution; two use the authored prior. Settings →
+rendering occurs in preference fitting or choice planning. All twelve gallery
+slots use the learned distribution. Settings →
 Generation exposes preference strength beta (0–10, default 1). It persists
 in browser local storage and applies to future collections, including Start
 fresh. The lab reads the same setting; traces retain the beta used for sampling.
@@ -41,11 +41,18 @@ surface until those choices are made. The compiler is deterministic for the
 construction seed. The lab distinguishes actual sampled choices from forced
 branches and keeps temporary weight changes out of shared storage.
 
-Grammar v2 exposes 15 decision sites and 102 preference terms. Its library
+Grammar v3 replaces named palettes and discrete grounds with continuous color
+parameters and 29 smooth color features. Its library
 covers every current canonical language node, all ten deformation modes and all
 eleven symmetry modes. Abstractions include in-place source/warp edits and typed
-scalar/velocity edge replacements. Black, white and gray grounds are independent
-choices, with contrasting marks. Saved v1 traces use the frozen v1 compiler.
+scalar/velocity edge replacements. Black, white and gray grounds are supported
+within the continuous prior, with contrasting marks. Saved v1/v2 traces use their
+frozen compilers. Palette sampling uses adaptive tempered sequential Monte Carlo
+(96 particles, 12 Metropolis moves per stage), an explicit approximation to the
+continuous preference-tilted prior. Because color utility is independent of
+structure, its normalizer cancels out of structural probabilities. Zero color
+weights or beta zero draw exactly from the palette prior. See the generation lab
+README for diagnostics, prior support and feedback migration.
 
 Validation: `node --test generation-lab/test.mjs generation-lab/coverage-test.mjs` checks conditional priors,
 upstream preference propagation, exact probabilities, reproducibility, three-tier

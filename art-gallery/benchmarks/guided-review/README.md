@@ -16,3 +16,13 @@ seed range rendered after tuning. Iteration batches used seeds 1001–1024,
 2001–2036 and 3001–3036. Visual review prompted stronger ground/mark contrast,
 denser continuous strands, bounded material shading, distance-based treatment of
 sparse geometry, and a correction to excessive chromatic displacement.
+
+Continuous palette review (grammar v3):
+
+```sh
+node art-gallery/benchmarks/guided-review/render.mjs /tmp/palette-art 6001 24 280
+node art-gallery/benchmarks/guided-review/palette-review.mjs /tmp/palette-art art-gallery/dist/palette-review
+```
+
+The palette review includes every one of 120 prior/preference draws and a fresh
+unfiltered artwork batch. Tuning used seeds 5001–5036; validation uses 6001–6024.
