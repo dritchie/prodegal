@@ -1,0 +1,16 @@
+{
+  "normalization": "normalization.json",
+  "selection": "Choose the development candidate with the highest mean validation objective scoreZ \u2212 0.5 \u00d7 nodeZ. Keep all other candidates visible.",
+  "validationSeeds": [
+    810001,
+    810048
+  ],
+  "finalAuditSeeds": [
+    910001,
+    910128
+  ],
+  "finalAuditCountPerGenerator": 128,
+  "finalAuditComparison": "Frozen selected candidate vs original v6; no refitting or selection using final audit scores.",
+  "radialConstraint": "From iteration 2 onward, preserve radial-source membership and symmetry choice from the initial prior draw.",
+  "previewSelection": "All 48 validation draws; first 16 search draws and first 32 final-audit draws, selected by index independently of scores. Statistics and graph JSON include every draw."
+}

@@ -14,7 +14,8 @@ import {validateProgram} from './engine/hybrid-genome.js';
 const $=s=>document.querySelector(s),graph=$('#graph'),world=$('#world'),canvas=$('canvas'),ctx=canvas.getContext('2d');
 let storage;try{storage=window.localStorage;}catch{}
 const settings=readSettings(storage);
-const experimentId=new URLSearchParams(location.search).get('experiment');
+const searchId=new URLSearchParams(location.search).get('search');
+const experimentId=new URLSearchParams(location.search).get('experiment')??searchId;
 const galleryMode=new URLSearchParams(location.search).has('gallery')&&parent!==window;
 const tellGallery=data=>parent.postMessage({channel:'prodegal-editor',...data},location.origin);
 let model,selected,worker,renderTimer,busy=false,job=0,lastResult,view={x:30,y:30,k:1},cache=new Map();
@@ -189,8 +190,10 @@ if(galleryMode){
  });tellGallery({type:'ready'});
 }else if(experimentId){
  (async()=>{try{
-  if(!/^v[456]-\d+$/.test(experimentId))throw Error('Invalid experiment artwork ID.');
-  const response=await fetch('../aesthetic-review/programs/'+encodeURIComponent(experimentId)+'.json');
+  const searchMatch=searchId?.match(/^i(\d+)-(search|validation|final)-\d+$/);
+  if(searchId&&!searchMatch||!searchId&&!/^v[456]-\d+$/.test(experimentId))throw Error('Invalid experiment artwork ID.');
+  const path=searchMatch?'../generator-search/iterations/'+searchMatch[1]+'/programs/':'../aesthetic-review/programs/';
+  const response=await fetch(path+encodeURIComponent(experimentId)+'.json');
   if(!response.ok)throw Error('Could not load experiment graph.');
   const data=await response.json();documentKey='experiment:'+experimentId;
   $('#examples').add(new Option(experimentId+' (experiment)',documentKey));$('#examples').value=documentKey;

@@ -1,0 +1,315 @@
+{
+  "baseline": {
+    "count": 192,
+    "meanScore": 49.481438179810844,
+    "medianScore": 50.18147277832031,
+    "p10Score": 37.65134735107422,
+    "p90Score": 59.7249698638916,
+    "meanNodes": 7.03125,
+    "medianNodes": 6.0,
+    "p90Nodes": 13.0,
+    "meanObjective": 0.6387468595842724,
+    "scoreSE": 0.607229643823136,
+    "objectiveSE": 0.07385741285220455,
+    "fieldCounts": {
+      "gyroid": 25,
+      "tiles": 14,
+      "terrain": 25,
+      "reaction": 3,
+      "ridged": 6,
+      "cells": 23,
+      "flame": 14,
+      "waves": 18,
+      "shapes": 7,
+      "growth": 7,
+      "physarum": 4,
+      "fracture": 5,
+      "branches": 7,
+      "fluid": 3,
+      "julia": 3,
+      "radial": 19,
+      "deposition": 6,
+      "gabor": 3
+    },
+    "fieldEntropy": 2.632152992252435,
+    "uniqueImages": 192
+  },
+  "baselineLibrarySize": {
+    "options": 165,
+    "families": 33,
+    "editFamilies": 5
+  },
+  "baselineDiversity": {
+    "count": 192,
+    "color": {
+      "meanPairwise": 0.8037944815692911,
+      "medianNearestNeighbor": 0.3575829626700534,
+      "nearestNeighborSampleCount": 48
+    },
+    "appearance": {
+      "meanPairwise": 0.3914506435394287,
+      "medianNearestNeighbor": 0.195175439119339,
+      "nearestNeighborSampleCount": 48
+    },
+    "graph": {
+      "meanPairwise": 0.8547555319122615,
+      "medianNearestNeighbor": 0.5691015693329152,
+      "nearestNeighborSampleCount": 48
+    },
+    "uniqueSkeletons": 146,
+    "meanRenderedChroma": 0.04630350077357892,
+    "meanNeutralPixelFraction": 0.38851081000434023,
+    "lowChromaPaletteFraction": 0.296875
+  },
+  "samplesPerGenerator": 192,
+  "candidates": [
+    {
+      "selectedIteration": 31,
+      "configSHA256": "b45c6e813b9fbd7ecc24d6cc8d174f67f1988ad9e8a06689459e4ed0b5fc640a",
+      "auditIteration": 51,
+      "label": "Balanced candidate",
+      "summary": {
+        "count": 192,
+        "meanScore": 51.924460450808205,
+        "medianScore": 52.89391326904297,
+        "p10Score": 40.43437042236328,
+        "p90Score": 62.169152069091794,
+        "meanNodes": 5.6875,
+        "medianNodes": 4.0,
+        "p90Nodes": 11.0,
+        "meanObjective": 1.1351313347118193,
+        "scoreSE": 0.6053367272321611,
+        "objectiveSE": 0.06937185317036292,
+        "fieldCounts": {
+          "gyroid": 26,
+          "tiles": 5,
+          "physarum": 6,
+          "deposition": 10,
+          "cells": 25,
+          "reaction": 6,
+          "fracture": 7,
+          "waves": 31,
+          "flame": 8,
+          "julia": 4,
+          "terrain": 28,
+          "ridged": 2,
+          "branches": 2,
+          "shapes": 5,
+          "radial": 19,
+          "gabor": 4,
+          "growth": 4
+        },
+        "fieldEntropy": 2.4909930597575025,
+        "uniqueImages": 192
+      },
+      "librarySize": {
+        "options": 124,
+        "families": 21,
+        "editFamilies": 2
+      },
+      "pairedDifferences": {
+        "artclip": {
+          "mean": 2.4430222709973655,
+          "ci95": [
+            0.9291953215996425,
+            3.9938411186138785
+          ]
+        },
+        "nodes": {
+          "mean": -1.34375,
+          "ci95": [
+            -2.1615885416666667,
+            -0.546875
+          ]
+        },
+        "objective": {
+          "mean": 0.496384475127547,
+          "ci95": [
+            0.31313922264066124,
+            0.680158310150929
+          ]
+        }
+      },
+      "diversity": {
+        "count": 192,
+        "color": {
+          "meanPairwise": 0.8152201237636916,
+          "medianNearestNeighbor": 0.23632683488608336,
+          "nearestNeighborSampleCount": 48
+        },
+        "appearance": {
+          "meanPairwise": 0.3801232874393463,
+          "medianNearestNeighbor": 0.16107672452926636,
+          "nearestNeighborSampleCount": 48
+        },
+        "graph": {
+          "meanPairwise": 0.8359988860895942,
+          "medianNearestNeighbor": 0.49403547846439705,
+          "nearestNeighborSampleCount": 48
+        },
+        "uniqueSkeletons": 118,
+        "meanRenderedChroma": 0.05296657677563649,
+        "meanNeutralPixelFraction": 0.31744384765625,
+        "lowChromaPaletteFraction": 0.25
+      }
+    },
+    {
+      "selectedIteration": 48,
+      "configSHA256": "5f88ab04870801cd08095904e2ef8ffba47f258a3380fe67d8c2a6b2934ed094",
+      "auditIteration": 52,
+      "label": "Balanced + reaction revision",
+      "summary": {
+        "count": 192,
+        "meanScore": 52.10196999708811,
+        "medianScore": 52.99048614501953,
+        "p10Score": 40.702179718017575,
+        "p90Score": 62.16548385620117,
+        "meanNodes": 5.6875,
+        "medianNodes": 4.0,
+        "p90Nodes": 11.0,
+        "meanObjective": 1.1578435939707659,
+        "scoreSE": 0.5942619001241022,
+        "objectiveSE": 0.06615596552886571,
+        "fieldCounts": {
+          "gyroid": 26,
+          "tiles": 5,
+          "physarum": 6,
+          "deposition": 10,
+          "cells": 25,
+          "reaction": 6,
+          "fracture": 7,
+          "waves": 31,
+          "flame": 8,
+          "julia": 4,
+          "terrain": 28,
+          "ridged": 2,
+          "branches": 2,
+          "shapes": 5,
+          "radial": 19,
+          "gabor": 4,
+          "growth": 4
+        },
+        "fieldEntropy": 2.4909930597575025,
+        "uniqueImages": 192
+      },
+      "librarySize": {
+        "options": 124,
+        "families": 21,
+        "editFamilies": 2
+      },
+      "pairedDifferences": {
+        "artclip": {
+          "mean": 2.6205318172772727,
+          "ci95": [
+            1.117848801612854,
+            4.126633966962496
+          ]
+        },
+        "nodes": {
+          "mean": -1.34375,
+          "ci95": [
+            -2.1615885416666667,
+            -0.546875
+          ]
+        },
+        "objective": {
+          "mean": 0.5190967343864937,
+          "ci95": [
+            0.34258939924854637,
+            0.6968254165147928
+          ]
+        }
+      },
+      "diversity": {
+        "count": 192,
+        "color": {
+          "meanPairwise": 0.8156116430003029,
+          "medianNearestNeighbor": 0.25561808095130967,
+          "nearestNeighborSampleCount": 48
+        },
+        "appearance": {
+          "meanPairwise": 0.3786257207393646,
+          "medianNearestNeighbor": 0.15924891829490662,
+          "nearestNeighborSampleCount": 48
+        },
+        "graph": {
+          "meanPairwise": 0.8357509027608948,
+          "medianNearestNeighbor": 0.49403547846439705,
+          "nearestNeighborSampleCount": 48
+        },
+        "uniqueSkeletons": 118,
+        "meanRenderedChroma": 0.05317498211135424,
+        "meanNeutralPixelFraction": 0.31402531376591436,
+        "lowChromaPaletteFraction": 0.25
+      }
+    }
+  ],
+  "continuationImages": 8480,
+  "totalImages": 10480,
+  "continuationPlans": 1774228,
+  "intervalMethod": "10,000 paired percentile bootstrap resamples; candidates frozen before the 192 fresh audit seeds; audit labels excluded from fitting and selection.",
+  "frozenSelectionVerified": true,
+  "original": {
+    "summary": {
+      "count": 192,
+      "meanScore": 45.54787705341975,
+      "medianScore": 44.97418212890625,
+      "p10Score": 35.89466781616211,
+      "p90Score": 55.70283508300781,
+      "meanNodes": 7.302083333333333,
+      "medianNodes": 6.0,
+      "p90Nodes": 12.0,
+      "meanObjective": 0.060822355123135684,
+      "scoreSE": 0.5640640648529095,
+      "objectiveSE": 0.06964842516044642,
+      "fieldCounts": {
+        "gyroid": 26,
+        "tiles": 5,
+        "physarum": 6,
+        "deposition": 10,
+        "cells": 25,
+        "reaction": 6,
+        "fracture": 7,
+        "waves": 31,
+        "flame": 8,
+        "julia": 4,
+        "terrain": 28,
+        "ridged": 2,
+        "branches": 2,
+        "shapes": 5,
+        "radial": 19,
+        "gabor": 4,
+        "growth": 4
+      },
+      "fieldEntropy": 2.4909930597575025,
+      "uniqueImages": 192
+    },
+    "diversity": {
+      "count": 192,
+      "color": {
+        "meanPairwise": 0.8297736415913783,
+        "medianNearestNeighbor": 0.3236174251167739,
+        "nearestNeighborSampleCount": 48
+      },
+      "appearance": {
+        "meanPairwise": 0.37085920572280884,
+        "medianNearestNeighbor": 0.18643099069595337,
+        "nearestNeighborSampleCount": 48
+      },
+      "graph": {
+        "meanPairwise": 0.856806237161884,
+        "medianNearestNeighbor": 0.5691015693329152,
+        "nearestNeighborSampleCount": 48
+      },
+      "uniqueSkeletons": 159,
+      "meanRenderedChroma": 0.05445424776515276,
+      "meanNeutralPixelFraction": 0.3572020354094329,
+      "lowChromaPaletteFraction": 0.25
+    },
+    "librarySize": {
+      "options": 148,
+      "families": 28,
+      "editFamilies": 0
+    }
+  }
+}

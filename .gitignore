@@ -1,0 +1,10 @@
+# Generated search data stays local. Site publication uses a separate checkout.
+/art-gallery/dist/generator-search/iterations/
+/art-gallery/dist/generator-search/data.js
+/art-gallery/dist/generator-search/selected-candidate.zip
+/art-gallery/dist/generator-search/original-selected-candidate.zip
+/art-gallery/dist/generator-search/mixed-candidate.zip
+/art-gallery/dist/generator-search/quality-candidate.zip
+/art-gallery/dist/generator-search/style-data/
+/art-gallery/dist/generator-search/batches/
+/art-gallery/dist/generator-search/batches.js

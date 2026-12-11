@@ -1,0 +1,281 @@
+{
+  "normalization": "Unchanged from first search",
+  "developmentSeeds": [
+    820001,
+    820064
+  ],
+  "reservedAuditSeeds": [
+    940001,
+    940192
+  ],
+  "stoppingRule": "Continue while new rounds improve the quality/variety/graph-size/library-size Pareto frontier. After two substantively different rounds yield no meaningful improvement, freeze a candidate and audit on fresh seeds. Variety metrics were added after visual review and user feedback; preserve their definitions and report tradeoffs rather than claiming they measure human taste.",
+  "rounds": [
+    {
+      "round": 1,
+      "iterations": [
+        11,
+        12,
+        13
+      ],
+      "hypothesis": "Stronger regularization will reduce surrogate overfitting; larger pools and lower sampling temperature may improve the score\u2013size tradeoff without expanding the library.",
+      "evidence": "Four-fold search-only CV selects ridge alpha 240: R\u00b2 0.514 versus 0.459 at alpha 20.",
+      "status": "complete",
+      "decision": "Advance stronger selection (iteration 13): 51.84 score / 6.41 nodes vs baseline 48.09 / 8.16. Fewer sampled source families warrant monitoring."
+    },
+    {
+      "round": 2,
+      "iterations": [
+        14,
+        15,
+        16
+      ],
+      "hypothesis": "Palette/context interactions may explain remaining prediction errors. Parameter edits with near-zero fitted effects may be removable without hurting image quality.",
+      "status": "complete",
+      "decision": "Iteration 15 keeps two edit families and improves the objective: 55.07 / 5.94. Removing every edit yields 55.05 / 6.80 and is retained as a smaller-library alternative."
+    },
+    {
+      "round": 3,
+      "iterations": [
+        17,
+        18,
+        19
+      ],
+      "hypothesis": "Prune redundant weak construction choices while preserving language coverage. Compare parameter-aware prediction to a refreshed contextual model to distinguish missing features from insufficient training data.",
+      "status": "complete",
+      "decision": "Iteration 19 reaches 56.31 / 5.98. Parameter-aware prediction (18) is worse despite more terms. Pruned library (17) retains 54.94 / 6.69 with 16 fewer choices."
+    },
+    {
+      "round": 4,
+      "iterations": [
+        20,
+        21,
+        22
+      ],
+      "hypothesis": "Local construction refinement can search more effectively per candidate than independent proposals. Re-test moderate and stronger coverage-preserving pruning with the better contextual predictor.",
+      "status": "complete",
+      "decision": "Local refinement (20) adds graph complexity without score gains. Moderate pruning (21) offers 55.14 / 5.45 with 16 fewer choices. Stronger pruning remains visible as an independent tradeoff candidate. Stronger pruning (22) reaches 56.62 but costs 10.63 nodes: it removes cheap alternatives and is rejected."
+    },
+    {
+      "round": 5,
+      "iterations": [
+        23,
+        24,
+        25
+      ],
+      "hypothesis": "A sparse 400-term predictor may generalize as well as the 1,386-term model; compare on matched fitting data. Retry local refinement while prohibiting node-count growth.",
+      "evidence": "Search-only CV R\u00b2 is 0.569 for 400 terms and 0.568 for the full model.",
+      "status": "complete",
+      "decision": "400 terms (23) beats the matched 1,386-term model (24): 56.42 / 4.94 versus 55.68 / 5.39. Prefer the simpler predictor. The no-growth local variant is retained for inspection."
+    },
+    {
+      "round": 6,
+      "iterations": [
+        26,
+        27,
+        28
+      ],
+      "hypothesis": "Cost-aware pruning should avoid deleting cheap expressive routes. Test a more compact 150-term predictor, and combine the established 400-term model with the cost-pruned library.",
+      "status": "complete",
+      "decision": "Iteration 28 combines 400 terms and 32 cost-aware removals: 56.45 / 4.53 with 124 options. However visual review and user feedback identify monochrome/motif collapse, so subsequent selection explicitly includes variety."
+    },
+    {
+      "round": 7,
+      "iterations": [
+        29,
+        30,
+        31,
+        32
+      ],
+      "hypothesis": "Preserve palette chroma strata and source-family diversity while optimizing within each stratum, rather than allowing the aesthetic proxy to collapse the batch distribution. Compare palette-only, original-source, and balanced-source constraints.",
+      "evidence": "Low-chroma palette share grew from 27% in the previous winner to 67% in iteration 23; repeated flame wisps and tile outlines are visible in random contact sheets.",
+      "status": "complete",
+      "decision": "Palette-only (30): 55.34 / 4.91, restored color but graph repetition remains. Full source preservation (31): 52.73 / 5.73, image-neighbor distance 0.185 and graph-neighbor distance 0.562, close to original 0.197 / 0.609. Balanced mixture (32): 54.74 / 5.28, but more repetition (0.166 / 0.405)."
+    },
+    {
+      "round": 8,
+      "iterations": [
+        33,
+        34,
+        35
+      ],
+      "hypothesis": "Improve conditional quality using new diverse training data. Visual review motivates restoring only two framing choices and preserving continuous base hue to avoid gold/brown concentration.",
+      "status": "complete",
+      "decision": "33: 54.13 / 6.28. Restored framing (34) lowers quality to 52.77 / 6.38. Hue preservation (35) improves color separation but lowers quality to 50.52 / 5.97. Retain these tradeoffs, test revisions to existing abstractions."
+    },
+    {
+      "round": 9,
+      "iterations": [
+        36,
+        37,
+        38
+      ],
+      "status": "complete",
+      "hypothesis": "Canonical contextual refit, then matched revisions to existing source-scale and material abstractions without adding nodes or library options.",
+      "decision": "36: 53.39 / 6.97; scale revision 37: 53.36 / 6.97; material revision 38: 53.57 / 6.97. Revisions do not convincingly improve the quality/variety/size balance."
+    },
+    {
+      "round": 10,
+      "iterations": [
+        39,
+        40,
+        41
+      ],
+      "status": "complete",
+      "hypothesis": "Test a smaller contextual model, flexible hue preservation, and stronger economy while preserving source-family diversity. These address model complexity, color bias and node cost without adding library options.",
+      "decision": "39 increases quality to 54.92 but uses 7.17 nodes. Flexible hue preservation (40) restores color distance to 0.835 at 50.79 / 5.44. Strong economy (41) reduces nodes to 4.94 but introduces visibly weak blurry fields."
+    },
+    {
+      "round": 11,
+      "iterations": [
+        42,
+        43,
+        44
+      ],
+      "status": "complete",
+      "hypothesis": "Test moderate economy on the sparse model, fix the localized seeding behavior of the existing reaction abstraction, and remove the mark-spacing edit family.",
+      "decision": "42 repeats the oversimplification failure (50.90 / 5.16). Reaction revision 43 fixes the one flat reaction sample, requiring a targeted diagnostic. Pruning mark-spacing (44) saves three options and 0.48 nodes but loses quality and appearance variety; keep it. Broad search has plateaued around tradeoffs rather than clear improvements."
+    },
+    {
+      "round": 12,
+      "iterations": [
+        45,
+        46,
+        47,
+        48
+      ],
+      "status": "complete",
+      "hypothesis": "Validate the reaction-seeding revision on 32 paired reaction-only draws at separate diagnostic seeds before any final candidate selection.",
+      "evidence": "Localized seeding raises ArtCLIP from 46.88 to 51.49 at unchanged 8.19 nodes, but image nearest-neighbor separation falls from 0.135 to 0.082. Test varied seeding/duration through existing articulation choices.",
+      "decision": "Varied seeding (47): 50.30 versus original 46.88 at unchanged 8.19 nodes; image separation recovers to 0.113 from 0.082 but remains below original 0.135. Carry the revision as a separate candidate, with the balanced unrevised prior retained."
+    },
+    {
+      "round": 13,
+      "iterations": [
+        53,
+        54
+      ],
+      "hypothesis": "Relax the graph penalty with 150 and 400 terms.",
+      "decision": "Detail improves but fine linework dominates.",
+      "status": "complete"
+    },
+    {
+      "round": 14,
+      "iterations": [
+        55,
+        56
+      ],
+      "hypothesis": "Choose appearance before ranking.",
+      "decision": "Image separation recovers but color separation is low.",
+      "status": "complete"
+    },
+    {
+      "round": 15,
+      "iterations": [
+        57,
+        58,
+        59
+      ],
+      "hypothesis": "Remove hue, chroma and neutral incentives and test hue constraints or a larger library.",
+      "decision": "Color returns. Restoring the entire library costs more than it gains.",
+      "status": "complete"
+    },
+    {
+      "round": 16,
+      "iterations": [
+        60,
+        61,
+        63,
+        64
+      ],
+      "hypothesis": "Scale color weights to 45%, 70%, 25% and 35%.",
+      "decision": "64 has the strongest qualifying development margin. Freeze it for comparison against 31 on 192 new seeds.",
+      "status": "complete"
+    },
+    {
+      "round": 17,
+      "iterations": [
+        65,
+        66
+      ],
+      "hypothesis": "Explore 140 and 156 options with the lower library penalty.",
+      "decision": "Neither clears the revised complexity charge.",
+      "status": "complete"
+    },
+    {
+      "round": 18,
+      "iterations": [
+        68,
+        69
+      ],
+      "hypothesis": "Test sharper selection and a broad contour preference.",
+      "decision": "Sharper selection repeats motifs. Broad contours add cost without a score gain.",
+      "status": "complete"
+    },
+    {
+      "round": 19,
+      "iterations": [
+        70,
+        71,
+        72,
+        73
+      ],
+      "hypothesis": "Restrict extra structure to selected fields or to gradients and atmospheres.",
+      "decision": "Only 72 clears all point estimates. Its small gain is uncertain.",
+      "status": "complete"
+    },
+    {
+      "round": 20,
+      "iterations": [
+        74,
+        75,
+        76
+      ],
+      "hypothesis": "Compare flow strokes and contours in place of soft fields, then preserve the original styles with a mixture.",
+      "decision": "Full replacement loses two appearance choices. Test the mixture on independent seeds.",
+      "status": "complete"
+    },
+    {
+      "round": 21,
+      "iterations": [
+        79,
+        80
+      ],
+      "hypothesis": "Can a different mix reduce repeated swirls?",
+      "decision": "Keep 76 as audited in 78. Neither probe clearly improved the tradeoff.",
+      "status": "complete"
+    },
+    {
+      "round": 22,
+      "iterations": [
+        81,
+        82,
+        83,
+        84
+      ],
+      "hypothesis": "Do the soft-field mixtures hold up on 512 paired development seeds?",
+      "decision": "Recipe 76 in run 82 has the highest observed cost-adjusted gain. Run 84 preserves more sparse line work. These are development comparisons.",
+      "status": "complete"
+    }
+  ],
+  "libraryObjective": "Minimize active choice options and active edit families as a third Pareto objective; prefer smaller libraries when score\u2013size differences are inconclusive. Preserve all 89 language capabilities.",
+  "overallObjective": "High aesthetic quality and varied batches, with compact graphs and a manageable abstraction library. Track color, perceptual-image, and structural-graph variety separately; no single quality score can silently compensate for collapsing variety.",
+  "implementationNotes": [
+    "After iteration 33 was fitted, corrected feature bookkeeping so contextual-only refits discard numeric-parameter features stored by the earlier parameter experiment. Earlier rendered results remain valid measurements of their frozen configurations. New refits use canonical-v2 and are checked against the JavaScript sampler.",
+    "The original arithmetic search-seed schedule reached the development range in iteration 41. Before any subsequent fit, reran its search samples in a new disjoint range; development images remain unchanged. Future fitting explicitly excludes all reserved seed ranges, including iteration 40 search draws overlapping the original cohort."
+  ],
+  "status": "complete",
+  "stopAssessment": "Across broad refits, stronger node penalties, framing additions, scale/material revisions and further pruning, no convincing improvement over the balanced tradeoff emerged. The targeted reaction change improves its source diagnostic but is not a full-batch win. Freeze two alternatives and evaluate on untouched seeds; do not fit to audit scores.",
+  "recommendedIteration": 31,
+  "alternativeIteration": 48,
+  "auditIterations": [
+    49,
+    50,
+    51,
+    52
+  ],
+  "remainingLimitations": [
+    "Image and graph nearest-neighbor separation remain about 14% below the original prior on fresh seeds.",
+    "Soft gradients, repeated motifs and generic textures remain; ArtCLIP is not a complete aesthetic objective.",
+    "The reaction revision helps its targeted diagnostic but has only a small full-batch effect."
+  ]
+}

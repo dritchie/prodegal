@@ -1,0 +1,54 @@
+{
+  "metrics": {
+    "validation": {
+      "count": 64,
+      "color": {
+        "meanPairwise": 0.8335802798895896,
+        "medianNearestNeighbor": 0.38021136169052205,
+        "nearestNeighborSampleCount": 48
+      },
+      "appearance": {
+        "meanPairwise": 0.3913304805755615,
+        "medianNearestNeighbor": 0.19734811782836914,
+        "nearestNeighborSampleCount": 48
+      },
+      "graph": {
+        "meanPairwise": 0.8524607064418674,
+        "medianNearestNeighbor": 0.6091852299433143,
+        "nearestNeighborSampleCount": 48
+      },
+      "uniqueSkeletons": 61,
+      "meanRenderedChroma": 0.051093955866623735,
+      "meanNeutralPixelFraction": 0.3319939507378472,
+      "lowChromaPaletteFraction": 0.28125
+    }
+  },
+  "definition": {
+    "color": "Mean pairwise Hellinger distance between rendered OKLab hue/chroma histograms (37 bins, neutral included).",
+    "appearance": "Mean pairwise cosine distance between ArtCLIP visual embeddings after removing the linear aesthetic-score direction; a diagnostic, not an independent human judge.",
+    "graph": "Mean pairwise Hellinger distance over node-type and connected-type/port counts, normalized per graph; seeds and parameters ignored.",
+    "nearestNeighbor": "Median nearest-neighbor distance on the first 48 draws, fixed across cohorts to avoid sample-count bias.",
+    "skeleton": "Unique recursively hashed labeled graph structures, ignoring numerical parameters and seeds."
+  },
+  "referenceIteration": 29,
+  "referenceSeeds": [
+    820001,
+    820064
+  ],
+  "nearestNeighborCount": 48,
+  "notes": "Measures were introduced after visual review and user feedback. They are batch-diversity diagnostics, not another aesthetic quality model. Keep color, image, and graph measures separate; do not optimize a single weighted sum without inspecting tradeoffs.",
+  "expandedDevelopment": {
+    "iterations": [
+      81,
+      82,
+      83,
+      84
+    ],
+    "seeds": [
+      4150001,
+      4150512
+    ],
+    "nearestNeighborCount": 512,
+    "notes": "Compare only with control 81. All 512 seeds contribute to every measure."
+  }
+}

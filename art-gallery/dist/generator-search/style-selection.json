@@ -1,0 +1,23 @@
+{
+  "seeds": [
+    5250001,
+    5250512
+  ],
+  "candidate": 92,
+  "control": 84,
+  "sha256": "ec943790cbf71ee04f26f216e41402fe953f7b47afd6384d6a7aee0ad173a901",
+  "revision": {
+    "candidate": 97,
+    "control": 84,
+    "records": [
+      99,
+      100
+    ],
+    "seeds": [
+      6370001,
+      6370512
+    ],
+    "sha256": "4a61f299ff49e21a44e45c6ea19f7043ee94d7b74017ad3f98f4764407450116",
+    "reason": "First audit retained only 91.3% of graph separation. Reduce graphic routing to 80% and texture routing to 50%."
+  }
+}

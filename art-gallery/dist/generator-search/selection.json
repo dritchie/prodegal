@@ -1,0 +1,10 @@
+{
+  "selectedIteration": 8,
+  "criterion": "Highest mean validation scoreZ \u2212 0.5 \u00d7 nodeZ across iterations 1\u20138",
+  "configSHA256": "ced9aa3673d2ac5ccc003d936634bcc508eed62d611c2a37683202d23e39ec8c",
+  "finalAuditSeeds": [
+    910001,
+    910128
+  ],
+  "frozenBeforeFinalAudit": true
+}

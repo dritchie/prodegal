@@ -1,0 +1,102 @@
+{
+  "selectedIteration": 8,
+  "samplesPerGenerator": 128,
+  "baseline": {
+    "count": 128,
+    "meanScore": 44.824257016181946,
+    "medianScore": 43.68604278564453,
+    "p10Score": 34.944224166870114,
+    "p90Score": 55.2710765838623,
+    "meanNodes": 8.1640625,
+    "medianNodes": 8.0,
+    "p90Nodes": 13.299999999999997,
+    "meanObjective": -0.12054317088603421,
+    "scoreSE": 0.6693134453398931,
+    "objectiveSE": 0.08718284640713056,
+    "fieldCounts": {
+      "terrain": 29,
+      "flame": 4,
+      "tiles": 3,
+      "fluid": 4,
+      "radial": 8,
+      "waves": 17,
+      "gyroid": 18,
+      "growth": 4,
+      "cells": 14,
+      "ridged": 1,
+      "physarum": 5,
+      "shapes": 4,
+      "gabor": 3,
+      "julia": 2,
+      "branches": 4,
+      "reaction": 3,
+      "fracture": 4,
+      "deposition": 1
+    },
+    "fieldEntropy": 2.476895172537372,
+    "uniqueImages": 128
+  },
+  "candidate": {
+    "count": 128,
+    "meanScore": 49.97034306824207,
+    "medianScore": 49.66158676147461,
+    "p10Score": 39.103396606445315,
+    "p90Score": 61.19812278747558,
+    "meanNodes": 7.5703125,
+    "medianNodes": 7.0,
+    "p90Nodes": 12.0,
+    "meanObjective": 0.6180277440446523,
+    "scoreSE": 0.7606305828931957,
+    "objectiveSE": 0.09681989709586075,
+    "fieldCounts": {
+      "terrain": 18,
+      "waves": 16,
+      "tiles": 10,
+      "radial": 8,
+      "ridged": 7,
+      "deposition": 3,
+      "julia": 2,
+      "cells": 16,
+      "growth": 7,
+      "shapes": 6,
+      "physarum": 5,
+      "gyroid": 12,
+      "branches": 7,
+      "gabor": 1,
+      "flame": 5,
+      "fluid": 3,
+      "reaction": 1,
+      "fracture": 1
+    },
+    "fieldEntropy": 2.6183051781568163,
+    "uniqueImages": 128
+  },
+  "pairedDifferences": {
+    "artclip": {
+      "mean": 5.146086052060127,
+      "ci95": [
+        3.322732913866639,
+        6.979152407869696
+      ]
+    },
+    "nodes": {
+      "mean": -0.59375,
+      "ci95": [
+        -1.5392578124999998,
+        0.421875
+      ]
+    },
+    "objective": {
+      "mean": 0.7385709149306866,
+      "ci95": [
+        0.504820988047797,
+        0.9699042345339228
+      ]
+    }
+  },
+  "intervalMethod": "10,000 paired bootstrap resamples of fresh audit seeds, fixed RNG seed 72019; percentile 95% intervals. These quantify sample uncertainty, not uncertainty about ArtCLIP as a human-aesthetics proxy.",
+  "newScoredImages": 2000,
+  "initialReusedImages": 80,
+  "proposedPlans": 55306,
+  "frozenSelectionVerified": true
+}
