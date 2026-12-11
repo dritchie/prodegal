@@ -1,4 +1,66 @@
-# Two-pass procedural discovery
+# Preference-guided generation
+
+The gallery now uses `dist/guided-generation.js` for new collections. The
+independently authored semantic grammar compiles into existing renderer nodes;
+it does not wrap the previous random generator or rerank a rendered candidate
+pool. The sibling [generation lab](../generation-lab/README.md) inspects exactly
+this implementation and shares its persisted model.
+
+Each trace records its eligible alternatives, prior and personalized
+probabilities, random draws, selected abstractions, and graph construction seed.
+The sampler targets `q(t) ∝ p0(t) exp(beta * w·features(t))`. At each decision it sums all
+cheap semantic continuations exactly in log space, memoizing equivalent suffix
+states by eligibility and interaction dependencies. Consequently, rewarding a
+conditional late choice (such as tangent guidance) also increases the probability
+of the earlier opening and flowing-mark choices that make it available. No
+rendering occurs in preference fitting or choice planning. Ten of twelve gallery
+slots use the learned distribution; two use the authored prior. Settings →
+Generation exposes preference strength beta (0–10, default 1). It persists
+in browser local storage and applies to future collections, including Start
+fresh. The lab reads the same setting; traces retain the beta used for sampling.
+
+`dist/guided-preferences.js` fits a zero-centered, regularized pairwise logistic
+model. Clicking Next collection records successfully rendered artworks in the
+current collection as liked > unmarked > disliked. Every cross-tier pair occurs
+once; same-tier pairs supply no ordering. Losses are averaged within a collection
+and summed across collections, plus L2 regularization (0.15; three times stronger
+for the dense-marks × relief interaction). All-unmarked/all-liked/all-disliked
+collections contain no pairwise ordering. Revisiting and advancing from a
+collection updates its record instead of duplicating it. Changing past votes
+refits the completed-collection observations. Favoriting is independent.
+
+The packed IndexedDB session retains completed feature/label observations and
+learned weights under `guidedLearning`, even after the 20 visible rounds roll
+off. Start fresh clears them. Existing artworks and favorites are preserved;
+older recipes have no semantic trace and are excluded from this learner. Editing
+a graph invalidates its trace and removes its old comparison evidence. New guided
+recipes bypass discovery pruning so their graph remains faithful to their trace.
+
+Prefix previews use a neutral field, monochrome palette, sparse marks, and flat
+surface until those choices are made. The compiler is deterministic for the
+construction seed. The lab distinguishes actual sampled choices from forced
+branches and keeps temporary weight changes out of shared storage.
+
+Grammar v2 exposes 15 decision sites and 102 preference terms. Its library
+covers every current canonical language node, all ten deformation modes and all
+eleven symmetry modes. Abstractions include in-place source/warp edits and typed
+scalar/velocity edge replacements. Black, white and gray grounds are independent
+choices, with contrasting marks. Saved v1 traces use the frozen v1 compiler.
+
+Validation: `node --test generation-lab/test.mjs generation-lab/coverage-test.mjs` checks conditional priors,
+upstream preference propagation, exact probabilities, reproducibility, three-tier
+comparisons, per-collection weighting, reversible feedback, serialization,
+temporary overrides, graph-edit invalidation, and CPU rendering across all
+abstractions and a fixed seed panel. Browser QA covers gallery rendering,
+completion-time learning, shared weights, stepping, graph diagrams, trace replay,
+weight overrides, and restoration.
+
+## Previous discovery implementation (retained for editor and compatibility)
+
+The following describes the older two-pass generator, still available to existing
+editor/evolution code. It is no longer the gallery's new-collection policy.
+
+### Two-pass procedural discovery
 
 The gallery and graph editor still import `dist/genetics.js`. Its node-aware
 implementation now delegates fresh discovery to `dist/composed-generator.js`.

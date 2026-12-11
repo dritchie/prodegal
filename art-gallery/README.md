@@ -648,3 +648,10 @@ reported slow artwork, depth limiting, candidate variety, deterministic evolutio
 parent immutability, and fallback behavior. The browser check at
 `benchmarks/gpu/growth-policy.html` exercises 240 discovery/mutation/crossover
 outputs per renderer setting and checks CPU/GPU-enabled generation agreement.
+
+## Preference-guided generation
+
+New gallery collections use the shared semantic sampler and completed-collection
+ranking learner described in [GENERATOR.md](GENERATOR.md). Open Generation lab
+from the header to inspect abstractions, probabilities, and temporary weight
+overrides. Its source is in the sibling `generation-lab/` directory.

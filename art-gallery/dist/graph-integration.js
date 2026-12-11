@@ -1,3 +1,4 @@
+import {fitPreferences} from './guided-preferences.js';
 import {id,validateProgram} from './hybrid-genome.js';
 // Work on a detached session; callers persist it before exposing the edited artwork.
 export function replaceArtwork(state,original,edited,revision=crypto.randomUUID()){
@@ -6,6 +7,9 @@ export function replaceArtwork(state,original,edited,revision=crypto.randomUUID(
  // Hybrid nodes are shared in the packed library. Give this edited graph its own
  // namespace so editing an ancestor cannot silently change another artwork.
  if(g.version===3){const keys=new Map(Object.keys(g.graph.nodes).map(k=>[k,`${k}-edit-${revision}`]));g.graph={root:keys.get(g.graph.root),nodes:Object.fromEntries(Object.entries(g.graph.nodes).map(([k,n])=>[keys.get(k),n.kind==='source'?n:{...n,a:keys.get(n.a),b:keys.get(n.b)}]))};delete g.audit;}
+ // An edited graph no longer represents its original semantic choices.
+ delete g.generationTrace;
+ if(next.guidedLearning){for(const round of next.guidedLearning.rounds)round.rows=round.rows.filter(row=>row.id!==oldKey);next.guidedLearning.model=fitPreferences(next.guidedLearning.rounds);}
  const key=id(g);
  next.rounds=next.rounds.map(batch=>batch.map(item=>id(item)===oldKey?g:item));
  if(next.favorites[oldKey]){delete next.favorites[oldKey];next.favorites[key]=g;}
