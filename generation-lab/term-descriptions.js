@@ -1,11 +1,11 @@
 // Searchable explanations of the semantic choices represented by model terms.
 const groups={
  field:{
-  terrain:'Build an organic landscape from layered fractal noise, with broad hills and valleys.',
+  terrain:'Build an organic landscape from layered fractal noise, with broad hills and valleys; no mandatory warp or secondary noise.',
   waves:'Combine straight and circular waves into sweeping interference bands.',
   cells:'Divide the image into a Voronoi mosaic using distances to scattered sites.',
-  gyroid:'Slice a periodic gyroid surface into folded, interlocking ribbon-like forms.',
-  radial:'Create concentric rings around an off-center point, then warp their shape.',
+  gyroid:'Slice a periodic gyroid surface into folded, interlocking forms without a mandatory warp.',
+  radial:'Create concentric rings around an off-center point, with coordinate changes offered separately.',
   ridged:'Use ridged fractal noise to produce sharp mountain crests and branching valleys.',
   reaction:'Simulate reaction–diffusion chemicals to form spots, stripes, and organic islands.',
   fluid:'Move dye through a simulated fluid to produce swirling pigment currents.',
@@ -48,7 +48,7 @@ const groups={
  },
  composition:{
   allover:'Let connected structure fill the frame as a continuous all-over composition.',
-  islands:'Separate the main structure into sharply bounded irregular islands against a related ground.',
+  islands:'Threshold the main structural field to reserve ground between its regions.',
   sweep:'Place the main structure inside a broad curved band crossing a quieter background.',
   medallion:'Contain the main structure in an offset rounded silhouette floating against a quiet ground.'
  },

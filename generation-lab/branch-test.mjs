@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as current from '../art-gallery/dist/guided-generation.js';
+import * as current from '../art-gallery/dist/guided-generation-v5.js';
 import * as previous from '../art-gallery/dist/guided-generation-v4.js';
-import {BRANCH_ABSTRACTIONS,BRANCH_TERMS} from '../art-gallery/dist/guided-branch-abstractions.js';
+import {BRANCH_ABSTRACTIONS,BRANCH_TERMS} from '../art-gallery/dist/guided-branch-abstractions-v5.js';
 import {renderPixels} from '../art-gallery/dist/engine.js';
 import {renderHybrid} from '../art-gallery/dist/hybrid-renderer.js';
 import {encodePrograms,decodePrograms} from '../art-gallery/dist/program-format.js';

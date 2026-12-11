@@ -7,6 +7,12 @@ export const nodeKey=n=>n.edit?JSON.stringify([n.edit.path,n.edit.kind??'',n.edi
 function set(object,path,value){for(let i=0;i<path.length-1;i++){const key=path[i];object=object[key]??=(typeof path[i+1]==='number'?[]:{});}if(value===undefined)delete object[path.at(-1)];else object[path.at(-1)]=value;}
 export function editProgram(program,node,changes){
  if(!node.edit)throw Error('This node is a read-only compatibility view.');
+ if(node.sharedEdits?.length>1){
+  // One displayed node represents every occurrence; edits apply to all of them.
+  let next=program;
+  for(const edit of node.sharedEdits)next=editProgram(next,{...node,edit,sharedEdits:undefined},changes);
+  return next;
+ }
  const next=structuredClone(program),target=at(next,node.edit.path);if(!target)throw Error('Parameter source no longer exists.');
  for(const {path,value}of changes){
   let dest=target,writePath=node.edit.kind==='mappingStep'&&path[0]==='symmetry'?path.slice(1):path;

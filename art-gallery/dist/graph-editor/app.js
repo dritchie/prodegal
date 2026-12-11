@@ -14,13 +14,14 @@ import {validateProgram} from './engine/hybrid-genome.js';
 const $=s=>document.querySelector(s),graph=$('#graph'),world=$('#world'),canvas=$('canvas'),ctx=canvas.getContext('2d');
 let storage;try{storage=window.localStorage;}catch{}
 const settings=readSettings(storage);
+const experimentId=new URLSearchParams(location.search).get('experiment');
 const galleryMode=new URLSearchParams(location.search).has('gallery')&&parent!==window;
 const tellGallery=data=>parent.postMessage({channel:'prodegal-editor',...data},location.origin);
 let model,selected,worker,renderTimer,busy=false,job=0,lastResult,view={x:30,y:30,k:1},cache=new Map();
 const buttons=new Map();
 let history,documentKey='example:0',dirty=false;const documents=new Map();let initialValues=new Map();
 function updateHistory(){ dirty=!!history&&JSON.stringify(history.program)!==history.savedJSON; $('#undo').disabled=!history?.undoStack.length;$('#redo').disabled=!history?.redoStack.length;$('#save').disabled=!history||(galleryMode&&!dirty);$('#save').textContent=galleryMode?'Save & Exit':dirty?'Save JSON *':'Save JSON'; }
-function persist(){if(galleryMode)return;try{storage?.setItem('prodegal.graph-editor.draft',JSON.stringify({program:history.export(),name:$('#examples').selectedOptions[0]?.textContent??'Edited graph'}));}catch{}}
+function persist(){if(galleryMode||experimentId)return;try{storage?.setItem('prodegal.graph-editor.draft',JSON.stringify({program:history.export(),name:$('#examples').selectedOptions[0]?.textContent??'Edited graph'}));}catch{}}
 let editFrame;function commitParameter(node,changes){if(!history.commit(node,changes))return;dirty=true;persist();cancelAnimationFrame(editFrame);editFrame=requestAnimationFrame(()=>load(history.program,{editing:true}));updateHistory();}
 
 const hideInspectorTooltip=setupInspectorTooltips($('#preview-panel'));
@@ -73,6 +74,7 @@ function select(id,output=null){
  selected=id;const original=model.nodes.find(n=>n.id===id);output=original.outputs.includes(output)?output:original.outputs.includes('color')?'color':original.outputs[0]??null;const n=output===null?original:{...original,label:original.label,preview:original.channelPreviews?.[output]??{type:'field',expr:{op:'artworkChannel',artwork:original.preview.program,channel:output}}},cacheKey=id+':'+(output??'node');for(const [key,button] of buttons)button.setAttribute('aria-pressed',String(key===id));for(const edge of $('#links').children)edge.classList.toggle('active',edge.dataset.target===id||edge.dataset.source===id);
  const channelSelect=$('#preview-channel');channelSelect.replaceChildren();for(const key of original.outputs)channelSelect.add(new Option(outputLabel(key),key));channelSelect.value=output??'';channelSelect.hidden=original.outputs.length<2;$('#selection').textContent=n.label;$('#selection').dataset.help=nodeDescription(original);canvas.setAttribute('aria-label',n.label+' output');$('#parameters').replaceChildren();
  clearEdgeHover();
+ if(original.sharedCopies>1){const note=document.createElement('p');note.textContent=`Shared expression · ${original.sharedCopies} uses. Parameter edits update every use.`;$('#parameters').append(note);}
  for(const section of parameterSections(n,model,palettes)){
   const list=document.createElement('dl');
   if(section.label){
@@ -185,4 +187,13 @@ if(galleryMode){
  if(event.data.type==='load'){documentKey='gallery';if(await load(event.data.program))fit();}
  if(event.data.type==='error'){$('#message').textContent=event.data.message;updateHistory();}
  });tellGallery({type:'ready'});
+}else if(experimentId){
+ (async()=>{try{
+  if(!/^v[456]-\d+$/.test(experimentId))throw Error('Invalid experiment artwork ID.');
+  const response=await fetch('../aesthetic-review/programs/'+encodeURIComponent(experimentId)+'.json');
+  if(!response.ok)throw Error('Could not load experiment graph.');
+  const data=await response.json();documentKey='experiment:'+experimentId;
+  $('#examples').add(new Option(experimentId+' (experiment)',documentKey));$('#examples').value=documentKey;
+  if(await load(renameOperations(data.genome)))fit();
+ }catch(error){$('#message').textContent=error.message;}})();
 }else if(draft){documentKey='draft';$('#examples').add(new Option(draft.name+' (draft)','draft'));$('#examples').value='draft';load(draft.program);}else load(examples[0].program);

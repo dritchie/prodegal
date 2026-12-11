@@ -5,6 +5,7 @@ import {hybridSettings} from '../art-gallery/dist/operation-settings.js';
 import {generatorInputs} from './generator-controls.js';
 import {decodePrograms,shapeFromCoverage,isIdentityComposite} from '../art-gallery/dist/program-format.js';
 import {explicitDataflow} from './dataflow.js';
+import {shareExpressions} from './shared-expressions.js';
 const spatial=new Set(['transform','symmetry','deform','warp','fold','advect','vectorTransform']);
 const simulations=new Set(['reaction','fluid','growth','branches','fracture','physarum','deposition','flame','coupled','guided','grow','deposit','recursive']);
 const post=new Set(['bloom','soften','directional','chromatic','grain','vignette','effects','chromaticDispersion']);
@@ -42,7 +43,7 @@ export function buildGraph(program){
   }
   const id='n'+serial++,node={id,op,label,kind:category(op),params:{...params},preview,inputs};nodes.push(node);for(const [port,source] of inputs)if(source)edges.push({source,target:id,port});return id;};
  function scalar(expr,binding=null,mode='field',bindingNodes=null,shared=null){
-  const sharedKey=shared&&JSON.stringify(expr);if(shared?.has(sharedKey))return shared.get(sharedKey);
+
   if(!expr||typeof expr.op!=='string')throw new Error('Missing field operation');
   if(expr.op==='fluid'){
    const {output='dye',...physical}=expr,key=JSON.stringify(physical);let source=fluidSources.get(key);
@@ -60,7 +61,7 @@ export function buildGraph(program){
    const deps=[['input',result]];if(warp.driver)deps.push(['driver',scalar(warp.driver,binding,'field',bindingNodes)]);if(warp.flow)deps.push(['flow',scalar(warp.flow,binding,'field',bindingNodes)]);
    result=add('deform',{...(expr.op==='deform'?{boundary:expr.boundary??'repeat'}:{}),...warp},{type:mode,expr:{...expr,warps:expr.warps.slice(0,index+1)},binding},deps,'Deform');bind(result,warp,{parentPath:paths.get(expr)});
   }
-  if(shared)shared.set(sharedKey,result);return result;
+  return result;
  }
  function stages(list,previous,makeProgram,binding=null){
   for(const [index,stage] of (list??[]).entries()){
@@ -159,6 +160,7 @@ export function buildGraph(program){
  }
  const root=artwork(program);const output=add('output',{}, {type:'program',program},[['input',root]],'Output');
  ({nodes,edges}=explicitDataflow(nodes,edges));
+ ({nodes,edges}=shareExpressions(nodes,edges));
  // Placement and edge routes are calculated together by ELK in the layout worker.
  return {nodes,edges,connections:bundleConnections(edges),root:output,program};
 }

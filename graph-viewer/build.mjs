@@ -7,7 +7,7 @@ try{await access(engine);}catch{engine=root+'../dist';}
 const output=engine+'/graph-editor';
 await rm(output,{recursive:true,force:true});
 await mkdir(output+'/engine',{recursive:true});
-for(const name of ['editor.js','parameter-schema.js','parameter-controls.js','index.html','style.css','app.js','graph.js','dataflow.js','preview.js','preview-cache.js','worker.js','examples.js','settings.js','splitter.js','inspector.js','inspector-controls.js','generator-controls.js','operation-help.js','layout.js','layout-worker.js','help.js','tooltips.js'])await copyFile(root+name,output+'/'+name);
+for(const name of ['editor.js','parameter-schema.js','parameter-controls.js','index.html','style.css','app.js','graph.js','dataflow.js','shared-expressions.js','preview.js','preview-cache.js','worker.js','examples.js','settings.js','splitter.js','inspector.js','inspector-controls.js','generator-controls.js','operation-help.js','layout.js','layout-worker.js','help.js','tooltips.js'])await copyFile(root+name,output+'/'+name);
 await mkdir(output+'/icons',{recursive:true});
 for(const name of await readdir(root+'icons'))if(name.endsWith('.svg'))await copyFile(root+'icons/'+name,output+'/icons/'+name);
 // Use the gallery's actual engine, with no changes to its source or UI.
