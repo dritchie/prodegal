@@ -22,7 +22,7 @@ def stage(root):
   i=m['iteration']
   if i==84:continue
   config=read(source/f'iterations/{i}/config.json')
-  config.update(librarySize=size,evaluationSplit='validation')
+  config.update(librarySize=dict(size,options=m.get("options",size["options"])),evaluationSplit='validation')
   rows=[];details={};skeletons=set();low=0
   for row in m['rows']:
    k=row['run'];d=source/f'iterations/{k}'
@@ -42,6 +42,8 @@ def stage(root):
   summary=dict(count=len(rows),meanScore=m['score'],meanNodes=m['nodes'],scoreSE=stdev(scores)/len(rows)**.5,p10Score=.9*scores[51]+.1*scores[52],medianNodes=median(r['nodes'] for r in rows),fieldCounts=Counter(r['choices']['field'] for r in rows))
   diversity=dict(count=len(rows),color=dict(meanPairwise=m['color']),appearance=dict(medianNearestNeighbor=m['image']),graph=dict(medianNearestNeighbor=m['graph']),uniqueSkeletons=len(skeletons),lowChromaPaletteFraction=low/len(rows))
   rec=dict(config=config,summary=dict(validation=summary),diversity=dict(validation=diversity),rows=rows,completeBatch=True,visualReview=dict(sample='512 paired seeds',observation=m['note'],searchImplication=f"Reference run {m['base']} · {m['changed']} changed renders."))
+  if i>100 and i!=110:
+   rec['visualReview']['searchImplication']+=f" · Net {m['net']:+.2f} · Retained "+' / '.join(f"{k} {v:.1%}" for k,v in m['retention'].items())
   results.append(rec)
   compress(output/f'{i}.json.gz',{**rec,'rows':[{**r,**details[r['id']]} for r in rows]})
   (output/f'{i}.json').write_text(encode(config))
@@ -55,10 +57,10 @@ def stage(root):
    program.parent.mkdir(exist_ok=True,parents=True)
    g=read(d/r['program']);g['genome'].get('generationTrace',{}).pop('steps',None)
    program.write_text(encode(g))
-  if preview.exists() and local:return
+  if preview.exists() and (local or int(d.name)<=100):return
   image=d/r['image']
   if not image.exists():image=Path('/private/tmp/prodegal-search/raw-images')/d.name/r['image']
-  with Image.open(image) as im:im.resize((288,288) if local else (224,224),Image.Resampling.LANCZOS).save(preview,quality=84 if local else 72,method=3)
+  with Image.open(image) as im:im.resize((288,288) if local else ((192,192) if int(d.name)>100 else (224,224)),Image.Resampling.LANCZOS).save(preview,quality=84 if local else 72,method=3)
  with ThreadPoolExecutor(5) as executor:list(executor.map(publish,assets.items()))
  if not local:
   # Re-encode only the copied report previews to fit static hosting limits.

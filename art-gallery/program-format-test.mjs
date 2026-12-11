@@ -73,3 +73,31 @@ test('opaque first layers omit identity compositing and migrate v2 backgrounds t
  const old={...next,layerFormat:'explicit-compositing-v2',layers:[{...next.layers[0],composite:{op:'composite',background:{op:'solidColor',color:[0,0,0]},mask:{op:'constant',value:1},opacity:1,blend:'normal'}}]};
  assert.deepEqual(encodePrograms(old),next);
 });
+
+test('opaque symmetry and local effects omit the initial black canvas in all graph builders',async()=>{
+ const builders=[buildGraph,(await import('./dist/graph-editor/graph.js')).buildGraph,(await import('./dist/generator-search/source/graph/graph.js')).buildGraph];
+ const base=examples.find(e=>e.name==='Warped cells').program;
+ const symmetry={mode:'rotate',count:6,angle:.2,zoom:1,variation:'none'};
+ const pipeline=[{op:'relief',field:{op:'channel',parent:'self',channel:'height'},slopeStrength:1,ambient:.7,diffuse:.3,specular:.05}];
+ for(const extra of [{symmetry},{pipeline},{symmetry,pipeline}]){
+  const layer={...base.layers[0],...extra};
+  const g={...base,layers:[layer]},packed=encodePrograms(g);
+  assert(!packed.layers[0].composite);
+  const explicit=structuredClone(packed);
+  explicit.layers[0].composite={op:'composite',background:{op:'constant',value:0},mask:{op:'constant',value:1},opacity:1,blend:'normal'};
+  assert.deepEqual(render(packed),render(explicit));
+  assert.deepEqual(decodePrograms(packed),decodePrograms(explicit));
+  for(const build of builders)for(const program of [g,packed,explicit]){
+   const graph=build(program);
+   assert(!graph.nodes.some(n=>n.op==='composite'||n.op==='constant'));
+   if(extra.symmetry)assert(graph.nodes.some(n=>n.op==='symmetry'));
+   if(extra.pipeline)assert(graph.nodes.some(n=>n.op==='relief'));
+  }
+  for(const patch of [{opacity:.5},{mask:{op:'constant',value:.4}},{blend:'multiply'},{treatment:'applyPalette',alpha:.5}]){
+   const other={...g,layers:[{...layer,...patch}]};
+   assert(encodePrograms(other).layers[0].composite);
+   assert(buildGraph(other).nodes.some(n=>n.op==='composite'));
+  }
+  assert(encodePrograms({...g,layers:[layer,layer]}).layers[1].composite);
+ }
+});

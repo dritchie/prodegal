@@ -21,7 +21,31 @@ notes={
 98:'Same reduced rates on the first audit block. These seeds informed the adjustment.',
 99:'Independent control on a third block of 512 seeds.',
 100:'Frozen reduced rates. This block was reserved after comparing the first two.'}
+notes.update({
+101:'Fine lines add detail, but the softest shapes remain diffuse.',
+102:'Curl increases detail and score, with repeated smoke-like textures.',
+103:'Additional relief reduces the range of operations.',
+104:'Lower contrast flattens relief and reduces the score.',
+105:'Incised lines add texture but reduce image and operation diversity.',
+106:'Self-warp adds irregular edges with a single new node.',
+107:'Distortion of existing relief did not justify the extra nodes.',
+108:'Stronger shadows reduced color separation without a clear gain.',
+109:'Best eligible mixture on development seeds. Compare with 97.',
+110:'Reproduction of recipe 100 on independent seeds.',
+112:'Bloom added cost without a reliable gain.',
+113:'Wider line spacing showed a small uncertain gain.',
+111:'Selected mixture on independent seeds. Compare with 110.'})
 def study(i):
+ if i==110:return list(bank(i).values())
+ if i>100:
+  b=study(110 if i==111 else 97)
+  if i==109:
+   from finish_grid import combine
+   recipe=config(i)['finish']
+   def rules(key):
+    return [(next(j for j in range(101,109) if config(j)['finish'].get(key)==v['op']),v['until']) for v in recipe[key]]
+   return combine(b,rules('soft'),rules('relief'))
+  return [bank(i).get(r['seed'],r) for r in b]
  if i in (91,92):return blend(*config(i)['params'])[0]
  if i in (97,98):
   b=study(84 if i==97 else 93);a=study(92 if i==97 else 94)
@@ -44,8 +68,14 @@ def build(ids):
  dest.mkdir(exist_ok=True)
  records=[]
  for i in ids:
-  a=study(i);base=99 if i>=99 else 93 if i in (93,94,98) else 84;b=study(base)
+  a=study(i);base=110 if i in (110,111) else 97 if i>100 else 99 if i>=99 else 93 if i in (93,94,98) else 84;b=study(base)
   m=compare(a,b);m.update(interval=interval(a,b),iteration=i,base=base,note=notes[i],name=config(i)['name'])
+  if i>100:
+   rules=config(i).get('finish',{})
+   additions={v['op'] for rule in rules.values() for v in (rule if isinstance(rule,list) else [dict(op=rule)])}
+   m['options']=124+len(additions)
+   cost=np.log2(m['options']/124)
+   m['net']-=cost;m['interval']=[v-cost for v in m['interval']]
   changed=[j for j,(x,y) in enumerate(zip(a,b)) if x['sha256']!=y['sha256']]
   m['changed']=len(changed)
   m['rows']=[{k:r[k] for k in ['id','seed','artclip','nodes','style','flow','run']} for r in a]
@@ -56,17 +86,18 @@ def build(ids):
  with zipfile.ZipFile(dest/'replay.zip','w',zipfile.ZIP_DEFLATED) as z:
   for f in (root/'source').rglob('*'):
    if f.is_file():z.write(f,f.relative_to(root))
-  for f in ['normalization.json','style-grid.json','style-selection.json']:z.write(root/f,f)
+  for f in ['normalization.json','finish-grid.json','style-grid.json','style-selection.json']:z.write(root/f,f)
   for i in ids:z.write(dest/f'{i}.json',f'{i}.json')
   z.writestr('package.json','{"type":"module"}')
-  z.writestr('sample.mjs',"""import {sampleStyle} from './source/sampler-v9.mjs';
+  z.writestr('sample.mjs',"""import {sampleFinished} from './source/finish.mjs';
+import {sampleStyle} from './source/sampler-v9.mjs';
 import {sampleCandidate} from './source/sampler-v8.mjs';
 import {readFileSync} from 'node:fs';
 const load=f=>JSON.parse(readFileSync(new URL(f+'.json',import.meta.url)));
-const c=load(process.argv[2]??'92'),seed=Number(process.argv[3]??c.evaluationStart);
-const {genome}=(c.samplerVersion===9?sampleStyle:sampleCandidate)(seed,c,load('normalization'));
+const c=load(process.argv[2]??'111'),seed=Number(process.argv[3]??c.evaluationStart);
+const {genome}=(c.finish?sampleFinished:c.samplerVersion===9?sampleStyle:sampleCandidate)(seed,c,load('normalization'));
 console.log(JSON.stringify({format:'prodegal-program',version:2,genome}));
 """)
 if __name__=='__main__':
- build(list(map(int,sys.argv[1:])) or range(84,101))
+ build(list(map(int,sys.argv[1:])) or range(84,114))
  stage(root)

@@ -18,7 +18,15 @@ export const LAYER_FORMAT='explicit-compositing-v4';
 const v3Format='explicit-compositing-v3';
 const v2Format='explicit-compositing-v2';
 // Only the first layer can bypass compositing without changing accumulated channels.
-export const isIdentityComposite=(layer,index,program)=>index===0&&layer.opacity===1&&layer.blend==='normal'&&!layer.mask&&!program.composition&&!layer.symmetry&&!layer.pipeline?.length&&['applyPalette','contours','relief','iridescent','glaze','ink','filaments','stipple'].includes(layer.treatment);
+export function isIdentityComposite(layer,index,program){
+ if(index!==0||layer.opacity!==1||layer.blend!=='normal'||layer.mask||program.composition)return false;
+ // Keep the established encoding for untransformed layers, including legacy patterns.
+ if(!layer.symmetry&&!layer.pipeline?.length)return treatments.has(layer.treatment);
+ // Symmetry resamples coverage and surface effects preserve it. A fully opaque
+ // material therefore still hides the initial black canvas after these steps.
+ if(layer.treatment==='applyPalette')return layer.alpha===undefined||layer.alpha===1;
+ return ['relief','iridescent','glaze'].includes(layer.treatment);
+}
 const previousFormat='explicit-compositing-v1';
 export const coverageModes={island:'radialFade',void:'radialCutout',diagonal:'angledBand',clusters:'multipleSpots'};
 const legacyModes=Object.fromEntries(Object.entries(coverageModes).map(([a,b])=>[b,a]));

@@ -1,3 +1,4 @@
+import {sampleFinished} from '../../dist/generator-search/source/finish.mjs';
 // Replay a representative from every source bank in a mixture and compare final graphs.
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
@@ -11,7 +12,7 @@ for(const id of process.argv.slice(2).map(Number)){
   const key=row.run+'-'+row.style;
   if(seen.has(key))continue;
   seen.add(key);
-  const {genome}=sampleStyle(row.seed,config,norm);
+  const {genome}= (config.finish?sampleFinished:sampleStyle)(row.seed,config,norm);
   const stored=read('iterations/'+row.run+'/programs/'+row.id).genome;
   for(const g of [stored,genome])delete g.generationTrace.steps;
   assert.equal(JSON.stringify(genome)===JSON.stringify(stored),true,'Replay mismatch '+id+' '+row.id);

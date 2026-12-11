@@ -87,7 +87,7 @@
   "source/engine/patterns.js": "6fb83c1dbbda123186f615e717cc168493b8ba5cfb8ae81f53f26442c3c47447",
   "source/engine/pipeline-demand.js": "8260f05ea64bacfd9241593f111f2ca9bed69208756ab613d26dee2385b47928",
   "source/engine/preferences.js": "0058cc432ba6b1747575df095d187b81cb662d086e8f461bb4e3a4b7bf279524",
-  "source/engine/program-format.js": "7d1d8b6cb93b4366850faadb6c32119013b0a67a9310109da2eff0ca82dd9f42",
+  "source/engine/program-format.js": "f6298f953ebfa67be33bf62f39596970d6a08201e4e755d1ca415bb7f5ab8171",
   "source/engine/pruning-settings.js": "0e3730f377bc3a04790fbfb359245c5aef35f3b841430848d3fd7b7a2c2113a2",
   "source/engine/reaction-format.js": "d622680744cade6d7519daba9987cfaf0fad1d31ef4e8c85179d483ea1dbc94b",
   "source/engine/render-worker.js": "0e50a2e6087d0289d10da260213c5b901a616e21fd308c48e1ac5fd62beee426",

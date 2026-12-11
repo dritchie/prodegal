@@ -39,7 +39,7 @@ for(let i=worker;i<train+evaluate;i+=workers){
   cached=sampleStyle(seed,config,norm,{...reference,genome});
   if(cached.genome===genome && !(config.boldInk&&['hatch','contours'].includes(reference.choices.marks)))continue;
  }
- const selected=cached??(patch?override(seed,{...config,styleOverride:patch},norm):sampleCandidate(seed,config,norm,g=>buildGraph(g).nodes.length)),exploratory=selected.exploratory,count=selected.candidates;
+ const selected=cached??(patch?override(seed,{...config,styleOverride:patch},norm):sampleCandidate(seed,config,norm,config.samplerVersion===9?undefined:g=>buildGraph(g).nodes.length)),exploratory=selected.exploratory,count=selected.candidates;
  const id=`i${config.iteration}-${split}-${index}`,program=`programs/${id}.json`,image=`images/${id}.png`;
  await writeFile(out+'/'+program,JSON.stringify({format:'prodegal-program',version:2,title:id,genome:selected.genome}));
  rows.push({id,seed,split,version:6,image,program,nodes:selected.nodes,choices:selected.choices,edits:selected.edits,features:selected.features,prediction:selected.prediction,exploratory,candidates:count});

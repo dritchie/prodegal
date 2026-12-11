@@ -71,3 +71,5 @@ if (root/'style-data/study.json').exists():
  from stage_style import stage
  stage(root)
  shutil.rmtree(root/'style-data')
+ from compact import compact
+ compact(root)

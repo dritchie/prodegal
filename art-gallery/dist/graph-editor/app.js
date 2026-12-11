@@ -193,9 +193,15 @@ if(galleryMode){
   const searchMatch=searchId?.match(/^i(\d+)-(search|validation|final)-\d+$/);
   if(searchId&&!searchMatch||!searchId&&!/^v[456]-\d+$/.test(experimentId))throw Error('Invalid experiment artwork ID.');
   const path=searchMatch?'../generator-search/iterations/'+searchMatch[1]+'/programs/':'../aesthetic-review/programs/';
-  const response=await fetch(path+encodeURIComponent(experimentId)+'.json');
+  const url=path+encodeURIComponent(experimentId)+'.json';
+  const packed=searchMatch&&new URLSearchParams(location.search).has('packed');
+  let response=await fetch(url+(packed?'.gz':''));
+  if(!response.ok&&searchMatch&&!packed)response=await fetch(url+'.gz');
   if(!response.ok)throw Error('Could not load experiment graph.');
-  const data=await response.json();documentKey='experiment:'+experimentId;
+  const bytes=new Uint8Array(await response.arrayBuffer());
+  const data=await new Response(bytes[0]===31&&bytes[1]===139?
+   new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')):bytes).json();
+  documentKey='experiment:'+experimentId;
   $('#examples').add(new Option(experimentId+' (experiment)',documentKey));$('#examples').value=documentKey;
   if(await load(renameOperations(data.genome)))fit();
  }catch(error){$('#message').textContent=error.message;}})();
