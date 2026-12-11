@@ -1,1 +1,10 @@
-{"name":"prodegal-generation-lab","private":true,"type":"module","scripts":{"build":"node build.mjs","start":"python3 -m http.server 5173 --directory ../art-gallery/dist","test":"node --test test.mjs coverage-test.mjs settings-test.mjs palette-test.mjs"}}
+{
+  "name": "prodegal-generation-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "python3 -m http.server 5173 --directory ../art-gallery/dist",
+    "test": "node --test test.mjs coverage-test.mjs settings-test.mjs palette-test.mjs branch-test.mjs"
+  }
+}

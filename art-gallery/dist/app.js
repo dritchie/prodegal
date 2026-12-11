@@ -39,7 +39,7 @@ learningState(state);const renderedIds=new Set();
 state.descriptors??={};initCollections(state);initTitles(state);let selectedFolder="all";
 let current=state.rounds.length-1,view='explore',historyFilter='all',busy=false,generationPending=false,selected=null,detailToken=0,galleryToken=0;
 const displayName=g=>titleFor(state,g);
-const displayIngredients=g=>g.generationTrace?ABSTRACTIONS.flatMap(a=>a.kind==='continuous'&&typeof g.generationTrace.choices[a.id]==='object'?['Continuous palette']:a.options.filter(o=>o.id===g.generationTrace.choices[a.id]).map(o=>o.label)):ingredients(g);
+const displayIngredients=g=>g.generationTrace?ABSTRACTIONS.flatMap(a=>a.kind==='continuous'&&typeof g.generationTrace.choices[a.id]==='object'?['Continuous palette']:a.options.filter(o=>o.id===g.generationTrace.choices[a.id]).map(o=>a.parameter?`${a.label}: ${o.label}`:o.label)):ingredients(g);
 let titlePrompts;try{titlePrompts=loadTitlePrompts(localStorage)}catch{titlePrompts={...DEFAULT_TITLE_PROMPTS}}
 let renderer='auto';try{if(localStorage.getItem('prodegal-renderer-v1')==='cpu')renderer='cpu';}catch{}
 let namingMode='all';try{namingMode=loadNamingMode(localStorage)}catch{}

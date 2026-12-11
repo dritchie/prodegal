@@ -1,11 +1,13 @@
+import * as v4 from './guided-generation-v4.js';
+import {BRANCH_ABSTRACTIONS,BRANCH_TERMS,branchOptionFeatures,branchFeatures,branchActive,companionField,weaveField,composeBranches} from './guided-branch-abstractions.js';
 import * as v3 from './guided-generation-v3.js';
 import {PALETTE_TERMS,paletteFeatures,samplePalette,defaultPalette} from './continuous-palette.js';
 import * as v2 from './guided-generation-v2.js';
 import {sourceVariants,rewriteVariants,flowVariants,symmetryVariants,WARP_TYPES,sourceNode,velocityEdit,rewriteField,deformField,mapping} from './guided-abstractions.js';
 import * as legacy from './guided-generation-v1.js';
-// Semantic grammar v4. Planning never executes graph nodes or renders images.
+// Semantic grammar v5. Planning never executes graph nodes or renders images.
 // Both the gallery and generation-lab import this implementation.
-export const GRAMMAR_VERSION=4;
+export const GRAMMAR_VERSION=5;
 const option=(id,label,prior,effect)=>({id,label,prior,effect});
 export const ABSTRACTIONS=[
  {id:'field',label:'Build a substrate',intent:'Establish a continuous scalar composition.',options:[option('terrain','Carved terrain',.25,'Add a low-frequency fractal-noise node.'),option('waves','Sweeping bands',.25,'Add intersecting plane and radial waves.'),option('cells','Cellular mosaic',.18,'Add cellular distances and sharpen their tonal divisions.'),option('gyroid','Folded ribbons',.17,'Add a gyroid section with warped coordinates.'),option('radial','Eccentric rings',.15,'Add an off-center radial field and deform its concentric bands.')]},
@@ -40,32 +42,33 @@ insertion('surface',{id:'accent',label:'Add contour accents',intent:'Make outlin
 insertion('guide',{id:'velocity',label:'Set the mark direction',intent:'Replace the velocity input used by the existing tracing construction.',when:c=>['flow','ribbons'].includes(c.marks),options:flowVariants.map(([id,label])=>option(id,label,id==='direction'?.45:.55/(flowVariants.length-1),'Replace the tracing velocity input; retain the mark and material nodes.'))});
 
 ABSTRACTIONS.push({id:'finish',label:'Finish the surface',intent:'Add a restrained whole-image or local finishing operation.',options:[option('none','Unfinished',.65,'Keep the image unchanged.'),...['bloom','soften','directional','chromaticDispersion','grain','vignette','localRelief'].map(id=>option(id,id,.35/7,'Apply a bounded finishing pass to the assembled image.'))]});
-export const TERMS=[...PALETTE_TERMS,...ABSTRACTIONS.flatMap(a=>a.options.map(o=>({id:`${a.id}:${o.id}`,label:`${a.label} / ${o.label}`,description:o.effect,penalty:1}))),{id:'interaction:dense-relief',label:'Dense marks × relief',description:'Additional preference when dense marks and relief occur together.',penalty:3}];
+ABSTRACTIONS.push(...BRANCH_ABSTRACTIONS);
+export const TERMS=[...PALETTE_TERMS,...BRANCH_TERMS,...ABSTRACTIONS.filter(a=>!a.parameter).flatMap(a=>a.options.map(o=>({id:`${a.id}:${o.id}`,label:`${a.label} / ${o.label}`,description:o.effect,penalty:1}))),{id:'interaction:dense-relief',label:'Dense marks × relief',description:'Additional preference when dense marks and relief occur together.',penalty:3}];
 export const emptyModel=()=>({version:1,weights:{},galleries:0,pairs:0});
 const oldPaletteCache=new Map();
 export function legacyPaletteFeatures(choices){if(typeof choices.palette!=='string')return {};const key=JSON.stringify([choices.palette,choices.ground]);if(!oldPaletteCache.has(key)){const compiler=choices.ground?v2:legacy,g=compiler.compileRun({...compiler.createRun(1),choices:{field:'terrain',palette:choices.palette,ground:choices.ground}});oldPaletteCache.set(key,paletteFeatures({colors:g.layers[1].colors,ground:g.layers[0].colors[0],accent:g.layers.at(-1).colors[0]}));}return oldPaletteCache.get(key);}
-export function features(choices){const f={};for(const a of ABSTRACTIONS)if(a.kind!=='continuous'&&choices[a.id]!==undefined)f[`${a.id}:${choices[a.id]}`]=1;if(choices.palette&&typeof choices.palette==='object')Object.assign(f,paletteFeatures(choices.palette));else Object.assign(f,legacyPaletteFeatures(choices));if(choices.density==='dense'&&choices.surface==='relief')f['interaction:dense-relief']=1;return f;}
+export function features(choices){const f={};for(const a of ABSTRACTIONS)if(a.kind!=='continuous'&&!a.parameter&&choices[a.id]!==undefined)f[`${a.id}:${choices[a.id]}`]=1;if(choices.palette&&typeof choices.palette==='object')Object.assign(f,paletteFeatures(choices.palette));else Object.assign(f,legacyPaletteFeatures(choices));Object.assign(f,branchFeatures(choices));if(choices.density==='dense'&&choices.surface==='relief')f['interaction:dense-relief']=1;return f;}
 
 export const utility=(weights,f)=>Object.entries(f).reduce((v,[k,x])=>v+(weights[k]??0)*x,0);
-export function nextDecision(choices,grammarVersion=4){if(grammarVersion===1)return legacy.nextDecision(choices);if(grammarVersion===2)return v2.nextDecision(choices);if(grammarVersion===3)return v3.nextDecision(choices);return ABSTRACTIONS.find(a=>choices[a.id]===undefined&&(!a.when||a.when(choices))&&ABSTRACTIONS.slice(0,ABSTRACTIONS.indexOf(a)).every(b=>choices[b.id]!==undefined||(b.when&&!b.when(choices))))??null;}
+export function nextDecision(choices,grammarVersion=5){if(grammarVersion===1)return legacy.nextDecision(choices);if(grammarVersion===2)return v2.nextDecision(choices);if(grammarVersion===3)return v3.nextDecision(choices);if(grammarVersion===4)return v4.nextDecision(choices);return ABSTRACTIONS.find(a=>choices[a.id]===undefined&&(!a.when||a.when(choices)))??null;}
 export function seededRandom(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};}
 const logSumExp=xs=>{const m=Math.max(...xs);return m+Math.log(xs.reduce((s,x)=>s+Math.exp(x-m),0));};
-export function createPlanner(model=emptyModel(),beta=1,grammarVersion=4){
- if(grammarVersion===1)return legacy.createPlanner(model,beta);if(grammarVersion===2)return v2.createPlanner(model,beta);if(grammarVersion===3)return v3.createPlanner(model,beta);
+export function createPlanner(model=emptyModel(),beta=1,grammarVersion=5){
+ if(grammarVersion===1)return legacy.createPlanner(model,beta);if(grammarVersion===2)return v2.createPlanner(model,beta);if(grammarVersion===3)return v3.createPlanner(model,beta);if(grammarVersion===4)return v4.createPlanner(model,beta);
  const weights=Object.fromEntries(TERMS.map(t=>[t.id,Number.isFinite(model.weights?.[t.id])?model.weights[t.id]:0]));
  if(!Number.isFinite(beta)||beta<0||beta>10)throw new Error('Preference strength must be between 0 and 10.');
  const cache=new Map();
- const gain=(a,o,c)=>beta*((weights[`${a.id}:${o.id}`]??0)+(a.id==='surface'&&o.id==='relief'&&c.density==='dense'?(weights['interaction:dense-relief']??0):0));
+ const gain=(a,o,c)=>beta*(utility(weights,branchOptionFeatures(a,o))+(a.id==='surface'&&o.id==='relief'&&c.density==='dense'?(weights['interaction:dense-relief']??0):0));
  // Sum out independent suffix choices. Only these decisions influence
  // eligibility or interaction terms downstream; past utility cancels on normalization.
- function suffix(c){const a=nextDecision(c);if(!a)return 0;if(a.kind==='continuous')return suffix({...c,[a.id]:true});const index=ABSTRACTIONS.indexOf(a),key=JSON.stringify([index,c.appearance,c.region,c.marks,c.density]);if(cache.has(key))return cache.get(key);const z=logSumExp(a.options.map(o=>Math.log(o.prior)+gain(a,o,c)+suffix({...c,[a.id]:o.id})));cache.set(key,z);return z;}
+ function suffix(c){const a=nextDecision(c);if(!a)return 0;if(a.kind==='continuous')return suffix({...c,[a.id]:true});const index=ABSTRACTIONS.indexOf(a),key=JSON.stringify(index<ABSTRACTIONS.length-BRANCH_ABSTRACTIONS.length?[index,c.appearance,c.region,c.marks,c.density]:[index,c.detailWeave,c.imageBlend,c.selective,c.branchAlignment]);if(cache.has(key))return cache.get(key);const z=logSumExp(a.options.map(o=>Math.log(o.prior)+gain(a,o,c)+suffix({...c,[a.id]:o.id})));cache.set(key,z);return z;}
  function distribution(c){const a=nextDecision(c);if(!a)return null;if(a.kind==='continuous')return {...a,continuous:true,beta};const rows=a.options.map(o=>({...o,logContinuation:gain(a,o,c)+suffix({...c,[a.id]:o.id})})),z=logSumExp(rows.map(o=>Math.log(o.prior)+o.logContinuation));return {id:a.id,label:a.label,options:rows.map(o=>({...o,probability:Math.exp(Math.log(o.prior)+o.logContinuation-z)}))};}
  return {weights,beta,distribution,// Color normalization is independent and cancels from every structural choice.
  logStructuralPartition:c=>beta*utility(weights,Object.fromEntries(Object.entries(features(c)).filter(([k])=>!k.startsWith('color:'))))+suffix(c)};
 }
-export function createRun(seed,model=emptyModel(),{prior=false,beta=1}={}){return {version:1,grammarVersion:4,seed:seed>>>0,choices:{},steps:[],prior,beta,weights:{...model.weights},modelGalleries:model.galleries??0};}
-export function stepRun(run,forcedChoice){if(run.grammarVersion===1)return legacy.stepRun(run,forcedChoice);if(run.grammarVersion===2)return v2.stepRun(run,forcedChoice);if(run.grammarVersion===3)return v3.stepRun(run,forcedChoice);const planner=createPlanner({weights:run.weights},run.prior?0:run.beta),decision=planner.distribution(run.choices);if(!decision)return run;if(decision.continuous){if(forcedChoice!==undefined)throw Error('Continuous palettes are sampled, not chosen from named options.');const sampled=samplePalette(run.seed^0x5a17c9,run.weights,run.prior?0:run.beta);return {...run,choices:{...run.choices,palette:sampled.palette},steps:[...run.steps,{id:'palette',label:decision.label,continuous:true,selected:'continuous',options:[],...sampled,weights:{...run.weights},forced:false}]};}const draw=seededRandom((run.seed+Math.imul(run.steps.length+1,2654435761))>>>0)();let selected=decision.options.at(-1),sum=0;for(const o of decision.options){sum+=o.probability;if(draw<sum){selected=o;break;}}if(forcedChoice!==undefined){selected=decision.options.find(o=>o.id===forcedChoice);if(!selected)throw new Error('Choice is not eligible in this state.');}return {...run,choices:{...run.choices,[decision.id]:selected.id},steps:[...run.steps,{...decision,selected:selected.id,draw,forced:forcedChoice!==undefined}]};}
-export function finishRun(run){while(nextDecision(run.choices,run.grammarVersion))run=stepRun(run);return run;}
+export function createRun(seed,model=emptyModel(),{prior=false,beta=1}={}){return {version:1,grammarVersion:5,seed:seed>>>0,choices:{},steps:[],prior,beta,weights:{...model.weights},modelGalleries:model.galleries??0};}
+export function stepRun(run,forcedChoice,sharedPlanner){if(run.grammarVersion===1)return legacy.stepRun(run,forcedChoice);if(run.grammarVersion===2)return v2.stepRun(run,forcedChoice);if(run.grammarVersion===3)return v3.stepRun(run,forcedChoice);if(run.grammarVersion===4)return v4.stepRun(run,forcedChoice);const planner=sharedPlanner??createPlanner({weights:run.weights},run.prior?0:run.beta),decision=planner.distribution(run.choices);if(!decision)return run;if(decision.continuous){if(forcedChoice!==undefined)throw Error('Continuous palettes are sampled, not chosen from named options.');const sampled=samplePalette(run.seed^0x5a17c9,run.weights,run.prior?0:run.beta);return {...run,choices:{...run.choices,palette:sampled.palette},steps:[...run.steps,{id:'palette',label:decision.label,continuous:true,selected:'continuous',options:[],...sampled,weights:{...run.weights},forced:false}]};}const draw=seededRandom((run.seed+Math.imul(run.steps.length+1,2654435761))>>>0)();let selected=decision.options.at(-1),sum=0;for(const o of decision.options){sum+=o.probability;if(draw<sum){selected=o;break;}}if(forcedChoice!==undefined){selected=decision.options.find(o=>o.id===forcedChoice);if(!selected)throw new Error('Choice is not eligible in this state.');}return {...run,choices:{...run.choices,[decision.id]:selected.id},steps:[...run.steps,{...decision,selected:selected.id,draw,forced:forcedChoice!==undefined}]};}
+export function finishRun(run){const planner=createPlanner({weights:run.weights},run.prior?0:run.beta,run.grammarVersion);while(nextDecision(run.choices,run.grammarVersion))run=stepRun(run,undefined,planner);return run;}
 const constant=value=>({op:'constant',value});
 const remap=(a,min,max)=>({op:'linearRemap',a,outputMin:min,outputMax:max});
 const mix=(a,b,amount)=>({op:'mix',a,b,amount});
@@ -74,7 +77,7 @@ const inverse=a=>({op:'invert',a});
 const sharpen=(a,level=.5,sharpness=25)=>({op:'threshold',a,amount:level,sharpness});
 const solid=color=>Array(5).fill(color);
 export function compileRun(run){
- if(run.grammarVersion===1)return legacy.compileRun(run);if(run.grammarVersion===2)return v2.compileRun(run);if(run.grammarVersion===3)return v3.compileRun(run);
+ if(run.grammarVersion===1)return legacy.compileRun(run);if(run.grammarVersion===2)return v2.compileRun(run);if(run.grammarVersion===3)return v3.compileRun(run);if(run.grammarVersion===4)return v4.compileRun(run);
  const c=run.choices,appearance=c.appearance??'graphic',seed=run.seed,r=seededRandom(seed),rr=seededRandom(seed^0x6273),mr=seededRandom(seed^0x9281);
  const noise=(frequency,offset=0,octaves=3)=>({op:'fbm',seed:seed+offset,frequency,basis:'perlin',octaves,lacunarity:2.03,persistence:.45});
  const driver=noise(1.2+r()*1.5,31),warp=a=>({op:'warp',a,b:driver,amount:.35,displacementScale:.22,offsetX:.11,offsetY:-.08,boundary:'mirror'});
@@ -94,6 +97,8 @@ export function compileRun(run){
  if(appearance==='atmosphere')field=mix(warp(noise(1.1+r(),212,4)),field,.28);
  if(appearance==='texture')field=mix(field,mix(noise(12,213,5),noise(52,214,3),.3),.48);
  if(appearance==='relief')field=mix(field,noise(9,215,4),.12);
+ const structure=field,companion=branchActive(c)?companionField(structure,c,seed+401):null;
+ if(companion)field=weaveField(field,companion,c);
  const region=c.region&&c.region!=='none'?{op:'shapes',shape:'circle',profile:'soft',seed:seed+1,x:c.region==='offset'?.32:.5,y:c.region==='offset'?.61:.5,radius:.09+rr()*.06,softness:.003}:null;
  const broad=warp({op:'shapes',shape:'circle',profile:'soft',seed:seed+2,x:.38+rr()*.2,y:.4+rr()*.2,radius:.32+rr()*.08,softness:.035});
  let mass=constant(1);
@@ -144,8 +149,17 @@ export function compileRun(run){
  }
  if(c.symmetry&&c.symmetry!=='none'){const symmetry=mapping(c.symmetry==='mirror'?'mirrorX':c.symmetry==='radial'?'rotate':c.symmetry,seed);for(const l of layers.slice(1))l.symmetry=symmetry;}
  const effects=[];if(c.finish&&c.finish!=='none'){if(c.finish==='localRelief')layers.at(-1).pipeline=[{op:'relief',field:{op:'channel',parent:'self',channel:'height'},slopeStrength:1,ambient:.7,diffuse:.3,specular:.05}];else effects.push({op:c.finish,amount:c.finish==='grain'?.025:.12,angle:.3,intensity:.22,blendAmount:.12,channelShift:.0024,falloff:.5});}
- return {version:2,fieldFormat:'literal-v1',seed,lineage:{kind:'preference-guided',parents:[],change:'Semantic grammar v4'},generationTrace:{version:1,grammarVersion:4,seed,choices:{...c},features:features(c),steps:run.steps,prior:run.prior,beta:run.beta,weights:{...run.weights},modelGalleries:run.modelGalleries},layers,effects};
+ const base={version:2,fieldFormat:'literal-v1',seed,lineage:{kind:'preference-guided',parents:[],change:'Semantic grammar v5'},generationTrace:{version:1,grammarVersion:5,seed,choices:{...c},features:features(c),steps:run.steps,prior:run.prior,beta:run.beta,weights:{...run.weights},modelGalleries:run.modelGalleries},layers,effects};
+ return composeBranches(base,structure,companion,c,seed, palette);
 }
-export function graphNodes(g){const result={};function visit(v,path){if(!v||typeof v!=='object')return;if(v.op){const params=Object.fromEntries(Object.entries(v).filter(([,x])=>x===null||typeof x!=='object'));result[path]={op:v.op,params};}for(const [k,x]of Object.entries(v))if(k!=='generationTrace'&&k!=='lineage')visit(x,`${path}.${k}`);}visit(g,'graph');for(const [i,l]of g.layers.entries()){result[`graph.layers.${i}.material`]={op:l.treatment,params:Object.fromEntries(Object.entries(l).filter(([k,v])=>!['field','mask','symmetry','pipeline'].includes(k)&&(k==='colors'||v===null||typeof v!=='object')))};if(l.symmetry)result[`graph.layers.${i}.mapping`]={op:'symmetry',params:l.symmetry};}return result;}
+export function graphNodes(g){const result={};function visit(v,path){if(!v||typeof v!=='object')return;
+ const params=()=>Object.fromEntries(Object.entries(v).filter(([,x])=>x===null||typeof x!=='object'));
+ if(v.op)result[path]={op:v.op,params:params()};
+ if(v.kind==='hybrid')result[path]={op:'hybrid:'+v.method,params:{...params(),controls:v.controls}};
+ if(v.type&&WARP_TYPES.includes(v.type))result[path]={op:'deform:'+v.type,params:params()};
+ if(v.treatment)result[path+'.material']={op:v.treatment,params:{...params(),colors:v.colors}};
+ if(v.symmetry)result[path+'.mapping']={op:'symmetry',params:v.symmetry};
+ for(const [k,x]of Object.entries(v))if(k!=='generationTrace'&&k!=='lineage')visit(x,`${path}.${k}`);
+ }visit(g,'graph');return result;}
 export function graphDelta(before,after){const a=graphNodes(before),b=graphNodes(after);return {added:Object.keys(b).filter(k=>!a[k]).map(path=>({path,...b[path]})),removed:Object.keys(a).filter(k=>!b[k]).map(path=>({path,...a[path]})),modified:Object.keys(b).filter(k=>a[k]&&JSON.stringify(a[k])!==JSON.stringify(b[k])).map(path=>({path,before:a[path],after:b[path]}))};}
 export function guidedBatch(model=emptyModel(),r=Math.random,count=12,{beta=1}={}){return Array.from({length:count},()=>compileRun(finishRun(createRun(Math.floor(r()*4294967296),model,{beta}))));}

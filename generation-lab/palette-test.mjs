@@ -4,7 +4,9 @@ import {ABSTRACTIONS,TERMS,createRun,finishRun,compileRun,seededRandom,createPla
 import {fitPreferences,learningState,completeGallery} from '../art-gallery/dist/guided-preferences.js';
 import * as v2 from '../art-gallery/dist/guided-generation-v2.js';
 import {encodePrograms,decodePrograms} from '../art-gallery/dist/program-format.js';
-import {renderPixels} from '../art-gallery/dist/engine.js';
+import {renderPixels as renderLayers} from '../art-gallery/dist/engine.js';
+import {renderHybrid} from '../art-gallery/dist/hybrid-renderer.js';
+const renderPixels=(g,n)=>g.version===3?renderHybrid(g,n):renderLayers(g,n);
 import {id} from '../art-gallery/dist/hybrid-genome.js';
 const close=(a,b,tol=1e-8)=>assert.ok(Math.abs(a-b)<tol,`${a} != ${b}`);
 test('continuous prior spans hues, neutral and colored grounds with valid gamut and monotone ramps',()=>{const r=seededRandom(42),unique=new Set();let neutral=0,dark=0,light=0;for(let i=0;i<500;i++){const p=paletteFromLatents(Array.from({length:12},r));unique.add(p.colors.join());neutral+=p.lch.every(c=>c[1]===0);dark+=p.groundLch[0]<.3;light+=p.groundLch[0]>.8;for(const color of [...p.colors,p.ground,p.accent])assert.match(color,/^#[0-9a-f]{6}$/);for(let j=1;j<5;j++)assert.ok(p.lch[j][0]>p.lch[j-1][0]);const f=paletteFeatures(p);assert.equal(Object.keys(f).length,PALETTE_TERMS.length);assert.ok(Object.values(f).every(x=>Number.isFinite(x)&&x>=0&&x<=1.000001));}assert.ok(unique.size>490);assert.ok(neutral>30&&dark>150&&light>150);});
