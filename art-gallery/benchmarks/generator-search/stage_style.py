@@ -47,6 +47,8 @@ def stage(root):
    score=row['artclip'];nodes=row['nodes']
    details[key]=dict(choices=r['choices'],edits=r['edits'])
    rows.append(dict(id=key,seed=r['seed'],split='validation',choices=dict(field=r['choices']['field']),image=f'../../batches/{key}.webp',program=f'../{k}/'+r['program'],artclip=score,nodes=nodes,scoreZ=(score-norm['scoreMean'])/norm['scoreSD'],nodeZ=(math.log(nodes)-norm['logNodesMean'])/norm['logNodesSD'],candidates=r['candidates'],exploratory=r['exploratory']))
+   if 'membership' in row:
+    rows[-1].update({k:row[k] for k in ('membership','dominant','styleZ')})
    assets[key]=(d,r)
   assert len(rows)==len(details)==512
   scores=sorted(r['artclip'] for r in rows)
@@ -60,12 +62,18 @@ def stage(root):
    weighted=sum(w*(m['retention'][k]-1) for k,w in config.get('varietyWeights',WEIGHTS).items())
    joint=m['net']+weighted
    summary.update(jointGain=joint,varietyContribution=weighted)
-   rec['visualReview']['searchImplication']+=f" · Variety contribution {weighted:+.2f} · Combined gain {joint:+.2f}"
+   rec['visualReview']['searchImplication']+=f" · Variety contribution {weighted:+.2f} · Raw combined gain {joint:+.2f}"
+  if 'aesthetic' in m:
+   summary['aesthetic']=m['aesthetic']
+   if i!=report_window.BASELINE:
+    verdict='passes' if m['aesthetic']['eligible'] else 'fails'
+    rec['visualReview']['searchImplication']+=f" · Style-adjusted gain {m['aesthetic']['gain']:+.3f} · {verdict} paired variety floor · Long-term minimum {m['aesthetic']['longFloor']:.1%}"
   results.append(rec)
   compress(output/f'{i}.json.gz',{**rec,'rows':[{**r,**details[r['id']]} for r in rows]})
   (output/f'{i}.json').write_text(encode(config))
  compress(output/'library.json.gz',library)
- data=dict(normalization=norm,iterations=results,baseline=report_window.BASELINE,selected=report_window.SELECTED)
+ from style_encoder import MODEL, PROMPTS, REVISION
+ data=dict(classifier=dict(model=MODEL,revision=REVISION,prompts=PROMPTS),normalization=norm,iterations=results,baseline=report_window.BASELINE,selected=report_window.SELECTED)
  (root/'batches.js').write_text('window.GENERATOR_SEARCH='+encode(data).replace('<','\\u003c')+';')
  shutil.copyfile(source/'style-data/replay.zip',output/'replay.zip')
  def publish(item):

@@ -1,1 +1,7 @@
 #progress-chart{margin:20px 0;max-width:950px}#progress-chart svg{width:100%;height:auto;max-height:320px;background:var(--panel);border-radius:8px}#progress-chart text{font:14px system-ui;fill:var(--muted)}#iterations{margin-bottom:28px}#iterations button{text-align:left}#iterations tr.active{background:#263b34}.weights{max-height:400px;overflow:auto}.weights td:first-child{font-family:ui-monospace,monospace;font-size:13px}.weights td:last-child{font-weight:600}.library-item{padding:10px 0;border-bottom:1px solid var(--line)}.library-item p{font-size:14px}.card-metrics{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;font-size:15px;margin-top:8px}.card small{font-size:13px;color:var(--muted)}#graph-section{padding:0 12px 12px}#graph-preview{display:block}#graph-preview img{width:100%;max-height:360px;object-fit:contain}#iteration-note{margin-top:20px}.audit{color:var(--accent)}
+#style-mix{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:14px;margin:0 0 22px;color:var(--muted);font-size:14px}
+#style-mix strong{color:var(--accent)}
+#style-mix details{grid-column:1/-1;line-height:1.6}
+#style-mix summary{cursor:pointer}
+.card [title]{cursor:help;color:var(--accent);font-size:14px}
+@media(min-width:1150px){.controls .fields{grid-template-columns:1.6fr .8fr 1.4fr .65fr 1fr 1fr}}

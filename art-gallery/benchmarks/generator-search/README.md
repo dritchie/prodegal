@@ -465,3 +465,44 @@ The five hatch trials only change parameters on one existing operation.
 
 Reproduce the unused block with surface_audit.py DIR 554 536 17329001
 using a new directory. Inspect pairs.html there for all changed seeds.
+
+### Five aesthetic categories (567–580)
+
+Run from the repository root with the generator-search benchmark directory
+on PYTHONPATH. The five treatments in motif_sweep.py share the same
+eligible wave and gyroid fields. The last four trials replay subsets via
+motif_routes.py, retaining the black canvas simplification. Run style_report.py
+then check_motifs.mjs. To rank tested pairs after building the report run
+
+    python art-gallery/benchmarks/generator-search/aesthetics.py 567,571 568,572 569,573 570,574 575,576 577,578 579,580
+
+aesthetic-reference.json freezes calibrate(study(553)+study(554)).
+Never refit it for individual candidates. Membership uses only the rendered RGB image. See style_encoder.py for
+the pinned SigLIP 2 checkpoint and the three phrases for each style.
+Use torch, torchvision, transformers, sentencepiece and Pillow in the
+benchmark environment. Populate the local checkpoint once with
+
+    HF_HOME=/private/tmp/prodegal-aesthetic/hf python -c 'from style_encoder import MODEL,REVISION; from transformers import AutoModel,AutoProcessor; [c.from_pretrained(MODEL, revision=REVISION) for c in (AutoProcessor,AutoModel)]'
+
+Scoring runs offline. The SQLite cache under PRODEGAL_STYLE_CACHE
+(default /private/tmp/prodegal-aesthetic/styles) stores image embeddings
+by model revision and file digest. The text cache key also includes prompt
+wording. Prompt or model changes require explicitly rebuilding the reference
+
+    python -c 'from aesthetics import *; from style_report import study; REFERENCE.write_text(json.dumps(calibrate(study(553)+study(554)),indent=2)+chr(10))'
+
+Normalize each text vector, average by style and normalize again.
+Use the learned model scale, unit image vectors and a five-way softmax.
+The common logit bias cancels. These are relative memberships across
+the five alternatives, not independent sigmoid outputs or calibrated
+probabilities. The score distribution calibration below is separate.
+
+Within-style scores blend five z-scores by membership. Multiply their mean
+by the reference raw standard deviation for comparable cost units. Add
+three times the change in normalized Shannon entropy (equal weight to
+the whole batch and the top fifth by within-style score). Keep the
+existing variety weights, graph and library costs. For comparisons with
+archived controls, discount pixel-identical black ground cleanups on both
+sides. Require positive gain on both seed blocks and 95% retention of each
+variety measure against both the paired and long-term controls. Scores
+rank candidates for visual inspection. They do not establish visual quality.

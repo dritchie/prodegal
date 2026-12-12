@@ -534,6 +534,22 @@ notes.update({
 564:'Wider marks are roughly neutral on replication.',
 565:'Even on periodic fields alone, distance ridges miss the long-term variety floor.',
 566:'The periodic subset does not produce a clear replication gain.'})
+notes.update({
+567:'Five tone steps preserve the rhythm of waves but some surfaces still read as softly lit.',
+568:'Line bands clarify the long curves. Small repeated outlines can merge in dense areas.',
+569:'Short flow strokes add grain and interrupt the broad color shapes. Watch for black gaps.',
+570:'Diffuse color variation can create depth without lighting but loses crisp boundaries.',
+571:'Stepped shading sometimes feels like a contour map. Repeated bands can flatten the hierarchy.',
+572:'Thin outlines keep more open space than relief. Narrow gaps sometimes disappear.',
+573:'The strokes give a dry brush effect but sometimes read as scratches.',
+574:'Smooth transitions preserve the larger shapes. The weakest cases look out of focus.',
+575:'Two-tone silhouettes use negative space well when the curves are distinct.',
+576:'Hard boundaries retain crisp rhythm. Near-uniform fields can leave only a single thin line.'})
+notes.update({
+577:'Keep uninterrupted gyroids and give waves broad steps of color.',
+578:'Five tones on waves only. Check the rhythm of adjacent bands and the balance of dark and light areas.',
+579:'Keep continuous shading on waves and step only the gyroids.',
+580:'Repeating cells can become overly similar at this scale.'})
 def study(i):
  if i==114:return list(bank(i).values())
  if i==115:
@@ -546,7 +562,13 @@ def study(i):
  if i>115:
   b=study(config(i)['detailBase'])
   if config(i).get('subsets'):
-   patch={seed:r for run,fields in config(i)['subsets'] for seed,r in bank(run).items() if not fields or r['choices']['field'] in fields}
+   # These banks also include the pixel-identical black-ground cleanup.
+   # It must survive the field gate just as it does during seed replay.
+   if 577<=i<=580:
+    source,fields=config(i)['subsets'][0]
+    originals={r['seed']:r for r in b}
+    patch={s:r for s,r in bank(source).items() if r['choices']['field'] in fields or r['sha256']==originals[s]['sha256']}
+   else:patch={seed:r for run,fields in config(i)['subsets'] for seed,r in bank(run).items() if not fields or r['choices']['field'] in fields}
    for key,rule in config(i).get('motifRules',{}).items():
     patch={s:r for s,r in patch.items() if key not in r['edits'] or
            (('styles' not in rule or (r['choices'].get('marks') or r['choices']['appearance']) in rule['styles'])
@@ -620,6 +642,15 @@ def build(ids):
   changed=[j for j,(x,y) in enumerate(zip(a,b)) if x['sha256']!=y['sha256']]
   m['changed']=len(changed)
   m['rows']=[{k:r[k] for k in ['id','seed','artclip','nodes','style','flow','run']} for r in a]
+  if i>=554:
+   from aesthetics import evaluate,compare_styles
+   scores=evaluate(a)
+   m['aesthetic']=compare_styles(a,b,dict(m,referenceNodes=np.mean([r['nodes'] for r in b])))
+   long_reference=226 if config(i)['evaluationStart']==4150001 else 227
+   m['aesthetic']['longFloor']=min(compare(a,study(long_reference))['retention'].values())
+   print('Style',i,m['aesthetic']['gain'],m['aesthetic']['longFloor'],flush=True)
+   for row,w,z in zip(m['rows'],scores['membership'],scores['adjusted'],strict=True):
+    row.update(styleZ=float(z),membership=w.round(5).tolist(),dominant=int(w.argmax()))
   records.append(m)
   (dest/f'{i}.json').write_text(json.dumps(config(i),indent=2))
   print(i,m['score'],m['interval'],flush=True)

@@ -96,3 +96,11 @@ if __name__=='__main__':
  carve_routes(549,'Branching and bounded forms',[539,544],bounded+['reaction'])
  carve_routes(551,'Preserve reaction gradients',[539,544,540,545],bounded)
  carve_routes(565,'Distance on periodic fields',[542,547],['gyroid','radial','waves'])
+
+if __name__=='__main__':
+ for j,field in enumerate(['waves','gyroid']):
+  for k,source in enumerate([567,571]):
+   base=config(source)['detailBase']
+   make(577+2*j+k,base,'Five tones on '+field+(' · replication' if k else ''),
+        detailBase=base,subsets=[[source,[field]]],tune=config(source)['tune'],
+        gates={**config(base).get('gates',{}),'motif-printStudy':[field]})

@@ -252,6 +252,25 @@ export function applyMotif(g,c,key,variant){
    if(variant==='block')Object.assign(n,{lineWidth:.65,lineSharpness:18,lineFrequency:n.lineFrequency*.68});
   });
  }
+ if(key==='printStudy'){
+  if(g.layers.length!==1||layer.mask||layer.treatment!=='relief'||g.pipeline?.length||
+     field.op!=='mix'||!['waves','gyroid'].includes(c.field))return false;
+  layer.treatment='applyPalette';
+  for(const key of ['slopeStrength','ambient','diffuse','specular','shininess','lightElevation','lightAzimuth'])delete layer[key];
+  if(variant==='cutout'){
+   layer.field={op:'threshold',a:field,amount:.5,sharpness:85};
+   const [a,b,c,d,e]=layer.colors;
+   layer.colors=[a,a,c,e,e];
+  }
+  if(variant==='poster')layer.field={op:'terrace',a:field,levels:5};
+  if(variant==='woodcut')layer.field=bands(field,seed,6);
+  if(variant==='brush'){
+   layer.mask={op:'patternChannel',channel:'coverage',source:{op:'traceFlow',seed,field,
+    flow:{op:'curl',field,amount:1},strokeCount:1250,steps:42,strokeOpacity:.65,strokeRadius:3,speedScale:1}};
+  }
+  if(variant==='mist')layer.field={op:'mix',a:field,b:guide,amount:.36};
+  return true;
+ }
  if(key==='chemistry'){
   if(c.field!=='reaction')return false;
   const [feedRate,killRate]=variant==='worms'?[.026,.057]:[.0545,.062];

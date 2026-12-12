@@ -2,9 +2,9 @@
 import json
 from pathlib import Path
 
-BASELINE = 536
-FIRST = 539
-SELECTED = 554
+BASELINE = 554
+FIRST = 567
+SELECTED = 578
 
 def iterations(root: Path):
     # Never publish partial trials or unrelated historic runs.
