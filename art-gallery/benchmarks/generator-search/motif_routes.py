@@ -35,3 +35,23 @@ if __name__=='__main__':
  combine(334,284,321,331)
  combine(351,275,297,311,319)
  combine(352,284,321,331,349)
+
+if __name__=='__main__':
+ # Keep fine contour and hatch silhouettes intact. No per-image decisions.
+ for i,base,source in [(382,351,365),(383,352,372)]:
+  rules={**config(base)['motifRules'],'motif-filaments':dict(rate=1,styles=['relief','texture','flow'])}
+  route(i,'Broad fibers for shading and flow'+(' · replication' if i==383 else ''),base,[source],rules)
+ for i,base,source in [(384,351,365),(385,352,372)]:
+  rules={**config(base)['motifRules'],'motif-filaments':dict(rate=.75)}
+  route(i,'Three quarters broad fibers'+(' · replication' if i==385 else ''),base,[source],rules)
+
+if __name__=='__main__':
+ for i,base,pigment,light in [(415,351,391,402),(416,352,403,404)]:
+  route(i,'Pigment edges and grazing light'+(' · replication' if i==416 else ''),
+        base,[pigment,light],config(base)['motifRules'])
+ for i,base,pigment,light in [(418,351,391,413),(419,352,403,417)]:
+  route(i,'Pigment edges and matte cells'+(' · replication' if i==419 else ''),
+        base,[pigment,light],config(base)['motifRules'])
+ for i,base,pigment,light in [(446,351,391,430),(447,352,403,440)]:
+  route(i,'Pigment edges and soft cell highlights'+(' · replication' if i==447 else ''),
+        base,[pigment,light],config(base)['motifRules'])

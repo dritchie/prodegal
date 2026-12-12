@@ -28,3 +28,36 @@ assert.equal(tiles.strokeWidth,.014);
 const stroke={op:'traceFlow',flow:{op:'curl',amount:.8}};
 assert(applyMotif(genome(stroke),{...c,marks:'flow'},'stream','shelter'));
 assert.equal(stroke.flow.op,'curl');
+for(const [source,key,variants] of [
+ ['gabor','filaments',['silk','tuft','woven','comb','brush','sweep']],
+ ['julia','orbit',['inside','outside']],
+ ['physarum','trail',['long','short']],
+ ['reaction','chemistry',['worms','dense']]
+]){
+ for(const v of variants){
+  const field={op:source,seed:855};
+  const graph=genome(field);
+  graph.pipeline=[{op:'relief',field:{...field}}];
+  assert(applyMotif(graph,{field:source},key,v));
+  assert.deepEqual(graph.pipeline[0].field,field);
+  assert.equal(field.op,source);
+  assert(Object.keys(field).length>2);
+  assert(Object.values(field).slice(1).every(Number.isFinite));
+  assert(!applyMotif(graph,{field:'waves'},key,v));
+ }
+}
+
+for(const [source,variant] of [['growth','loops'],['fluid','plumes'],['deposition','tide']]){
+ const surface=genome({op:source,seed:7});
+ surface.effects=[{op:'relief',field:{...surface.layers[0].field}}];
+ assert(applyMotif(surface,{field:source},'structure',variant));
+ assert.deepEqual(surface.effects[0].field,surface.layers[0].field);
+ assert.equal(surface.layers[0].field.op,source);
+}
+const relief=genome({op:'gyroid'});
+relief.layers[0].treatment='relief';
+assert(applyMotif(relief,{field:'gyroid'},'perspective','bend'));
+assert.equal(relief.layers[0].field.a.op,'gyroid');
+assert(applyMotif(relief,{field:'gyroid'},'lightShape','smoothEdge'));
+assert.equal(relief.layers[0].shininess,44);
+assert(!applyMotif(relief,{field:'gyroid'},'lightShape','satin'));

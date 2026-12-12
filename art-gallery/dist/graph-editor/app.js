@@ -195,7 +195,7 @@ if(galleryMode){
   const path=searchMatch?'../generator-search/iterations/'+searchMatch[1]+'/programs/':'../aesthetic-review/programs/';
   const url=path+encodeURIComponent(experimentId)+'.json';
   const packed=searchMatch&&new URLSearchParams(location.search).has('packed');
-  const bundle=searchMatch&&Number(searchMatch[1])>=85;
+  const bundle=Boolean(searchMatch);
   let response=await fetch(packed&&bundle?path.slice(0,-1)+'.json.gz':url+(packed?'.gz':''));
   if(!response.ok&&searchMatch&&!packed)response=await fetch(bundle?path.slice(0,-1)+'.json.gz':url+'.gz');
   if(!response.ok)throw Error('Could not load experiment graph.');

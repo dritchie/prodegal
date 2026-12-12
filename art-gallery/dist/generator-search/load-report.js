@@ -17,7 +17,7 @@
   delete config.predictorIndex;
  }
  delete data.predictors;
- for(const src of ['search.js?v=15','quality.js?v=3']){
+ for(const src of ['search.js?v=17']){
   await new Promise((resolve,reject)=>{
    const script=document.createElement('script');
    script.src=src;script.onload=resolve;script.onerror=()=>reject(Error('Could not load '+src));

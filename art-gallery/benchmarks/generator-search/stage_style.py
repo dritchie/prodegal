@@ -1,4 +1,6 @@
 """Rebuild complete report iterations from sparse substitution banks."""
+import report_window
+import re
 import gzip,json,math,sys,shutil
 from pathlib import Path
 from collections import Counter
@@ -11,9 +13,18 @@ def encode(value):return json.dumps(value,separators=(',',':'),ensure_ascii=Fals
 def compress(path,data):path.write_bytes(gzip.compress(encode(data).encode(),mtime=0))
 def stage(root):
  local=root.resolve()==source.resolve()
+ if not local:
+  # Never overlay a historical publication: stale downloads would still ship.
+  if root.exists() and any(root.iterdir()):
+   raise ValueError('Stage into an empty dist/generator-search directory')
+  root.mkdir(parents=True,exist_ok=True)
+  for name in ['index.html','search.js','search.css','load-report.js']:
+   shutil.copyfile(source/name,root/name)
  output=root/'batches'
  output.mkdir(exist_ok=True)
- report=read(source/'style-data/study.json')
+ active=set(report_window.iterations(source))
+ report=[m for m in read(source/'style-data/study.json') if m['iteration'] in active]
+ if {m['iteration'] for m in report}!=active:raise ValueError('Rebuild the current study before staging')
  norm=read(source/'normalization.json')
  results=[];records={};graphs={};assets={}
  library=read(source/'iterations/84/snapshot.json')
@@ -54,7 +65,8 @@ def stage(root):
   compress(output/f'{i}.json.gz',{**rec,'rows':[{**r,**details[r['id']]} for r in rows]})
   (output/f'{i}.json').write_text(encode(config))
  compress(output/'library.json.gz',library)
- (root/'batches.js').write_text('window.GENERATOR_SEARCH.iterations.push(...'+encode(results).replace('<','\\u003c')+');')
+ data=dict(normalization=norm,iterations=results,baseline=report_window.BASELINE,selected=report_window.SELECTED)
+ (root/'batches.js').write_text('window.GENERATOR_SEARCH='+encode(data).replace('<','\\u003c')+';')
  shutil.copyfile(source/'style-data/replay.zip',output/'replay.zip')
  def publish(item):
   key,(d,r)=item;preview=output/(key+'.webp')
@@ -66,16 +78,16 @@ def stage(root):
   if preview.exists() and local:return
   image=d/r['image']
   if not image.exists():image=Path('/private/tmp/prodegal-search/raw-images')/d.name/r['image']
-  side=288 if local else (144 if int(d.name)>227 else 124)
-  with Image.open(image) as im:im.resize((side,side),Image.Resampling.LANCZOS).save(preview,quality=84 if local else 46,method=4)
+  side=288 if local else 256
+  with Image.open(image) as im:im.resize((side,side),Image.Resampling.LANCZOS).save(preview,quality=84,method=4)
  with ThreadPoolExecutor(5) as executor:list(executor.map(publish,assets.items()))
- if not local:
-  # Re-encode only the copied report previews to fit static hosting limits.
-  def compact(p):
-   with Image.open(p) as im:
-    if im.width<=300:return
-    small=im.resize((300,300),Image.Resampling.LANCZOS)
-   small.save(p,quality=81,method=3)
-  with ThreadPoolExecutor(5) as pool:list(pool.map(compact,(root/'iterations').rglob('*.webp')))
+ if local:
+  # Only expire generated report copies, never the source banks in iterations/.
+  for folder in (output,source/'style-data'):
+   for file in folder.iterdir():
+    if re.fullmatch(r'i[0-9]+-validation-[0-9]+[.]webp',file.name) and file.stem not in assets:
+     file.unlink()
+    elif re.fullmatch(r'[0-9]+[.]json([.]gz)?',file.name) and int(file.name.split('.')[0]) not in active:
+     file.unlink()
  print(len(results),'batches',len(assets),'distinct programs')
 if __name__=='__main__':stage(Path(sys.argv[1])/'dist/generator-search')

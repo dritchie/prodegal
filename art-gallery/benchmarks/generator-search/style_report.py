@@ -3,6 +3,7 @@ from mix import *
 from search_policy import check_recipe, check_graph
 from functools import lru_cache
 from stage_style import stage
+import report_window
 import zipfile,hashlib
 dest=root/'style-data'
 notes={
@@ -293,7 +294,7 @@ notes.update({
 349:'Full cellular refraction raises scores but misses the cumulative image variety floor.',
 350:'Full noise refraction also reduces image separation too much.',
 351:'Use refraction on a seeded quarter of eligible waves and gyroids, alongside tile relief and partial cell boundaries.',
-352:'Selected for review. The three edits preserve variety together. Check the occasional abrupt seams in refracted waves.'})
+352:'Previous reference. The three edits preserve variety together. Check the occasional abrupt seams in refracted waves.'})
 notes.update({
 355:'Three steps soften the breaks but flatten the relief and reduce the score.',
 356:'Six steps leave angular seams and give up some image variety.',
@@ -311,6 +312,109 @@ notes.update({
 notes.update({
 353:'Prior tuning improves development scores, but some forms lose tonal separation. Check the second block.',
 354:'The gain reverses and cumulative variety falls below the floor. Dark contour details can disappear. Retain 352.'})
+notes.update({
+364:'Finer Gabor fibers bring out fine striations but crowd contour drawings and reduce image separation.',
+365:'Coarse, turning fibers give noisy surfaces direction. Some contours become blunt and a few smooth gradients turn blotchy.',
+366:'Inside the cardioid, Julia silhouettes broaden but often lose their internal detail.',
+367:'Outside the cardioid, gaps open in the silhouettes and some fine edges fragment.',
+368:'Long sensor arms simplify the trails. Open space increases at the expense of small connections.',
+369:'Short sensor arms often leave isolated flecks in large empty regions.',
+370:'Lower feed and kill rates sometimes erase nearly the whole pattern at this simulation length.',
+371:'Denser reactions add local curls without consistently improving larger shapes.',
+372:'Coarse spacing improves two nearly uniform fields but some fine hatching disappears. Only a small combined gain.',
+373:'Intermediate spacing preserves finer lines but produces a more similar set of surfaces.',
+374:'Some smooth areas develop abrupt patches. The improvement is uncertain on this block.',
+375:'More aligned fibers form sweeping strokes, sometimes flattening the grain.',
+376:'A shorter envelope gives more distinct tufts and strong relief highlights.',
+377:'Broad turns emphasize movement but can swamp the fine strokes.',
+378:'Aligned strokes lose separation on this block and produce repeated rows.',
+379:'The shorter envelope gives back most of the gain. Several fields look like the same rippled surface.',
+380:'The widest turns break several fine patterns into large patches.'})
+notes.update({
+382:'Reserve coarse fibers for shading and flow. Keep fine contour and hatching paths intact. This choice was made after inspecting both blocks.',
+383:'Only five images change. Two previously flat surfaces gain detail, but the combined benefit is small and the result needs fresh seeds.'})
+notes.update({
+384:'Leave one in four Gabor sources fine to preserve surface variety. The rate was explored on the separate 96-pair Gabor study.',
+385:'The mixed spacing keeps a range of scales but only eight images change here. The overall benefit remains uncertain.'})
+notes.update({
+381:'Tuned probabilities give a small, uncertain gain. Some fine contours are replaced by flat fields and some dark fields gain structure.'})
+notes.update({
+386:'The tuned prior gives up its development gain. Some formerly clear reliefs become almost uniform fields. Keep the original prior.'})
+notes.update({
+387:'Larger eddies add movement but reduce image separation.',
+388:'Directional dye gives a few plumes a clearer axis. The overall score barely moves.',
+389:'Denser growth history buries the silhouettes under repeated strokes.',
+390:'Removing growth history and thickening the current line can reveal edges, but some shapes break into dense grain.',
+391:'Concentrated pigment edges give a few pools a clearer outline. The effect is small.',
+392:'Broad washes reduce detail and make otherwise distinct surfaces look similar.',
+393:'Wider octave spacing exaggerates grain at the expense of larger structures.',
+394:'Closer octaves give smoother masses but almost no combined gain.',
+395:'Tapering the gyroid compresses the edges, interrupting the rhythm of the grid.',
+396:'Pinching the grid introduces a strong center that frequently overwhelms the underlying pattern.'})
+notes.update({
+397:'Bending the grid disrupts regular spacing without adding a clear focus.',
+398:'Removing growth history does not replicate the first block’s score increase. The busier marks often crowd the shapes.',
+399:'Broad highlights wash out fine relief and lift the dark ground.'})
+notes.update({
+400:'Narrow highlights exaggerate small bumps and make larger forms harder to read.',
+401:'The brighter light flattens some wave surfaces and clips the brightest bands.',
+402:'A low light angle reveals folds in some waves but clips edges in others. The development gain is uncertain.',
+403:'Concentrated pigment repeats the small mean gain. Many fields still look uniform, and the interval includes zero.'})
+notes.update({
+404:'Grazing highlights bring out some blue wave folds but leave some cells almost black. Test more diffuse lighting on cells alone.',
+405:'With little diffusion the dark patches can swallow fine texture.',
+406:'Longer diffusion softens grain and also loses definition.',
+407:'Identical to 391. The sampled pigment sources have no velocity field to magnify.',
+408:'Faster absorption barely changes the large shapes.',
+409:'Smaller drops remain evenly distributed and the images become more alike.',
+410:'Extra fill retains some of the shadows but weakens the edge contrast.',
+411:'Shallower relief with a wider highlight loses depth.',
+412:'Lower light obscures some detail along the far edge.',
+413:'Matte highlights leave room to see facets and ridges, with less glare. Some dark facets still merge.',
+414:'Harder rim light exaggerates the bright edges.',
+415:'Concentrated pigment and grazing light together improve the average but still lose some image variety.',
+416:'The second block gains contrast. The low light angle makes some dark waves hard to read.',
+417:'The matte treatment also helps the second block, with a smaller effect than in development.',
+418:'Apply matte lighting only to cellular reliefs and concentrate pigment edges. These edits affect disjoint sources.',
+419:'Matte cells and concentrated pigment gain on both blocks with nearly unchanged variety. Inspect shadows on dark palettes.',
+420:'Even less specular light brings little further clarity.'})
+notes.update({
+421:'A wider highlight gives rounded cells a softer transition into shadow, improving on the matte trial.',
+422:'Shallower relief flattens some cell faces.',
+423:'Steeper relief separates facets. Deep shadows start to hide some edges.',
+424:'More ambient light opens the shadows, with little change to score versus the matte trial.',
+425:'The steeper slope also separates facets on the second block.',
+426:'Softer highlights keep most of the depth without the sharp white glints.',
+427:'Combining the broader highlights and steeper slope adds depth but also large dark regions.',
+428:'The additional depth helps here, though some of the smaller facets disappear.',
+429:'More fill improves legibility on some cells. A few dark planes remain hard to separate.',
+430:'Broad, soft highlights let the color continue across the faces and clarify the edges.',
+431:'High fill softens the darkest patches but also reduces contrast in warm colors.',
+432:'The stronger slope darkens large regions. Variety gives back some of the score increase.',
+433:'Brighter, diffuse light softens edges and reduces the harshness of the shadows.',
+434:'The extra fill helps a few cases but does not replicate the larger development gain.'})
+notes.update({
+435:'Greater depth adds small highlights but begins to harden the outlines.',
+436:'At this slope the dark faces can merge, despite the score increase.',
+437:'The strongest slope raises the score but makes many facets look metallic and loses image separation.',
+438:'Extra ambient light helps retain edges in shadow. Most of the additional gain is uncertain.',
+439:'The wider light gives a brighter edge, with little advantage over the softer 430.',
+440:'The softer highlights also improve the second block. The brightest blue and green forms have more depth but some dark faces close up.',
+441:'Widening the highlights further produces a small gain. Inspect how red and gold highlights bleed together.',
+442:'Extra fill rescues some shadow detail with little score change compared with 430.',
+443:'The higher specular level creates harsh flecks on some faces.',
+444:'Lower lighting obscures portions of the darker planes.',
+445:'The steeper version is difficult to distinguish from 430 except in shadow.',
+446:'Combine the moderate slope and wide highlights of 430 with the pigment edges from 391. The edits use different sources.',
+447:'Selected. Softer cell highlights and stronger pigment edges improve both reused blocks. On 512 fresh seeds the score rose 0.124, with 98.2% of image variety retained. Some dark faces merge.'})
+notes.update({
+448:'The wider light earns a small further gain over 440 but creates broad areas of glare on pale surfaces.',
+449:'Very steep relief scores well, but darker facets become difficult to distinguish.',
+450:'Extremely broad light removes the smaller highlights. No reliable improvement over 441.',
+451:'A small score increase relative to 441 is uncertain. Some shadows lose their shape.',
+452:'Less specular reflection softens the highlights without adding definition.',
+453:'Additional fill leaves the combined result close to 441.',
+454:'Extra slope and specular light add little over 441 and darken some edges.'})
 def study(i):
  if i==114:return list(bank(i).values())
  if i==115:
@@ -388,7 +492,7 @@ def build(ids):
     if 'unscaled' in ops:ops-= {'unscaled','raw','short','long'}
     # Source/mark parameter substitutions are free. Other transformations
     # pay for one new construction each, regardless of variant.
-    additions=sum(k.startswith('motif-') and k not in ('motif-cellNetwork','motif-flowLines','motif-tilePaths','motif-lensDepth','motif-lensScale','motif-tubeGrid','motif-tubeWidth') for k in config(j).get('tune',{}))
+    additions=sum(k.startswith('motif-') and k not in ('motif-cellNetwork','motif-flowLines','motif-tilePaths','motif-lensDepth','motif-lensScale','motif-tubeGrid','motif-tubeWidth','motif-filaments','motif-orbit','motif-trail','motif-chemistry','motif-structure','motif-striation','motif-lightShape') for k in config(j).get('tune',{}))
     return len(ops)+additions
    m['options']+=jumps(i)
    cost=np.log2(m['options']/(129+jumps(base) if i>=126 else 128 if i>=114 else 124))
@@ -408,7 +512,19 @@ def build(ids):
   z.write(root.parent/'guided-blends.js','guided-blends.js')
   z.writestr('single-pass.mjs',(Path(__file__).parent/'single-pass.mjs').read_text().replace('../../dist/guided-blends.js','./guided-blends.js'))
   for f in ['normalization.json','detail-grid.json','finish-grid.json','style-grid.json','style-selection.json']:z.write(root/f,f)
-  for i in ids:z.write(dest/f'{i}.json',f'{i}.json')
+  # Share identical predictors in the replay download only. Standalone
+  # configurations in the interactive report remain self-contained.
+  models=set()
+  for i in ids:
+   recipe=json.loads((dest/f'{i}.json').read_text())
+   if 'predictor' in recipe:
+    model=json.dumps(recipe.pop('predictor'),separators=(',',':'))
+    ref='models/'+hashlib.sha256(model.encode()).hexdigest()
+    if ref not in models:
+     z.writestr(ref+'.json',model)
+     models.add(ref)
+    recipe['modelFile']=ref
+   z.writestr(f'{i}.json',json.dumps(recipe,separators=(',',':')))
   # Candidate ranking changed when redundant composites were removed.
   # Preserve the exact input to the detail stage for historical development seeds.
   inputs={}
@@ -418,8 +534,6 @@ def build(ids):
    inputs[r['seed']]=dict(genome=g,choices=r['choices'])
   (dest/'development.json').write_text(json.dumps(inputs,separators=(',',':')))
   z.write(dest/'development.json','development.json')
-  for filename in ['jumps.json','routing.json','followup.json','ablation.json']:
-   if (dest/filename).exists():z.write(dest/filename,filename)
   z.writestr('package.json','{"type":"module"}')
   z.writestr('sample.mjs',"""import {convertArchivedBlends} from './single-pass.mjs';
 import {sampleDetailed} from './source/detail.mjs';
@@ -428,14 +542,15 @@ import {sampleStyle} from './source/sampler-v9.mjs';
 import {sampleCandidate} from './source/sampler-v8.mjs';
 import {readFileSync} from 'node:fs';
 const load=f=>JSON.parse(readFileSync(new URL(f+'.json',import.meta.url)));
-const c=load(process.argv[2]??'352'),seed=Number(process.argv[3]??c.evaluationStart);
+const c=load(process.argv[2]??'DEFAULT_ID'),seed=Number(process.argv[3]??c.evaluationStart);
+if(c.modelFile)c.predictor=load(c.modelFile);
 if(c.iteration>=228)c.convertControl=convertArchivedBlends;
 if(c.iteration<226)c.singlePass=false;
 const archived=c.detail&&c.evaluationStart===4150001?load('development')[seed]:undefined;
 const {genome}=c.detail?sampleDetailed(seed,c,load('normalization'),archived):(c.finish?sampleFinished:c.samplerVersion===9?sampleStyle:sampleCandidate)(seed,c,load('normalization'));
 if(c.singlePass)convertArchivedBlends(genome);
 console.log(JSON.stringify({format:'prodegal-program',version:2,genome}));
-""")
+""".replace("DEFAULT_ID",str(report_window.SELECTED if report_window.SELECTED in ids else ids[0])))
 if __name__=='__main__':
- build(list(map(int,sys.argv[1:])) or range(84,364))
+ build(list(map(int,sys.argv[1:])) or report_window.iterations(root))
  stage(root)

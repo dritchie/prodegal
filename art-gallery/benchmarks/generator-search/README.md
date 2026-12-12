@@ -1,5 +1,16 @@
 # Offline compact-generator search
 
+The current report contains the previous baseline and this cycle's experiments only.
+When starting a new cycle, advance BASELINE and FIRST in report_window.py and
+set SELECTED to the baseline until a new candidate is chosen. Rebuild using
+style_report.py. For publication, run stage_style.py with an empty temporary
+output root and then compact.py with the same root. Replace the entire staged
+dist/generator-search directory with that output. Never overlay a historical
+publication. Shared graph bundles are indexed by original draw ID and contain
+only programs referenced by the current report. The historical commands below
+document earlier experiments and are not publication steps.
+
+
 The report is `art-gallery/dist/generator-search/`. This experiment searches
 candidate generator distributions, not a fixed collection of winning images.
 The gallery's active grammar and personal preference state are not modified.
@@ -265,9 +276,9 @@ Use 226 and 227 as the paired starting blocks for single_sweep.py. Runs 245 and 
 
 For each new library, include a joint probability search alongside structural and parameter edits. From the repository root run the following with the benchmark Python environment and renderer available. Use unused output IDs for new experiments.
 
-    python art-gallery/benchmarks/generator-search/optimize_priors.py 264 251 1001
-    python art-gallery/benchmarks/generator-search/optimize_priors.py 266 251 1002
-    python art-gallery/benchmarks/generator-search/optimize_priors.py 267 251 1003 0 4
+    python art-gallery/benchmarks/generator-search/optimize_priors.py --enable 264 251 1001
+    python art-gallery/benchmarks/generator-search/optimize_priors.py --enable 266 251 1002
+    python art-gallery/benchmarks/generator-search/optimize_priors.py --enable 267 251 1003 0 4
 
 Arguments are output, control, random seed, optional replication ID and optional restart count. For replication, give the corresponding second-block control and the development output ID as the fourth argument. The seed and prior table are copied from that trial. For a new round, repeat optimization with the updated development control. Keep the inherited prior as a control.
 
@@ -275,7 +286,7 @@ The cross-entropy method samples 256 sets of logits per generation for eight gen
 
 New recipes must pass search_policy.py before scoring. The assembled cohorts are checked again in study(), including inherited and cached graphs. Never merge separately parameterized copies of the same operation or combine a displaced signal with the original. A single displacement is allowed. Run node test_priors.mjs and python -m unittest test_search_policy from this directory.
 
-The joint trials used 20 groups on the library from 251. Replicate 264 with optimize_priors.py 269 258 1001 264. The second-block mean reached 59.075 with 10.248 nodes, but image diversity retained just 92.1% of 227. Retain 258 (251 on development) as the report default. The frozen comparison uses the same two blocks repeatedly, so the paired intervals are descriptive. Run style_report.py to rebuild the report after all trials. The shared library download gives the base grammar. The executable configuration and the option list in the report include the iteration-specific prior overrides.
+The joint trials used 20 groups on the library from 251. Replicate 264 with optimize_priors.py --enable 269 258 1001 264. The second-block mean reached 59.075 with 10.248 nodes, but image diversity retained just 92.1% of 227. Retain 258 (251 on development) as the report default. The frozen comparison uses the same two blocks repeatedly, so the paired intervals are descriptive. Run style_report.py to rebuild the report after all trials. The shared library download gives the base grammar. The executable configuration and the option list in the report include the iteration-specific prior overrides.
 
 ### Weighted prior objective (after 269)
 
@@ -295,10 +306,10 @@ For a pilot without the full evaluation, call optimize(251, 1001, batch_size=24)
 
 Runs 270 and 272 used the same development control (251) and two independent search seeds. Runs 271 and 273 replay those probability tables against 258. The first search reused the complete pilot history. Its two full renders were started from the saved winner. The following commands reproduce the search settings, with new output IDs recommended for reruns.
 
-    python art-gallery/benchmarks/generator-search/optimize_priors.py 270 251 1001
-    python art-gallery/benchmarks/generator-search/optimize_priors.py 271 258 1001 270
-    python art-gallery/benchmarks/generator-search/optimize_priors.py 272 251 1002
-    python art-gallery/benchmarks/generator-search/optimize_priors.py 273 258 1002 272
+    python art-gallery/benchmarks/generator-search/optimize_priors.py --enable 270 251 1001
+    python art-gallery/benchmarks/generator-search/optimize_priors.py --enable 271 258 1001 270
+    python art-gallery/benchmarks/generator-search/optimize_priors.py --enable 272 251 1002
+    python art-gallery/benchmarks/generator-search/optimize_priors.py --enable 273 258 1002 272
 
 The report shows the joint gain relative to the matching block, including the five weighted variety changes. Keep the original cumulative 95% floor too. The strongest validation estimate was 273 (+0.321), with a small development gain (+0.030). Its visual embedding separation retained 98.0% of 258 and 94.4% of 227. The other replication, 271, met both floors with just +0.059 joint gain. Leave 258 selected. As a sensitivity check, use numpy.random.default_rng(2837) separately per comparison to draw 200 paired subsets of 256 seeds without replacement within each draw. Recompute the full utility including neighborhoods on each subset. The fractions positive were 60%, 55.5%, 57% and 92.5% respectively. Overlapping subsets measure sensitivity within the reused blocks, not independent replication.
 
@@ -311,8 +322,8 @@ Starting from 251 and 258, compare seeded cell density and opposed wave frequenc
 The prior search on 275 uses four matched 24-seed comparisons. The 285 finalist scores higher but loses too much image separation relative to 226. Its replication 286 increases mean graph size by 0.43 nodes compared with 284. The combined validation gain after costs and variety is −0.0011. Leave 284 selected. Five more paired rounds on 275 tested glaze, contour drawing, curved highlights, wave modulation and material-specific cell spacing. None showed a clear additional gain. Keep the historical batches for review.
 
     python art-gallery/benchmarks/generator-search/single_sweep.py 274 275 276 277 278 279 280 281 282 283 284
-    python art-gallery/benchmarks/generator-search/optimize_priors.py 285 275 1201
-    python art-gallery/benchmarks/generator-search/optimize_priors.py 286 284 1201 285
+    python art-gallery/benchmarks/generator-search/optimize_priors.py --enable 285 275 1201
+    python art-gallery/benchmarks/generator-search/optimize_priors.py --enable 286 284 1201 285
     python art-gallery/benchmarks/generator-search/single_sweep.py 287 288 289 290 291 292 293 294 295 296
 
 In the hosted report, score and statistics downloads now use JSON reconstructed from the same index as the displayed rows. This saves a redundant batch file for each iteration. Preview image bytes remain unchanged.
@@ -329,11 +340,11 @@ an existing experiment, since renderers cache images and descriptors by ID.
     d=art-gallery/benchmarks/generator-search
     python "$d/motif_sweep.py" $(seq 297 324) 331 332 349 350
     python "$d/motif_routes.py"
-    python "$d/optimize_priors.py" 335 333 1301
-    python "$d/optimize_priors.py" 336 334 1301 335
+    python "$d/optimize_priors.py" --enable 335 333 1301
+    python "$d/optimize_priors.py" --enable 336 334 1301 335
     python "$d/motif_sweep.py" $(seq 337 348)
-    python "$d/optimize_priors.py" 353 351 1302
-    python "$d/optimize_priors.py" 354 352 1302 353
+    python "$d/optimize_priors.py" --enable 353 351 1302
+    python "$d/optimize_priors.py" --enable 354 352 1302 353
     python "$d/motif_sweep.py" $(seq 355 363)
     python "$d/style_report.py"
     node "$d/test_motifs.mjs"
@@ -355,3 +366,68 @@ diversity by 3, 3, 2, 1 and 1. Require at least 95% retention per axis
 against both the immediate reference and 226 or 227. The paired bootstrap
 interval covers the net score before adding variety. Review matched images
 for contrast, spacing, legibility and coherence before choosing a library.
+
+### Fiber, Julia, trail and chemistry studies, 364–386
+
+364–380 change source parameters with the existing operations. The reference
+is 351 for development and 352 for replication. No new options are charged
+for changing numbers. 381 tests joint probability optimization on 365.
+382–385 route the complete paired results by style or seed hash, retaining
+all the inherited routing rules. Those routing choices are exploratory.
+
+    d=art-gallery/benchmarks/generator-search
+    python "$d/motif_sweep.py" $(seq 364 380)
+    python "$d/optimize_priors.py" --enable 381 365 1401
+    python "$d/optimize_priors.py" --enable 386 372 1401 381
+    python "$d/motif_routes.py"
+    python "$d/fiber_audit.py" "$(mktemp -d)"
+    python "$d/style_report.py"
+    node "$d/test_motifs.mjs"
+    node "$d/check_style.mjs" $(seq 364 386)
+
+The separate fiber study forces Gabor on 96 fresh seeds starting at 9197811,
+holding each pair's choices and node counts fixed. Open fiber-study.html in
+the temporary output directory. The broad option raises the mean from
+56.79 to 59.10 but median nearest-neighbor image distance across all 96
+drops from 0.1166 to 0.0886. Selecting the broad setting on 72 seeds using
+the same hash as 385 restores it to 0.1141 and gains 1.50 points. This
+fraction was chosen after comparing several rates on those same pairs.
+
+Research references
+- https://graphics.cs.kuleuven.be/publications/LLD11IGN/LLD11IGN_paper.pdf
+- https://www.juliasets.dk/Pictures_of_Julia_and_Mandelbrot_sets.htm
+- https://ww.mrob.com/pub/comp/xmorphia/F260/F260-k570.html
+- https://ics-websites.science.uu.nl/docs/vakken/b2nb/stuff/Influences%20on%20the%20formation%20and%20evolution%20of%20Physarum%20Polycephalum%20inspired%20emergent%20transport%20networks%20-%20J.%20Jones%20-%202011.pdf
+
+### Fixed priors, iterations 387–454
+
+Prior optimization is paused by default. Only the historical replay commands
+above explicitly opt in. The surface sweep inherits all selection probabilities
+from 351 and 352. The materials, light and simulation parameters are fixed
+per trial. Gyroid deformation adds one construction and a graph node. The
+other trials retune existing nodes. An identical output counts as unchanged,
+including the velocity setting in 407 that had no connected flow.
+
+    d=art-gallery/benchmarks/generator-search
+    python "$d/motif_sweep.py" $(seq 387 414) 417 $(seq 420 445) $(seq 448 454)
+    python "$d/motif_routes.py"
+    python "$d/style_report.py"
+    node "$d/check_style.mjs" $(seq 387 454)
+    python "$d/surface_audit.py" /tmp/new-surface-study 447
+
+For the last command use a fresh output directory. The audit generates 512
+unfiltered controls from seed 12893001. It replays only the two disjoint
+parameter edits on eligible programs, runs the blend guards, measures actual
+images, and merges unchanged controls by seed. The trial folder contains
+comparison.json and a standalone pairs.html. The second argument identifies
+a combination with the same inherited recipe as 352 and just the structure
+and lightShape edits. The experiment uses the archived compiler for replay.
+It does not generate, reweight or tune priors.
+
+447 is the report default. Its sibling 446 is the development version.
+The fresh 512-seed check of 447 raised mean ArtiCLIP from 58.3240 to
+58.4485. The paired bootstrap interval for net gain was +0.045 to +0.223.
+All 41 altered graphs kept their node counts. Image separation fell 1.83%
+and color separation fell 0.38%, leaving +0.062 after variety penalties.
+Scores rose for 27 of the changed draws. Inspect the shadows on dark cells
+and the occasional abrupt highlights on otherwise smooth surfaces.

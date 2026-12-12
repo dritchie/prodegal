@@ -11,3 +11,8 @@
 - For visual changes, inspect representative outputs and failure cases, using matched before/after examples where possible. Consider composition, hierarchy, balance, contrast, color harmony, rhythm, negative space, coherence across scales and variety across the set. Look for artifacts, including ghosting and detail that obscures structure. Explain material tradeoffs and flag disagreements with the metrics before recommending adoption.
 - For generator searches, exclude edits that blend or subtract a warped copy of a field or mask with its unwarped original, including in recombinations of cached results.
 - Do not build abstractions that blend parallel results of the same operation with different settings, including through channel readers or masks. Enforce this at construction and test combinations of abstractions. Single operations and serial transformations remain allowed.
+
+## Generator search retention
+
+- For every future search, keep and publish only the previous baseline and the new experiments from the current search cycle. At the start of a new cycle, set the report window in art-gallery/benchmarks/generator-search/report_window.py to the accepted baseline and first new iteration. Continue the same window across follow-ups in that cycle.
+- Build the report from that window, including only the assets needed to inspect and replay its outputs. Do not upload old reports, archived candidates or unrelated experiment banks. Preserve dependencies of retained draws, including shared graphs. Do not delete user archives or working inputs.

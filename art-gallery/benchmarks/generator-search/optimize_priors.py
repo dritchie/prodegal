@@ -108,4 +108,7 @@ def run(i,base,seed,replica=None,restarts=1,batch_size=24):
  print(json.dumps(dict(iteration=i,utility=value,retention=result['retention'],
                        passesFloor=bool(min(result['retention'].values())>=FLOOR))))
  return value if min(result['retention'].values())>=FLOOR else -np.inf
-if __name__=='__main__':run(*map(int,sys.argv[1:]))
+if __name__=='__main__':
+ if sys.argv[1:2]!=['--enable']:
+  sys.exit('Prior tuning is paused. Use --enable before the iteration number to run it explicitly.')
+ run(*map(int,sys.argv[2:]))

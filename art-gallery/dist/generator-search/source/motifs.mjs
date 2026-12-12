@@ -28,6 +28,102 @@ export function applyMotif(g,c,key,variant){
  const guide=sourceNode('fbm',(seed^131)>>>0);
 
  guide.frequency=1.65;
+ if(key==='striation'){
+  if(c.field!=='terrain'||!['texture','relief'].includes(kind))return false;
+  const dense=variant==='crag';
+  const target=pick(field,'fbm');
+  if(!target)return false;
+  const id=target.seed;
+  return modifyAll([g.layers,g.pipeline,g.effects],'fbm',n=>{
+   if(n.seed===id)Object.assign(n,{lacunarity:dense?2.85:1.62,persistence:dense?.33:.57,octaves:dense?4:6});
+  });
+ }
+ if(key==='perspective'){
+  if(c.field!=='gyroid'||kind==='flow'||layer.mask)return false;
+  layer.field={op:'deform',a:field,boundary:'mirror',warps:[
+   {type:variant,amount:.64,angle:(seed%4096)/4096*6.28,seed,cx:.08,cy:-.09}
+  ]};
+  return true;
+ }
+ if(key==='lightShape'){
+  if(layer.treatment!=='relief'||kind==='flow')return false;
+  const smooth=['gyroid','waves','cells'].includes(c.field);
+  const granular=['terrain','ridged','deposition','growth','gabor','physarum'].includes(c.field);
+  const eligible=variant.startsWith('cell')?c.field==='cells':
+   variant.startsWith('smooth')?smooth:granular;
+  if(!eligible)return false;
+  const [slopeStrength,ambient,diffuse,specular,shininess,lightElevation]={
+   cellChalk:[22,.29,.96,.29,9,.24],cellSilk:[19,.26,.98,.35,5,.24],
+   cellIvory:[19,.32,.9,.26,8,.28],cellStone:[24,.23,.98,.3,10,.24],
+   cellHaze:[16,.28,.91,.39,6,.33],
+   cellPorcelain:[26,.29,.96,.29,9,.24],cellSlate:[32,.29,.96,.29,9,.24],
+   cellQuartz:[40,.29,.96,.29,9,.24],cellMist:[28,.34,.9,.27,8,.24],
+   cellBisque:[28,.29,.96,.24,6,.31],
+   cellBloom:[19,.26,.98,.35,3,.24],cellGesso:[19,.3,.93,.31,5,.24],
+   cellPearl:[19,.26,.98,.45,5,.24],cellDusk:[19,.26,.98,.35,5,.18],
+   cellFlint:[22,.26,.98,.35,5,.24],
+   cellFlat:[19,.26,.98,.35,1,.24],cellWide:[19,.26,.98,.35,2,.24],
+   cellMuted:[19,.26,.98,.23,3,.24],cellOpal:[19,.3,.91,.4,3,.24],
+   cellGloss:[21,.26,.98,.4,3,.24],
+   cellFold:[19,.23,.98,.3,10,.24],cellDiffuse:[16,.23,.98,.16,22,.24],cellVelvet:[16,.23,.98,.3,10,.24],
+   cellSoft:[13,.23,.98,.3,22,.24],cellSharp:[19,.23,.98,.3,22,.24],
+   cellLift:[16,.29,.98,.3,22,.24],
+   cellFill:[16,.27,.95,.65,44,.23],cellGlaze:[12,.23,.95,.6,32,.23],
+   cellLow:[14,.24,.95,.52,32,.16],cellMatte:[16,.23,.98,.3,22,.24],
+   cellRim:[18,.23,.95,.75,60,.2],
+   satin:[6,.29,.83,.28,9,.6],glints:[10,.2,.9,.68,48,.49],
+   smoothPearl:[8,.24,.85,.56,16,.65],smoothEdge:[16,.18,1,.65,44,.23]
+  }[variant];
+  Object.assign(layer,{slopeStrength,ambient,diffuse,specular,shininess,lightElevation});
+  return true;
+ }
+ if(key==='structure'){
+  const [op,params]={
+   eddies:['fluid',{vortexRadiusMin:.12,vortexRadiusRange:.26,spinMin:1.3,spinRange:2.6,iterations:42}],
+   plumes:['fluid',{dyeAmplitudeX:.45,dyeAmplitudeY:.08,vortexRadiusMin:.11,vortexRadiusRange:.15,iterations:55}],
+   lace:['growth',{iterations:145,historyInterval:26,strokeWidth:.0025,repulsionRadius:.038}],
+   loops:['growth',{iterations:160,retainHistory:false,strokeWidth:.006,neighborSpacing:.055}],
+   tide:['deposition',{edgeDeposition:.93,dropSpreadMin:.06,dropSpreadRange:.18,pigmentDiffusion:.12}],
+   dry:['deposition',{edgeDeposition:.99,dropSpreadMin:.05,dropSpreadRange:.08,pigmentDiffusion:.05,waterDiffusion:.16}],
+   wash:['deposition',{edgeDeposition:.93,dropSpreadMin:.06,dropSpreadRange:.18,pigmentDiffusion:.23,iterations:85}],
+   veins:['deposition',{edgeDeposition:.93,dropSpreadMin:.06,dropSpreadRange:.18,pigmentDiffusion:.12,flowInfluence:1.7}],
+   stain:['deposition',{edgeDeposition:.93,dropSpreadMin:.06,dropSpreadRange:.18,pigmentDiffusion:.12,substrateAbsorption:.38,baseAbsorption:.09}],
+   flecks:['deposition',{edgeDeposition:.93,dropSpreadMin:.04,dropSpreadRange:.12,pigmentDiffusion:.12,dropCount:13}],
+   pools:['deposition',{edgeDeposition:.78,dropSpreadMin:.15,dropSpreadRange:.2,waterDiffusion:.48}]
+  }[variant];
+  if(c.field!==op)return false;
+  return modifyAll([g.layers,g.pipeline,g.effects],op,n=>Object.assign(n,params));
+ }
+ if(key==='chemistry'){
+  if(c.field!=='reaction')return false;
+  const [feedRate,killRate]=variant==='worms'?[.026,.057]:[.0545,.062];
+  return modifyAll([g.layers,g.pipeline,g.effects],'reaction',n=>{
+   Object.assign(n,{feedRate,killRate,iterations:590});
+  });
+ }
+ if(['filaments','orbit','trail'].includes(key)){
+  const op={filaments:'gabor',orbit:'julia',trail:'physarum'}[key];
+  if(c.field!==op)return false;
+  return modifyAll([g.layers,g.pipeline,g.effects],op,n=>{
+   if(op==='gabor'){
+    const [cellFrequency,carrierFrequency,guideInfluence,envelopeFalloff]={
+     silk:[19,4,1.1,1.7],tuft:[7,2,3.2,2.2],woven:[10,3,2.4,2.2],
+     comb:[7,2,.8,1.5],brush:[6,3,1.6,2.6],sweep:[5,2,4,1.7]
+    }[variant];
+    Object.assign(n,{cellFrequency,carrierFrequency,guideInfluence,envelopeFalloff});
+   }else if(op==='julia'){
+    // Main cardioid boundary c = z - z² for a neutral fixed point.
+    const t=(.2+.6*((seed*0.61803398875)%1))*Math.PI*2;
+    const r=variant==='inside'?.475:.525;
+    Object.assign(n,{real:r*Math.cos(t)-r*r*Math.cos(2*t),
+     imaginary:r*Math.sin(t)-r*r*Math.sin(2*t),iterations:90,viewScale:2.65});
+   }else{
+    const long=variant==='long';
+    Object.assign(n,{sensorDistance:long?10:2,sensorAngle:long?.32:.9,
+     turnAngle:long?.2:.65,randomTurning:.035,trailRetention:long?.983:.95});
+   }
+  });
+ }
  if(key==='lensDepth'||key==='lensScale'){
   if(field.op!=='advect'||field.flow?.op!=='gradient'||field.flow.field?.op!=='cells')return false;
   if(key==='lensDepth')field.steps=variant;

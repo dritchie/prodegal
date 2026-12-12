@@ -19,7 +19,7 @@ import {snapshot as snapshotV3} from '../../dist/generator-search/source/library
 import {sampleCandidate as sampleV2} from '../../dist/generator-search/source/sampler-v2.mjs';
 import {buildGraph} from '../../dist/generator-search/source/graph/graph.js';
 const [configPath,out,trainArg='96',evalArg='32',workerArg,workersArg='1']=process.argv.slice(2),config=JSON.parse(await readFile(configPath)),norm=JSON.parse(await readFile('art-gallery/dist/generator-search/normalization.json'));
-if(config.optimizePriors){
+if(config.optimizePriors||config.fixedPriorAudit){
  config.replayCompiler=(await import('../../dist/generator-search/source/engine/guided-generation.js')).compileRun;
  config.convertControl=(await import('./single-pass.mjs')).convertArchivedBlends;
 }
@@ -47,7 +47,7 @@ for(let i=worker;i<train+evaluate;i+=workers){
   if(cached.genome===genome && !(config.boldInk&&['hatch','contours'].includes(reference.choices.marks)))continue;
  }
  const selected=cached??(patch?override(seed,{...config,styleOverride:patch},norm):sampleCandidate(seed,config,norm,config.samplerVersion===9?undefined:g=>buildGraph(g).nodes.length)),exploratory=selected.exploratory,count=selected.candidates;
- if(config.optimizePriors){
+ if(config.optimizePriors||config.fixedPriorAudit){
   config.convertControl(selected.genome);
   selected.nodes=buildGraph(selected.genome).nodes.length;
  }
