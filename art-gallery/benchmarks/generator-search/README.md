@@ -225,3 +225,36 @@ Run from the repository root. Use the same Python environment, Metal access and 
 The baseline is the iteration 100 generator. Development reuses its recipe on the 512 seeds of iteration 97. A fresh paired audit starts at 7800001 with control 110 and variant 111. Operations run on existing fields after sampling, without using image scores at runtime. Charge each distinct added edit once, including parameter-only options. The selected four cost log2(128/124) points in addition to the existing graph charge.
 
 From the repository root, with the same Metal environment and experiment cache, run refine.py 101 102 103 104 105 106 107 108, then finish_grid.py. The grid uses 176 mixtures with a 97% development floor for each variety measure. It limits shallow curl to at most 75% of eligible smooth fields. Iteration 109 combines existing outputs using a deterministic seed draw. Use batch.py 110:0:512 with the frozen 110 config before running refine.py 111 112 113. Only 111 uses the new control. The two later line experiments are development probes. Run style_report.py and check_style.mjs 109 110 111. The hosted index uses load-report.js and compact.py in the temporary publication checkout.
+
+### Sparse field edits (114–125)
+
+The iteration 111 recipe is reproduced on 512 seeds beginning at 9360001 (114). Development uses the earlier 109 images with current graph counts (115). Rebuild its graph descriptors with graph_diversity.mjs 115 using a manifest of relative program references to study(109). Run detail.py with 116 through 124, then detail_grid.py, then detail.py 125. The grid tests 45 combinations of disjoint substitutions. Each must retain 97% on all five development measures and cannot increase Trace Flow. A combination must have a positive lower paired bootstrap bound relative to the best eligible single substitution to displace it. Development intervals guide selection only. The independent confirmation compares 125 with 114. Complexity cost starts at 128 options and counts each distinct new operation once.
+
+The hosted report stores programs in one compressed dictionary per source iteration. The report and editor select by the original graph ID. Downloading a graph from the report extracts that one JSON program. For reproduction run style_report.py, then check_style.mjs 114 125. Historical seeds prior to removal of redundant composites retain their original recorded choices and counts.
+
+### Parameter sweeps (126–150)
+
+Run tune.py with iteration numbers 126 through 150 in order, then style_report.py and check_style.mjs 137 138. Each test reuses exact unchanged draws in a 512-seed cohort. Compare 137 with 119 on development and 138 with 125 on the second block. Both blocks appeared in earlier research. Intervals are paired bootstrap estimates without multiple-testing correction. Parameter changes reuse the existing library. Soft lighting trials count converted treatments as relief when computing style diversity.
+
+The final five rounds test two settings each against 137 for Gabor carrier frequency, fluid vortices, deposition drops, shape scale and wave modulation. A candidate must retain at least 95% on each variety axis, keep Flow from growing and have a positive lower 95% bound on net gain on both blocks. Trials 149 and 150 check the development winners against 138.
+
+### Structural search (151–220)
+
+Use the same Python environment and repository root as above. Run jumps.py in numeric order for 151–183. Run routing.py for 184–185, then jumps.py for 186–223. Run jump_grid.py with no arguments and again with --follow before style_report.py. Run check_style.mjs 205 206 to compare replayed graphs with the stored outputs. The development block reuses archived 115 selections because pruning changed some historical candidate rankings.
+
+Each structural proposal edits an eligible branch and leaves the remaining seeds unchanged. Test multiple alternatives including deletion, combine disjoint proposals on 512 paired seeds, then replicate promising edits on the second block. The grid recombines cached renders only where their affected seeds do not overlap. Fields are selected by family, never by individual image score. Each active new graph edit adds one library option. Shorter and longer offsets and omitting normalization are parameter changes or simplifications of the same edit. The contour and hatching mask treatments are charged separately.
+
+Compare 205 to 137 and 206 to 138 for the whole change. The five final paired searches were 207–208, 209–210, 211–212, 213–214 and 215–216. Runs 217–221 are second-block checks. Runs 222 and 223 combine the leading follow-up edits. Require a positive lower paired bound after costs on both blocks and at least 95% retention on every variety measure relative to the original block controls. Both blocks have been used repeatedly. These are exploratory intervals, without correction for model selection.
+
+The compressed Site stores each set of choices once in batches/choices.json.gz. The per-iteration download retains scores, node counts and summary statistics. Replay files include the configurations and the results of the routing and combination searches.
+
+
+### Current search policy
+
+Start new searches from iteration 227 (226 for development). Do not combine a field or mask with a warped copy of itself, including subtraction, other arithmetic and partially transparent blends. A warp used alone is allowed. Apply the same restriction when recombining cached proposals. The historical recipes above document completed experiments. Use the archived replay download to inspect them. New runs reject prohibited recipes before generation and check the actual programs before rendering, including cached images.
+
+Run ablate.py before rebuilding the report. It removes the prohibited edits and tweaks that depend on them from each archived recipe 157–223. It checks each distinct remaining recipe against the original program files, then reuses the corresponding scores. Runs 224 and 225 show the highest net point estimates on the two blocks. The replay ZIP includes all 67 results in ablation.json. The interval included zero, so 156 was retained until the single-pass rule.
+
+### Single-pass marks (226–227)
+
+New searches use the gallery compiler and reject parameter variants of the same operation blended in parallel. Archived comparisons use the frozen compiler to preserve their candidate choices. Run single_pass.py 226 227 to migrate only the changed historical programs. The development set includes one additional fracture field where two Warp outputs had been mixed. Run style_report.py followed by check_style.mjs 226 227. The original graphs remain available in their historical batches.

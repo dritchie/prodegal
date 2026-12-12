@@ -61,7 +61,7 @@ const groups={
   tone:'Render the substrate mainly as continuous color and tonal planes rather than a pattern of marks.',
   contours:'Draw repeated equal-value contour lines like an engraved topographic map.',
   flow:'Trace many fine strands along a velocity field to create flowing linework.',
-  hatch:'Cross two sets of hatching lines over the same structure; this is not an over-under weave.',
+  hatch:'Draw one family of hatch lines over the structure. The seed sets their slope.',
   ribbons:'Trace fewer, wider strokes along a velocity field to create broad flowing ribbons.',
   stipple:'Scatter small opaque dots with density controlled by the substrate, like granular pigment.'
  },

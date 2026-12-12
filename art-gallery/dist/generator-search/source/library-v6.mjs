@@ -1,6 +1,6 @@
 import {samplePalette,paletteFromLatents} from './engine/continuous-palette.js';
 export function paletteBin(p){const c=p.lch.reduce((s,x)=>s+x[1],0)/p.lch.length;return c<.035?'neutral':c<.10?'muted':'colorful';}
-import * as base from './engine/guided-generation.js';
+import * as base from '../../guided-generation.js';
 export const BASE_ABSTRACTIONS=base.ABSTRACTIONS;
 const priorPlanner=base.createPlanner();
 export const EDITS=[
@@ -51,7 +51,7 @@ export function generate(seed,libraryVersion=0,symmetry,radialConstraint,config=
  }
  const edits={},r=base.seededRandom(seed^0x739891);
  if(libraryVersion>=1)for(const a of EDITS.filter(a=>(a.introduced??1)<=libraryVersion)){const draw=r();edits[a.id]=config.enabledEdits&&!config.enabledEdits.includes(a.id)?'native':(config.forcedEdits?.[a.id]??a.options[Math.floor(draw*a.options.length)].id);}
- const g=base.compileRun(run);
+ const g=(config.replayCompiler??base.compileRun)(run);
  if(libraryVersion>=1){
   const scale=EDITS[0].options.find(o=>o.id===edits.sourceScale).factor,energy=EDITS[1].options.find(o=>o.id===edits.dynamics).factor,light=EDITS[2].options.find(o=>o.id===edits.lighting).factor;
   const mark=EDITS.find(a=>a.id==='markScale').options.find(o=>o.id===(edits.markScale??'native')).factor,warp=EDITS.find(a=>a.id==='warpStrength').options.find(o=>o.id===(edits.warpStrength??'native')).factor;

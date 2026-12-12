@@ -1,3 +1,6 @@
+import {assertDistinctBlends} from '../../dist/guided-blends.js';
+import {sampleDetailed} from '../../dist/generator-search/source/detail.mjs';
+import {sampleFinished} from '../../dist/generator-search/source/finish.mjs';
 import {sampleCandidate as override,route,sampleStyle} from '../../dist/generator-search/source/sampler-v9.mjs';
 import {sampleCandidate as sampleV8} from '../../dist/generator-search/source/sampler-v8.mjs';
 import {sampleCandidate as sampleV7} from '../../dist/generator-search/source/sampler-v7.mjs';
@@ -16,7 +19,7 @@ import {snapshot as snapshotV3} from '../../dist/generator-search/source/library
 import {sampleCandidate as sampleV2} from '../../dist/generator-search/source/sampler-v2.mjs';
 import {buildGraph} from '../../dist/generator-search/source/graph/graph.js';
 const [configPath,out,trainArg='96',evalArg='32',workerArg,workersArg='1']=process.argv.slice(2),config=JSON.parse(await readFile(configPath)),norm=JSON.parse(await readFile('art-gallery/dist/generator-search/normalization.json'));
-const sampleCandidate=config.samplerVersion===9?sampleStyle:config.samplerVersion===8?sampleV8:config.samplerVersion===7?sampleV7:config.samplerVersion===6?sampleV6:config.samplerVersion===5?sampleV5:config.samplerVersion===4?sampleV4:config.samplerVersion===3?sampleV3:config.samplerVersion===2?sampleV2:sampleV1;
+const sampleCandidate=config.detail?sampleDetailed:config.finish?sampleFinished:config.samplerVersion===9?sampleStyle:config.samplerVersion===8?sampleV8:config.samplerVersion===7?sampleV7:config.samplerVersion===6?sampleV6:config.samplerVersion===5?sampleV5:config.samplerVersion===4?sampleV4:config.samplerVersion===3?sampleV3:config.samplerVersion===2?sampleV2:sampleV1;
 await mkdir(out+'/programs',{recursive:true});await mkdir(out+'/images',{recursive:true});
 const eligible=process.argv[8]?new Set(JSON.parse(await readFile(process.argv[8]))):null;
 const audit=config.auditControl?JSON.parse(await readFile('art-gallery/dist/generator-search/iterations/'+config.auditControl+'/manifest.json')).rows:null;
@@ -40,6 +43,7 @@ for(let i=worker;i<train+evaluate;i+=workers){
   if(cached.genome===genome && !(config.boldInk&&['hatch','contours'].includes(reference.choices.marks)))continue;
  }
  const selected=cached??(patch?override(seed,{...config,styleOverride:patch},norm):sampleCandidate(seed,config,norm,config.samplerVersion===9?undefined:g=>buildGraph(g).nodes.length)),exploratory=selected.exploratory,count=selected.candidates;
+ assertDistinctBlends(selected.genome);
  const id=`i${config.iteration}-${split}-${index}`,program=`programs/${id}.json`,image=`images/${id}.png`;
  await writeFile(out+'/'+program,JSON.stringify({format:'prodegal-program',version:2,title:id,genome:selected.genome}));
  rows.push({id,seed,split,version:6,image,program,nodes:selected.nodes,choices:selected.choices,edits:selected.edits,features:selected.features,prediction:selected.prediction,exploratory,candidates:count});

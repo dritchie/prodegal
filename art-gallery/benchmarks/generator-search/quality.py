@@ -1,9 +1,12 @@
+from search_policy import check_recipe
 from analyze import root,rows,stats
 import json,sys
 def make(i,parent,name,**opts):
  p=root/'iterations'/str(i);p.mkdir(exist_ok=True)
  c=json.loads((root/'iterations'/str(parent)/'config.json').read_text())
  c.update(iteration=i,name=name,description=name,**opts)
+ c["singlePass"]=True
+ check_recipe(c)
  (p/'config.json').write_text(json.dumps(c,indent=2))
 def show(i):
  d=json.loads((root/'iterations'/str(i)/'diversity.json').read_text())['metrics'];split=next(iter(d));d=d[split];a=rows(i,split)

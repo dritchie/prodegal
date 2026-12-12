@@ -160,7 +160,7 @@ export function buildGraph(program){
  }
  const root=artwork(program);const output=add('output',{}, {type:'program',program},[['input',root]],'Output');
  ({nodes,edges}=explicitDataflow(nodes,edges));
- ({nodes,edges}=shareExpressions(nodes,edges));
+ ({nodes,edges}=shareExpressions(nodes,edges,program));
  // Placement and edge routes are calculated together by ELK in the layout worker.
  return {nodes,edges,connections:bundleConnections(edges),root:output,program};
 }

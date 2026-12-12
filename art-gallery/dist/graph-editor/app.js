@@ -195,12 +195,14 @@ if(galleryMode){
   const path=searchMatch?'../generator-search/iterations/'+searchMatch[1]+'/programs/':'../aesthetic-review/programs/';
   const url=path+encodeURIComponent(experimentId)+'.json';
   const packed=searchMatch&&new URLSearchParams(location.search).has('packed');
-  let response=await fetch(url+(packed?'.gz':''));
-  if(!response.ok&&searchMatch&&!packed)response=await fetch(url+'.gz');
+  const bundle=searchMatch&&Number(searchMatch[1])>=85;
+  let response=await fetch(packed&&bundle?path.slice(0,-1)+'.json.gz':url+(packed?'.gz':''));
+  if(!response.ok&&searchMatch&&!packed)response=await fetch(bundle?path.slice(0,-1)+'.json.gz':url+'.gz');
   if(!response.ok)throw Error('Could not load experiment graph.');
   const bytes=new Uint8Array(await response.arrayBuffer());
-  const data=await new Response(bytes[0]===31&&bytes[1]===139?
+  const result=await new Response(bytes[0]===31&&bytes[1]===139?
    new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')):bytes).json();
+  const data=result.genome?result:result[experimentId];
   documentKey='experiment:'+experimentId;
   $('#examples').add(new Option(experimentId+' (experiment)',documentKey));$('#examples').value=documentKey;
   if(await load(renameOperations(data.genome)))fit();

@@ -23,3 +23,26 @@ test('different expressions and self channels in different stages remain separat
  const graph=buildGraph(g);assert.equal(graph.nodes.filter(n=>n.op==='fbm').length,2);
  assert.ok(graph.nodes.filter(n=>n.op==='relief').length>=2);
 });
+
+test('repeated embedded artwork shares the whole Emboss branch and all edit paths',()=>{
+ const source=seed=>({kind:'source',genome:{version:2,fieldFormat:'literal-v1',seed,layers:[{...layer(),field:{...noise(),seed}}],effects:[]}});
+ const read=(amount=.4)=>({op:'artworkChannel',channel:'luminance',artwork:{
+  version:3,fieldFormat:'literal-v1',seed:3,graph:{root:'c',nodes:{
+   a:source(1),b:source(2),c:{kind:'hybrid',method:'relief',seed:3,a:'a',b:'b',amount,detail:.35,variant:0,stack:[]}
+  }}
+ }});
+ const branch=amount=>({op:'mix',a:noise(),b:read(amount),amount:.5});
+ const input={...program(),layers:[{...layer(),field:{op:'difference',a:branch(),b:branch()}}],pipeline:[]};
+ const graph=buildGraph(input);
+ const hybrids=g=>g.nodes.filter(n=>n.edit?.kind==='hybrid');
+ assert.equal(hybrids(graph).length,1);
+ const [emboss]=hybrids(graph);
+ assert.equal(emboss.sharedEdits.length,2);
+ const used=new Set(graph.edges.map(e=>e.source));
+ assert.ok(graph.nodes.every(n=>n.id===graph.root||used.has(n.id)));
+ const changed=buildGraph(editProgram(graph.program,emboss,[{path:['amount'],value:.7}]));
+ assert.equal(hybrids(changed).length,1);
+ assert.equal(hybrids(changed)[0].params.amount,.7);
+ input.layers[0].field.b=branch(.2);
+ assert.equal(hybrids(buildGraph(input)).length,2);
+});

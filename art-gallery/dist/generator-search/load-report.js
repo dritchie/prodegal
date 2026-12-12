@@ -6,7 +6,13 @@
  const compressed=bytes[0]===31&&bytes[1]===139;
  window.GENERATOR_SEARCH=await new Response(compressed?
   new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')):bytes).json();
- for(const src of ['search.js?v=6','quality.js?v=3']){
+ const data=window.GENERATOR_SEARCH;
+ for(const run of data.iterations)if(run.drawRefs){
+  run.rows=run.drawRefs.map(index=>data.draws[index]);
+  delete run.drawRefs;
+ }
+ delete data.draws;
+ for(const src of ['search.js?v=11','quality.js?v=3']){
   await new Promise((resolve,reject)=>{
    const script=document.createElement('script');
    script.src=src;script.onload=resolve;script.onerror=()=>reject(Error('Could not load '+src));

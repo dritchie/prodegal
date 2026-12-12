@@ -57,10 +57,11 @@ def stage(root):
    program.parent.mkdir(exist_ok=True,parents=True)
    g=read(d/r['program']);g['genome'].get('generationTrace',{}).pop('steps',None)
    program.write_text(encode(g))
-  if preview.exists() and (local or int(d.name)<=100):return
+  if preview.exists() and local:return
   image=d/r['image']
   if not image.exists():image=Path('/private/tmp/prodegal-search/raw-images')/d.name/r['image']
-  with Image.open(image) as im:im.resize((288,288) if local else ((192,192) if int(d.name)>100 else (224,224)),Image.Resampling.LANCZOS).save(preview,quality=84 if local else 72,method=3)
+  side=288 if local else (172 if int(d.name)>150 else 152)
+  with Image.open(image) as im:im.resize((side,side),Image.Resampling.LANCZOS).save(preview,quality=84 if local else 52,method=4)
  with ThreadPoolExecutor(5) as executor:list(executor.map(publish,assets.items()))
  if not local:
   # Re-encode only the copied report previews to fit static hosting limits.
