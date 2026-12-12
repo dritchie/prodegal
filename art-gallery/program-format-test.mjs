@@ -101,3 +101,23 @@ test('opaque symmetry and local effects omit the initial black canvas in all gra
   assert(encodePrograms({...g,layers:[layer,layer]}).layers[1].composite);
  }
 });
+
+import {compileRun,createRun} from './dist/guided-generation.js';
+import {compactBlackGround} from './dist/black-ground.js';
+
+test('masked ink uses the black canvas directly and preserves nonblack grounds',()=>{
+ const run=createRun(15);
+ const make=ground=>({...run,choices:{field:'terrain',marks:'flow',density:'dense',region:'none',
+  palette:{colors:['#112233','#456789','#789abc','#abcdef','#ffffff'],ground,accent:'#ffaa55'}}});
+ const black=make('#000000'),before=compileRun(black,{keepGround:true}),after=compileRun(black);
+ assert.equal(after.layers.length,1);
+ assert.deepEqual(encodePrograms(after).layers[0].composite.background,{op:'constant',value:0});
+ assert.equal(buildGraph(before).nodes.length,buildGraph(after).nodes.length+1);
+ assert.deepEqual(render(before),render(after));
+ assert.equal(compileRun(make('#010101')).layers.length,2);
+ const [base,paint]=before.layers;
+ for(const g of [{...before,layers:[base,{...paint,blend:'multiply'}]},
+                 {...before,layers:[base,{...paint,treatment:'contours'}]},
+                 {...before,pipeline:[{op:'relief',field:{op:'channel',channel:'height'}}]},
+                 {...before,layers:[base]}])assert.equal(compactBlackGround(g),g);
+});

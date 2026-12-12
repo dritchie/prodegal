@@ -64,7 +64,7 @@ export function generate(seed,libraryVersion=0,symmetry,radialConstraint,config=
    draw=(pos<0?a.options.length-.5:pos+.5)/a.options.length;
   }
   edits[a.id]=config.enabledEdits&&!config.enabledEdits.includes(a.id)?'native':(config.forcedEdits?.[a.id]??a.options[Math.floor(draw*a.options.length)].id);}
- const g=(config.replayCompiler??base.compileRun)(run);
+ const g=(config.replayCompiler??base.compileRun)(run,{keepGround:true});
  if(libraryVersion>=1){
   const scale=EDITS[0].options.find(o=>o.id===edits.sourceScale).factor,energy=EDITS[1].options.find(o=>o.id===edits.dynamics).factor,light=EDITS[2].options.find(o=>o.id===edits.lighting).factor;
   const mark=EDITS.find(a=>a.id==='markScale').options.find(o=>o.id===(edits.markScale??'native')).factor,warp=EDITS.find(a=>a.id==='warpStrength').options.find(o=>o.id===(edits.warpStrength??'native')).factor;

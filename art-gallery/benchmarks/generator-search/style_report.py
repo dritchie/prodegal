@@ -628,7 +628,10 @@ def build(ids):
   for f in (root/'source').rglob('*'):
    if f.name=='library-v6.mjs':
     z.writestr(str(f.relative_to(root)),f.read_text().replace('../../guided-generation.js','./engine/guided-generation.js'))
+   elif f.name=='detail.mjs':
+    z.writestr(str(f.relative_to(root)),f.read_text().replace('../../black-ground.js','../black-ground.js'))
    elif f.is_file():z.write(f,f.relative_to(root))
+  z.write(root.parent/'black-ground.js','black-ground.js')
   z.write(root.parent/'guided-blends.js','guided-blends.js')
   z.writestr('single-pass.mjs',(Path(__file__).parent/'single-pass.mjs').read_text().replace('../../dist/guided-blends.js','./guided-blends.js'))
   for f in ['normalization.json','detail-grid.json','finish-grid.json','style-grid.json','style-selection.json']:z.write(root/f,f)

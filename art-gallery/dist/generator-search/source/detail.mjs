@@ -1,3 +1,4 @@
+import {compactBlackGround} from '../../black-ground.js';
 import {applyMotif} from './motifs.mjs';
 import {sampleFinished} from './finish.mjs';
 import {buildGraph} from './graph/graph.js';
@@ -55,7 +56,15 @@ export function sampleDetailed(seed,c,norm,archived){
   const fields=c.gates?.[key];
   if(!fields||fields.includes(result.choices.field))result=tune(result,key,value);
  }
- return result;
+ return finalizeGround(result,c.iteration);
+}
+
+// Ink edits need the original ground, even if it starts black. Compact only
+// after all edits and preserve the graph counts of archived experiments.
+export function finalizeGround(sample,iteration){
+ if(iteration<=566)return sample;
+ const genome=compactBlackGround(sample.genome);
+ return genome===sample.genome?sample:{...sample,genome,nodes:buildGraph(genome).nodes.length};
 }
 export function tune(sample,key,value){
  const {genome:g,choices:c}=sample;

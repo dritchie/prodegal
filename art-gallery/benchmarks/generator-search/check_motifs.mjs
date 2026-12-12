@@ -1,7 +1,7 @@
 // Validate every edit and every cached combination against its sampled parent.
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {tune} from '../../dist/generator-search/source/detail.mjs';
+import {tune,finalizeGround} from '../../dist/generator-search/source/detail.mjs';
 import {assertDistinctBlends} from '../../dist/guided-blends.js';
 const root='art-gallery/dist/generator-search/';
 const read=p=>JSON.parse(readFileSync(root+p));
@@ -38,6 +38,7 @@ for(const {iteration,rows,base} of reports){
    if(rule&&(Math.imul(row.seed,0x27d4eb2d)>>>0)/4294967296>=rule.rate)continue;
    x=tune(x,k,recipe.tune[k]);
   }
+  x=finalizeGround(x,iteration);
   if(x===r){assert.equal(row.id,ref.id);continue;}
   assertDistinctBlends(x.genome);
   assert.equal(JSON.stringify(x.genome)===JSON.stringify(sample(row).genome),true,iteration+' / '+row.id);

@@ -1,6 +1,6 @@
 // Apply only new motif edits to newly sampled controls.
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
-import {tune} from '../../dist/generator-search/source/detail.mjs';
+import {tune,finalizeGround} from '../../dist/generator-search/source/detail.mjs';
 import {assertDistinctBlends} from '../../dist/guided-blends.js';
 const [base,out,id]=process.argv.slice(2);
 const read=f=>JSON.parse(readFileSync(f));
@@ -23,6 +23,7 @@ for(const r of manifest.rows){
   if(rule&&(Math.imul(r.seed,0x27d4eb2d)>>>0)/4294967296>=rule.rate)continue;
   sample=tune(sample,key,recipe.tune[key]);
  }
+ sample=finalizeGround(sample,Number(id));
  if(sample===initial)continue;
  const {genome,...row}=sample;
  assertDistinctBlends(genome);
