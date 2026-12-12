@@ -72,3 +72,16 @@ assert.equal(transported.a,mixed);
 assert.equal(transported.flow.op,'gradient');
 assert(transported.flow.field.siteCount>=5 && transported.flow.field.siteCount<=15);
 assert(!applyMotif(broad,c,'variedLens','broad'));
+for(const mode of ['satin','pleat','step','pool','channel']){
+ const paint=genome(mixed);
+ paint.layers[0].treatment='applyPalette';
+ assert(!applyMotif(paint,{...c,marks:'flow'},'carve',mode));
+ assert(applyMotif(paint,c,'carve',mode));
+ assert.equal(paint.layers[0].treatment,'relief');
+ assert(!applyMotif(paint,c,'carve',mode));
+}
+const hatch=genome(mixed);
+hatch.layers[0].mask={op:'patternChannel',source:{op:'hatching',hatchSlope:-2}};
+assert(applyMotif(hatch,{marks:'hatch'},'cutInk','level'));
+assert.equal(hatch.layers[0].mask.source.hatchSlope,-.42);
+assert.equal(hatch.layers[0].field,mixed);

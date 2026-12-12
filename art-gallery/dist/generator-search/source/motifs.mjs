@@ -232,6 +232,26 @@ export function applyMotif(g,c,key,variant){
   layer.field={op:'advect',a:field,flow:{op:'gradient',field:guide,amount:.74},steps,stepSize:.8};
   return true;
  }
+ if(key==='carve'){
+  if(layer.mask||kind==='flow'||layer.treatment!=='applyPalette'||field.op!=='mix')return false;
+  if(variant==='channel')layer.field=distance(contour(field));
+  if(variant==='pleat')layer.field={op:'ridge',a:field};
+  if(variant==='step')layer.field={op:'terrace',a:field,levels:9};
+  if(variant==='pool')layer.field=distance(field);
+  Object.assign(layer,{treatment:'relief',slopeStrength:15,ambient:.38,diffuse:.86,specular:.22,shininess:7,lightElevation:.37});
+  return true;
+ }
+ if(key==='cutInk'){
+  if(kind!=='hatch'||!layer.mask)return false;
+  return modifyAll(layer.mask,'hatching',n=>{
+   const sign=Math.sign(n.hatchSlope)||1;
+   if(variant==='level')n.hatchSlope=sign*.42;
+   if(variant==='diagonal')n.hatchSlope=sign*1.05;
+   if(variant==='steep')n.hatchSlope=sign*3.2;
+   if(variant==='wash')Object.assign(n,{baseCoverage:.16,lineWidth:.34});
+   if(variant==='block')Object.assign(n,{lineWidth:.65,lineSharpness:18,lineFrequency:n.lineFrequency*.68});
+  });
+ }
  if(key==='chemistry'){
   if(c.field!=='reaction')return false;
   const [feedRate,killRate]=variant==='worms'?[.026,.057]:[.0545,.062];

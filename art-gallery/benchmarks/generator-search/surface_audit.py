@@ -59,10 +59,11 @@ def pairs(directory,trial,destination):
 <h1>Surface study · 512 fresh seeds</h1>
 <p>352 on the left, 447 on the right. Only changed pairs are shown. Click for a larger image.</p>
 <select id="sort" aria-label="Order"><option value="seed">Seed order</option><option value="gain">Largest gain first</option><option value="loss">Largest loss first</option></select>
-<select id="family" aria-label="Family"><option value="">All sources</option><option>cells</option><option>deposition</option></select>
+<select id="family" aria-label="Family"><option value="">All sources</option></select>
 <p id="total"></p><main></main><dialog><img alt="Selected render"></dialog>
 <script>const rows=ITEMS;
 const sortBy=document.querySelector('#sort'),filter=document.querySelector('#family'),modal=document.querySelector('dialog');
+for(const name of [...new Set(rows.map(r=>r.family))].sort())filter.add(new Option(name,name));
 function draw(){
  const list=rows.filter(r=>!filter.value||filter.value===r.family);
  list.sort((a,b)=>sortBy.value==='seed'?a.seed-b.seed:(a.delta-b.delta)*(sortBy.value==='loss'?1:-1));

@@ -19,10 +19,10 @@ function sample(row){
 const reports=read('style-data/study.json');
 const byId=new Map(reports.map(r=>[r.iteration,r]));
 for(const {iteration,rows,base} of reports){
- if(iteration<455)continue;
+ if(iteration===536)continue;
  const recipe=read('iterations/'+iteration+'/config.json');
  const parent=read('iterations/'+base+'/config.json');
- const source=byId.get(base)?.rows??read('iterations/'+(base===446?455:iteration)+'/control.json');
+ const source=byId.get(base)?.rows??read('iterations/'+(base===535?539:iteration)+'/control.json');
  const edits=Object.keys(recipe.tune).filter(k=>!(k in parent.tune));
  assert(edits.length>0);
  for(const [j,row] of rows.entries()){

@@ -112,5 +112,13 @@ group(527,'variedLens','Variable refraction',['angular','round','mixed','light',
 replicate(532,527,503)
 replicate(533,529,503)
 replicate(534,531,503)
+group(539,'carve','Shallow relief on mixed pigments',['satin','pleat','step','pool','channel'],535)
+replicate(544,539,536)
+replicate(545,540,536)
+replicate(546,541,536)
+replicate(547,542,536)
+replicate(548,543,536)
+group(555,'cutInk','Hatch direction and ink coverage',['level','diagonal','steep','wash','block'],553)
+for i in range(555,560):replicate(i+5,i,554)
 if __name__=='__main__':
  for i in map(int,sys.argv[1:]):sweep(i,parents[i])

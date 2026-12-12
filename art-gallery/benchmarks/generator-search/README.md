@@ -452,3 +452,16 @@ surface_audit.py DIR 534 --prepared and surface_audit.py DIR 536 --prepared.
 The same seeds informed selection. Treat this comparison as exploratory.
 534 retained only 94.55% of image variety here. Look for broken stripes,
 hard edges replacing gradients and lost shadow detail when comparing pairs.
+
+### Selective ridges from 536 (539–566)
+
+The 535 and 536 controls use the same recipe on different seed blocks.
+Run motif_sweep.py 539 through 548, motif_routes.py for the restricted
+families, then motif_sweep.py 555 through 564. Rebuild with style_report.py.
+The selected pair 553 and 554 adds one ridge before shallow lighting on
+unmasked mixed pigment in six families. The remaining sources keep their
+existing treatment. Full coverage makes very different images look metallic.
+The five hatch trials only change parameters on one existing operation.
+
+Reproduce the unused block with surface_audit.py DIR 554 536 17329001
+using a new directory. Inspect pairs.html there for all changed seeds.

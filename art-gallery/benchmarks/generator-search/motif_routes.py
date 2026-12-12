@@ -83,3 +83,16 @@ if __name__=='__main__':
    make(535+2*j+(base-502),base,'Broad facets on '+field+(' · replication' if base==503 else ''),
         detailBase=base,subsets=[[source,[field]]],tune=config(source)['tune'],
         gates={**config(base).get('gates',{}),'motif-variedLens':[field]})
+
+def carve_routes(first,title,sources,fields):
+ for j,source in enumerate(sources):
+  base=config(source)['detailBase']
+  make(first+j,base,title+' · '+config(source)['name'],detailBase=base,
+       subsets=[[source,fields]],tune=config(source)['tune'],
+       gates={**config(base).get('gates',{}),'motif-carve':fields})
+
+if __name__=='__main__':
+ bounded=['growth','fracture','branches','julia','cells','shapes']
+ carve_routes(549,'Branching and bounded forms',[539,544],bounded+['reaction'])
+ carve_routes(551,'Preserve reaction gradients',[539,544,540,545],bounded)
+ carve_routes(565,'Distance on periodic fields',[542,547],['gyroid','radial','waves'])

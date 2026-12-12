@@ -504,6 +504,36 @@ notes.update({
 536:'Terrain only clears 60 on replication. Preserves the rhythm of waves and more image variety than refracting both.',
 537:'Waves alone retain more open terrain but can break continuous stripes.',
 538:'A smaller gain on replication. Broken bands remain a visual compromise.'})
+notes.update({
+539:'Shallow highlights reveal shapes but turn soft noise into stippled metal. Image variety falls too far.',
+540:'Folding the height field makes strong seams, often at the expense of smooth color transitions.',
+541:'Terraces interrupt gradients with hard ledges and lose visual separation.',
+542:'Distance from a threshold as a continuous height surface. Check for empty backgrounds.',
+543:'Distance from a thin contour creates a raised channel. Check whether it dominates the composition.',
+544:'Plain relief weakens on replication. Low contrast mist loses its atmosphere.',
+545:'Applying the ridge everywhere fails the long-term variety test again.',
+546:'Stepped shading leaves broad empty plateaus and has little benefit.',
+547:'Threshold distance on the second seed block.',
+548:'Thin contour distance on the second seed block.',
+549:'Restrict shading to branching and bounded shapes. Including reaction fields loses too much variety.',
+550:'A modest gain on replication, with no eligible reaction fields here.',
+551:'Preserving reaction gradients helps but leaves little margin over the variety floor.',
+552:'With no eligible reaction fields this block repeats 550.',
+553:'One ridge before shallow lighting picks out silhouettes in branching and bounded forms. Deep shadows can conceal fine branches.',
+554:'The same selective ridge on replication. Stronger boundaries at a small cost in nodes.'})
+notes.update({
+555:'Flatter hatching changes rhythm but loses contrast in some fine lines.',
+556:'Diagonal strokes produce little overall change.',
+557:'Steeper strokes have no clear development benefit.',
+558:'A wash softens dark gaps but can mute delicate lines. Small uncertain gain.',
+559:'Wider strokes swallow some negative space.',
+560:'Flatter lines also lose points on replication.',
+561:'Diagonal strokes weaken on the second block.',
+562:'Steeper hatching helps this block only.',
+563:'Another small gain for the wash, within sampling uncertainty.',
+564:'Wider marks are roughly neutral on replication.',
+565:'Even on periodic fields alone, distance ridges miss the long-term variety floor.',
+566:'The periodic subset does not produce a clear replication gain.'})
 def study(i):
  if i==114:return list(bank(i).values())
  if i==115:
@@ -570,7 +600,7 @@ def jumps(j):
  if 'unscaled' in ops:ops-= {'unscaled','raw','short','long'}
  # Source/mark parameter substitutions are free. Other transformations
  # pay for one new construction each, regardless of variant.
- additions=sum(k.startswith('motif-') and k not in ('motif-cellNetwork','motif-flowLines','motif-tilePaths','motif-lensDepth','motif-lensScale','motif-tubeGrid','motif-tubeWidth','motif-filaments','motif-orbit','motif-trail','motif-chemistry','motif-structure','motif-striation','motif-lightShape','motif-engrave','motif-raking','motif-pressure','motif-fleck','motif-weave') for k in config(j).get('tune',{}))
+ additions=sum(k.startswith('motif-') and k not in ('motif-cellNetwork','motif-flowLines','motif-tilePaths','motif-lensDepth','motif-lensScale','motif-tubeGrid','motif-tubeWidth','motif-filaments','motif-orbit','motif-trail','motif-chemistry','motif-structure','motif-striation','motif-lightShape','motif-engrave','motif-raking','motif-pressure','motif-fleck','motif-weave','motif-cutInk') for k in config(j).get('tune',{}))
  return len(ops)+additions
 
 def build(ids):
