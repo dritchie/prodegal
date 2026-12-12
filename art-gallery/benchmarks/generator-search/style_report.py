@@ -415,6 +415,95 @@ notes.update({
 452:'Less specular reflection softens the highlights without adding definition.',
 453:'Additional fill leaves the combined result close to 441.',
 454:'Extra slope and specular light add little over 441 and darken some edges.'})
+notes.update({
+455:'Giving flat warps and glazes a shaded finish exposes structure but loses some separation between images.',
+456:'Ridges sharpen the surfaces. Some folds turn into crowded seams.',
+457:'Shading the distance to a contour gives soft glazes a clearer shape. The darkest reliefs can lose color.',
+458:'Noise breaks up the regular rings a little, with little overall effect.',
+459:'Cellular gradients open geometric folds in five otherwise bare wave surfaces. The sample is small.',
+460:'Contour distance changes the spacing of rings but the centers often remain static.',
+461:'Shading every deformed color field improves the score but loses too much variety.',
+462:'Ridged surfaces crowd the original bands, especially on grainy fields.',
+463:'Contour bands flatten the color transitions into repeated stripes.',
+464:'Plain relief helps very flat fields but gives up some of their softness.',
+465:'Four affected draws support the folded look. A brittle seam can appear where the gradient turns.',
+466:'Ridges give several flat fields a readable silhouette but the forms can be heavy.',
+467:'The contour-distance treatment replicates. Watch for the occasional metallic highlight on a previously soft gradient.',
+468:'Mid-tone paper lowers contrast without improving line clarity.',
+469:'Slate adds contrast but many colors turn gray.',
+470:'Reversing values preserves some line detail but makes nearly every background dark.',
+471:'Closer hatching and contour lines often merge.',
+472:'Wider spacing makes intricate edges harder to follow.',
+473:'Limit shading to smooth cellular, wave, shape and fluid sources. More texture remains distinct.',
+474:'An extra ridge adds complexity for little additional benefit.',
+475:'Pruning the second input erases important transitions and texture.',
+476:'Keeping only the second input often makes the waves flat.',
+477:'Selective shading gives depth to several fields, though a few edges become too sharp.',
+478:'The slate score improvement repeats, with a visible loss of chroma.',
+479:'Inverting brightness works on several ink images, but produces similar dark grounds.',
+480:'Keeping hue in the shadows and ink preserves more color than the neutral slate.',
+481:'Carbon ink adds edge contrast but dulls some highlights.',
+482:'Broader highlights on high-angle relief open some wave shapes but darken others.',
+483:'Giving narrow highlights a wider falloff reduces glare in some reliefs.',
+484:'Combine selective relief, contour distance and occasional folded waves. Operation diversity drops slightly.',
+485:'The combination replicates, though some shaded forms now look metallic.',
+486:'Chromatic paper gives more color separation than slate.',
+487:'Darker grounds retain contrast but fill in the finer lines.',
+488:'Lower lighting improves the average slightly but darkens shallow forms.',
+489:'Wider flow marks obscure fine crossing patterns.',
+490:'A fine pen retains bright ground but adds little depth.',
+491:'Broadening the sharp highlights alone has almost no average effect here.',
+492:'Low lighting across mixed reliefs improves the mean but some shapes lose their shadow detail.',
+493:'Mixed reliefs respond less consistently here than on development.',
+494:'Changing all eligible light backgrounds scores well but removes too many light drawings.',
+495:'Strong scores come with overly dark ink and heavy relief on several samples.',
+496:'A bright middle palette stop creates useful highlights in some fields and harsh edges in others.'})
+notes.update({
+497:'A dark central palette stop inverts the focus of several images and often leaves hard, unrelated edges.',
+498:'The pearl ramp washes out the centers of shapes and loses image separation.',
+499:'Thin contours lose their rhythm when lines disappear into dark ground.',
+500:'Broad ribbons can fill in silhouettes and merge adjacent paths.',
+501:'Extra coverage softens the background but diminishes contrast.',
+502:'Keep light paper for a seeded quarter of eligible drawings and apply broader lighting to mixed relief. Operation variety is the limiting measure.',
+503:'Mixed paper retains bright drawings. Broadening the highlights on mixed relief gives some fields depth but makes a few look overly metallic.',
+504:'The one affected stipple drawing gains contrast. There are too few examples to generalize.',
+505:'Large dots dissolve the boundaries of the only affected drawing.',
+506:'Broader fiber spacing adds structure to several Gabor fields, but some fine fibers disappear.',
+507:'The widest spacing makes individual streaks too broad.',
+508:'A cellular slope bends the softer fields. Image separation falls without enough score gain to justify the nodes.',
+509:'Replacing the source with contour distance reduces the fields to simple bands.',
+510:'Terracing introduces a small amount of banding with little benefit.',
+511:'Broader fibers on the combined library improve development, but introduce flat patches in several examples.',
+512:'The widest fibers exaggerate breaks in the soft ink textures.',
+513:'The gain becomes negligible after allowing for variety, with some fine marks lost.',
+514:'Wide fibers give up more in variety than they gain on the second block.'})
+notes.update({
+515:'Small shallow facets break up regularity but reduce image variety across the longer search.',
+516:'Gyroid-driven refraction adds regular fine bands that compete with the original folds.',
+517:'Flow around the noise contours smears some ridges together.',
+518:'Circulating around cells raises scores but too many surfaces develop the same sharp corners.',
+519:'The broad application nearly reaches 60 on development. It loses too much image separation.',
+520:'This exceeds 60 on replication but fails the long-term image separation floor. The gyroids become especially repetitive.',
+521:'Limit the gradient to waves and terrain. Natural spacing in the remaining gyroids helps restore variety.',
+522:'Removing gyroids is almost enough to recover the long-term image separation floor, but the result is still just below it.',
+523:'Limiting the effect to terrain gives plain texture larger facets while preserving the waves.',
+524:'Terrain alone clears the variety floor. Watch for patches that look like broken glass.',
+525:'The wave-only treatment gives a subset of regular ripples wider folds.',
+526:'Refracting only waves improves the score, with a few sharp breaks in otherwise smooth lines.'})
+notes.update({
+527:'Varying cell count and travel breaks regular bands, though some surfaces look chipped.',
+528:'Rounded cells interrupt broad bands without a clear gain.',
+529:'Angular terrain and round waves preserve more separation in development.',
+530:'Three steps leave waves largely unchanged and do not repay their node cost.',
+531:'Fewer cells leave longer uninterrupted curves, with some loss of fine detail.',
+532:'Angular cells reduce cumulative image variety below the floor.',
+533:'Even with rounded waves the sharper terrain variant misses the variety floor.',
+534:'Broad facets retain open areas and pass the variety checks. Some smooth regions turn abruptly angular.'})
+notes.update({
+535:'Keep the long contours in waves and interrupt terrain only. Small incremental gain on development.',
+536:'Terrain only clears 60 on replication. Preserves the rhythm of waves and more image variety than refracting both.',
+537:'Waves alone retain more open terrain but can break continuous stripes.',
+538:'A smaller gain on replication. Broken bands remain a visual compromise.'})
 def study(i):
  if i==114:return list(bank(i).values())
  if i==115:
@@ -474,6 +563,16 @@ def verify_program(run,program):
  data=json.loads((root/'iterations'/str(run)/program).read_text())
  check_graph(data['genome'],program)
 
+def jumps(j):
+ # Count the final edits. The raw variant omits normalization from the
+ # same difference construction, without expanding the active library.
+ ops={v for k,v in config(j).get('tune',{}).items() if k.startswith('jump-')}
+ if 'unscaled' in ops:ops-= {'unscaled','raw','short','long'}
+ # Source/mark parameter substitutions are free. Other transformations
+ # pay for one new construction each, regardless of variant.
+ additions=sum(k.startswith('motif-') and k not in ('motif-cellNetwork','motif-flowLines','motif-tilePaths','motif-lensDepth','motif-lensScale','motif-tubeGrid','motif-tubeWidth','motif-filaments','motif-orbit','motif-trail','motif-chemistry','motif-structure','motif-striation','motif-lightShape','motif-engrave','motif-raking','motif-pressure','motif-fleck','motif-weave') for k in config(j).get('tune',{}))
+ return len(ops)+additions
+
 def build(ids):
  dest.mkdir(exist_ok=True)
  records=[]
@@ -485,15 +584,6 @@ def build(ids):
    additions={v['op'] for rule in rules.values() for v in (rule if isinstance(rule,list) else [dict(op=rule)])}
    m['options']=124+len(additions)
    if i>=114:m['options']+=len(set(config(i).get('detail',{}).values()))
-   def jumps(j):
-    # Count the final edits. The raw variant omits normalization from the
-    # same difference construction, without expanding the active library.
-    ops={v for k,v in config(j).get('tune',{}).items() if k.startswith('jump-')}
-    if 'unscaled' in ops:ops-= {'unscaled','raw','short','long'}
-    # Source/mark parameter substitutions are free. Other transformations
-    # pay for one new construction each, regardless of variant.
-    additions=sum(k.startswith('motif-') and k not in ('motif-cellNetwork','motif-flowLines','motif-tilePaths','motif-lensDepth','motif-lensScale','motif-tubeGrid','motif-tubeWidth','motif-filaments','motif-orbit','motif-trail','motif-chemistry','motif-structure','motif-striation','motif-lightShape') for k in config(j).get('tune',{}))
-    return len(ops)+additions
    m['options']+=jumps(i)
    cost=np.log2(m['options']/(129+jumps(base) if i>=126 else 128 if i>=114 else 124))
    m['net']-=cost;m['interval']=[v-cost for v in m['interval']]

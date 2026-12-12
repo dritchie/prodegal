@@ -55,3 +55,31 @@ if __name__=='__main__':
  for i,base,pigment,light in [(446,351,391,430),(447,352,403,440)]:
   route(i,'Pigment edges and soft cell highlights'+(' · replication' if i==447 else ''),
         base,[pigment,light],config(base)['motifRules'])
+
+if __name__=='__main__':
+ route(484,'Selective relief and refraction',446,[457,459,473],config(446)['motifRules'])
+ route(485,'Selective relief and refraction · replication',447,[467,465,477],config(447)['motifRules'])
+
+if __name__=='__main__':
+ route(494,'Sculpted surfaces and chromatic ground',446,[457,459,473,480,482],config(446)['motifRules'])
+ route(495,'Sculpted surfaces and chromatic ground · replication',447,[467,465,477,486,488],config(447)['motifRules'])
+ for i,base,changes in [(502,446,[457,459,473,480,492]),(503,447,[467,465,477,486,493])]:
+  rules={**config(base)['motifRules'],'motif-inkGround':dict(rate=.75)}
+  route(i,'Mixed paper and broad lighting'+(' · replication' if i==503 else ''),base,changes,rules)
+
+def limit_current(i,base,source,fields):
+ title='Refraction on '+' and '.join(fields)+(' · replication' if base==503 else '')
+ make(i,base,title,detailBase=base,subsets=[[source,fields]],tune=config(source)['tune'],
+      gates={**config(base).get('gates',{}),'motif-current':fields})
+
+if __name__=='__main__':
+ for j,fields in enumerate([['waves','terrain'],['terrain'],['waves']]):
+  limit_current(521+2*j,502,519,fields)
+  limit_current(522+2*j,503,520,fields)
+
+if __name__=='__main__':
+ for j,field in enumerate(['terrain','waves']):
+  for base,source in [(502,531),(503,534)]:
+   make(535+2*j+(base-502),base,'Broad facets on '+field+(' · replication' if base==503 else ''),
+        detailBase=base,subsets=[[source,[field]]],tune=config(source)['tune'],
+        gates={**config(base).get('gates',{}),'motif-variedLens':[field]})

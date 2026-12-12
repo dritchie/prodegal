@@ -94,6 +94,144 @@ export function applyMotif(g,c,key,variant){
   if(c.field!==op)return false;
   return modifyAll([g.layers,g.pipeline,g.effects],op,n=>Object.assign(n,params));
  }
+ if(['sculpt','ripple','enamel'].includes(key)){
+  if(kind==='flow'||layer.mask||g.layers.length!==1)return false;
+  const paint=layer.treatment==='applyPalette';
+  if(key==='sculpt'&&!(paint&&field.op==='warp'||layer.treatment==='glaze'))return false;
+  if(key==='ripple'&&!(layer.treatment==='relief'&&['shapes','waves','gyroid'].includes(field.op)))return false;
+  if(key==='enamel'&&!(paint&&field.op==='deform'))return false;
+  if(variant==='ridges')layer.field={op:'ridge',a:field};
+  if(variant==='folds')layer.field={op:'deform',a:field,boundary:'mirror',warps:[{type:'noise',amount:.23,frequency:.38,seed}]};
+  if(variant==='prism')layer.field={op:'advect',a:field,flow:{op:'gradient',field:cells(seed),amount:.85},steps:7,stepSize:.8};
+  if(variant==='emboss')layer.field=distance(contour(field));
+  if(variant==='vein')layer.field=bands(field,seed,7);
+  if(variant!=='vein')Object.assign(layer,{treatment:'relief',slopeStrength:13,ambient:.26,diffuse:.94,specular:.33,shininess:9,lightElevation:.31});
+  return true;
+ }
+ if(key==='inkGround'){
+  const ground=g.layers[0];
+  if(ground.field.op!=='constant'||!layer.mask||!ground.colors?.length)return false;
+  const rgb=c=>[1,3,5].map(j=>parseInt(c.slice(j,j+2),16));
+  const light=([r,g,b])=>(.21*r+.72*g+.07*b)/255;
+  if(light(rgb(ground.colors[0]))<.52)return false;
+  if(variant==='wash'||variant==='pen'){
+   if(kind!=='flow')return false;
+   return modifyAll(layer.mask,'traceFlow',n=>{
+    n.strokeOpacity=variant==='wash'?.82:.94;
+    n.strokeRadius*=variant==='wash'?1.8:.85;
+    n.strokeCount=Math.round(n.strokeCount*(variant==='wash'?.83:1.6));
+   });
+  }
+  function adjust(c,isPaper){
+   const v=rgb(c),l=light(v);
+   if(variant==='tint'||variant==='carbon'){
+    // Translate the whole RGB triplet together. Limit chroma only at the gamut edge.
+    const target=variant==='carbon'?(isPaper?.075:.85-.5*l):(isPaper?.17:.91-.67*l);
+    const offsets=v.map(x=>x/255-l);
+    const gain=Math.min(1.4,...offsets.map(x=>x<0?-target/x:x>0?(1-target)/x:Infinity));
+    return '#'+offsets.map(x=>Math.round(255*(target+x*gain)).toString(16).padStart(2,'0')).join('');
+   }
+   const target=variant==='reverse'?1-l:variant==='slate'?(isPaper?.14:.53+.43*l):(isPaper?.76:.68*l);
+   const t=(target-l)/Math.max(.00001,target>l?1-l:l);
+   return '#'+v.map(x=>Math.round(t>0?x+t*(255-x):x*(1+t)).toString(16).padStart(2,'0')).join('');
+  }
+  for(const l of g.layers)if(l.colors)l.colors=l.colors.map(c=>adjust(c,l===ground));
+  return true;
+ }
+ if(key==='engrave'){
+  if(!layer.mask||!['hatch','contours'].includes(kind))return false;
+  return modifyAll(layer.mask,kind==='hatch'?'hatching':'contourBands',n=>{
+   const fine=variant==='fine';
+   n.lineFrequency*=fine?1.8:.78;
+   n.lineWidth*=fine?.72:.82;
+   n.lineSharpness=fine?42:20;
+  });
+ }
+ if(key==='honed'){
+  if(g.layers.length!==1||layer.mask||kind==='flow'||layer.treatment!=='applyPalette'
+    ||field.op!=='deform'||!['cells','waves','shapes','fluid'].includes(c.field))return false;
+  if(variant==='edge')layer.field={op:'ridge',a:field};
+  Object.assign(layer,{treatment:'relief',slopeStrength:17,ambient:.27,diffuse:.92,specular:.32,shininess:6,lightElevation:.28});
+  return true;
+ }
+ if(key==='unfold'){
+  if(layer.treatment!=='relief'||field.op!=='mix'||!['gyroid','waves','radial'].includes(c.field)||kind==='flow')return false;
+  if(!field.a||!field.b||typeof field.amount!=='number')return false;
+  layer.field=variant==='first'?field.a:field.b;
+  return true;
+ }
+ if(key==='raking'){
+  if(layer.treatment!=='relief'||field.op!=='mix'||kind==='flow'||c.field==='cells')return false;
+  if(variant==='broad'&&layer.lightElevation!==.6)return false;
+  if(variant==='sharp'&&layer.shininess!==32)return false;
+  Object.assign(layer,{slopeStrength:19,ambient:.25,diffuse:.96,specular:.32,shininess:5,lightElevation:.24});
+  return true;
+ }
+ if(key==='glint'){
+  if(!['gradient','tone','atmosphere','texture'].includes(kind)||layer.mask||layer.treatment!=='applyPalette'||field.op!=='mix')return false;
+  if(layer.colors?.length!==5)return false;
+  const [a,b,c,d,e]=layer.colors;
+  const tint=(p,m)=>'#'+[1,3,5].map(i=>{
+   const v=parseInt(p.slice(i,i+2),16);
+   return Math.round(m<0?v*(1+m):v+m*(255-v)).toString(16).padStart(2,'0');
+  }).join('');
+  layer.colors=variant==='ember'?[tint(a,-.5),a,d,tint(e,.38),b]:
+   variant==='ink'?[tint(e,.22),c,tint(a,-.64),b,e]:
+   [a,tint(c,.18),tint(e,.35),c,tint(b,-.33)];
+  return true;
+ }
+ if(key==='pressure'){
+  if(kind!=='contours'||!layer.mask)return false;
+  return modifyAll(layer.mask,'contourBands',n=>{
+   if(variant==='hairline')Object.assign(n,{lineWidth:.14,lineSharpness:55});
+   if(variant==='ribbon')Object.assign(n,{lineWidth:.68,lineSharpness:13,lineFrequency:n.lineFrequency*.72});
+   if(variant==='vellum')Object.assign(n,{baseCoverage:.23,lineWidth:.36,lineSharpness:18});
+  });
+ }
+ if(key==='fleck'){
+  if(kind!=='stipple'||!layer.mask)return false;
+  return modifyAll(layer.mask,'stipplePattern',n=>{
+   n.dotCount=variant==='dust'?28000:9000;
+   n.radiusMin=variant==='dust'?.94:1.1;
+   n.radiusRange=variant==='dust'?1.85:3.5;
+   n.dotOpacity=.94;
+  });
+ }
+ if(key==='weave'){
+  if(c.field!=='gabor'||kind==='flow'||layer.mask)return false;
+  return modifyAll([g.layers,g.effects,g.pipeline],'gabor',n=>Object.assign(n,{
+   cellFrequency:variant==='tuft'?7:5,carrierFrequency:2,guideInfluence:3.2,envelopeFalloff:2.2
+  }));
+ }
+ if(key==='softGrain'){
+  if(layer.mask||layer.treatment!=='applyPalette'||!['advect','deform'].includes(field.op)
+   ||!['terrain','radial','gyroid','ridged','deposition'].includes(c.field))return false;
+  if(variant==='slope')layer.field={op:'advect',a:field,flow:{op:'gradient',field:cells(seed),amount:.78},steps:5,stepSize:.75};
+  else if(variant==='contour')layer.field=distance(contour(field));
+  else layer.field={op:'terrace',a:field,levels:14};
+  return true;
+ }
+ if(key==='current'){
+  if(kind==='flow'||layer.mask||layer.treatment!=='relief'||field.op!=='mix'||!['waves','gyroid','terrain'].includes(c.field))return false;
+  const driver=variant==='flute'?{op:'gyroid',frequency:8,seed}:variant==='river'?guide:cells(seed);
+  if(variant==='shale')driver.siteCount=32;
+  if(variant==='river')driver.frequency=2.3;
+  const tangent=variant==='river'||variant==='turn';
+  layer.field={op:'advect',a:field,flow:{op:tangent?'curl':'gradient',field:driver,amount:.74},
+    steps:variant==='shale'?4:7,stepSize:.8};
+  return true;
+ }
+ if(key==='variedLens'){
+  if(kind==='flow'||layer.mask||layer.treatment!=='relief'||field.op!=='mix'||!['waves','terrain'].includes(c.field))return false;
+  const hash=k=>(Math.imul(seed,k)>>>0)/4294967296;
+  const guide=cells(seed);
+  guide.siteCount=8+Math.floor(24*hash(0x9e3779b1));
+  if(variant==='round'||(variant==='mixed'&&c.field==='waves'))guide.distanceMode='nearest';
+  if(variant==='broad')guide.siteCount=5+Math.floor(11*hash(0x9e3779b1));
+  const steps=variant==='light'?3:4+Math.floor(7*hash(0x85ebca6b));
+  layer.field={op:'advect',a:field,flow:{op:'gradient',field:guide,amount:.74},steps,stepSize:.8};
+  return true;
+ }
  if(key==='chemistry'){
   if(c.field!=='reaction')return false;
   const [feedRate,killRate]=variant==='worms'?[.026,.057]:[.0545,.062];

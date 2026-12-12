@@ -431,3 +431,24 @@ All 41 altered graphs kept their node counts. Image separation fell 1.83%
 and color separation fell 0.38%, leaving +0.062 after variety penalties.
 Scores rose for 27 of the changed draws. Inspect the shadows on dark cells
 and the occasional abrupt highlights on otherwise smooth surfaces.
+
+### Search from 447 toward a mean of 60 (455–538)
+
+Keep prior tuning disabled. The two 512-seed blocks start at 4150001
+(development, control 446) and 9360001 (replication, control 447).
+Run motif_sweep.py for individual edits and motif_routes.py for their
+combinations in iteration order. Rebuild with style_report.py, then run
+node art-gallery/benchmarks/generator-search/check_motifs.mjs from the
+repository root to verify every new draw against its parent.
+
+535 and 536 are the same recipe on the two blocks. Apply selective shading,
+refract bare rings, retain a quarter of eligible light grounds, broaden
+highlights and restrict broad facets on mixed relief to terrain. This keeps
+waves continuous. The means rose from 58.67 to 59.75 and 59.22 to 60.06.
+The extra terrain edit alone is less certain than the combined improvement.
+
+For the third block run surface_audit.py DIR 503 447 15163001, then
+surface_audit.py DIR 534 --prepared and surface_audit.py DIR 536 --prepared.
+The same seeds informed selection. Treat this comparison as exploratory.
+534 retained only 94.55% of image variety here. Look for broken stripes,
+hard edges replacing gradients and lost shadow detail when comparing pairs.
