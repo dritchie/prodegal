@@ -15,7 +15,7 @@ export function enrich(features,c,edits,mode=0,genome){
  return f;
 }
 export function sampleCandidate(seed,config,normalization,countNodes=g=>buildGraph(g).nodes.length){
- const r=seededRandom(seed^0x197715),strataRng=seededRandom(seed^0x349721),reference=generate(seed,config.libraryVersion),symmetry=reference.choices.symmetry,radial=reference.choices.field==='radial';
+ const r=seededRandom(seed^0x197715),strataRng=seededRandom(seed^0x349721),reference=generate(seed,config.libraryVersion,undefined,undefined,config.optimizePriors?{libraryPriors:config.libraryPriors,optimizePriors:true}:{}),symmetry=reference.choices.symmetry,radial=reference.choices.field==='radial';
  let sourceTarget=config.sourceMode==='fixed'?config.fixedSource:config.sourceMode==='prior'?reference.choices.field:undefined;
  if(config.sourceMode==='balanced'){
   if(radial)sourceTarget='radial';else{const opts=Object.entries(config.fieldWeights).filter(([key])=>key!=='radial');let draw=strataRng()*opts.reduce((s,[,w])=>s+w,0);sourceTarget=opts.at(-1)[0];for(const [key,w] of opts){draw-=w;if(draw<=0){sourceTarget=key;break;}}}

@@ -258,3 +258,100 @@ Run ablate.py before rebuilding the report. It removes the prohibited edits and 
 ### Single-pass marks (226–227)
 
 New searches use the gallery compiler and reject parameter variants of the same operation blended in parallel. Archived comparisons use the frozen compiler to preserve their candidate choices. Run single_pass.py 226 227 to migrate only the changed historical programs. The development set includes one additional fracture field where two Warp outputs had been mixed. Run style_report.py followed by check_style.mjs 226 227. The original graphs remain available in their historical batches.
+
+### Joint prior search after 227
+
+Use 226 and 227 as the paired starting blocks for single_sweep.py. Runs 245 and 247 adjust the wave profile, then 251 and 258 increase the cell count. Runs 259–263 are one-factor field probability experiments, with a second-block check at 268. They transfer a fraction of one option's base probability to another. A shared random draw keeps unchanged sources on the same seeds. The older fieldWeights table only applies to balanced mode.
+
+For each new library, include a joint probability search alongside structural and parameter edits. From the repository root run the following with the benchmark Python environment and renderer available. Use unused output IDs for new experiments.
+
+    python art-gallery/benchmarks/generator-search/optimize_priors.py 264 251 1001
+    python art-gallery/benchmarks/generator-search/optimize_priors.py 266 251 1002
+    python art-gallery/benchmarks/generator-search/optimize_priors.py 267 251 1003 0 4
+
+Arguments are output, control, random seed, optional replication ID and optional restart count. For replication, give the corresponding second-block control and the development output ID as the fourth argument. The seed and prior table are copied from that trial. For a new round, repeat optimization with the updated development control. Keep the inherited prior as a control.
+
+The cross-entropy method samples 256 sets of logits per generation for eight generations, moving toward the best 24. This covers all observed, enabled multi-option categorical decisions and enabled edits. Radial source mass stays fixed. Forced decisions, continuous palette sampling and style routing are separate. Pruning conditions probabilities on the allowed options. The proposal score reweights previous observations and discounts small effective samples. Routing and candidate ranking make this approximation imperfect. Only measured 512-image batches count toward acceptance. Inspect the paired images for hierarchy, negative space, rhythm, edge continuity and tonal separation. Reject repeated motifs or ghosting even if the aggregate score increases. Retain at least 95% of each diversity measure against the starting control and require a positive lower bound after node and library costs on both blocks. Reused seeds limit generalization.
+
+New recipes must pass search_policy.py before scoring. The assembled cohorts are checked again in study(), including inherited and cached graphs. Never merge separately parameterized copies of the same operation or combine a displaced signal with the original. A single displacement is allowed. Run node test_priors.mjs and python -m unittest test_search_policy from this directory.
+
+The joint trials used 20 groups on the library from 251. Replicate 264 with optimize_priors.py 269 258 1001 264. The second-block mean reached 59.075 with 10.248 nodes, but image diversity retained just 92.1% of 227. Retain 258 (251 on development) as the report default. The frozen comparison uses the same two blocks repeatedly, so the paired intervals are descriptive. Run style_report.py to rebuild the report after all trials. The shared library download gives the base grammar. The executable configuration and the option list in the report include the iteration-specific prior overrides.
+
+### Weighted prior objective (after 269)
+
+The runs through 269 used diversity for acceptance only. Their stored configurations preserve those exact draws. Running the optimizer again now uses the joint objective during every cross-entropy update and for the measured finalist. For fixed library size, start with mean ArtiCLIP change less the existing node cost. Add each relative variety change multiplied by 3 for image separation, 3 for graph separation, 2 for color and 1 each for effective style and operation counts. A 1% gain across all five adds 0.10 points. These are initial tradeoffs. Option count is constant within a prior search. For cross-library comparisons the existing library cost still applies.
+
+The screening approximation uses weighted pairs for color, weighted counts for styles and operations, and weighted medians of cached nearest-neighbor distances for images and graphs. Only freshly rendered comparisons recompute the neighborhoods. The effective-sample penalty applies only in screening. Retain the 95% per-axis floor and visual review. Recheck cumulative retention against the original control before promotion.
+
+### Render feedback during prior search
+
+After iteration 269 the optimizer uses matched minibatches inside each cross-entropy run. Steps 2, 4, 6 and 8 each draw 24 new seeds without replacement from the development block. Two proposals share those seeds. The first comparison pairs the highest screening score with a distant elite. Later comparisons pit the current measured winner against the new screening leader. Each paired contest renders 48 images and reuses the 24 corresponding development controls. Intermediate renders are temporary. The search history records seeds, scores, node counts, all five variety ratios, the selected logits and update strength.
+
+Compare measured joint utility on the same seeds. The absolute gap in utility determines the fraction of the proposal mean moved toward the winner, capped at 35%. The final comparison selects the finalist. Small batches are noisy, so the 95% floor applies to cached screening and full validation, while minibatches use the continuous variety terms. Four comparisons cost 192 renders per restart. Multiple restart winners face one additional shared batch. The regular run command evaluates the selected prior on 512 draws after optimization. The second block remains separate.
+
+For a pilot without the full evaluation, call optimize(251, 1001, batch_size=24) from optimize_priors.py in the benchmark environment. The optional sixth command-line argument after the restart count sets the minibatch size. Use a new run ID for a full evaluation. Earlier IDs document older optimizer versions.
+
+### Measured minibatch trials 270–273
+
+Runs 270 and 272 used the same development control (251) and two independent search seeds. Runs 271 and 273 replay those probability tables against 258. The first search reused the complete pilot history. Its two full renders were started from the saved winner. The following commands reproduce the search settings, with new output IDs recommended for reruns.
+
+    python art-gallery/benchmarks/generator-search/optimize_priors.py 270 251 1001
+    python art-gallery/benchmarks/generator-search/optimize_priors.py 271 258 1001 270
+    python art-gallery/benchmarks/generator-search/optimize_priors.py 272 251 1002
+    python art-gallery/benchmarks/generator-search/optimize_priors.py 273 258 1002 272
+
+The report shows the joint gain relative to the matching block, including the five weighted variety changes. Keep the original cumulative 95% floor too. The strongest validation estimate was 273 (+0.321), with a small development gain (+0.030). Its visual embedding separation retained 98.0% of 258 and 94.4% of 227. The other replication, 271, met both floors with just +0.059 joint gain. Leave 258 selected. As a sensitivity check, use numpy.random.default_rng(2837) separately per comparison to draw 200 paired subsets of 256 seeds without replacement within each draw. Recompute the full utility including neighborhoods on each subset. The fractions positive were 60%, 55.5%, 57% and 92.5% respectively. Overlapping subsets measure sensitivity within the reused blocks, not independent replication.
+
+The staged Site stores the same WebP bytes together by source run to reduce archive overhead. For hosted batch rows with a slice, read that image file starting at the first slice value for the number of bytes in the second. Local builds retain individual WebPs.
+
+### Variable cell counts (274–296)
+
+Starting from 251 and 258, compare seeded cell density and opposed wave frequencies, coarse and fine terrain, ring spacing and single-pass atmospheric deformations. For cell sources other than flow, 275 and its second-block counterpart 284 use round(52 × (0.72 + 0.56 × u)), where u is a deterministic uniform draw from the cell seed. This replaces the fixed count of 32. No new graph nodes or choices are necessary. On the second block 47 images change, with mean batch score +0.0555 and combined gain +0.0691. The number scoring at least 60 falls by one. Both batches retain more than 95% of the five diversity metrics relative to the controls and original single-pass baseline.
+
+The prior search on 275 uses four matched 24-seed comparisons. The 285 finalist scores higher but loses too much image separation relative to 226. Its replication 286 increases mean graph size by 0.43 nodes compared with 284. The combined validation gain after costs and variety is −0.0011. Leave 284 selected. Five more paired rounds on 275 tested glaze, contour drawing, curved highlights, wave modulation and material-specific cell spacing. None showed a clear additional gain. Keep the historical batches for review.
+
+    python art-gallery/benchmarks/generator-search/single_sweep.py 274 275 276 277 278 279 280 281 282 283 284
+    python art-gallery/benchmarks/generator-search/optimize_priors.py 285 275 1201
+    python art-gallery/benchmarks/generator-search/optimize_priors.py 286 284 1201 285
+    python art-gallery/benchmarks/generator-search/single_sweep.py 287 288 289 290 291 292 293 294 295 296
+
+In the hosted report, score and statistics downloads now use JSON reconstructed from the same index as the displayed rows. This saves a redundant batch file for each iteration. Preview image bytes remain unchanged.
+
+### Existing-node studies, 297–363
+
+These experiments change only the search sampler. They use the development
+and replication seeds of 275 and 284 again. All results are exploratory.
+For each partial rewrite, unchanged seeds keep their original image, graph
+and score. Rebuild in the following order from the project root using the
+same model environment as 284. Use fresh output directories when modifying
+an existing experiment, since renderers cache images and descriptors by ID.
+
+    d=art-gallery/benchmarks/generator-search
+    python "$d/motif_sweep.py" $(seq 297 324) 331 332 349 350
+    python "$d/motif_routes.py"
+    python "$d/optimize_priors.py" 335 333 1301
+    python "$d/optimize_priors.py" 336 334 1301 335
+    python "$d/motif_sweep.py" $(seq 337 348)
+    python "$d/optimize_priors.py" 353 351 1302
+    python "$d/optimize_priors.py" 354 352 1302 353
+    python "$d/motif_sweep.py" $(seq 355 363)
+    python "$d/style_report.py"
+    node "$d/test_motifs.mjs"
+    node "$d/check_style.mjs" $(seq 297 363)
+
+351 and 352 retain the inherited probabilities. A seed hash selects cell
+boundaries for half the eligible cellular sources. Tile paths drive a
+distance relief. A quarter of eligible waves and gyroids are displaced
+by a separate cellular gradient with no original field blended back in.
+These three routes are disjoint. The fraction for refraction was chosen
+on development seeds from 15%, 25%, 40% and 60%. Their actual frequencies
+vary across blocks.
+
+The cell mode changes a parameter. Tile relief and refraction each add
+one construction. The net score deducts twice the positive log2 change in
+mean nodes and the log2 change in option count. The combined gain also
+weights relative changes in image, graph, color, style and operation
+diversity by 3, 3, 2, 1 and 1. Require at least 95% retention per axis
+against both the immediate reference and 226 or 227. The paired bootstrap
+interval covers the net score before adding variety. Review matched images
+for contrast, spacing, legibility and coherence before choosing a library.

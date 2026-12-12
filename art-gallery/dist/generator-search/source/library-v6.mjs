@@ -22,18 +22,26 @@ export function featureMap(g,c,edits={},interactions=false){
  return f;
 }
 export function generate(seed,libraryVersion=0,symmetry,radialConstraint,config={}){
+ const priors=config.optimizePriors&&config.libraryPriors;
+ const planner=priors?{distribution(choices){
+  const decision=priorPlanner.distribution(choices);
+  const weights=priors[decision.id];
+  // The reference field uses coupled draws in sampleDetailed.
+  if(!weights||decision.id==='field')return decision;
+  return {...decision,options:decision.options.map(o=>({...o,prior:weights[o.id],probability:weights[o.id]}))};
+ }}:priorPlanner;
  let run=base.createRun(seed);const pr=base.seededRandom(seed^0x41371);
  while(base.nextDecision(run.choices)){
   const a=base.nextDecision(run.choices),allowed=config.allowedChoices?.[a.id];let forced;
   if(allowed&&a.kind!=='continuous'){
-   const options=priorPlanner.distribution(run.choices).options.filter(o=>allowed.includes(o.id));
+   const options=planner.distribution(run.choices).options.filter(o=>allowed.includes(o.id));
    if(!options.length)throw Error('Pruned library has no eligible choice for '+a.id);
    let draw=pr()*options.reduce((sum,o)=>sum+o.probability,0);forced=options.at(-1).id;
    for(const o of options){draw-=o.probability;if(draw<=0){forced=o.id;break;}}
   }
   if(a.id==='field'&&config.sourceTarget)forced=config.sourceTarget;
   if(a.kind!=='continuous'&&config.forcedChoices?.[a.id]!==undefined)forced=config.forcedChoices[a.id];
-  run=base.stepRun(run,forced,priorPlanner);
+  run=base.stepRun(run,forced,planner);
   if(a.kind==='continuous'&&config.forcedChoices?.palette)run.choices.palette=config.forcedChoices.palette;
   if(a.kind==='continuous'&&(config.paletteTarget||Number.isFinite(config.hueAnchor))){
    const anchor=p=>{if(!Number.isFinite(config.hueAnchor))return p;const z=[...p.latents];z[0]=(config.hueAnchor+(config.hueRadius??0)*(2*z[0]-1)+1)%1;return paletteFromLatents(z);};run.choices.palette=anchor(run.choices.palette);
@@ -50,7 +58,12 @@ export function generate(seed,libraryVersion=0,symmetry,radialConstraint,config=
   }
  }
  const edits={},r=base.seededRandom(seed^0x739891);
- if(libraryVersion>=1)for(const a of EDITS.filter(a=>(a.introduced??1)<=libraryVersion)){const draw=r();edits[a.id]=config.enabledEdits&&!config.enabledEdits.includes(a.id)?'native':(config.forcedEdits?.[a.id]??a.options[Math.floor(draw*a.options.length)].id);}
+ if(libraryVersion>=1)for(const a of EDITS.filter(a=>(a.introduced??1)<=libraryVersion)){let draw=r();
+  if(priors?.[a.id]){
+   const pos=a.options.findIndex(o=>(draw-=priors[a.id][o.id])<0);
+   draw=(pos<0?a.options.length-.5:pos+.5)/a.options.length;
+  }
+  edits[a.id]=config.enabledEdits&&!config.enabledEdits.includes(a.id)?'native':(config.forcedEdits?.[a.id]??a.options[Math.floor(draw*a.options.length)].id);}
  const g=(config.replayCompiler??base.compileRun)(run);
  if(libraryVersion>=1){
   const scale=EDITS[0].options.find(o=>o.id===edits.sourceScale).factor,energy=EDITS[1].options.find(o=>o.id===edits.dynamics).factor,light=EDITS[2].options.find(o=>o.id===edits.lighting).factor;
@@ -93,3 +106,15 @@ export function generate(seed,libraryVersion=0,symmetry,radialConstraint,config=
  g.generationTrace.searchEdits=edits;return {genome:g,choices:run.choices,edits};
 }
 export function snapshot(config){return {libraryVersion:config.libraryVersion,baseGrammarVersion:6,abstractions:BASE_ABSTRACTIONS.map(a=>({id:a.id,label:a.label,intent:a.intent,conditional:!!a.when,kind:a.kind??'discrete',options:a.options.filter(o=>!config.allowedChoices?.[a.id]||config.allowedChoices[a.id].includes(o.id))})),edits:EDITS.filter(a=>(a.introduced??1)<=config.libraryVersion&&(!config.enabledEdits||config.enabledEdits.includes(a.id))),preferenceTerms:[...base.TERMS,...Object.keys(config.predictor?.weights??{}).filter(id=>!base.TERMS.some(t=>t.id===id)).map(id=>({id,label:id,category:id.startsWith('pair:')?'Construction interactions':'Parameter edits',description:id.startsWith('context:')?'Joint occurrence of '+id.slice(8).replace('|',' and '):id.startsWith('palette-context:')?'Palette property conditional on '+id.slice(16).replace('|','; '):id.startsWith('parameter:')?'Mean signed log node parameter '+id.slice(10):id.startsWith('pair:')?'Preference for the joint occurrence of '+id.slice(5).replace('|',' and '):'Preference for the in-place edit '+id.slice(5)}))],initialWeights:config.predictor?.weights??{},predictorIntercept:config.predictor?.intercept??0,sampling:config};}
+
+// Couple the two categorical priors so unchanged draws keep their exact artwork.
+export function fieldWithPrior(seed,original,prior){
+ const options=BASE_ABSTRACTIONS.find(a=>a.id==='field').options;
+ const p=options.find(o=>o.id===original).prior;
+ const random=base.seededRandom(seed^0xaf52873);
+ if(random()*p<prior[original])return original;
+ const gain=o=>Math.max(0,prior[o.id]-o.prior);
+ let draw=random()*options.reduce((s,o)=>s+gain(o),0);
+ for(const o of options)if((draw-=gain(o))<0)return o.id;
+ throw Error('Invalid field prior');
+}

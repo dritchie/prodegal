@@ -12,7 +12,12 @@
   delete run.drawRefs;
  }
  delete data.draws;
- for(const src of ['search.js?v=11','quality.js?v=3']){
+ for(const {config} of data.iterations)if(config.predictorIndex!==undefined){
+  config.predictor=data.predictors[config.predictorIndex];
+  delete config.predictorIndex;
+ }
+ delete data.predictors;
+ for(const src of ['search.js?v=15','quality.js?v=3']){
   await new Promise((resolve,reject)=>{
    const script=document.createElement('script');
    script.src=src;script.onload=resolve;script.onerror=()=>reject(Error('Could not load '+src));

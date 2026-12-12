@@ -44,6 +44,12 @@ def stage(root):
   rec=dict(config=config,summary=dict(validation=summary),diversity=dict(validation=diversity),rows=rows,completeBatch=True,visualReview=dict(sample='512 paired seeds',observation=m['note'],searchImplication=f"Reference run {m['base']} · {m['changed']} changed renders."))
   if i>100 and i!=110:
    rec['visualReview']['searchImplication']+=f" · Net {m['net']:+.2f} · Retained "+' / '.join(f"{k} {v:.1%}" for k,v in m['retention'].items())
+  if i>=297 or config.get('varietyWeights'):
+   from prior_objective import WEIGHTS
+   weighted=sum(w*(m['retention'][k]-1) for k,w in config.get('varietyWeights',WEIGHTS).items())
+   joint=m['net']+weighted
+   summary.update(jointGain=joint,varietyContribution=weighted)
+   rec['visualReview']['searchImplication']+=f" · Variety contribution {weighted:+.2f} · Combined gain {joint:+.2f}"
   results.append(rec)
   compress(output/f'{i}.json.gz',{**rec,'rows':[{**r,**details[r['id']]} for r in rows]})
   (output/f'{i}.json').write_text(encode(config))
@@ -60,16 +66,16 @@ def stage(root):
   if preview.exists() and local:return
   image=d/r['image']
   if not image.exists():image=Path('/private/tmp/prodegal-search/raw-images')/d.name/r['image']
-  side=288 if local else (172 if int(d.name)>150 else 152)
-  with Image.open(image) as im:im.resize((side,side),Image.Resampling.LANCZOS).save(preview,quality=84 if local else 52,method=4)
+  side=288 if local else (144 if int(d.name)>227 else 124)
+  with Image.open(image) as im:im.resize((side,side),Image.Resampling.LANCZOS).save(preview,quality=84 if local else 46,method=4)
  with ThreadPoolExecutor(5) as executor:list(executor.map(publish,assets.items()))
  if not local:
   # Re-encode only the copied report previews to fit static hosting limits.
   def compact(p):
    with Image.open(p) as im:
-    if im.width<=384:return
-    small=im.resize((384,384),Image.Resampling.LANCZOS)
-   small.save(p,quality=86,method=3)
+    if im.width<=300:return
+    small=im.resize((300,300),Image.Resampling.LANCZOS)
+   small.save(p,quality=81,method=3)
   with ThreadPoolExecutor(5) as pool:list(pool.map(compact,(root/'iterations').rglob('*.webp')))
  print(len(results),'batches',len(assets),'distinct programs')
 if __name__=='__main__':stage(Path(sys.argv[1])/'dist/generator-search')

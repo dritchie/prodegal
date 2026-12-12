@@ -1,3 +1,4 @@
+import {applyMotif} from './motifs.mjs';
 import {sampleFinished} from './finish.mjs';
 import {buildGraph} from './graph/graph.js';
 const sparse=['fracture','growth','branches','julia','reaction','flame'];
@@ -29,10 +30,28 @@ export function refineDetail(sample,recipe,singlePass=true){
  }else throw Error(op);
  return {...sample,edits:{...sample.edits,detail:op},nodes:buildGraph(g).nodes.length};
 }
+import {generate,fieldWithPrior} from './library-v6.mjs';
 export function sampleDetailed(seed,c,norm,archived){
+ if(c.optimizePriors)archived=undefined;
+ if(c.libraryPriors?.field){
+  const original=archived?.choices.field??generate(seed,c.libraryVersion).choices.field;
+  const field=fieldWithPrior(seed,original,c.libraryPriors.field);
+  if(field!==original){
+   archived=undefined;
+   c={...c,sourceMode:'fixed',fixedSource:field};
+  }
+ }
  const sample=archived??sampleFinished(seed,c,norm);
  let result=refineDetail({...sample,seed},c.detail,c.singlePass??true);
  for(const [key,value] of Object.entries(c.tune??{})){
+  // Old controls were converted after the historical edits, before new trials.
+  if(c.convertControl&&!['reaction','hatch','jump-contours'].includes(key))c.convertControl(result.genome);
+  const rule=c.motifRules?.[key];
+  if(rule){
+   const kind=result.choices.marks??result.choices.appearance;
+   if(rule.styles&&!rule.styles.includes(kind))continue;
+   if((Math.imul(seed,0x27d4eb2d)>>>0)/4294967296>=rule.rate)continue;
+  }
   const fields=c.gates?.[key];
   if(!fields||fields.includes(result.choices.field))result=tune(result,key,value);
  }
@@ -40,11 +59,87 @@ export function sampleDetailed(seed,c,norm,archived){
 }
 export function tune(sample,key,value){
  const {genome:g,choices:c}=sample;
- if(!g.layers||c.marks==='flow')return sample;
+ if(!g.layers)return sample;
+ if(key.startsWith('motif-')){
+  if(!applyMotif(g,c,key.slice(6),value))return sample;
+  return {...sample,edits:{...sample.edits,[key]:value},nodes:buildGraph(g).nodes.length};
+ }
+ if(c.marks==='flow')return sample;
  const layer=g.layers.find(l=>l.field.op!=='constant');
  if(!layer)return sample;
  const kind=c.marks??c.appearance;
- if(key.startsWith('jump-')){
+ if(key==='glazeDepth'){
+  if(layer.treatment!=='glaze')return sample;
+  layer.concentrationScale=value;
+ }else if(key==='softSpecular'){
+  if(layer.treatment!=='relief'||!['radial','gyroid','waves'].includes(c.field))return sample;
+  layer.shininess=value;
+  layer.specular=value===10 ? .29 : .52;
+ }else if(key==='inkRhythm'){
+  const n=layer.mask?.source;
+  if(kind!=='contours'||!n?.lineFrequency)return sample;
+  n.lineFrequency*=value;
+  n.lineWidth=Math.min(.5,n.lineWidth/Math.sqrt(value));
+ }else if(key==='nib'||key==='slope'){
+  const n=layer.mask?.source;
+  if(kind!=='hatch'||n?.op!=='hatching')return sample;
+  if(key==='nib')n.lineWidth=value;
+  else n.hatchSlope=Math.sign(n.hatchSlope)*value;
+ }else if(['orbit','waveform','carrier','sites','period','bands','terrainMass','ringPitch','cellRange','waveRange','cellSpacing','waveBend'].includes(key)){
+  const family={orbit:'radial',waveform:'waves',carrier:'gabor',sites:'cells',period:'gyroid',bands:'shapes',terrainMass:'terrain',ringPitch:'radial',cellRange:'cells',waveRange:'waves',cellSpacing:'cells',waveBend:'waves'}[key];
+  if(c.field!==family)return sample;
+  const seen=new Set();
+  function adjust(n){
+   if(!n||typeof n!=='object'||seen.has(n))return;
+   seen.add(n);
+   if(key==='terrainMass'&&n.op==='fbm'&&n.persistence===.45){
+    n.frequency*=value;
+    n.octaves=value<1?6:3;
+    n.persistence=value<1 ? .49 : .4;
+   }
+   if(key==='ringPitch'&&n.op==='shapes'&&n.profile==='bands')n.frequency*=value;
+   if(key==='cellRange'&&n.op==='cells'){
+    const u=(Math.imul(n.seed,0x9e3779b1)>>>0)/4294967296;
+    n.siteCount=Math.round(value*(.72+.56*u));
+   }
+   if(key==='waveRange'&&n.op==='waves'){
+    const u=(Math.imul(n.seed,0x9e3779b1)>>>0)/4294967296;
+    n.planeFrequency*=1+value*(2*u-1);
+    n.radialFrequency*=1+value*(1-2*u);
+   }
+   if(key==='cellSpacing'&&n.op==='cells'){
+    // Keep more open space around ink and reserve finer structure for light.
+    const ink=kind==='hatch'||kind==='contours';
+    n.siteCount=Math.round(n.siteCount*(ink ? .82 : value));
+   }
+   if(key==='waveBend'&&n.op==='waves'){
+    const u=(Math.imul(n.seed,0x9e3779b1)>>>0)/4294967296;
+    n.modulation*=1+value*(2*u-1);
+    n.radialAmplitude*=1+value*(u-.5);
+   }
+   if(key==='period'&&n.op==='gyroid')n.frequency*=value;
+   if(key==='sites'&&n.op==='cells')n.siteCount=value;
+   if(key==='bands'&&n.op==='shapes')n.bandFrequency=value;
+   if(key==='orbit'&&n.op==='shapes'&&n.profile==='bands'){
+    n.x=n.x<.5 ? .27 : .73;
+    n.y=n.y<.5 ? .37 : .63;
+    if(value==='broad')n.frequency*=.61;
+   }
+   if(key==='waveform'&&n.op==='waves'){
+    n.modulation=1.25;
+    n.planeFrequency=value==='long'?1.4:4.2;
+    n.radialFrequency=value==='long'?2.7:5.1;
+    n.radialAmplitude=typeof value==='number'?value:.21;
+   }
+   if(key==='carrier'&&n.op==='gabor'){
+    n.carrierFrequency=value==='ribbon'?1.4:2.5;
+    n.cellFrequency=value==='ribbon'?3:4;
+    n.envelopeFalloff=value==='ribbon'?1.8:5;
+   }
+   Object.values(n).forEach(adjust);
+  }
+  adjust(g.layers);
+ }else if(key.startsWith('jump-')){
   if(!jump(g,layer,c,kind,key.slice(5),value,sample.seed))return sample;
  }else if(['contours','hatch'].includes(key)){
   if(kind!==key)return sample;
@@ -99,6 +194,8 @@ function jump(g,layer,c,kind,target,op,sampleSeed){
  const group=kind==='texture'?(regular?'plain':'complex'):
   kind==='relief'?(regular?'ridges':'rough'):kind;
  const eligible={
+  haze:['tone','gradient','atmosphere'].includes(kind),
+  rippleLight:kind==='relief'&&['waves','cells'].includes(c.field),
   ripples:c.field==='radial'&&kind==='texture',
   plates:c.field==='radial'&&kind==='relief',
   mesh:group==='plain'&&c.field!=='cells',
@@ -125,7 +222,11 @@ function jump(g,layer,c,kind,target,op,sampleSeed){
   if((Math.imul(sampleSeed,0x9e3779b1)>>>0)>=.5*4294967296)return false;
   op='undercut';
  }
- if(op==='drift'||op==='scrape'){
+ if(op==='crest')layer.field={op:'ridge',a:f};
+ else if(op==='cutPaper')layer.field={op:'terrace',a:f,levels:9};
+ else if(op==='bend'||op==='taper'){
+  layer.field={op:'deform',a:f,boundary:'mirror',warps:[{type:op,amount:.42,angle:(g.seed%360)*Math.PI/180,cx:0,cy:0,seed:g.seed}]};
+ }else if(op==='drift'||op==='scrape'){
   const ridges=sourceNode('ridged',g.seed,driver);
   const displaced=warp(f,ridges);
   layer.field=op==='drift'?displaced:mix(f,{op:'difference',a:f,b:displaced},.63);

@@ -11,7 +11,8 @@ const read=p=>JSON.parse(readFileSync('art-gallery/dist/generator-search/'+p+'.j
 const data=read('style-data/study'),norm=read('normalization');
 for(const id of process.argv.slice(2).map(Number)){
  const config=read('style-data/'+id),seen=new Set();
- if(id<=227)config.replayCompiler=compileRun;
+ config.replayCompiler=compileRun;
+ if(id>=228)config.convertControl=convertArchivedBlends;
  if(id<226)config.singlePass=false;
  for(const row of data.find(d=>d.iteration===id).rows){
   const key=row.run+'-'+row.style;
@@ -19,7 +20,7 @@ for(const id of process.argv.slice(2).map(Number)){
   seen.add(key);
   const archived=config.detail&&config.evaluationStart===4150001?read('style-data/development')[row.seed]:undefined;
   const {genome}=config.detail?sampleDetailed(row.seed,config,norm,archived):(config.finish?sampleFinished:sampleStyle)(row.seed,config,norm);
-  if(id===226||id===227)convertArchivedBlends(genome);
+  if(id>=226)convertArchivedBlends(genome);
   const stored=read('iterations/'+row.run+'/programs/'+row.id).genome;
   for(const g of [stored,genome])delete g.generationTrace.steps;
   assert.equal(JSON.stringify(genome)===JSON.stringify(stored),true,'Replay mismatch '+id+' '+row.id);

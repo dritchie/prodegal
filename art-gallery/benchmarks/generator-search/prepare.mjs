@@ -19,6 +19,10 @@ import {snapshot as snapshotV3} from '../../dist/generator-search/source/library
 import {sampleCandidate as sampleV2} from '../../dist/generator-search/source/sampler-v2.mjs';
 import {buildGraph} from '../../dist/generator-search/source/graph/graph.js';
 const [configPath,out,trainArg='96',evalArg='32',workerArg,workersArg='1']=process.argv.slice(2),config=JSON.parse(await readFile(configPath)),norm=JSON.parse(await readFile('art-gallery/dist/generator-search/normalization.json'));
+if(config.optimizePriors){
+ config.replayCompiler=(await import('../../dist/generator-search/source/engine/guided-generation.js')).compileRun;
+ config.convertControl=(await import('./single-pass.mjs')).convertArchivedBlends;
+}
 const sampleCandidate=config.detail?sampleDetailed:config.finish?sampleFinished:config.samplerVersion===9?sampleStyle:config.samplerVersion===8?sampleV8:config.samplerVersion===7?sampleV7:config.samplerVersion===6?sampleV6:config.samplerVersion===5?sampleV5:config.samplerVersion===4?sampleV4:config.samplerVersion===3?sampleV3:config.samplerVersion===2?sampleV2:sampleV1;
 await mkdir(out+'/programs',{recursive:true});await mkdir(out+'/images',{recursive:true});
 const eligible=process.argv[8]?new Set(JSON.parse(await readFile(process.argv[8]))):null;
@@ -43,6 +47,10 @@ for(let i=worker;i<train+evaluate;i+=workers){
   if(cached.genome===genome && !(config.boldInk&&['hatch','contours'].includes(reference.choices.marks)))continue;
  }
  const selected=cached??(patch?override(seed,{...config,styleOverride:patch},norm):sampleCandidate(seed,config,norm,config.samplerVersion===9?undefined:g=>buildGraph(g).nodes.length)),exploratory=selected.exploratory,count=selected.candidates;
+ if(config.optimizePriors){
+  config.convertControl(selected.genome);
+  selected.nodes=buildGraph(selected.genome).nodes.length;
+ }
  assertDistinctBlends(selected.genome);
  const id=`i${config.iteration}-${split}-${index}`,program=`programs/${id}.json`,image=`images/${id}.png`;
  await writeFile(out+'/'+program,JSON.stringify({format:'prodegal-program',version:2,title:id,genome:selected.genome}));

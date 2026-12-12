@@ -1,5 +1,7 @@
 """Build an independent report with compact previews and replayable configs."""
 from mix import *
+from search_policy import check_recipe, check_graph
+from functools import lru_cache
 from stage_style import stage
 import zipfile,hashlib
 dest=root/'style-data'
@@ -159,6 +161,156 @@ notes.update({
 notes.update({
 226:'One hatch direction per field. One fracture texture also drops a parallel Warp blend. Compare with 155.',
 227:'Single-direction hatching on the second block. Compare with 156, including sample 208.'})
+notes.update({
+228:'The thinnest strokes break up in dark fields and lose continuity.',
+229:'Wider strokes hold together but the score change is inconclusive.',
+230:'Shallow hatching reads as dots on fine surfaces.',
+231:'Steep hatching makes little difference at this scale.',
+232:'Offset rings create stronger edge tension, with uncertain gains.',
+233:'Broader rings often leave a large empty center.',
+234:'Interference creates flowing ribbons, sometimes with conspicuous regular rows. See 242.',
+235:'Long waves soften transitions but weaken some silhouettes.',
+236:'A lower carrier smooths noisy fields into broad pools.',
+237:'Sparse Gabor contours separate shapes well on this small subset. See 243.',
+238:'Ridges emphasize small creases, sometimes at the expense of a soft transition.',
+239:'Terraces flatten atmospheric gradients. The score gain does not cover the added option reliably.',
+240:'Bending alters the direction of highlights, with little consistent gain.',
+241:'Tapering can pinch stripes into abrupt corners.',
+242:'Stronger waves score well, but image variety falls below the retention floor.',
+243:'The sparse carrier loses fine structure and the earlier gain disappears.',
+244:'A smaller radial accent keeps flowing stripes more legible.',
+245:'The middle amplitude adds variation to stripe spacing without adding a second layer.',
+246:'The subtle accent holds up on the second block, though several patterns barely change.',
+247:'Selected against 227. Curves vary the rhythm of parallel bands. Some narrow openings still close up. Image variety stays above the floor.',
+248:'Coarser gyroids lose internal structure and blur the repeating forms.',
+249:'Finer gyroids crowd the frame and weaken larger shapes.',
+250:'Fewer cells give broad, empty patches and fewer points of emphasis.',
+251:'More cells give a clearer rhythm in mosaics and relief. See 258.',
+252:'Wider shape bands separate cleanly, but some motifs become too simple.',
+253:'Dense shape bands fuse at the center of small motifs.',
+254:'Bending rings makes the spacing less regular without a clear gain.',
+255:'Tapering crowds one side of the ring. The interval crosses zero after library cost.',
+256:'A ridge picks out islands of light. Check for busy edges on the second block.',
+257:'Terracing leaves hard steps in smooth pigment.',
+258:'Selected. More cells create small highlights against broad shadows. Some fields still feel repetitive.',
+259:'Shifting terrain toward ridges often trades broad shapes for uniform texture.',
+260:'Branches bring finer detail, but some examples become very dark. The gain is uncertain.',
+261:'Reaction patterns sharpen edges. Several images lose the large flowing gesture.',
+262:'Cells break up repeated grids. A few strong improvements, with losses in quieter compositions.',
+263:'Replacing some grainy fields with larger shapes clarifies silhouettes. Check for repeated ring motifs in 268.'})
+notes.update({
+264:'Joint priors change 419 renders. Flow and terrain become more common. The lower confidence bound still crosses zero. See 269.',
+265:'Ridge highlights add sparkle but can overwhelm the silhouette. The earlier advantage does not hold up.',
+266:'Some cellular surfaces read clearly, but the batch falls below 95% image variety relative to 226.',
+267:'The strongest proxy from four restarts did not beat 264 on measured score. Some images lose sharp contours to soft texture.',
+268:'Changing the field prior increases repeated outlines. The interval now includes zero.'})
+notes.update({
+269:'Broad ripples now recur more often. The score increased and graphs got smaller, but only 92.1% of the image diversity of 227 remained. Keep 258.'})
+notes.update({
+270:'The first minibatch search finds more high scores, but more nodes absorb most of the average gain. Some fine textures crowd out larger shapes.',
+271:'First search, second block. Cleaner edges in some drawings trade off against weaker focal points in soft fields. The small combined gain comes from variety.',
+272:'The second search increases image and graph separation. It loses some strong silhouettes and occasional fields flatten almost completely. Extra variety barely offsets lower scores and larger graphs.',
+273:'Second search, second block. Stronger light and dark separation in several fields, but more repeated bands. The best combined gain against 258 retains only 94.4% of the image separation of 227. Keep 258.'})
+notes.update({
+274:'Small changes in cell spacing ease some regularity but leave the softest fields almost unchanged.',
+275:'Finer cells break up broad pools of light. Some tight contours crowd each other. See 284 for the matched second block and 285–286 for optimized priors.',
+276:'Subtle frequency variation shifts wave crests without reliably improving the forms.',
+277:'Wider frequency variation separates some ribbons but creates awkward narrow gaps in others.',
+278:'Large masses lose their defining edges. Fine noise often fills an otherwise empty frame.',
+279:'Finer terrain gives a little more texture but too often covers the entire image uniformly.',
+280:'Broader rings give the center more space. Some compositions lose their rhythm near the edges.',
+281:'Tighter rings compete with small marks and reduce image separation.',
+282:'Bending a soft field sometimes helps movement but barely changes most gradients.',
+283:'Tapering concentrates detail along one edge without enough benefit to justify the extra operation.',
+284:'Selected. Finer, variable cells add small highlights and greater variation in contour spacing. Dense ink can still feel crowded. The benefit is modest and specific to cellular fields.'})
+notes.update({
+287:'Lower concentration washes out a few already soft transitions. Only six programs changed.',
+288:'Stronger glaze restores a little contrast but leaves most of these six samples similar.',
+289:'Wider line spacing makes some patterns easier to follow but breaks fine outlines elsewhere.',
+290:'Closer contours can fill empty shapes with dense hatching. No clear improvement.',
+291:'Broader highlights soften sharp edges on curved forms. The effect is subtle and uncertain.',
+292:'Very narrow highlights often give curved bands the same glossy finish.',
+293:'Changing wave curvature weakens the rhythm of several high-contrast bands.'})
+notes.update({
+294:'Wider variations in curvature shift some waves toward uniform stripes and others toward pinched bands.',
+295:'Fewer cells behind ink open up a few crowded designs. The extra cells in relief bring no clear gain.',
+296:'Dense clusters add texture, but light and shadow begin to merge at thumbnail scale.'})
+notes.update({
+285:'Tuned probabilities increase the score but also the average node count. The development block keeps only 93.5% of the image separation of 226. Some formerly distinct contours disappear.',
+286:'A small score increase and a wider mix of operations come at the cost of larger graphs. The combined result is effectively even with 284, so keep the inherited probabilities.'})
+notes.update({
+297:'Cell boundaries give soft surfaces sharper planes of light. In ink, those same corners can look spiky.',
+298:'Fewer sites create broader facets with less intricate edge detail.',
+299:'Tile seeds give the simulation a grid, but its rhythm rarely survives the finish.',
+300:'Cell walls seed narrow channels that often suppress relief.',
+301:'Branch seeds produce uneven growth and little consistent improvement.',
+302:'Fracture seeds create strong local cracks without a clear larger shape.',
+303:'Cell-guided tiles leave many lines barely visible.',
+304:'Opening the grid does little to improve the contrast of the paths.',
+305:'Wide, sparse ribbons lose too much fine variation.',
+306:'Following the source curl flattens the marks into uniform lines.',
+307:'Evenly spaced growth rings flatten the underlying structure.',
+308:'Distorting the rings makes them denser and obscures their origin.',
+309:'A distance bevel picks out boundaries but adds little hierarchy.',
+310:'Strong repeated stripes raise scores at the expense of variety.',
+311:'Shading the distance from tile paths gives faint seams depth. Only five examples changed here.',
+312:'Repeated bands around the paths are often too dense.',
+313:'The opening reads as a detached cutout.',
+314:'The sweep hides large regions without framing a clear subject.',
+315:'The islands sometimes obscure the strongest feature.',
+316:'Grain in valleys muddies the shadows.',
+317:'Grain at crests breaks up the highlights.',
+318:'Detail along boundaries competes with the underlying forms.',
+319:'An independent cellular gradient refracts waves and gyroids into facets. Applying this everywhere loses too much variety.',
+320:'The smoother driver also makes too many surfaces look alike.',
+321:'Using cell walls throughout falls below the long-term image variety floor.',
+322:'Broader facets have a small, uncertain advantage.',
+323:'Fine guided lines remain too faint.',
+324:'Opening the grid still leaves low contrast.',
+325:'Limit facets to textures and relief to protect ink.',
+326:'Shaded sources alone still lose too much image variety against 227.',
+327:'Half the cellular sources retain the softer, rounder forms.',
+328:'Partial use keeps more variety than the style restriction.',
+329:'One third coverage gives a subtler change.',
+330:'The smaller share preserves variety but has little effect.',
+331:'Folds and bevels read well in the second block. Only eight draws changed.',
+332:'Boundary stripes still make unrelated subjects look alike.',
+333:'Combine partial facets and tile relief on separate source families.',
+334:'Both techniques together improve the second block. The tile sample is small.'})
+notes.update({
+337:'Flow avoids a central shape but loses intricate line spacing.',
+338:'Following a contour distance field simplifies the finer marks.',
+339:'Irregular breaks give the ink more breathing room, with little score benefit.',
+340:'The unmarked margin sometimes cuts important contours short.',
+341:'Wave edges leave little recognizable rhythm after reaction.',
+342:'Shape edges do not reliably produce a strong focal region.',
+343:'Branch distance produces inconsistent structure after simulation.',
+344:'Light bands follow the relief but make harsh ridges.',
+345:'Bending tile paths has little visual effect.',
+346:'Tapering the tiles loses some balance between rows.',
+347:'Lighting the refracting surface can break a wave into abrupt blocks.',
+348:'The softer driver still produces heavy, segmented highlights.',
+349:'Full cellular refraction raises scores but misses the cumulative image variety floor.',
+350:'Full noise refraction also reduces image separation too much.',
+351:'Use refraction on a seeded quarter of eligible waves and gyroids, alongside tile relief and partial cell boundaries.',
+352:'Selected for review. The three edits preserve variety together. Check the occasional abrupt seams in refracted waves.'})
+notes.update({
+355:'Three steps soften the breaks but flatten the relief and reduce the score.',
+356:'Six steps leave angular seams and give up some image variety.',
+357:'Large facets interrupt the rhythm of waves with broad planes.',
+358:'Small facets recover fine highlights but crowd the waves and reduce variety.',
+359:'Slightly thicker paths barely change the folded surface.',
+360:'Thicker paths round the folds and lose some definition.',
+361:'A seven-cell grid adds smaller turns and highlights. Only five examples changed, so the gain is uncertain.',
+362:'At ten cells the overall path gets lost in repeated bright corners.'})
+notes.update({
+363:'Seven cells improve all eight affected scores on this block. The first block has mixed results, and the extra corners can compete with the main path. Keep this as a comparison.'})
+notes.update({
+335:'Changing probabilities reshuffles most images. The development gain after cost and variety is essentially zero.',
+336:'The second block gains graph variety and score, but some subtle lines become heavy bands. The first block did not confirm a gain.'})
+notes.update({
+353:'Prior tuning improves development scores, but some forms lose tonal separation. Check the second block.',
+354:'The gain reverses and cumulative variety falls below the floor. Dark contour details can disappear. Retain 352.'})
 def study(i):
  if i==114:return list(bank(i).values())
  if i==115:
@@ -172,10 +324,18 @@ def study(i):
   b=study(config(i)['detailBase'])
   if config(i).get('subsets'):
    patch={seed:r for run,fields in config(i)['subsets'] for seed,r in bank(run).items() if not fields or r['choices']['field'] in fields}
+   for key,rule in config(i).get('motifRules',{}).items():
+    patch={s:r for s,r in patch.items() if key not in r['edits'] or
+           (('styles' not in rule or (r['choices'].get('marks') or r['choices']['appearance']) in rule['styles'])
+            and ((s*0x27d4eb2d)&0xffffffff)/4294967296<rule['rate'])}
   else:patch=bank(i)
   if 'softLight' in config(i).get('tune',{}):
    patch={k:dict(v,style='relief') for k,v in patch.items()}
-  return [patch.get(r['seed'],r) for r in b]
+  merged=[patch.get(r['seed'],r) for r in b]
+  if i>=228:
+   check_recipe(config(i))
+   for r in merged:verify_program(r['run'],r['program'])
+  return merged
  if i==110:return list(bank(i).values())
  if i>100:
   b=study(110 if i==111 else 97)
@@ -204,6 +364,12 @@ def interval(a,b):
  rng=np.random.default_rng(8712)
  g,n,k=np.concatenate([x[rng.integers(512,size=(500,512))].mean(axis=1) for _ in range(20)]).T
  return np.quantile(g-2*np.maximum(0,np.log2(n/k)),[.025,.975]).tolist()
+
+@lru_cache(None)
+def verify_program(run,program):
+ data=json.loads((root/'iterations'/str(run)/program).read_text())
+ check_graph(data['genome'],program)
+
 def build(ids):
  dest.mkdir(exist_ok=True)
  records=[]
@@ -220,7 +386,10 @@ def build(ids):
     # same difference construction, without expanding the active library.
     ops={v for k,v in config(j).get('tune',{}).items() if k.startswith('jump-')}
     if 'unscaled' in ops:ops-= {'unscaled','raw','short','long'}
-    return len(ops)
+    # Source/mark parameter substitutions are free. Other transformations
+    # pay for one new construction each, regardless of variant.
+    additions=sum(k.startswith('motif-') and k not in ('motif-cellNetwork','motif-flowLines','motif-tilePaths','motif-lensDepth','motif-lensScale','motif-tubeGrid','motif-tubeWidth') for k in config(j).get('tune',{}))
+    return len(ops)+additions
    m['options']+=jumps(i)
    cost=np.log2(m['options']/(129+jumps(base) if i>=126 else 128 if i>=114 else 124))
    m['net']-=cost;m['interval']=[v-cost for v in m['interval']]
@@ -259,7 +428,8 @@ import {sampleStyle} from './source/sampler-v9.mjs';
 import {sampleCandidate} from './source/sampler-v8.mjs';
 import {readFileSync} from 'node:fs';
 const load=f=>JSON.parse(readFileSync(new URL(f+'.json',import.meta.url)));
-const c=load(process.argv[2]??'227'),seed=Number(process.argv[3]??c.evaluationStart);
+const c=load(process.argv[2]??'352'),seed=Number(process.argv[3]??c.evaluationStart);
+if(c.iteration>=228)c.convertControl=convertArchivedBlends;
 if(c.iteration<226)c.singlePass=false;
 const archived=c.detail&&c.evaluationStart===4150001?load('development')[seed]:undefined;
 const {genome}=c.detail?sampleDetailed(seed,c,load('normalization'),archived):(c.finish?sampleFinished:c.samplerVersion===9?sampleStyle:sampleCandidate)(seed,c,load('normalization'));
@@ -267,5 +437,5 @@ if(c.singlePass)convertArchivedBlends(genome);
 console.log(JSON.stringify({format:'prodegal-program',version:2,genome}));
 """)
 if __name__=='__main__':
- build(list(map(int,sys.argv[1:])) or range(84,228))
+ build(list(map(int,sys.argv[1:])) or range(84,364))
  stage(root)

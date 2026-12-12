@@ -28,3 +28,12 @@ class SearchPolicyTest(unittest.TestCase):
             check_graph(dict(op='mix',a=read(a),b=read(b)))
         with self.assertRaisesRegex(ValueError,'Parallel fbm'):
             check_graph(dict(op='mix',a=dict(op='fbm',frequency=1),b=dict(op='fbm',frequency=3)))
+
+    def test_new_abstraction_cannot_hide_parallel_marks_in_a_mask(self):
+        def channel(width):
+            return dict(op='patternChannel',channel='coverage',
+                        source=dict(op='hatching',lineWidth=width,a=dict(op='cells')))
+        for op in ('mix','add','difference','subtract'):
+            mask=dict(op=op,a=channel(.2),b=channel(.35))
+            with self.subTest(op=op),self.assertRaisesRegex(ValueError,'Parallel hatching'):
+                check_graph(dict(layers=[dict(mask=mask)]))
