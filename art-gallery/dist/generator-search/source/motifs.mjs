@@ -32,8 +32,9 @@ function traceField(g,l){
 }
 
 import {fieldFinish} from './field-finish.mjs';
-import {shapeStudy} from './shape-study.mjs';
+import {paperForms,shapeStudy} from './shape-study.mjs';
 export function applyMotif(g,c,key,variant){
+ if(key==='paperForms')return paperForms(g,variant);
  if(key==='shapeStudy')return shapeStudy(g,variant);
  if(key==='mistDepth'){
   const [back,veil]=g.layers;

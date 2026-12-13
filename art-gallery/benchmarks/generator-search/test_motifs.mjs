@@ -314,3 +314,28 @@ for(const pool of ['shared','simple','sparse','paper']){
  }
  assert(hits>0);
 }
+
+import {paperForms,paperLayout} from '../../dist/generator-search/source/shape-study.mjs';
+for(const layout of ['arcade','links','delta','weave','strata','mosaic','carving']){
+ const field=paperLayout(layout,23);
+ for(const finish of ['cut','screen','print']){
+  const sample={seed:23,layers:[{treatment:'relief',field:{op:'cells'},colors:['a','b','c','d','e']}]};
+  assert(paperForms(sample,{layout,finish,reliefRate:1}));
+  const bands=sample.layers[0].field;
+  assert.deepEqual(finish==='print'?bands.a.a:bands.a,field);
+  verifyShapeBlends(sample);
+  assert(!paperForms(sample,{layout,pool:'both'}));
+ }
+}
+for(const layout of ['arches','alternating','assortment']){
+ const paper={seed:91,layers:[{field:{op:'constant'},colors:['#eeeeee']},
+  {colors:Array(5).fill('#111111'),mask:{source:{op:'hatching'}}}]};
+ const flame=structuredClone(paper);
+ flame.layers[0].field.op='flame';
+ const variant={layout,pool:'both',paperRate:1};
+ assert(!paperForms(flame,variant));
+ assert(paperForms(paper,variant));
+ assert.equal(paper.layers.length,1);
+ assert(paper.layers[0].colors.includes('#eeeeee'));
+ verifyShapeBlends(paper);
+}

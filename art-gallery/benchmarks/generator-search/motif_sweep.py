@@ -219,5 +219,26 @@ group(971,'shapeStudy','Selective lighting',[
  dict(layout='contrast',pool='shared',paper=True,render='bevel'),
  dict(layout='contrast',pool='sparse',paper=True,render='folds')],905)
 for i in range(971,974):replicate(i+3,i,906)
+group(977,'paperForms','Paper shapes',['arcade','delta','weave','strata'],965)
+for i in range(977,981):replicate(i+4,i,969)
+group(985,'paperForms','Value separation',[dict(layout=l,finish='print') for l in ['arcade','links','mosaic','original']],965)
+for i in range(985,989):replicate(i+4,i,969)
+group(993,'paperForms','Paper and ink',[dict(pool='hatch',layout=l,finish=f) for l,f in [('arcade','print'),('mosaic','print'),('arches','cut'),('tiling','cut')]],965)
+for i in range(993,997):replicate(i+4,i,969)
+group(1001,'paperForms','Mixed print layouts',[
+ dict(pool='hatch',layout='alternating'),
+ dict(pool='both',layout='arches',reliefRate=.14),
+ dict(pool='both',layout='alternating',reliefRate=.14),
+ dict(pool='both',layout='arches',reliefRate=.21,paperRate=.34)],965)
+for i in range(1001,1005):replicate(i+4,i,969)
+group(1009,'paperForms','Offset prints',[
+ dict(pool='hatch',layout='carving'),dict(pool='hatch',layout='assortment'),
+ dict(pool='hatch',layout='assortment',paperRate=.74)],965)
+for i in range(1009,1012):replicate(i+3,i,969)
+group(1015,'paperForms','Open prints',[
+ dict(pool='both',layout='alternating',reliefRate=.14,simple=True),
+ dict(pool='both',layout='openwork',reliefRate=.14,simple=True),
+ dict(pool='both',layout='openwork',reliefRate=.14)],965)
+for i in range(1015,1018):replicate(i+3,i,969)
 if __name__=='__main__':
  for i in map(int,sys.argv[1:]):sweep(i,parents[i])

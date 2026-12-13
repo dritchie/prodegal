@@ -1007,6 +1007,51 @@ notes.update({
 974:'Replication. Light only folded reliefs. Other shapes retain flat fills and the ink treatment.',
 975:'Replication. Bevel only portals. Compare the edges with the plain prints.',
 976:'Replication. Use deep light only on folds, protecting a larger share of original reliefs.'})
+notes.update({
+977:'Bend tile paths and color the distance from each line. Watch for broad dark bands.',
+978:'Grow a shape outline into a curved boundary. Large unbroken centers can swallow detail.',
+979:'Use cell distance to vary a lattice. Low contrast can obscure the center.',
+980:'Reflect and bend a striped shape. Crops sometimes lose the main motif.',
+981:'Replication. Bend tile paths and color the distance from each line. Watch for broad dark bands.',
+982:'Replication. Grow a shape outline into a curved boundary. Large unbroken centers can swallow detail.',
+983:'Replication. Use cell distance to vary a lattice. Low contrast can obscure the center.',
+984:'Replication. Reflect and bend a striped shape. Crops sometimes lose the main motif.',
+985:'Give the narrowest path bands a light accent.',
+986:'Use the shape as a guide for tile connections before mapping the distance bands.',
+987:'Change the spacing of a triangular lattice across the frame.',
+988:'Apply the print palette directly to the original surface.',
+989:'Replication. Give the narrowest path bands a light accent.',
+990:'Replication. Use the shape as a guide for tile connections before mapping the distance bands.',
+991:'Replication. Change the spacing of a triangular lattice across the frame.',
+992:'Replication. Apply the print palette directly to the original surface.',
+993:'Reuse paper and ink colors on curved tile paths.',
+994:'Use the original ink on offset mosaics.',
+995:'Print nested arches using the existing paper swatch. Watch for repeated triangular stars.',
+996:'Twist and repeat the original ink as a tiled print.',
+997:'Replication. Reuse paper and ink colors on curved tile paths.',
+998:'Replication. Use the original ink on offset mosaics.',
+999:'Replication. Print nested arches using the existing paper swatch. Watch for repeated triangular stars.',
+1000:'Replication. Twist and repeat the original ink as a tiled print.',
+1001:'Alternate arches with twisted tiling in a subset of hatched drawings.',
+1002:'Combine ink arches with a smaller share of reliefs reinterpreted as mosaics.',
+1003:'Alternate tiled and arched prints alongside the mosaics.',
+1004:'More mosaics and fewer ink substitutions. Compare overall variety with the baseline.',
+1005:'Replication. Alternate arches with twisted tiling in a subset of hatched drawings.',
+1006:'Replication. Combine ink arches with a smaller share of reliefs reinterpreted as mosaics.',
+1007:'Replication. Alternate tiled and arched prints alongside the mosaics.',
+1008:'Replication. More mosaics and fewer ink substitutions. Compare overall variety with the baseline.',
+1009:'Rotate the grid and shift its center. Some tight repeats become crowded.',
+1010:'Mix offset grids with arches and variable spacing.',
+1011:'Expand the same rule to more hatched drawings.',
+1012:'Replication. Rotate the grid and shift its center. Some tight repeats become crowded.',
+1013:'Replication. Mix offset grids with arches and variable spacing.',
+1014:'Replication. Expand the same rule to more hatched drawings.',
+1015:'Leave mixed fields intact. Alternate ink layouts and add mosaics to simpler fields.',
+1016:'Preserve mixed fields and change the grid for triangle motifs.',
+1017:'Change the triangular repeats while retaining the broader mosaic rule.',
+1018:'Replication. Leave mixed fields intact. Alternate ink layouts and add mosaics to simpler fields.',
+1019:'Replication. Preserve mixed fields and change the grid for triangle motifs.',
+1020:'Replication. Change the triangular repeats while retaining the broader mosaic rule.'})
 def study(i):
  if i==114:return list(bank(i).values())
  if i==115:
@@ -1094,6 +1139,13 @@ def jumps(j):
   if layout=='assorted':additions+=4
   if layout in ('collection','posters','inlay'):additions+=3
   if layout in ('collection','posters','inlay') or isinstance(shape,dict) and shape.get('finish')=='block':additions+=1
+ paper=config(j).get('tune',{}).get('motif-paperForms')
+ if isinstance(paper,dict):
+  # The key counts the first layout. Charge additional layouts and the
+  # remapped print treatment only if they are reachable.
+  additions+=dict(alternating=1,openwork=1,assortment=2).get(paper['layout'],0)
+  if paper.get('pool')=='both':additions+=1
+  if paper.get('pool')=='both' or paper.get('finish')=='print' or paper['layout']=='assortment':additions+=1
  return len(ops)+additions
 
 def build(ids):

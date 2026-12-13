@@ -139,3 +139,98 @@ export function shapeStudy(g,variant){
  }
  return true;
 }
+
+// Each construction returns one scalar field. The mark maker is independent.
+export function paperLayout(name,seed){
+ const u=k=>sample(seed,k);
+ const guide={...sourceNode('fbm',seed),frequency:1.5};
+ const depth=a=>({op:'normalize',a:{op:'distanceTransform',a,threshold:.32}});
+ const shape={...sourceNode('shapes',seed),shape:['cross','triangle','ring','capsule','diamond','crescent'][seed%6],
+  coordinateScale:.62+.51*u(8),profile:'outline',outlineSharpness:42,
+  warps:[{type:'bend',seed,amount:.46,angle:u(5),cx:.14,cy:-.12}]};
+ const offset={...mapping('mobius',seed),variant:'plane',angle:u(4)*6.28,
+  zoom:.85+.5*u(15),strength:.25+.4*u(22),direction:u(19)*6.28,cx:.31*u(12)-.15};
+ switch(name){
+ case 'carving':{
+  const lattice={...mapping('wallpaper',seed),group:['p3m1','p4g','p6m'][Math.floor(u(47)*3)],
+   frequency:.82+1.34*u(9),angle:u(94)*Math.PI, cx:u(36)*.4-.2, cy:u(44)*.4-.2};
+  shape.warps.push({type:'twist',seed,amount:.08+.19*u(75),cx:.1,cy:-.12});
+  return depth(map(shape,lattice));
+ }
+ case 'links':{
+  const paths={...sourceNode('tiles',seed,shape),gridSize:3+seed%5,connectionProbability:.3+.46*u(3)};
+  return depth(paths);
+ }
+ case 'mosaic':{
+  const lattice={...mapping('wallpaper',seed),frequency:1+u(21),group:'p3m1'};
+  const net=map(shape,lattice);
+  // Vary the spacing of the repeats before extracting the region boundaries.
+  const folded=map(net,{...offset,zoom:1.1+.48*u(17)});
+  return depth(folded);
+ }
+ case 'arcade':{
+  const paths={...sourceNode('tiles',seed,guide),gridSize:3+seed%4,connectionProbability:.18+.5*u(3)};
+  return depth(map(paths,offset));
+ }
+ case 'delta':{
+  const curves={...sourceNode('growth',seed,guide),initialContours:shape,iterations:72,
+   retainHistory:false,strokeWidth:.006};
+  return depth(curves);
+ }
+ case 'weave':{
+  const lattice={...mapping('wallpaper',seed),frequency:1.2+.7*u(9),group:'p4g'};
+  // A second, slower rhythm controls which regions of the lattice open up.
+  const cells={op:'cells',seed,siteCount:4+seed%6,distanceMode:'nearest'};
+  return {op:'multiply',a:depth(map(shape,lattice)),b:cells};
+ }
+ case 'strata':{
+  const bands={...shape,profile:'bands',bandFrequency:18+17*u(31)};
+  return map(map(bands,mapping('mirrorY',seed)),offset);
+ }
+ default:throw Error('Unknown paper layout');
+ }
+}
+export function paperForms(g,variant){
+ const [layer,ink]=g.layers,seed=g.seed>>>0;
+ const paper=variant.pool==='hatch'||(variant.pool==='both'&&g.layers.length===2);
+ const limited=variant.pool==='both';
+ if(paper){
+  if(g.layers.length!==2||layer.field.op!=='constant'||ink.mask?.source?.op!=='hatching'||
+     sample(seed,329)>=(variant.paperRate??.52))return false;
+ }else if(g.layers.length!==1||layer.treatment!=='relief'||layer.mask||layer.pipeline?.length||
+    g.pipeline?.length||layer.field.op==='terrace'||layer.field.op==='transform'||
+    sample(seed,776)>=(variant.reliefRate??.32))return false;
+ let {layout,finish='cut'}=typeof variant==='string'?{layout:variant}:variant;
+ if(limited&&!paper){
+  // Preserve elaborate sources whose internal landmarks already organize the image.
+  if(variant.simple&&layer.field.op==='mix')return false;
+  layout='mosaic';
+  finish='print';
+ }else if(layout==='openwork'){
+  // The triangular outline tends to make dense stars on a triangular grid.
+  layout=seed%7===3?'carving':'arches';
+ }else if(layout==='assortment'){
+  // Give a portion of the drawings curved joints and offset repeats.
+  const t=sample(seed,42);
+  layout=t<.34?'carving':t<.57?'mosaic':'arches';
+  if(layout==='mosaic')finish='print';
+ }else if(layout==='alternating'){
+  layout=sample(seed,74)<.55?'arches':'tiling';
+ }
+ const field=['arches','tiling','fold'].includes(layout)?shapeLayout(layout,seed):layout==='original'?{op:'normalize',a:layer.field}:paperLayout(layout,seed);
+ const plate={field,colors:layer.colors,treatment:'applyPalette',
+  opacity:1,blend:'normal',palette:0,light:.3};
+ if(paper){
+  const ground=layer.colors[0];
+  const [tone,,middle,,accent]=ink.colors;
+  const half='#'+[1,3,5].map(i=>Math.round((parseInt(ground.slice(i,i+2),16)+
+    parseInt(middle.slice(i,i+2),16))/2).toString(16).padStart(2,'0')).join('');
+  plate.colors=[ground,tone,half,accent,middle];
+ }
+ if(finish==='print'){
+  const [a,b,m,d,e]=plate.colors;
+  const scale={op:'linearRemap',a:field,inputMin:0,inputMax:.65,outputMin:0,outputMax:1};
+  g.layers=[{...plate,colors:[a,e,b,m,d],field:{op:'terrace',a:scale,levels:5}}];
+ }else g.layers=markPlate(finish,plate,seed);
+ return true;
+}

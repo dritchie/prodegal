@@ -13,6 +13,11 @@ flame='--flame' in sys.argv
 first=862 if flame else 857
 if flame:labels=['836 · Original','862 · Front only','863 · Flame only','864 · Poster','865 · Flow','866 · Haze']
 trials={
+ '--prints':([965,995,1001,1009,1010],[969,999,1005,1012,1013],['Baseline','Arches','Alternating','Carving','Assortment']),
+ '--mixes':([965,995,1002,1015,1016,1017],[969,999,1006,1018,1019,1020],['Baseline','Arches','Arches + mosaic','Selective','Open triangles','Open + mosaic']),
+ '--paper':([965,977,978,979,980],[969,981,982,983,984],['Original','Arcade','Growth','Weave','Strata']),
+ '--tones':([965,985,986,987,988],[969,989,990,991,992],['Original','Arcade','Links','Mosaic','Source print']),
+ '--ink':([965,993,994,995,996],[969,997,998,999,1000],['Original','Arcade','Mosaic','Arches','Tiling']),
  '--variety':([905,931,963,965,971,973],[906,934,967,969,974,976],['Baseline','Collection','Ink','Mixed relief','Lit folds','Sparse']),
  '--materials':([931,953,954,955,956,957],[934,958,959,960,961,962],['Flat print','Low relief','Deep relief','Stepped relief','Hatching','Brush']),
  '--space':([931,937,938,939,940],[934,941,942,943,944],['Collection','Reserve','Panels','Framing','Contrast']),
@@ -35,7 +40,7 @@ if trial:
  dev,rep,labels=trial
  sets=[study(i)+study(j) for i,j in zip(dev,rep)]
  ix=[j for j,r in enumerate(sets[1]) if r['run']==(dev if j<512 else rep)[1]]
- if '--variety' in sys.argv:
+ if '--variety' in sys.argv or '--mixes' in sys.argv:
   ix=[j for j,r in enumerate(sets[0]) if any(s[j]['id']!=r['id'] for s in sets[1:])]
 else:
  sets=[study(i) for i in [836,*range(first,first+5)]]
@@ -45,7 +50,7 @@ ix.sort(key=lambda j:-sets[0][j]['artclip'])
 data=[]
 for k,s in enumerate(sets):
  rows=[s[j] for j in ix]
- assert all(r['seed']==sets[0][j]['seed'] and (not k or ('--variety' in sys.argv and r['id']==sets[0][j]['id']) or r['run']==((dev if j<512 else rep)[k] if trial else first-1+k)) for r,j in zip(rows,ix))
+ assert all(r['seed']==sets[0][j]['seed'] and (not k or (('--variety' in sys.argv or '--mixes' in sys.argv) and r['id']==sets[0][j]['id']) or r['run']==((dev if j<512 else rep)[k] if trial else first-1+k)) for r,j in zip(rows,ix))
  w=evaluate(rows)['membership']
  scores=np.array([r['artclip'] for r in rows])
  print(labels[k],round(scores.mean(),2),round(scores.max(),2),sum(scores>=65),sum(scores>=70),round(np.mean([r['nodes'] for r in rows]),1),np.bincount(w.argmax(1),minlength=5))
