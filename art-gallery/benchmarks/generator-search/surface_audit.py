@@ -33,6 +33,12 @@ def check(path,trial):
  result=dict(before=metrics(a)['score'],after=m['score'],nodes=m['nodes'],changed=len(edits),
              beforeNodes=metrics(a)['nodes'],libraryCost=cost,interval=[x-cost for x in interval(b,a)],net=m['net'],retention=m['retention'],
              joint=m['net']+sum(w*(m['retention'][k]-1) for k,w in WEIGHTS.items()))
+ if int(trial)>=581:
+  from aesthetics import evaluate,compare_styles
+  original=evaluate(a)
+  result['priorShare']=original['share'].tolist()
+  result['priorLeaders']=original['leaders'].tolist()
+  result['aesthetic']=compare_styles(b,a,dict(m,referenceNodes=result['beforeNodes']))
  print(result)
  (variant/'comparison.json').write_text(json.dumps(result,indent=2))
 

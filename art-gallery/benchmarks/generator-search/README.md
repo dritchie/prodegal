@@ -506,3 +506,124 @@ archived controls, discount pixel-identical black ground cleanups on both
 sides. Require positive gain on both seed blocks and 95% retention of each
 variety measure against both the paired and long-term controls. Scores
 rank candidates for visual inspection. They do not establish visual quality.
+
+### Medium comparison from 578 (581–614)
+
+The paired controls are 577 and 578. The first ten treatments run on both
+blocks via motif_sweep.py 581 through 600. Run medium_search.py to screen
+900 combinations of whole source families using saved renders and the frozen
+SigLIP 2 encoder, then medium_search.py --save to materialize both finalist
+pairs. The first pair emphasizes joint gain. The second emphasizes the four
+underrepresented styles. Each pair uses fixed source-family rules. No
+classifier or scorer is called when sampling a graph. Five more contour
+ground treatments use motif_sweep.py 605 through 614.
+
+Screen each block for a raw mean loss of at most 0.2, a sculptural share
+drop of at least two percentage points, and at most one point of additional
+sculptural share among the top fifth. Require positive joint gain and at
+least 95% of every paired and long-term variety measure on both blocks.
+The search blocks inform selection. For an independent comparison use
+surface_audit.py DIR 604 578 19437001 with a new directory. Inspect all
+changed renders in pairs.html. Report share and leaders in classifier order.
+
+### Composition and pigment trials from 604
+
+Use motif_sweep.py with IDs 615 through 654. Each group of ten uses
+five treatments on 603 and repeats them on 604 (same generator, separate
+512-seed blocks). These include off-center focal shapes, transported
+pigment, alternative treatments of terraces, and broken cell planes.
+
+Run parity_search.py to screen 60,000 deterministic draws of family
+assignments, including unchanged families. A nearest-neighbor threshold
+check rejects combinations where more than half the image distances
+are below the required median. Survivors still get the full variety,
+style balance, score and complexity checks described above. Run with
+--save to reconstruct 655–660. The first pair came from a preliminary
+3,500-draw screen with only the stone drift option, the last two pairs
+are the second and first ranked combinations in the larger screen.
+These selections use both search blocks. For fresh evaluation use
+surface_audit.py DIR 660 604 22313001. Inspect the changed pairs
+for legibility, repeated silhouettes, and loss of internal detail.
+
+### Brush and atmosphere trials from 604
+
+Run motif_sweep.py for 661–690 and parity_search.py --pigment to
+screen 60,000 samples. Periodic sources can keep their original form,
+use moving pigment, or take one of five paper treatments. Cells and
+terrain separately test transparent layers, flowing washes, dry brush,
+fibers and fluid. Irregular sources test five loaded brush treatments.
+At least one new treatment must be active. On each search block,
+limit any individual non-sculptural share loss to 0.2 percentage points.
+Use --pigment --save to rebuild the shortlisted recipes. Pairs 691–694
+are from a preliminary 12,000 draws omitting the last two air and ink
+treatments and the opaque brush. Use surface_audit.py DIR 692 604
+22313001 and surface_audit.py DIR 694 --prepared to compare on the
+same held-out seed block as the preceding experiments. This block
+is reused for visual review and does not participate in route search.
+695–696 use the best combined score from the larger sample. 697–698
+use its sixth-ranked route to examine higher Graphic representation.
+The preliminary winner remains in the comparison.
+
+### Brush and framing trials from 692
+
+Run motif_sweep.py for 699–718. The two seed blocks use 691 and 692,
+respectively. Each of waves, radial and cells can retain its parent or
+take one of five mark treatments. Terrain separately tests five changes
+to the translucent foreground or its underlying light. The original
+abstraction weights remain fixed. Run parity_search.py --brush for all
+1,296 combinations, and add --styles to also test limiting either edit to
+graphs originally sampled as texture or relief. These gates read the graph
+generator's choices, never the classifier's predictions. Require better
+Painterly share overall and among the style-adjusted top fifth, lower
+Sculptural share overall, no more than one point additional Sculptural
+in the top fifth, and the existing quality and variety floors on both
+blocks. Use --brush --save to reconstruct the selected trials.
+For independent validation run surface_audit.py DIR 720 692 25251001.
+719–720 and 725–726 limit edits to radial patterns. 721–724 came
+from the preliminary screen with the first three brush treatments.
+727–728 lead the full style-gated screen. 729–730 target a stronger
+increase in Painterly share. The same 512 independent seeds are used
+for each comparison. For a prepared control use surface_audit.py DIR
+TRIAL --prepared. These comparisons are exploratory.
+
+### Wash and print trials from 732
+
+Run motif_sweep.py for iterations 733–762. Each set of five repeats
+on both 512-seed search blocks (731 and 732). No new trace flow
+strokes are introduced. Use parity_search.py --ink --styles for
+wet edges plus printed lines, or --paper for pigment effects on
+terraces plus printed lines. Add --graphic to the ink search to
+require an increased Graphic share and limit Illustrative loss to
+0.3 percentage points. Both searches limit raw score loss to 0.06,
+limit additional Sculptural share to 0.3 percentage points and require
+combined Graphic and Painterly share to increase. The full score and
+paired and cumulative variety floors apply to both blocks. The fast
+screen caches nearest distances by disjoint group and checks against
+the full calculation. Use --ink --save and --paper --save for the
+shortlist. For independent validation run surface_audit.py DIR 764
+732 27891001 then use DIR TRIAL --prepared for 766, 768 and 770.
+All four comparisons share this block. Inspect the changed pairs
+for faded contrast, noisy outlines and loss of negative space.
+
+### Composition replacements from 732
+
+Use motif_sweep.py for 771–820 and 825–834. Each group of five
+designs repeats on the second search block. The replacements build
+their geometry from the seed, palette and sampled family. They discard
+the parent field. Existing node types and prior probabilities stay fixed.
+Only eligible slots are replaced, so most draws still come from 732.
+
+Run parity_search.py --structure --styles for the mixed library,
+add --no-glow to exclude the luminous background, or --light to
+test directed linework on terrain and cells. The three screens share
+candidates. Require more combined Graphic and Illustrative membership
+and less Sculptural membership, positive joint gain and at least 95%
+retention of each variety measure locally and cumulatively on each
+block. Exclude repeated vortices, spiky silhouettes and muddy washes.
+Use --structure --save for the shortlisted routes, including matched
+comparisons with different treatments of the focal area.
+
+Use surface_audit.py DIR 822 732 27891001 then DIR TRIAL --prepared
+for 824, 836, 838, 840 and 842. This comparison block is reused from
+the last 732 study. It was not used for route scoring. Inspect line
+crossings and repeated layouts in pairs.html before making a choice.

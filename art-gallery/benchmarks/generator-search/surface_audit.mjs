@@ -9,7 +9,7 @@ const original=read(base+'/config.json');
 const manifest=read(base+'/manifest.json');
 const changes=Object.keys(recipe.tune).filter(key=>!(key in original.tune));
 if(!changes.length||changes.some(k=>!k.startsWith('motif-'))||
-   Object.keys(original.tune).some(k=>original.tune[k]!==recipe.tune[k]))throw Error('Expected additive motif changes');
+   Object.keys(original.tune).some(k=>JSON.stringify(original.tune[k])!==JSON.stringify(recipe.tune[k])))throw Error('Expected additive motif changes');
 const rows=[];
 for(const folder of ['images','programs'])mkdirSync(out+'/'+folder,{recursive:true});
 for(const r of manifest.rows){

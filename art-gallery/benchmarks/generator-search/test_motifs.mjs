@@ -85,3 +85,177 @@ hatch.layers[0].mask={op:'patternChannel',source:{op:'hatching',hatchSlope:-2}};
 assert(applyMotif(hatch,{marks:'hatch'},'cutInk','level'));
 assert.equal(hatch.layers[0].mask.source.hatchSlope,-.42);
 assert.equal(hatch.layers[0].field,mixed);
+
+// A source-family route must leave unrelated fields alone. Carved height
+// should collapse back to its original source, without a duplicate branch.
+const original={op:'waves'};
+const carved={op:'normalize',a:{op:'distanceTransform',a:{op:'isocontour',a:original}}};
+const work=genome(carved);
+work.layers[0].treatment='relief';
+work.layers[0].colors=['#101010','#404040','#707070','#aaaaaa','#eeeeee'];
+assert(!applyMotif(work,c,'inkSurface',{deposition:'wash'}));
+assert(applyMotif(work,c,'inkSurface',{waves:'wash'}));
+assert.equal(work.layers[0].field,original);
+assert.equal(work.layers[0].treatment,'applyPalette');
+assert(!applyMotif(work,c,'inkSurface',{waves:'wash'}));
+
+for(const [key,variant] of Object.entries({compositionStudy:'figure',currentPrint:'veil',drift:'stone',partition:'shard'})){
+ const field=key==='partition'?'cells':'waves';
+ const input=genome(key==='drift'?{op:'terrace',a:waves}: {op:field});
+ Object.assign(input.layers[0],{colors:work.layers[0].colors,treatment:key==='drift'?'applyPalette':'relief'});
+ const direct=structuredClone(input);
+ assert(!applyMotif(input,{...c,field},key,{terrain:variant}));
+ assert.deepEqual(input,direct);
+ assert(applyMotif(input,{...c,field},key,{[field]:variant}));
+ assert(applyMotif(direct,{...c,field},key,variant));
+ assert.deepEqual(input,direct);
+}
+
+for(const [key,field,variants] of [
+ ['brushPlane','cells',['bristle','chalk','sweep','block','pool']],
+ ['printGround','waves',['linocut','reserve','brush','wash','mist']],
+ ['airAndInk','cells',['distance','bloom','drybrush','grain','flow']],
+ ['loadedBrush','ridged',['rake','drag','ribbon','dab','opaque']]
+]){
+ for(const variant of variants){
+  const input=genome({op:field,seed:31});
+  Object.assign(input.layers[0],{colors:work.layers[0].colors,treatment:'relief'});
+  const direct=structuredClone(input);
+  assert(!applyMotif(input,{...c,field},key,{}));
+  assert.deepEqual(input,direct);
+  assert(applyMotif(input,{...c,field},key,{[field]:variant}));
+  assert(applyMotif(direct,{...c,field},key,variant));
+  assert.deepEqual(input,direct);
+ }
+}
+
+for(const variant of ['crop','open','draft','scumble','paper']){
+ const terrain=genome({op:'ridged',seed:31});
+ const choice={...c,field:'terrain'};
+ Object.assign(terrain.layers[0],{colors:work.layers[0].colors,treatment:'relief'});
+ assert(!applyMotif(terrain,choice,'vaporStudy',variant));
+ assert(applyMotif(terrain,choice,'airAndInk','distance'));
+ const direct=structuredClone(terrain);
+ assert(!applyMotif(terrain,choice,'vaporStudy',{}));
+ assert.deepEqual(terrain,direct);
+ assert(applyMotif(terrain,choice,'vaporStudy',{terrain:variant}));
+ assert(applyMotif(direct,choice,'vaporStudy',variant));
+ assert.deepEqual(terrain,direct);
+}
+
+for(const key of ['wetEdge','linePlate']){
+ const wet=key==='wetEdge';
+ const variants=wet?['bleed','gilt','print','resist','rim']:['cut','veil','ribbon','paths','screen'];
+ for(const variant of variants){
+  const art=genome({op:'waves',seed:31});
+  Object.assign(art.layers[0],{colors:work.layers[0].colors,treatment:wet?'relief':'applyPalette'});
+  if(!wet){
+   art.layers[0].mask={op:'patternChannel',source:{op:'hatching',field:waves,lineFrequency:8}};
+   art.layers.unshift({field:{op:'constant',value:0},colors:['#101010']});
+  }
+  const original=structuredClone(art);
+  assert(!applyMotif(art,c,key,{cells:variant}));
+  assert.deepEqual(art,original);
+  assert(applyMotif(art,c,key,{waves:variant}));
+  assert(applyMotif(original,c,key,variant));
+  assert.deepEqual(art,original);
+  assert(!JSON.stringify(art).includes('traceFlow'));
+ }
+}
+
+const inkTest=genome(waves);
+inkTest.layers.unshift({field:{op:'constant',value:0},colors:['#404040']});
+Object.assign(inkTest.layers[1],{colors:work.layers[0].colors,mask:{op:'patternChannel',source:{op:'hatching',field:{op:'fbm',seed:5}}}});
+const beforeInk=structuredClone(inkTest);
+assert(!applyMotif(inkTest,c,'linePlate','screen'));
+assert.deepEqual(inkTest,beforeInk);
+for(const variant of ['pool','rough','split','dry','marble']){
+ const art=genome({op:'terrace',a:waves,levels:5});
+ art.layers[0].treatment='applyPalette';
+ const direct=structuredClone(art);
+ assert(!applyMotif(art,c,'paperTooth',{radial:variant}));
+ assert.deepEqual(art,direct);
+ assert(applyMotif(art,c,'paperTooth',{waves:variant}));
+ assert(applyMotif(direct,c,'paperTooth',variant));
+ assert.deepEqual(art,direct);
+}
+
+const temporary=structuredClone(beforeInk);
+temporary.version=2;
+Object.assign(temporary.layers[0],{colors:['#000000'],opacity:1,treatment:'applyPalette'});
+temporary.layers[1].blend='normal';
+const unedited=structuredClone(temporary);
+assert(!applyMotif(temporary,c,'linePlate','cut'));
+assert.deepEqual(temporary,unedited);
+
+// New compositions do not inherit the parent's geometry.
+for(const [key,variants] of Object.entries({
+ scaffold:['arbor','circuit','fan','islands','lace'],
+ cartography:['veins','river','braid','reef','fault'],
+ escapeDrawing:['archipelago','tide','resin','fresco','filigree'],
+ networkPrint:['atlas','rubbing','float','pigment','mosaic'],
+ blockwork:['lanes','tributary','interlock','orchard','cloisonne']
+})){
+ for(const variant of variants){
+  const art=genome({op:'waves',seed:31});
+  Object.assign(art.layers[0],{colors:work.layers[0].colors,treatment:'relief'});
+  const other=structuredClone(art);
+  const ctx=key==='blockwork'?{...c,marks:'contours'}:c;
+  assert(!applyMotif(art,ctx,key,{cells:variant}));
+  assert.deepEqual(art,other);
+  other.layers[0].field={op:'ridged',seed:901};
+  assert(applyMotif(art,ctx,key,{waves:variant}));
+  assert(applyMotif(other,ctx,key,variant));
+  assert.deepEqual(art,other);
+  assert(!JSON.stringify(art).includes('traceFlow'));
+ }
+}
+for(const variant of ['shore','plume','reserve','faults','silk']){
+ const art=genome(waves);
+ Object.assign(art.layers[0],{colors:work.layers[0].colors,treatment:'applyPalette'});
+ const ctx={field:'terrain',marks:'contours'};
+ const other=structuredClone(art);
+ assert(!applyMotif(art,ctx,'luminousInk',{cells:variant}));
+ assert.deepEqual(art,other);
+ assert(applyMotif(art,ctx,'luminousInk',variant));
+ assert(applyMotif(other,ctx,'luminousInk',{terrain:variant}));
+ assert.deepEqual(art,other);
+}
+
+// Reuse the substrate by reference. A second finish must not layer over it.
+for(const style of ['engrave','brush','pigment']){
+ for(const field of [{op:'cells'},{op:'flame'}]){
+  const base={field,colors:['a','b','c','d','e'],treatment:'relief'};
+  const sample={seed:0,layers:[base]};
+  if(field.op==='flame'){
+   base.treatment='applyPalette';
+   sample.layers.push({opacity:.83,mask:{op:'threshold'}});
+  }
+  assert(applyMotif(sample,c,'fieldFinish',style));
+  assert.equal(sample.layers[0].field,field);
+  const {mask}=sample.layers[1];
+  assert.equal(style==='pigment'?mask.a.driver:mask.source.flow.field,field);
+  for(const other of ['engrave','brush','pigment'])assert(!applyMotif(sample,c,'fieldFinish',other));
+ }
+}
+
+const treatments=['chalk','screen','cut','scumble','keyline','drypoint','mezzotint','select','wide','open','rings'];
+for(const style of treatments){
+ const field={op:'ridge',a:{op:'cells'}};
+ const layer={field,colors:['a','b','c','d','e'],treatment:'relief'};
+ const sample={seed:0,layers:[layer]};
+ assert(applyMotif(sample,c,'fieldFinish',style));
+ assert.equal(sample.layers[0].field.op==='terrace'?sample.layers[0].field.a:sample.layers[0].field,field);
+ if(sample.layers[1])assert.equal(sample.layers[1].mask.source.field,field);
+ for(const next of treatments)assert(!applyMotif(sample,c,'fieldFinish',next));
+ const flame={seed:0,layers:[{...layer,treatment:'applyPalette',field:{op:'flame'}},{opacity:.83,mask:{op:'threshold'}}]};
+ const original=structuredClone(flame);
+ assert(!applyMotif(flame,c,'fieldFinish',style));
+ assert.deepEqual(flame,original);
+}
+const banded={op:'deform',a:{op:'shapes',shape:'circle',profile:'bands'}};
+const plateTest=()=>({seed:0,layers:[{field:banded,treatment:'relief',colors:['a','b','c','d','e']}]});
+const intact=plateTest(),routed=plateTest();
+assert(applyMotif(intact,c,'fieldFinish','reliefOnly'));
+assert(applyMotif(routed,c,'fieldFinish','rings'));
+assert.deepEqual(routed,intact);

@@ -13,11 +13,11 @@ MODEL = 'google/siglip2-base-patch16-224'
 REVISION = '75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2'
 NAMES = ['Sculptural','Painterly','Illustrative','Graphic','Atmospheric']
 PROMPTS = dict(zip(NAMES, [
-['three dimensional sculpted relief with shadows and highlights','a shiny textured surface with raised ridges and depth','three dimensional forms illuminated from the side'],
+['three dimensional sculpted relief with shadows and highlights','a shiny textured surface with raised ridges and depth','three dimensional forms with raised edges illuminated from the side'],
 ['streaks of flowing paint in a painterly texture','swirling brush strokes like marbled pigments','expressive flowing lines of paint and visible brush marks'],
 ['a line drawing with intricate outlines','a pattern of thin contour lines on a flat background','pen strokes and hatching like a detailed engraving'],
 ['bold silhouettes and large areas of flat color','clean hard edged shapes in solid colors','a simple two dimensional geometric pattern with crisp edges'],
-['soft glowing colors in a hazy gradient','blurred diffuse shapes like fog or clouds','smooth atmospheric washes of light and color']], strict=True))
+['soft glowing colors in a hazy gradient','a nebula with floating veils of translucent light','a cloud of translucent light with a wispy outline']], strict=True))
 TEMPERATURE = 1.0
 SIGNATURE = hashlib.sha256(json.dumps([MODEL, REVISION, PROMPTS, TEMPERATURE]).encode()).hexdigest()
 

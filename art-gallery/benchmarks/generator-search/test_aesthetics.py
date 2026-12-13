@@ -36,3 +36,9 @@ class AestheticTest(unittest.TestCase):
         np.testing.assert_allclose(w.sum(axis=1),1)
         np.testing.assert_allclose(w,probabilities(2*images,texts*[1,2,3,4,5],100))
         np.testing.assert_allclose(w[:1],probabilities(images[:1],texts,100))
+
+    def test_atmospheric_example(self):
+        rows=study(906)
+        self.assertEqual(rows[52]['seed'],9360053)
+        result=evaluate(rows)
+        self.assertEqual(NAMES[result['membership'][52].argmax()],'Atmospheric')

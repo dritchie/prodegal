@@ -550,6 +550,355 @@ notes.update({
 578:'Five tones on waves only. Check the rhythm of adjacent bands and the balance of dark and light areas.',
 579:'Keep continuous shading on waves and step only the gyroids.',
 580:'Repeating cells can become overly similar at this scale.'})
+notes.update({
+581:'Restore the underlying field and wrap the palette back toward its first tone. Wispy forms gain depth without extra lighting, but some repeating bands grow heavy.',
+582:'Five stepped tones separate broad shapes, with a risk of speckle on busy fields.',
+583:'Fine contour ink reveals boundaries but can disappear on dark backgrounds.',
+584:'Fine tangent strokes lift the mean but repeat a dense thread texture too often.',
+585:'Heavy strokes tend to leave holes between patches of pigment.',
+586:'A wash works especially well on diffuse fields but can blur some geometry.',
+587:'Repeating tones make strong silhouettes but break up small shapes.',
+588:'Very dark outlines often lose the main gesture.',
+589:'The mean rises again, but image variety misses the long-term floor.',
+590:'The thick marks crowd each other and lose fine contours.',
+591:'Six areas of color create simple, readable bands. Many rings look interchangeable.',
+592:'Alternating light and dark pigment recreates the appearance of relief without actual shading.',
+593:'Sparse lines leave some compositions almost empty.',
+594:'Strokes perpendicular to the contours give a starburst or fur texture. Some shadows close up.',
+595:'A single hatch pass gives clear boundaries but overemphasizes thin ripples.',
+596:'Flat color distinguishes the larger shapes but reduces the variety of periodic forms.',
+597:'Stripes tend to look shiny despite the absence of lighting.',
+598:'Fine marks lose contrast and become noisy at the edges.',
+599:'Short rays echo the source shape. The darkest examples are difficult to read.',
+600:'The line weight is more readable on large shapes. Small repeated bands dominate some images.'})
+notes.update({
+591:'Flatten periodic relief into six bands. Rings read clearly, but some circles look interchangeable.',
+592:'Alternate dark and light stops. Many of the bands look metallic again.',
+593:'A single series of contour lines creates crisp rings and large empty areas.',
+594:'Short strokes following the gradient resemble rays on circles and tufts on cells. Check for nearly black gaps.',
+595:'One hatch mask gives a simple rhythm but reduces image separation.',
+596:'Rows of stepped color simplify the larger forms, with a noticeable raw score cost.',
+597:'Alternating light and dark tones resemble shaded plastic and lose detail.',
+598:'Fine concentric outlines can become too dense at small scales.',
+599:'Light catches the tips of each short stroke. Some dark backgrounds are overly dominant.',
+600:'Hatching changes the rhythm, although some fine repetitions interfere visually.',
+601:'Use color washes on flame and deposition, stepped pigment on fibrous textures and fine strokes on selected carved waves and rings.',
+602:'Higher raw quality and fewer heavy metallic surfaces. A few quiet fields become noisy threads.',
+603:'Use washes and stepped pigment, with short outward strokes for gyroids and broad colored bands for radial sources.',
+604:'More graphic bands, soft fields and pen textures. A few planar shapes lose depth or repeat a ring motif.'})
+notes.update({
+605:'Removing relief alone often lets the lines disappear into the background.',
+606:'A light paper ground leaves too little separation between the marks and the substrate.',
+607:'Dark grounds improve some curves, but gray marks still merge into flat fields.',
+608:'Light lines on a darker wash improve shape definition in some regions but create visual clutter elsewhere.',
+609:'Stepped background color adds boundaries that compete with the contours.',
+610:'The same loss of contrast appears in the second block.',
+611:'Light paper mutes the edge hierarchy.',
+612:'Gray on gray leaves too few distinct shapes.',
+613:'The wash can overpower both the gesture and the fine strokes.',
+614:'The steps are visible but the composition rarely improves.'})
+notes.update({
+615:'Eclipse puts a soft disc in grainy haze. The repeated halo weakens the differences between sources.',
+616:'A flat disc stands apart from a two-tone field. Strong silhouette, limited variation in placement.',
+617:'Contour inlay keeps more surface rhythm, though the inner lines compete with the silhouette.',
+618:'Coastal contours add small marks around the focal shape. The busier edges reduce clarity.',
+619:'A luminous ribbon leaves open space around the subject. The quieter examples lose definition.',
+625:'Curl carries the original geometry into broad soft strokes.',
+626:'Deposited pigment follows the source. Stains introduce depth without a lighting pass.',
+627:'Flowing pigment and a translucent field create luminous clouds. Watch for repeated glowing centers.',
+628:'A sharp silhouette bends in the current. Some shapes lose their internal rhythm.',
+629:'Stepped color separates planes, sometimes leaving coarse paper edges.',
+635:'Cloud softens the printed terraces but loses some of their graphic contrast.',
+636:'Fresco breaks up solid areas with smaller marks, sometimes at the expense of a clear focal point.',
+637:'Cell gradients pull terraces into angular blocks. The best ones retain a clear rhythm of large and small shapes.',
+638:'Stencil cuts into the field. Large dark gaps sometimes disconnect the shapes.',
+639:'Threads follow the source direction. Fine strokes give movement but repeat a familiar treatment.',
+645:'Five flat tones divide the plane. Large shapes read clearly, though similar muted centers recur.',
+646:'Bands cut through hard boundaries. Dense intersections can obscure the larger masses.',
+647:'Smooth dye spreads between angular cells. Highlights can still read as relief.',
+648:'Hatching picks out edges against dark negative space. Thin shapes sometimes crowd the center.',
+649:'Brush marks cross the cells. The swirling foreground often overwhelms the underlying structure.'})
+for start in (615,625,635,645):
+ for n in range(start,start+5):
+  notes[n+5]='Second seed block. '+notes[n]
+notes.update({
+655:'The veil softens waves while inlay keeps sharp marks on gyroids. Some discs still feel disconnected from the pattern.',
+656:'Second block. Compare the atmospheric centers against 604 and check how often similar shapes recur.'})
+notes.update({
+657:'Diffuse gyroids trade the crisp inlaid disc for a soft, repeating pulse.',
+658:'Second block. The wash follows the original rhythm but some edges lose definition.',
+659:'Use clouds on printed waves, translucent pigment on lit waves and sharp cutouts on gyroids. Check broad bands for excessive repetition.',
+660:'Second block. The angular rhythm remains legible alongside softer washes. The darkest cutouts lose detail.'})
+notes.update({
+661:'Dark lines follow the color breaks. The repeating contours can flatten the hierarchy.',
+662:'A soft geometric pattern crosses a sharp reserve. The two scales often look disconnected.',
+663:'Broad curled strokes add movement, although some marks still look like glossy ridges.',
+664:'Grain follows the underlying shapes. Bright speckling can overwhelm the edges.',
+665:'Mist crosses the periodic source. The central form sometimes looks pasted onto the background.',
+666:'Second block. Dark lines follow the color breaks. The repeating contours can flatten the hierarchy.',
+667:'Second block. A soft geometric pattern crosses a sharp reserve. The two scales often look disconnected.',
+668:'Second block. Broad curled strokes add movement, although some marks still look like glossy ridges.',
+669:'Second block. Grain follows the underlying shapes. Bright speckling can overwhelm the edges.',
+670:'Second block. Mist crosses the periodic source. The central form sometimes looks pasted onto the background.',
+671:'A translucent foreground partly hides a luminous mass. Check whether the source and the light read as one composition.',
+672:'A light wash covers flowing pigment. Soft transitions create depth but some images lack a strong focal area.',
+673:'Short brush marks follow the gradient. Dense groups of equally sharp marks can compete for attention.',
+674:'Fibers under a soft veil. Repeated fine ridges still suggest a sculpted surface.',
+675:'Fluid bands cross the source. Look for competition between large and small shapes.',
+676:'Second block. A translucent foreground partly hides a luminous mass. Check whether the source and the light read as one composition.',
+677:'Second block. A light wash covers flowing pigment. Soft transitions create depth but some images lack a strong focal area.',
+678:'Second block. Short brush marks follow the gradient. Dense groups of equally sharp marks can compete for attention.',
+679:'Second block. Fibers under a soft veil. Repeated fine ridges still suggest a sculpted surface.',
+680:'Second block. Fluid bands cross the source. Look for competition between large and small shapes.',
+681:'Stepped pigment creates interlocking flat shapes, with some repeated camouflage patterns.',
+682:'Dragged pigment creates watercolor edges and quieter zones. A few results dissolve into haze.',
+683:'Long bristles turn along the source. Some strokes group into clear tufts while others look like speckles.',
+684:'Short dabs leave pieces of the ground visible. High contrast can make the marks resemble noise.',
+685:'Stepped paint on longer strokes. Check whether the brush direction remains visible.',
+686:'Second block. Stepped pigment creates interlocking flat shapes, with some repeated camouflage patterns.',
+687:'Second block. Dragged pigment creates watercolor edges and quieter zones. A few results dissolve into haze.',
+688:'Second block. Long bristles turn along the source. Some strokes group into clear tufts while others look like speckles.',
+689:'Second block. Short dabs leave pieces of the ground visible. High contrast can make the marks resemble noise.',
+690:'Second block. Stepped paint on longer strokes. Check whether the brush direction remains visible.'})
+notes.update({
+691:'Bristle strokes on organic sources and a translucent foreground on terrain. Look for repeated luminous figures at the center.',
+692:'Second block. Some figures have strong outlines but little internal contrast. Others depart from the repeated geometry of the parent.',
+693:'Directional washes carry color through irregular fields. Some geometric sources show shiny ridges through the brush marks.',
+694:'Second block. Look for moments where the diffuse ground supports the central gesture and where it dissolves into fog.'})
+notes.update({
+695:'A softer shape treatment replaces pigment deposition in 691. Check the strength of the silhouette.',
+696:'Second block. Compare this with 692 for small changes in the softer shapes.',
+697:'The cut silhouettes preserve negative space, partly offsetting the softer atmospheric centers. Some bands feel too uniform.',
+698:'Second block. The mixture keeps distinct sharp and soft treatments, but the glowing subjects can repeat.'})
+notes.update({
+699:'Short bristles follow the slopes. On cells, repeated tufts can crowd out the ground.',
+700:'Thinner marks leave narrow breaks between strokes. Check whether the fine lines clarify or obscure the underlying pattern.',
+701:'Long strokes curl along the field. Watch for repeated textures that overwhelm the larger shapes.',
+702:'Four tones divide the ground into flat shapes beneath the brush marks.',
+703:'Transport the ink before painting. Look for color breaks that follow the same direction as the marks.',
+704:'Second block. Short bristles follow the slopes. On cells, repeated tufts can crowd out the ground.',
+705:'Second block. Thinner marks leave narrow breaks between strokes. Check whether the fine lines clarify or obscure the underlying pattern.',
+706:'Second block. Long strokes curl along the field. Watch for repeated textures that overwhelm the larger shapes.',
+707:'Second block. Four tones divide the ground into flat shapes beneath the brush marks.',
+708:'Second block. Transport the ink before painting. Look for color breaks that follow the same direction as the marks.',
+709:'A tighter frame lets luminous forms extend past the edges. Some subjects lose their silhouette.',
+710:'Vary the framing and number of transforms. Small isolated subjects sometimes get lost against the wash.',
+711:'Bend the luminous layer before applying the foreground. Look for a more open silhouette.',
+712:'Broken brush marks control where the foreground appears. Check separation between the two planes.',
+713:'A sharper mask and stepped color create a paper edge against the glow.',
+714:'Second block. A tighter frame lets luminous forms extend past the edges. Some subjects lose their silhouette.',
+715:'Second block. Vary the framing and number of transforms. Small isolated subjects sometimes get lost against the wash.',
+716:'Second block. Bend the luminous layer before applying the foreground. Look for a more open silhouette.',
+717:'Second block. Broken brush marks control where the foreground appears. Check separation between the two planes.',
+718:'Second block. A sharper mask and stepped color create a paper edge against the glow.'})
+notes.update({
+719:'Use thin strokes only on radial sources. The rings remain legible behind the short marks.',
+720:'Second block. Look for excessive repetition near the center and changes in contrast at the outer edge.'})
+notes.update({
+721:'Apply chalk to textured waves and longer marks to textured radial patterns. Crop the light on terrain derived from relief.',
+722:'Second block. A few enlarged subjects lose their edges. Check the balance of open space and brush detail.',
+723:'Thin chalk breaks up cell interiors while sharp paper edges cut across luminous terrain. Both edits target textured graphs.',
+724:'Second block. The strongest colors emphasize the small marks. Dense clusters can obscure the larger forms.'})
+notes.update({
+725:'Keep the bristles on radial sources over a stepped ground. Rings and sharp marks compete in the busiest examples.',
+726:'Second block. Compare the broad color steps with the finer lines of 720.'})
+notes.update({
+727:'Use stepped color on textured waves, thin marks on textured rings and closer framing on textured terrain. Check the spacing of the brush marks.',
+728:'Second block. The light reaches beyond the frame more often. The closest views can lose the subject.',
+729:'Use thin marks on waves and stepped color on radial sources originally sampled as relief. Frame textured terrain more tightly.',
+730:'Second block. Thin strokes can soften the hard edges, though repeated tufts are still visible.'})
+notes.update({
+731:'Keep only the closer framing of luminous forms on textured terrain. Waves and radial sources use the baseline treatment.',
+732:'Same framing as 728 on textured terrain. Both brush treatments have been removed.'})
+notes.update({
+733:'A moving wash softens the relief. Cloudy examples lose a clear focal point.',
+734:'Bright bands trace the edges of the wash. Some outlines compete with the color transitions.',
+735:'Five colors divide the wash. Muted examples can become indistinct patches.',
+736:'A single thin contour separates soft areas. Look for a clear hierarchy between line and color.',
+737:'Color follows distance from one boundary. The broad halos often obscure the original geometry.',
+738:'Second block. A moving wash softens the relief. Cloudy examples lose a clear focal point.',
+739:'Second block. Bright bands trace the edges of the wash. Some outlines compete with the color transitions.',
+740:'Second block. Five colors divide the wash. Muted examples can become indistinct patches.',
+741:'Second block. A single thin contour separates soft areas. Look for a clear hierarchy between line and color.',
+742:'Second block. Color follows distance from one boundary. The broad halos often obscure the original geometry.',
+743:'A stepped ground shows through wider hatching. Check the balance of large shapes and fine marks.',
+744:'A shaded ground softens the transition from paper to ink. The faintest marks can disappear.',
+745:'Wide ribbons create bold shapes but can close up smaller gaps.',
+746:'Contours replace hatching. Some irregular boundaries pick up too much detail.',
+747:'A softer field guides wider hatching. Dense areas can merge into a single heavy shape.',
+748:'Second block. A stepped ground shows through wider hatching. Check the balance of large shapes and fine marks.',
+749:'Second block. A shaded ground softens the transition from paper to ink. The faintest marks can disappear.',
+750:'Second block. Wide ribbons create bold shapes but can close up smaller gaps.',
+751:'Second block. Contours replace hatching. Some irregular boundaries pick up too much detail.',
+752:'Second block. A softer field guides wider hatching. Dense areas can merge into a single heavy shape.',
+753:'Slow movement along the edges of flat pigment. Look for retained negative space.',
+754:'Fine curls roughen the edges without breaking up the whole surface.',
+755:'Distort the underlying forms before separating the colors. The stepped shapes remain legible.',
+756:'A small amount of grain crosses the blocks of color. Check whether the large planes still read clearly.',
+757:'A cell gradient carries color across the paper. Watch for repeated angular marks.',
+758:'Second block. Slow movement along the edges of flat pigment. Look for retained negative space.',
+759:'Second block. Fine curls roughen the edges without breaking up the whole surface.',
+760:'Second block. Distort the underlying forms before separating the colors. The stepped shapes remain legible.',
+761:'Second block. A small amount of grain crosses the blocks of color. Check whether the large planes still read clearly.',
+762:'Second block. A cell gradient carries color across the paper. Watch for repeated angular marks.'})
+notes.update({
+763:'A thin boundary on waves and a soft wash on radial sources, both limited to texture. Shaded grounds vary with the source family.',
+764:'Compare the broad shapes between the lines and the few images where the wash obscures detail.',
+765:'Keep the changes to waves and radial textures. Use shaded grounds only on the irregular source families.',
+766:'Second block. Some shadows read as depth even when the lines remain flat.',
+767:'Roughen the edges of waves, soften the fibrous fields and shade selected printed grounds.',
+768:'Second block. Look for loss of clean graphic areas as the surfaces become more painterly.'})
+notes.update({
+769:'Preserve graphic representation by limiting the contour treatment to relief waves and using stepped paper on irregular hatching.',
+770:'Compare the broad shapes with the narrow lines on waves. Some textures lose contrast.'})
+notes.update({
+771:'An independent branching drawing crosses a colored silhouette. The two shapes often have little connection.',
+772:'A grid of paths determines the width and direction of the surrounding color bands. Bold, though the composition repeats across sources.',
+773:'Growth starts at a polygon boundary. Rejected for spiky edges.',
+774:'Cracks cut into a soft ground. Some examples contain too few marks to establish a rhythm.',
+775:'Fine paths traverse the edge of a shape. The halo can overwhelm the linework.',
+776:'Second block. An independent branching drawing crosses a colored silhouette. The two shapes often have little connection.',
+777:'Second block. A grid of paths determines the width and direction of the surrounding color bands. Bold, though the composition repeats across sources.',
+778:'Second block. Growth starts at a polygon boundary. Rejected for spiky edges.',
+779:'Second block. Cracks cut into a soft ground. Some examples contain too few marks to establish a rhythm.',
+780:'Second block. Fine paths traverse the edge of a shape. The halo can overwhelm the linework.',
+781:'Offset bands follow the same branch structure as the central ink line. The hierarchy remains legible, but the overall pattern can repeat.',
+782:'Twisting the distance field gives strong movement but almost every composition spirals.',
+783:'Tile routes turn into an all-over vortex. The same circular motion recurs too often.',
+784:'A growing curve divides several tones. Some borders become too busy.',
+785:'Bands widen into open areas between fractured seams. Sparse versions feel unfinished.',
+786:'Second block. Offset bands follow the same branch structure as the central ink line. The hierarchy remains legible, but the overall pattern can repeat.',
+787:'Second block. Twisting the distance field gives strong movement but almost every composition spirals.',
+788:'Second block. Tile routes turn into an all-over vortex. The same circular motion recurs too often.',
+789:'Second block. A growing curve divides several tones. Some borders become too busy.',
+790:'Second block. Bands widen into open areas between fractured seams. Sparse versions feel unfinished.',
+791:'Flat tones around a fractal silhouette. The island often sits heavily in the center.',
+792:'A current changes the silhouette and softens the boundary. Interior areas lack detail.',
+793:'A deposited wash separates the edge from an inky center. Large empty shapes can overwhelm the picture.',
+794:'A small number of tones and lines follow the fractal. Some shapes have little internal contrast.',
+795:'Fine paths cross a luminous field. Some lines cut across the focal point.',
+796:'Second block. Flat tones around a fractal silhouette. The island often sits heavily in the center.',
+797:'Second block. A current changes the silhouette and softens the boundary. Interior areas lack detail.',
+798:'Second block. A deposited wash separates the edge from an inky center. Large empty shapes can overwhelm the picture.',
+799:'Second block. A small number of tones and lines follow the fractal. Some shapes have little internal contrast.',
+800:'Second block. Fine paths cross a luminous field. Some lines cut across the focal point.',
+801:'A network of varying density determines the count and placement of color bands. Large gaps weaken a few drawings.',
+802:'Pigment enters the spaces between the paths. In some examples only a thin mark survives.',
+803:'The network appears over a full wash. Dark colors sometimes hide its structure.',
+804:'Ink bands follow the skeleton over pigment. Dense patterns compete with the grain.',
+805:'A cellular flow breaks the network into angular patches. The underlying shapes are harder to read.',
+806:'Second block. A network of varying density determines the count and placement of color bands. Large gaps weaken a few drawings.',
+807:'Second block. Pigment enters the spaces between the paths. In some examples only a thin mark survives.',
+808:'Second block. The network appears over a full wash. Dark colors sometimes hide its structure.',
+809:'Second block. Ink bands follow the skeleton over pigment. Dense patterns compete with the grain.',
+810:'Second block. A cellular flow breaks the network into angular patches. The underlying shapes are harder to read.'})
+notes.update({
+811:'Color bands surround connected paths on a dark ground. The clearest prints balance wide gaps with narrow channels.',
+812:'Branches determine the shapes of the neighboring blocks. Thin twigs can carry too much weight.',
+813:'A second set of lines follows distance from the tile network. In dark examples the background swallows the edges.',
+814:'A luminous mass behind branch contours. A high score can hide the disconnect between the two shapes.',
+815:'Fine boundaries inside broad color transitions. Many images still read as embossed relief.',
+816:'Second block. Color bands surround connected paths on a dark ground. The clearest prints balance wide gaps with narrow channels.',
+817:'Second block. Branches determine the shapes of the neighboring blocks. Thin twigs can carry too much weight.',
+818:'Second block. A second set of lines follows distance from the tile network. In dark examples the background swallows the edges.',
+819:'Second block. A luminous mass behind branch contours. A high score can hide the disconnect between the two shapes.',
+820:'Second block. Fine boundaries inside broad color transitions. Many images still read as embossed relief.'})
+notes.update({
+821:'Tile streets on periodic fields, illuminated branches on terrain and cells. Some lines compete with the central light.',
+822:'Second block. Watch for repeated glowing centers.',
+823:'Vary the type of network for radial reliefs. Luminous drawings and tile paths replace selected contours.',
+824:'Second block. The light can obscure the branching rhythm beneath it.'})
+notes.update({
+825:'Offset contours echo the edge of the luminous shape. Large bright areas can flatten the interior.',
+826:'The luminous field directs branching lines. The point of interest can get lost where the two overlap.',
+827:'Reserve space for the light by stopping the contour lines outside it. Check the gap between the outline and the interior.',
+828:'Cracks originate in the luminous field. Lines can become too coarse to frame small subjects.',
+829:'A current carries the linework around the bright form. Some marks gather into busy clusters.',
+830:'Second block. Offset contours echo the edge of the luminous shape. Large bright areas can flatten the interior.',
+831:'Second block. The luminous field directs branching lines. The point of interest can get lost where the two overlap.',
+832:'Second block. Reserve space for the light by stopping the contour lines outside it. Check the gap between the outline and the interior.',
+833:'Second block. Cracks originate in the luminous field. Lines can become too coarse to frame small subjects.',
+834:'Second block. A current carries the linework around the bright form. Some marks gather into busy clusters.',
+835:'Without the luminous layer, branching contours and colored streets share the task of organizing the picture.',
+836:'Second block. The larger shapes are legible but some prints repeat the same layout.'})
+notes.update({
+837:'Luminous contours appear on both groups of printed sources. Strong scores, though the subject repeats.',
+838:'Second block. Look for overlap between the lines and central light.',
+839:'Limit the luminous shapes to terrain and cells. Leave an open area around each one and use tiles on waves and rings.',
+840:'Second block. The gap keeps fine detail legible. Check whether the silhouette still relates to the surrounding linework.',
+841:'Use the light to direct the branches on terrain and cells. Other contours form tile streets.',
+842:'Second block. The lines cross the subject more often than in 840.'})
+notes.update({
+843:'Sculptural control. Facets catch light but folds often read as plain ramps.',
+844:'Painterly control. Pigment-like edges sometimes overwhelm the underlying geometry.',
+845:'Illustrative control. Lines clarify facets and can crowd the estuary.',
+846:'Graphic control. Streets hold together better than the large empty folds.',
+847:'Atmospheric control. Streets lose definition while estuaries suggest depth.',
+848:'Sculptural replication. Watch for inflated seams.',
+849:'Painterly replication. Compare the texture scale to the width of each band.',
+850:'Illustrative replication. The strongest outlines divide broad regions.',
+851:'Graphic replication. Large gaps can leave little to explore.',
+852:'Atmospheric replication. Softening alone rarely creates a sense of space.',
+853:'Layout-dependent rendering. Reserve soft atmosphere for flowing fields and emphasize lines on streets and facets.',
+854:'Replication. Check the loss of contour variety against 836.',
+855:'Change only a subset of branch slots. Preserve other layouts and some branches.',
+856:'Replication of selective replacement. Check both new line shapes and balance among the strongest images.'})
+notes.update({
+857:'Diagnostic on 32 top sculptural originals. Plain palette mapping exposes the structure left without light.',
+858:'Same selected originals. Pigment deposition often dissolves important boundaries.',
+859:'Same selected originals. Trace Flow follows the field, picking out small changes in direction.',
+860:'Same selected originals. Five value bands simplify silhouettes but can erase internal detail.',
+861:'Same selected originals. Softened palette mapping tests whether smooth value transitions convey space.'})
+notes.update({
+862:'Remove the fractal flame and expand the foreground to full coverage.',
+863:'Remove the foreground and inspect the flame alone.',
+864:'Simplify the flame to four values and use the mask for negative space.',
+865:'Trace strokes along the flame field without the foreground.',
+866:'Diffuse the flame alone to test atmospheric depth.'})
+notes.update({
+867:'Fine strokes follow the surface. Some Flame backgrounds show unwanted flecks.',
+868:'Shorter, wider strokes gain weight but can fill quiet gaps.',
+869:'Use pigment concentration as a mask over the original field. Many ridges lose definition.',
+870:'Fine strokes on the second block. Inspect the patterned fields and the noisy dark grounds.',
+871:'Broad strokes on the second block. Check texture against silhouette clarity.',
+872:'Pigment replication. Soft masses often obscure the main structure.',
+873:'Restrict fine strokes to mixed or ridged fields. Retain continuous tones.',
+874:'Use the same directional strokes over five flat value bands.',
+875:'Replication of selective etching. The gains vary with the size of the underlying shapes.',
+876:'Replication of stepped color. Check whether the bands still leave room for the linework.',
+877:'Keep the darkest Flame color unchanged under strokes to protect negative space.',
+878:'Dark ground replication. Check the outer silhouette and small highlights.'})
+notes.update({
+879:'Diffuse only the foreground veil. Some focal forms float over an indistinct background.',
+880:'Replication. Compare the soft foreground with the original on matching seeds.',
+881:'Reduce foreground opacity and soften its mask without adding a node.',
+882:'Replication. A thinner veil retains fine wisps but sometimes makes them look solid.',
+883:'Engrave existing relief fields only. Leave every Flame composition unchanged.',
+884:'Replication of relief-only engraving. Inspect the direction of strokes across large surfaces.'})
+notes.update({
+885:'Stipple the surface. The dot pattern can disappear at thumbnail size.',
+886:'Hatching across stepped values. Look for diagonal rhythm and broad shapes.',
+887:'Flat value bands keep cells clear but can close off narrow channels.',
+888:'Short, direction-dependent strokes can give smooth forms a furry surface.',
+889:'Stipple replication. Some fields still suggest a raised surface.',
+890:'Hatching replication. The largest shapes survive better than small ridges.',
+891:'Flat bands replication. Check the balance of positive and negative space.',
+892:'Short strokes replication. Direction is legible but often overwhelms the field.',
+893:'Pick out contours with light and dark ink. Some empty interiors lose definition.',
+894:'Gradient strokes often form spikes. Excluded from the combined treatments.',
+895:'Dots over flat bands. Check for speckling across broad expanses.',
+896:'Contour replication. Closely spaced rings can become crowded.',
+897:'Gradient replication. Spikes persist around radial forms.',
+898:'Dotted print replication. Dense marks obscure some silhouettes.',
+899:'Choose between engraving, cut paper, contours and dotted print using field structure.',
+900:'Also use hatching on deformed fields and contours on advected fields.',
+901:'Selective replication. Compare the unchanged engravings with the substitutions.',
+902:'Broad replication. Check how much structure remains in the flat areas.'})
+notes.update({
+903:'Retain engraving on non-cell ridges. The initial radial check misses circles represented as shape nodes.',
+904:'Replication. Check dense circles, which can lose their narrow gaps.',
+905:'Detect circular bands inside transformations and keep their engraving. Other fields use the previous selection rule.',
+906:'Replication of the circular band rule. Compare with 884 and 902 on the same seeds.'})
 def study(i):
  if i==114:return list(bank(i).values())
  if i==115:
@@ -623,6 +972,10 @@ def jumps(j):
  # Source/mark parameter substitutions are free. Other transformations
  # pay for one new construction each, regardless of variant.
  additions=sum(k.startswith('motif-') and k not in ('motif-cellNetwork','motif-flowLines','motif-tilePaths','motif-lensDepth','motif-lensScale','motif-tubeGrid','motif-tubeWidth','motif-filaments','motif-orbit','motif-trail','motif-chemistry','motif-structure','motif-striation','motif-lightShape','motif-engrave','motif-raking','motif-pressure','motif-fleck','motif-weave','motif-cutInk') for k in config(j).get('tune',{}))
+ modular=config(j).get('tune',{}).get('motif-modular')
+ if modular:additions+=5+(4 if modular in ('mixed','selective') else 0)
+ # One treatment is counted by the motif key. Charge other enabled treatments.
+ additions+={'select':3,'wide':4,'open':4,'rings':4}.get(config(j).get('tune',{}).get('motif-fieldFinish'),0)
  return len(ops)+additions
 
 def build(ids):
