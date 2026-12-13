@@ -1125,6 +1125,13 @@ def jumps(j):
  # Source/mark parameter substitutions are free. Other transformations
  # pay for one new construction each, regardless of variant.
  additions=sum(k.startswith('motif-') and k not in ('motif-cellNetwork','motif-flowLines','motif-tilePaths','motif-lensDepth','motif-lensScale','motif-tubeGrid','motif-tubeWidth','motif-filaments','motif-orbit','motif-trail','motif-chemistry','motif-structure','motif-striation','motif-lightShape','motif-engrave','motif-raking','motif-pressure','motif-fleck','motif-weave','motif-cutInk') for k in config(j).get('tune',{}))
+ # All lighting presets share one abstraction. Charge Bristle separately.
+ material=config(j).get('tune',{}).get('motif-printMaterial')
+ if isinstance(material,dict) and material.get('bristle') and any(material.get(k) for k in ('cast','smooth','matte')):
+  additions+=1
+ line=config(j).get('tune',{}).get('motif-lineStudy')
+ if line in ('newInk','collection','studio','expanded','expandedStudio'):
+  additions+=dict(newInk=1,collection=3,studio=5,expanded=2,expandedStudio=4)[line]
  modular=config(j).get('tune',{}).get('motif-modular')
  if modular:additions+=5+(4 if modular in ('mixed','selective') else 0)
  # One treatment is counted by the motif key. Charge other enabled treatments.
@@ -1196,6 +1203,69 @@ for i in (1059,1060):notes[i+2]='Replication. '+notes[i]
 
 notes[1063]='Protect geometric relief, stepped inks and black grounds. Use the underpainting to set stroke coverage.'
 notes[1064]='Replication. '+notes[1063]
+
+for i,note in enumerate([
+ 'Replace branch and tile skeletons with shape outlines or isocontours. Rebuild both the stepped fill and the ink path.',
+ 'Keep the graph and redistribute palette brightness around a light or dark ground with a single contrasting accent.',
+ 'Vary repeat spacing with a low-frequency curl before dividing the image into flat colors.',
+ 'Separate curl direction, pigment and stroke coverage. Fade coverage in the low values of the broad pigment field.',
+ 'Guide pigment deposition with a folded shape or repeated arches.',
+ 'Quantize the height into five to eight levels before lighting.',
+ 'Open quiet regions in a print by cutting the pattern with a single broad field.'
+],1065):
+ notes[i]=note
+ notes[i+7]='Replication. '+note
+
+for first,descriptions in [
+ (1079,['Preserve brightness ordering while extending the value range.',
+        'Reframe the repeated field using a single Möbius transformation.',
+        'Use a twisted lattice as the outline for stepped distance regions.']),
+ (1085,['Keep stroke direction and assign broad pigment variations.',
+        'Guide pigment with a single filled form and deform the resulting wash.',
+        'Leave quiet bands across the print using a low-frequency plane wave.'])
+]:
+ for i,note in enumerate(descriptions,first):
+  notes[i]=note
+  notes[i+3]='Replication. '+note
+
+for first,labels in [
+ (1091,['Grow an isolated loop from a circular seed.','Outline rounded cell islands.','Follow parallel waves with a fine line and stepped fill.','Combine a grid of shapes with contrasting stripes.','Bend flat stripes with a projective transform.']),
+ (1101,['Ink a gyroid contour above its distance bands.','Grow curves from a smooth noise contour. Dense growth can fill the frame.','Grow curves from open wave paths. Crowding often destroys the line.']),
+ (1107,['Trace an irregular coastline directly.','Reframe a tiled network of curved links.','Bend gyroid contours before drawing the line and surrounding bands.','Reflect a family of curved stripes.','Fold the band pattern into a repeated tile.'])
+]:
+ for i,note in enumerate(labels,first):
+  notes[i]=note
+  notes[i+len(labels)]='Replication. '+note
+
+for i,note in enumerate([
+ 'Shift the repeat center, rotation and tile scale for folded stripes.',
+ 'Try coastline contours and curved links on existing contour prints.',
+ 'Mix illustrated paths with original branches and two folded print layouts.',
+ 'Add optional pigment variation and palette contrast to the mixed collection.'
+],1117):
+ notes[i]=note
+ notes[i+4]='Replication. '+note
+
+notes[1125]='Keep branch drawings, add coastlines and curved links on contour prints, and offset the folded repeats.'
+notes[1126]='Also allow broad pigment variation and order-preserving palette contrast.'
+for i in (1125,1126):notes[i+2]='Replication. '+notes[i]
+
+for i,note in enumerate([
+ 'Light the unstepped height under the original flat inks.',
+ 'Use the continuous field for both pigment and height.',
+ 'Sweep long brush marks tangent to the underlying field.',
+ 'Use short, wide dabs with direction set by the field.'
+],1129):
+ notes[i]=note
+ notes[i+4]='Replication. '+note
+
+notes[1137]='Preserve the stepped inks with shallow, less reflective relief.'
+notes[1138]='Replication. '+notes[1137]
+notes[1139]='Keep the stepped base and brush translucent pigment along the contours.'
+notes[1140]='Replication. '+notes[1139]
+
+notes[1141]='Keep 80% of eligible prints flat. Sample Matte Relief (6%), Lit Ink (5%), Soft Relief (4%) or Bristle (5%) once per layout.'
+notes[1142]='Replication. '+notes[1141]
 
 def build(ids):
  dest.mkdir(exist_ok=True)

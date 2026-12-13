@@ -415,3 +415,89 @@ import {distanceTransform as signedDistance} from '../../dist/generator-search/s
  verifyShapeBlends(scene);
  assert(!applyMotif(scene,{},'featherStudy','light'));
 }
+
+import {brush,constructionStudy,deposit,discretize,regions,reserve,setValues,spaceRepeats} from '../../dist/generator-search/source/construction-study.mjs';
+{
+ const path={op:'tiles',seed:13},pigment={op:'fbm',seed:41};
+ const {depth,flats}=regions(path,5);
+ assert.equal(depth.a.a,path);
+ assert.equal(flats.a,depth);
+ const ink={mask:{op:'patternChannel',channel:'coverage',source:{op:'traceFlow'}}};
+ const flow={op:'curl',field:depth,amount:.7};
+ const paint=brush(ink,flow,pigment,flats);
+ assert.equal(paint.mask.a.source.flow,flow);
+ assert.equal(paint.field,pigment);
+ assert.equal(paint.mask.b,flats);
+ assert.equal(deposit(depth,41).a.driver,depth);
+ const toned=setValues(['#ffff00','#122233','#ffff00'],[.2,.72,.86]);
+ assert.equal(toned[0],toned[2]);
+ assert(toned.every(c=>/^#[0-9a-f]{6}$/.test(c)));
+ const field=reserve(spaceRepeats(depth,31,.08),pigment,.3,40);
+ assert.equal(field.a.a,depth);
+ assert.equal(field.b.a,pigment);
+ const plate=discretize({field,treatment:'relief'},5);
+ assert.equal(plate.field.a,field);
+ verifyShapeBlends({layers:[plate,paint]});
+ for(const option of ['values','spacing','brush','reserve','steps','deposit','regions']){
+  assert(!constructionStudy({seed:1,layers:[{field:path,treatment:'applyPalette'}]},option));
+ }
+}
+
+import {lineStudy} from '../../dist/generator-search/source/construction-study.mjs';
+for(const variant of ['shore','knots','shell','meander']){
+ const lighting=[{op:'relief'}];
+ const g={seed:932793336,pipeline:lighting,layers:[{field:{op:'terrace',levels:4}},
+  {field:{op:'fbm'},mask:{op:'branches'}}]};
+ assert(lineStudy(g,variant));
+ assert.equal(g.layers[0].field.a.a.a,g.layers[1].mask);
+ assert.equal(g.pipeline,lighting);
+ assert(!JSON.stringify(g).includes('branches'));
+ verifyShapeBlends(g);
+}
+for(const variant of ['offset','quilt','expanded','expandedStudio']){
+ const g={seed:31,layers:[{field:{op:'constant'},colors:['#101010']},
+  {mask:{source:{op:'hatching'}},colors:['#111111','#333333','#777777','#aaaaaa','#ffffff']}]};
+ assert(lineStudy(g,variant));
+ assert.equal(g.layers.length,1);
+ assert.equal(g.layers[0].field.op,'terrace');
+ verifyShapeBlends(g);
+}
+
+import {printMaterial} from '../../dist/generator-search/source/construction-study.mjs';
+for(const kind of ['matte','cast','smooth','sweep','dab','bristle']){
+ for(const op of ['hatching','contourBands']){
+  const g={seed:31,layers:[{field:{op:'constant'},treatment:'applyPalette',colors:['#101010']},
+   {field:{op:'fbm'},treatment:'applyPalette',mask:{source:{op}},colors:['#111111','#333333','#777777','#aaaaaa','#ffffff']}]};
+  assert(lineStudy(g,'expanded'));
+  const field=g.layers[0].field.a,ink=g.layers[1];
+  const colors=g.layers.flatMap(l=>l.colors);
+  assert(printMaterial(g,kind));
+  if(ink)assert.equal(g.layers.at(-1),ink);
+  assert(g.layers.flatMap(l=>l.colors).every(c=>colors.includes(c)));
+  if(g.pipeline)assert.equal(g.pipeline[0].field,field);
+  else assert.equal(g.layers[1].mask.source.flow.field,field);
+  verifyShapeBlends(g);
+ }
+}
+
+import {choosePrintMaterial} from '../../dist/generator-search/source/construction-study.mjs';
+{
+ const weights={matte:.06,cast:.05,smooth:.04,bristle:.05};
+ const totals={matte:0,cast:0,smooth:0,bristle:0,flat:0};
+ for(let seed=1;seed<=50000;seed++){
+  const name=choosePrintMaterial(seed,weights);
+  const key=name??'flat';
+  if(!totals[key]){
+   const g={seed,layers:[{field:{op:'constant'},colors:['#101010']},
+    {mask:{source:{op:'hatching'}},colors:['#111111','#333333','#777777','#aaaaaa','#ffffff']}]};
+   assert(lineStudy(g,'offset'));
+   const expected=structuredClone(g);
+   if(name)assert(printMaterial(expected,name));
+   assert.equal(printMaterial(g,weights),!!name);
+   assert.deepEqual(g,expected);
+   verifyShapeBlends(g);
+  }
+  totals[key]++;
+ }
+ for(const [name,p] of Object.entries({...weights,flat:.8}))assert(Math.abs(totals[name]/50000-p)<.008);
+}

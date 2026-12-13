@@ -4,7 +4,7 @@ from pathlib import Path
 
 BASELINE = 1049
 FIRST = 1059
-SELECTED = 1049
+SELECTED = 1142
 
 def iterations(root: Path):
     # Never publish partial trials or unrelated historic runs.

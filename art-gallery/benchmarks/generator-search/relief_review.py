@@ -13,6 +13,7 @@ flame='--flame' in sys.argv
 first=862 if flame else 857
 if flame:labels=['836 · Original','862 · Front only','863 · Flame only','864 · Poster','865 · Flow','866 · Haze']
 trials={
+ '--surfaces':([1126,1137,1129,1130,1139,1131,1132],[1128,1138,1133,1134,1140,1135,1136],['Original','Matte relief','Lit ink','Soft relief','Bristle','Long strokes','Short dabs']),
  '--shared':([1046,1059,1060,1063],[1049,1061,1062,1064],['Original','Light feather','Deep feather','Selective']),
  '--adaptive':([1015,1046,1051,1055,1056],[1018,1049,1053,1057,1058],['Original','Medium','Deep','Adaptive deep','Adaptive wide']),
  '--margin':([1015,1045,1046,1047,1051,1052],[1018,1048,1049,1050,1053,1054],['Original','Narrow','Medium','Broad · protected','Deep','Deepest']),
@@ -73,9 +74,13 @@ html=['''<!doctype html><meta charset=utf-8><title>After relief</title>
 <header><select aria-label="Sort descending by score" onchange="Array.from(document.querySelectorAll('section')).sort((a,b)=>b.dataset.s.split(',')[this.value]-a.dataset.s.split(',')[this.value]).forEach(e=>document.body.append(e));scrollTo(0,0)">''']
 html.extend(f'<option value="{k}">Highest {n}</option>' for k,n in enumerate(labels))
 html.append('</select><div>'+''.join(f'<b>{n}</b>' for n in labels)+'</div></header><dialog onclick="this.close()"></dialog><script>document.onclick=e=>{if(e.target.closest("figure")){let d=document.querySelector("dialog");d.replaceChildren(e.target.closest("figure").querySelector("img").cloneNode());d.showModal()}}</script>')
-sheet=Image.new('RGB',(600,100*len(ix)))
+sheet=Image.new('RGB',(100*len(labels),100*len(ix)))
 for t,j in enumerate(ix):
  family=feather_family(sets[1][j]) if '--shared' in sys.argv else ''
+ if '--surfaces' in sys.argv:
+  import json
+  r=sets[0][j]
+  family='Fold' if len(json.loads((root/'iterations'/str(r['run'])/r['program']).read_text())['genome']['layers'])==1 else 'Line'
  changed=any(s[j]['sha256']!=sets[0][j]['sha256'] for s in sets[1:])
  html.append('<section data-change="'+str(int(changed))+'" data-s="'+','.join(str(x[t]) for _,_,x in data)+f'"><h3>{family} Seed {sets[0][j]["seed"]}</h3><div>')
  for k,(rows,w,x) in enumerate(data):
@@ -92,6 +97,9 @@ for t,j in enumerate(ix):
 page=''.join(html)
 if trial:
  page=page.replace('After relief','Field treatments').replace('repeat(6,',f'repeat({len(labels)},').replace('32 high-scoring sculptural originals from 836. Each row shares its field and palette.',f'{len(ix)} matched changes across both blocks of the {rep[0]} generator. Development {dev}, replication {rep}.')
+if '--surfaces' in sys.argv:
+ page=page.replace('Field treatments','One layout, different surfaces').replace('Click an image','All reliefs use continuous height. Long and short strokes reuse the same palette colors. Click an image')
+ page=page.replace('</select>', '''</select> <select aria-label="Filter by layout" onchange="document.querySelectorAll('section').forEach(s=>s.hidden=!s.querySelector('h3').textContent.startsWith(this.value))"><option value="">All layouts</option><option>Fold</option><option>Line</option></select>''',1)
 if '--shared' in sys.argv:
  page=page.replace('Field treatments','Shared feathering').replace('Click an image','Selective leaves some originals intact and uses the underpainting to taper Trace Flow strokes. Relief uses the height before lighting. Click an image')
  page=page.replace('</select>', '''</select> <select aria-label="Filter by treatment" onchange="document.querySelectorAll('section').forEach(s=>s.hidden=!s.querySelector('h3').textContent.startsWith(this.value))"><option value="">All treatments</option>'''+''.join(f'<option>{name}</option>' for name in ['Flame','Deposition','Physarum','Relief','Trace Flow'])+'</select>',1)

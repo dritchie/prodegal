@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Construction comparisons</title>
+<style>
+body{background:#111416;color:#ebefef;font:15px/1.5 system-ui;margin:2vw auto;padding:0 3vw;max-width:1450px}
+h1{font-size:clamp(24px,3vw,36px);margin:.4em 0}a,strong{color:#a5e0d0}p,figcaption{color:#b4c0c5}
+header{position:sticky;top:0;background:#111416f7;padding:10px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button,select{padding:8px;border:1px solid #47525a;background:#1c2226;color:inherit;border-radius:6px;font:inherit}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(430px,100%),1fr));gap:24px}
+article{background:#1b2025;border-radius:10px;padding:14px}
+section{display:flex;gap:7px}figure{margin:0;flex:1;min-width:0}img{width:100%;display:block;border-radius:4px;cursor:zoom-in}figcaption{font-size:13px;margin-top:6px}
+h3{margin:0 0 10px;font-size:15px;font-weight:500}b{float:right;color:#b3dacc}
+dialog{background:#161b1e;color:white;border:none;width:min(95vw,140vh,1200px);padding:12px}dialog::backdrop{background:#000d}dialog img{cursor:zoom-out}
+</style>
+<a href="./">All iterations</a><h1>Construction comparisons</h1>
+<p>Each pair uses the same seed. The original is on the left. Scores are ArtiCLIP. Select an image to enlarge the pair.</p>
+<header><select aria-label="Construction" id="trial"></select>
+<select aria-label="Seed block" id="block"><option value="">Both blocks</option><option>1049</option><option>1046</option></select>
+<select aria-label="Sort" id="order"><option>Seed ↑</option><option>Seed ↓</option><option>Score change ↓</option><option>Score change ↑</option><option>New score ↓</option><option>New score ↑</option></select><button id="sample">Seed 9360087</button></header>
+<p id="stats"></p><main></main><dialog></dialog>
+<script>
+const pairs=PAIRS_JSON;
+const names=['Outline regions','Palette values','Repeat spacing','Independent brush controls','Guided deposition','Stepped relief','Negative space','Palette contrast','Perspective spacing','Lattice regions','Broad pigment','Single-shape wash','Open bands','Growing loop','Islands','Parallel lines','Woven grid','Curved bands','Meanders','Growing coasts','Growing waves','Coastlines','Curved links','Bent contours','Pleats','Folded bands','Offset folds','New ink','Collection','Collection + brush and palette','Expanded prints','Expanded studio','Occasional finishes'];
+const select=document.querySelector('#trial'),block=document.querySelector('#block'),order=document.querySelector('#order');
+const group=i=>i<1079?(i-1065)%7:i<1085?7+(i-1079)%3:i<1091?10+(i-1085)%3:i<1101?13+(i-1091)%5:i<1107?18+(i-1101)%3:i<1117?21+(i-1107)%5:i<1125?26+(i-1117)%4:i<1141?30+(i-1125)%2:32;
+names.forEach((s,i)=>select.add(new Option(s,i)));
+const main=document.querySelector('main'),zoom=document.querySelector('dialog');
+function render(example=false){
+ if(example!==true)example=false;
+ const rows=pairs.filter(r=>example?r[2]===9360087&&r[0]>=1104:group(r[0])===+select.value&&(!block.value||r[1]===+block.value));
+ const delta=r=>r[7]-r[4],mean=f=>rows.reduce((a,r)=>a+f(r),0)/rows.length;
+ const key=[r=>r[2],delta,r=>r[7]][Math.floor(order.selectedIndex/2)];
+ rows.sort((a,b)=>(key(a)-key(b))*(order.value.endsWith('↑')?1:-1));
+ document.querySelector('#stats').textContent=rows.length+' pairs · Mean score change '+mean(delta).toFixed(2)+' · Mean node change '+mean(r=>r[8]-r[5]).toFixed(2);
+ const fig=(r,j,i)=>'<figure><img loading="lazy" alt="Iteration '+i+' seed '+r[2]+'" src="pairs/'+r[j]+'.webp"><figcaption>'+i+' · '+r[j+1].toFixed(2)+' · '+r[j+2]+' nodes</figcaption></figure>';
+ main.innerHTML=rows.map(r=>'<article><h3>'+(r[9]||names[group(r[0])])+' · Seed '+r[2]+'<b>Δ '+delta(r).toFixed(2)+'</b></h3><section>'+fig(r,3,r[1])+fig(r,6,r[0])+'</section></article>').join('');
+ window.scrollTo(0,0);
+}
+main.onclick=e=>{if(e.target.tagName==='IMG'){zoom.innerHTML=e.target.closest('article').innerHTML;zoom.showModal()}};
+zoom.onclick=()=>zoom.close();
+const initial=names.findIndex(n=>n.toLowerCase().replaceAll(' ','-')===location.hash.slice(1));
+select.value=initial>=0?initial:32;
+if(location.hash==='#9360087')select.selectedIndex=-1;
+document.querySelector('#sample').onclick=()=>{select.selectedIndex=-1;block.value='';render(true)};
+select.onchange=block.onchange=order.onchange=()=>render(select.selectedIndex===-1);
+render(location.hash==='#9360087');
+</script></html>
