@@ -194,5 +194,30 @@ group(903,'fieldFinish','Preserve repeated gaps',['open'],835)
 replicate(904,903,836)
 group(905,'fieldFinish','Preserve circular bands',['rings'],835)
 replicate(906,905,836)
+group(907,'shapeStudy','Symmetric shapes',['fold','tiling','arches','orbit'],905)
+for i in range(907,911):replicate(i+4,i,906)
+group(915,'shapeStudy','Negative space',['portal','hinge','window',dict(layout='portal',finish='block')],905)
+for i in range(915,919):replicate(i+4,i,906)
+group(923,'shapeStudy','Shared geometry',[dict(layout='assorted',finish=f) for f in ['cut','block','screen','scumble']],905)
+for i in range(923,927):replicate(i+4,i,906)
+group(931,'shapeStudy','Graphic collection',['collection','posters','inlay'],905)
+for i in range(931,934):replicate(i+3,i,906)
+group(937,'shapeStudy','Space and scale',['reserve','panels','framing','contrast'],905)
+for i in range(937,941):replicate(i+4,i,906)
+group(945,'shapeStudy','Source choices',[dict(layout=layout,pool=pool) for layout,pool in [('collection','shared'),('contrast','shared'),('contrast','simple'),('collection','paper')]],905)
+for i in range(945,949):replicate(i+4,i,906)
+group(953,'shapeStudy','Collection rendering',[dict(layout='collection',render=r) for r in ['low','deep','stepped','screen','scumble']],905)
+for i in range(953,958):replicate(i+5,i,906)
+group(963,'shapeStudy','Print and relief',[
+ dict(layout='contrast',pool='shared',paper=True),
+ dict(layout='contrast',pool='shared',paper=True,render='adaptive'),
+ dict(layout='collection',render='adaptive'),
+ dict(layout='contrast',render='adaptive')],905)
+for i in range(963,967):replicate(i+4,i,906)
+group(971,'shapeStudy','Selective lighting',[
+ dict(layout='contrast',pool='shared',paper=True,render='folds'),
+ dict(layout='contrast',pool='shared',paper=True,render='bevel'),
+ dict(layout='contrast',pool='sparse',paper=True,render='folds')],905)
+for i in range(971,974):replicate(i+3,i,906)
 if __name__=='__main__':
  for i in map(int,sys.argv[1:]):sweep(i,parents[i])

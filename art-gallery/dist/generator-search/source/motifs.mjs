@@ -32,7 +32,9 @@ function traceField(g,l){
 }
 
 import {fieldFinish} from './field-finish.mjs';
+import {shapeStudy} from './shape-study.mjs';
 export function applyMotif(g,c,key,variant){
+ if(key==='shapeStudy')return shapeStudy(g,variant);
  if(key==='mistDepth'){
   const [back,veil]=g.layers;
   if(g.layers.length!==2||back.field.op!=='flame'||veil.mask?.op!=='threshold'||veil.opacity!==.83)return false;

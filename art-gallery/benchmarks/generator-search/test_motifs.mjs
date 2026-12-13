@@ -259,3 +259,58 @@ const intact=plateTest(),routed=plateTest();
 assert(applyMotif(intact,c,'fieldFinish','reliefOnly'));
 assert(applyMotif(routed,c,'fieldFinish','rings'));
 assert.deepEqual(routed,intact);
+
+import {shapeLayout,shapeStudy} from '../../dist/generator-search/source/shape-study.mjs';
+import {assertDistinctBlends as verifyShapeBlends} from '../../dist/guided-blends.js';
+for(const layout of ['fold','tiling','arches','orbit','portal','hinge','window']){
+ for(const finish of ['cut','block','screen','scumble']){
+  let count=0;
+  for(let seed=1;seed<=64;seed++){
+   const sample={seed,layers:[{treatment:'relief',field:{op:'cells'},colors:['a','b','c','d','e']}]};
+   if(!shapeStudy(sample,{layout,finish}))continue;
+   count++;
+   const raw=sample.layers[0].field;
+   assert.deepEqual(raw.op==='terrace'?raw.a:raw,shapeLayout(layout,seed));
+   if(sample.layers[1])assert.deepEqual(sample.layers[1].mask.source.field,shapeLayout(layout,seed));
+   verifyShapeBlends(sample);
+   assert(!shapeStudy(sample,{layout,finish:'cut'}));
+  }
+  assert(count>0);
+ }
+}
+
+for(const render of ['low','deep','stepped','screen','scumble']){
+ for(let seed=1;seed<=70;seed++){
+  const sample={seed,layers:[{treatment:'relief',field:{op:'cells'},colors:['a','b','c','d','e']}]};
+  const print=structuredClone(sample);
+  assert.equal(shapeStudy(sample,{layout:'collection',render}),shapeStudy(print,'collection'));
+  if(print.layers[0].treatment==='relief')continue;
+  const source=print.layers[0].field;
+  const result=sample.layers[0].field;
+  assert.deepEqual(result.op==='terrace'?result.a:result,source.a);
+  assert.deepEqual(sample.layers[0].colors,print.layers[0].colors);
+  if(render==='stepped')assert.deepEqual(result,source);
+  verifyShapeBlends(sample);
+ }
+}
+
+for(const pool of ['shared','simple','sparse','paper']){
+ const variant={layout:'contrast',pool,paper:true,render:'folds'};
+ const art={seed:0,layers:[{field:{op:'constant'},colors:Array(5).fill('#eeeeee')},
+  {field:{op:'mix'},colors:Array(5).fill('#101018'),mask:{source:{op:'traceFlow'}}}]};
+ const keep=structuredClone(art);
+ keep.layers[0].field.op='flame';
+ assert(!shapeStudy(keep,variant));
+ let hits=0;
+ for(let seed=0;seed<100;seed++){
+  const test=structuredClone(art);
+  test.seed=seed;
+  if(!shapeStudy(test,variant))continue;
+  hits++;
+  assert.equal(test.layers[0].treatment,'applyPalette');
+  assert(test.layers[0].colors.includes('#eeeeee'));
+  assert(test.layers[0].colors.includes('#101018'));
+  verifyShapeBlends(test);
+ }
+ assert(hits>0);
+}

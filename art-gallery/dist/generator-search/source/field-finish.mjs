@@ -10,7 +10,7 @@ function substrate(g){
     !JSON.stringify(base.field).match(/"(traceFlow|deposition)"/))return base;
 }
 // Each mark maker reads the intact scalar field. Never stack two finishes.
-function markPlate(style,plate,seed){
+export function markPlate(style,plate,seed){
  const {field,colors:[a,b,m,d,e]}=plate;
  const steps={op:'terrace',a:field,levels:4+seed%3};
  const ink=(source,colors)=>({...plate,colors,mask:{op:'patternChannel',channel:'coverage',

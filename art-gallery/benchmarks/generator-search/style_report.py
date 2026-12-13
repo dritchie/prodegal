@@ -899,6 +899,114 @@ notes.update({
 904:'Replication. Check dense circles, which can lose their narrow gaps.',
 905:'Detect circular bands inside transformations and keep their engraving. Other fields use the previous selection rule.',
 906:'Replication of the circular band rule. Compare with 884 and 902 on the same seeds.'})
+notes.update({
+907:'Bend and taper a banded primitive before mirroring both axes. Watch the corners where stripes crowd together.',
+908:'Twist a motif inside a wallpaper repeat and vary scale with a Möbius mapping.',
+909:'Use distance from tiled outlines to create nested flat shapes. Clear silhouettes, sometimes repetitive.',
+910:'Dihedral folds under a Joukowski transform. Pinched centers limit legibility.',
+911:'Replication. Bend and taper a banded primitive before mirroring both axes. Watch the corners where stripes crowd together.',
+912:'Replication. Twist a motif inside a wallpaper repeat and vary scale with a Möbius mapping.',
+913:'Replication. Use distance from tiled outlines to create nested flat shapes. Clear silhouettes, sometimes repetitive.',
+914:'Replication. Dihedral folds under a Joukowski transform. Pinched centers limit legibility.',
+915:'Move the wallpaper before the distance transform. Larger gaps break up regular repetition.',
+916:'Bend a single reflected form. Some sweeps become ambiguous at the crop.',
+917:'Mirror an undulating outline and turn the spaces between curves into bands.',
+918:'Reserve a broad flat ground around the portal shapes. Watch where fine details vanish.',
+919:'Replication. Move the wallpaper before the distance transform. Larger gaps break up regular repetition.',
+920:'Replication. Bend a single reflected form. Some sweeps become ambiguous at the crop.',
+921:'Replication. Mirror an undulating outline and turn the spaces between curves into bands.',
+922:'Replication. Reserve a broad flat ground around the portal shapes. Watch where fine details vanish.',
+923:'Different layouts share the same cut-paper finish.',
+924:'Map five steps to large flat areas and a bright accent.',
+925:'Use hatching over the same silhouettes. Diagonals can compete with the shape.',
+926:'Render the same layouts with short paint strokes. The strokes sometimes obscure the geometry.',
+927:'Replication. Different layouts share the same cut-paper finish.',
+928:'Replication. Map five steps to large flat areas and a bright accent.',
+929:'Replication. Use hatching over the same silhouettes. Diagonals can compete with the shape.',
+930:'Replication. Render the same layouts with short paint strokes. The strokes sometimes obscure the geometry.'})
+notes.update({
+931:'Choose between four layouts. Use broad negative space only on the portal layout.',
+932:'Keep the same geometry while extending the flat ground treatment across layouts.',
+933:'Use seven steps and a bright internal band on some layouts. Watch for overly dense stripes.',
+934:'Four layouts on the replication block. Check contrast in the darker palettes.',
+935:'Flat grounds on the replication block. Some foreground shapes merge into a single mass.',
+936:'Inlay replication. Additional value changes can weaken the graphic silhouette.'})
+notes.update({
+937:'Open a large quiet area with a curved mask. It sometimes cuts through the main motif.',
+938:'Break the repeat into panels. The gaps can look like bars laid across the pattern.',
+939:'Change scale and framing. Strong crops can hide the subject.',
+940:'Set stronger light and dark endpoints. Look for shapes merging at the extremes.',
+941:'Replication. Open a large quiet area with a curved mask. It sometimes cuts through the main motif.',
+942:'Replication. Break the repeat into panels. The gaps can look like bars laid across the pattern.',
+943:'Replication. Change scale and framing. Strong crops can hide the subject.',
+944:'Replication. Set stronger light and dark endpoints. Look for shapes merging at the extremes.',
+945:'Share the graphic choices between simple reliefs and repeated ink textures.',
+946:'Compare stronger contrast in the shared pool. Dark single inks sometimes lose their background.',
+947:'Preserve complex reliefs and replace simpler fields plus some ink drawings.',
+948:'Keep reliefs and vary repeated drawings on paper instead.',
+949:'Replication. Share the graphic choices between simple reliefs and repeated ink textures.',
+950:'Replication. Compare stronger contrast in the shared pool. Dark single inks sometimes lose their background.',
+951:'Replication. Preserve complex reliefs and replace simpler fields plus some ink drawings.',
+952:'Replication. Keep reliefs and vary repeated drawings on paper instead.',
+953:'Light the smooth underlying geometry at low strength. Some arches lose their edges.',
+954:'Stronger lighting emphasizes folds but can create dark pits.',
+955:'Light the actual stepped print to retain flat color and pick out its boundaries.',
+956:'Hatching over the same geometry. Check the spacing against fine curves.',
+957:'Short strokes on the same geometry. Look for loss of silhouette.',
+958:'Replication. Light the smooth underlying geometry at low strength. Some arches lose their edges.',
+959:'Replication. Stronger lighting emphasizes folds but can create dark pits.',
+960:'Replication. Light the actual stepped print to retain flat color and pick out its boundaries.',
+961:'Replication. Hatching over the same geometry. Check the spacing against fine curves.',
+962:'Replication. Short strokes on the same geometry. Look for loss of silhouette.',
+963:'Preserve the paper color in single-ink layouts to avoid collapsed contrast.',
+964:'Use strong light on folded bands and beveled edges on portals. Keep paper treatments flat.',
+965:'Test the same lighting choices on the original print collection.',
+966:'Strengthen the endpoints of the palette while varying the lighting by geometry.',
+967:'Replication. Preserve the paper color in single-ink layouts to avoid collapsed contrast.',
+968:'Replication. Use strong light on folded bands and beveled edges on portals. Keep paper treatments flat.',
+969:'Replication. Test the same lighting choices on the original print collection.',
+970:'Replication. Strengthen the endpoints of the palette while varying the lighting by geometry.'})
+notes.update({
+937:'A wide unprinted region breaks the repeat but can obscure the focal shape.',
+938:'Straight intervals create panels. Some look like bars across the design.',
+939:'Change scale and shift the center. Look for abrupt crops.',
+940:'Use ink and ivory endpoints. Watch for merging shapes.',
+941:'Replication. A wide unprinted region breaks the repeat but can obscure the focal shape.',
+942:'Replication. Straight intervals create panels. Some look like bars across the design.',
+943:'Replication. Change scale and shift the center. Look for abrupt crops.',
+944:'Replication. Use ink and ivory endpoints. Watch for merging shapes.',
+945:'Replace fewer reliefs by using some repeated ink textures instead.',
+946:'Share the substitutions with ink textures and increase contrast. Some single inks go dark.',
+947:'Preserve the more complex reliefs. Check dark palettes for detail loss.',
+948:'Preserve all reliefs and replace a subset of drawings.',
+949:'Replication. Replace fewer reliefs by using some repeated ink textures instead.',
+950:'Replication. Share the substitutions with ink textures and increase contrast. Some single inks go dark.',
+951:'Replication. Preserve the more complex reliefs. Check dark palettes for detail loss.',
+952:'Replication. Preserve all reliefs and replace a subset of drawings.',
+953:'Low relief on the continuous field. Rounded forms often look soft.',
+954:'Deep relief on the continuous field. Facets may turn into dark pits.',
+955:'Light the stepped print to retain flat interiors and highlight edges.',
+956:'Hatch the same geometry. Some contours compete with the marks.',
+957:'Short brush strokes reduce the distinction between the shapes.',
+958:'Replication. Low relief on the continuous field. Rounded forms often look soft.',
+959:'Replication. Deep relief on the continuous field. Facets may turn into dark pits.',
+960:'Replication. Light the stepped print to retain flat interiors and highlight edges.',
+961:'Replication. Hatch the same geometry. Some contours compete with the marks.',
+962:'Replication. Short brush strokes reduce the distinction between the shapes.',
+963:'Keep the paper color as an endpoint for single inks. Check the contrast of the dark prints.',
+964:'Keep paper flat, light folds deeply and bevel the portals.',
+965:'Light folds deeply and bevel portals in the original collection.',
+966:'Add light and dark palette endpoints to the mixed treatments.',
+967:'Replication. Keep the paper color as an endpoint for single inks. Check the contrast of the dark prints.',
+968:'Replication. Keep paper flat, light folds deeply and bevel the portals.',
+969:'Replication. Light folds deeply and bevel portals in the original collection.',
+970:'Replication. Add light and dark palette endpoints to the mixed treatments.',
+971:'Light only folded reliefs. Other shapes retain flat fills and the ink treatment.',
+972:'Bevel only portals. Compare the edges with the plain prints.',
+973:'Use deep light only on folds, protecting a larger share of original reliefs.',
+974:'Replication. Light only folded reliefs. Other shapes retain flat fills and the ink treatment.',
+975:'Replication. Bevel only portals. Compare the edges with the plain prints.',
+976:'Replication. Use deep light only on folds, protecting a larger share of original reliefs.'})
 def study(i):
  if i==114:return list(bank(i).values())
  if i==115:
@@ -976,6 +1084,16 @@ def jumps(j):
  if modular:additions+=5+(4 if modular in ('mixed','selective') else 0)
  # One treatment is counted by the motif key. Charge other enabled treatments.
  additions+={'select':3,'wide':4,'open':4,'rings':4}.get(config(j).get('tune',{}).get('motif-fieldFinish'),0)
+ shape=config(j).get('tune',{}).get('motif-shapeStudy')
+ if shape:
+  layout=shape if isinstance(shape,str) else shape['layout']
+  # A single shape builder was charged above. Include the other active
+  # layouts and any new value mapping beyond the existing mark library.
+  if isinstance(shape,dict) and shape.get('paper'):additions+=1
+  if layout in ('reserve','panels','framing','contrast'):additions+=5
+  if layout=='assorted':additions+=4
+  if layout in ('collection','posters','inlay'):additions+=3
+  if layout in ('collection','posters','inlay') or isinstance(shape,dict) and shape.get('finish')=='block':additions+=1
  return len(ops)+additions
 
 def build(ids):
