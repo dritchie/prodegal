@@ -22,6 +22,11 @@ export function assertDistinctBlends(genome){
   }
   if(!blends.has(n.op))return n;
   const a=producer(n.a),b=producer(n.b);
+  for(const [mapped,original] of [[a,b],[b,a]]){
+   if(mapped?.op==='warp'&&original?.op&&JSON.stringify(producer(mapped.a))===JSON.stringify(original)){
+    throw new Error('A warp cannot be combined with its original input');
+   }
+  }
   if(!a?.op||a.op!==b?.op||settings(a)===settings(b))return n;
   throw new Error('Parallel '+a.op+' variants cannot be combined with '+n.op);
  }

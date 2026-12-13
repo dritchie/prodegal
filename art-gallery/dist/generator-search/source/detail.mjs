@@ -1,36 +1,16 @@
 import {compactBlackGround} from '../../black-ground.js';
-import {applyMotif} from './motifs.mjs';
 import {sampleFinished} from './finish.mjs';
 import {buildGraph} from './graph/graph.js';
-const sparse=['fracture','growth','branches','julia','reaction','flame'];
-export function refineDetail(sample,recipe,singlePass=true){
- const {genome:g,choices:c}=sample;
- if(!g.layers||c.marks==='flow')return sample;
- const group=sparse.includes(c.field)?'sparse':c.field==='radial'?'radial':['gradient','tone','atmosphere'].includes(c.marks??c.appearance)?'soft':null;
- const op=recipe[group];
- if(!op)return sample;
- const layer=g.layers.find(l=>l.field.op!=='constant');
- if(!layer)return sample;
- const f=layer.field;
- const mix=(a,b,amount)=>({op:'mix',a,b,amount});
- const noise={op:'fbm',basis:'perlin',seed:g.seed,frequency:4.7,octaves:5,lacunarity:2.07,persistence:.52};
- if(['distance','distort','steps','wash'].includes(op)){
-  const d={op:'normalize',a:{op:'distanceTransform',a:f,threshold:.35}};
-  const surface=op==='distort'?{op:'warp',a:d,b:noise,amount:.38,displacementScale:.19,offsetX:.13,offsetY:-.09}:
-   op==='steps'?mix(d,{op:'terrace',a:d,levels:9},.52):d;
-  // A displaced incoming field already ends in Warp. Use the warped
-  // distance surface directly instead of superimposing both results.
-  layer.field=op==='wash'?mix(d,noise,.28):
-   singlePass&&f.op===surface.op?surface:mix(f,surface,.68);
- }else if(op==='patina'){
-  layer.field=mix(f,noise,.26);
- }else if(op==='cut'){
-  layer.field={op:'warp',a:f,b:noise,amount:.42,displacementScale:.14,offsetX:.25,offsetY:.05};
- }else if(op==='offset'){
-  layer.field={op:'warp',a:f,b:f,amount:.32,displacementScale:.12,offsetX:.16,offsetY:-.14};
- }else throw Error(op);
- return {...sample,edits:{...sample.edits,detail:op},nodes:buildGraph(g).nodes.length};
+import * as edits from '../../gallery/finishes.js';
+function measured(edit){
+ return (sample,...args)=>{
+  const result=edit(sample,...args);
+  if(result!==sample)result.nodes=buildGraph(result.genome).nodes.length;
+  return result;
+ };
 }
+export const refineDetail=measured(edits.refineDetail);
+export const tune=measured((sample,key,value)=>edits.tune(sample,key,value,jump));
 import {generate,fieldWithPrior} from './library-v6.mjs';
 export function sampleDetailed(seed,c,norm,archived){
  if(c.optimizePriors)archived=undefined;
@@ -65,136 +45,6 @@ export function finalizeGround(sample,iteration){
  if(iteration<=566)return sample;
  const genome=compactBlackGround(sample.genome);
  return genome===sample.genome?sample:{...sample,genome,nodes:buildGraph(genome).nodes.length};
-}
-export function tune(sample,key,value){
- const {genome:g,choices:c}=sample;
- if(!g.layers)return sample;
- if(key.startsWith('motif-')){
-  if(!applyMotif(g,c,key.slice(6),value))return sample;
-  return {...sample,edits:{...sample.edits,[key]:value},nodes:buildGraph(g).nodes.length};
- }
- if(c.marks==='flow')return sample;
- const layer=g.layers.find(l=>l.field.op!=='constant');
- if(!layer)return sample;
- const kind=c.marks??c.appearance;
- if(key==='glazeDepth'){
-  if(layer.treatment!=='glaze')return sample;
-  layer.concentrationScale=value;
- }else if(key==='softSpecular'){
-  if(layer.treatment!=='relief'||!['radial','gyroid','waves'].includes(c.field))return sample;
-  layer.shininess=value;
-  layer.specular=value===10 ? .29 : .52;
- }else if(key==='inkRhythm'){
-  const n=layer.mask?.source;
-  if(kind!=='contours'||!n?.lineFrequency)return sample;
-  n.lineFrequency*=value;
-  n.lineWidth=Math.min(.5,n.lineWidth/Math.sqrt(value));
- }else if(key==='nib'||key==='slope'){
-  const n=layer.mask?.source;
-  if(kind!=='hatch'||n?.op!=='hatching')return sample;
-  if(key==='nib')n.lineWidth=value;
-  else n.hatchSlope=Math.sign(n.hatchSlope)*value;
- }else if(['orbit','waveform','carrier','sites','period','bands','terrainMass','ringPitch','cellRange','waveRange','cellSpacing','waveBend'].includes(key)){
-  const family={orbit:'radial',waveform:'waves',carrier:'gabor',sites:'cells',period:'gyroid',bands:'shapes',terrainMass:'terrain',ringPitch:'radial',cellRange:'cells',waveRange:'waves',cellSpacing:'cells',waveBend:'waves'}[key];
-  if(c.field!==family)return sample;
-  const seen=new Set();
-  function adjust(n){
-   if(!n||typeof n!=='object'||seen.has(n))return;
-   seen.add(n);
-   if(key==='terrainMass'&&n.op==='fbm'&&n.persistence===.45){
-    n.frequency*=value;
-    n.octaves=value<1?6:3;
-    n.persistence=value<1 ? .49 : .4;
-   }
-   if(key==='ringPitch'&&n.op==='shapes'&&n.profile==='bands')n.frequency*=value;
-   if(key==='cellRange'&&n.op==='cells'){
-    const u=(Math.imul(n.seed,0x9e3779b1)>>>0)/4294967296;
-    n.siteCount=Math.round(value*(.72+.56*u));
-   }
-   if(key==='waveRange'&&n.op==='waves'){
-    const u=(Math.imul(n.seed,0x9e3779b1)>>>0)/4294967296;
-    n.planeFrequency*=1+value*(2*u-1);
-    n.radialFrequency*=1+value*(1-2*u);
-   }
-   if(key==='cellSpacing'&&n.op==='cells'){
-    // Keep more open space around ink and reserve finer structure for light.
-    const ink=kind==='hatch'||kind==='contours';
-    n.siteCount=Math.round(n.siteCount*(ink ? .82 : value));
-   }
-   if(key==='waveBend'&&n.op==='waves'){
-    const u=(Math.imul(n.seed,0x9e3779b1)>>>0)/4294967296;
-    n.modulation*=1+value*(2*u-1);
-    n.radialAmplitude*=1+value*(u-.5);
-   }
-   if(key==='period'&&n.op==='gyroid')n.frequency*=value;
-   if(key==='sites'&&n.op==='cells')n.siteCount=value;
-   if(key==='bands'&&n.op==='shapes')n.bandFrequency=value;
-   if(key==='orbit'&&n.op==='shapes'&&n.profile==='bands'){
-    n.x=n.x<.5 ? .27 : .73;
-    n.y=n.y<.5 ? .37 : .63;
-    if(value==='broad')n.frequency*=.61;
-   }
-   if(key==='waveform'&&n.op==='waves'){
-    n.modulation=1.25;
-    n.planeFrequency=value==='long'?1.4:4.2;
-    n.radialFrequency=value==='long'?2.7:5.1;
-    n.radialAmplitude=typeof value==='number'?value:.21;
-   }
-   if(key==='carrier'&&n.op==='gabor'){
-    n.carrierFrequency=value==='ribbon'?1.4:2.5;
-    n.cellFrequency=value==='ribbon'?3:4;
-    n.envelopeFalloff=value==='ribbon'?1.8:5;
-   }
-   Object.values(n).forEach(adjust);
-  }
-  adjust(g.layers);
- }else if(key.startsWith('jump-')){
-  if(!jump(g,layer,c,kind,key.slice(5),value,sample.seed))return sample;
- }else if(['contours','hatch'].includes(key)){
-  if(kind!==key)return sample;
-  const sources=key==='hatch'&&!layer.mask?.source?[layer.mask?.a?.source,layer.mask?.b?.source]:[layer.mask?.source];
-  if(!sources.some(n=>n?.lineFrequency))return sample;
-  for(const source of new Set(sources)){
-   if(!source?.lineFrequency)continue;
-   source.lineFrequency=Math.max(2,source.lineFrequency*value);
-   source.lineWidth=Math.min(.58,source.lineWidth/Math.sqrt(value));
-  }
- }else if(['gabor','fluid','deposition','shapes','waves'].includes(key)){
-  if(c.field!==key)return sample;
-  const seen=new Set();
-  const visit=n=>{
-   if(!n||typeof n!=='object'||seen.has(n))return;
-   seen.add(n);
-   if(n.op===key){
-    if(key==='gabor')n.carrierFrequency=value;
-    if(key==='fluid')n.vortexCount=value;
-    if(key==='deposition')n.dropCount=value;
-    if(key==='shapes')n.coordinateScale=value;
-    if(key==='waves')n.modulation=value;
-   }
-   Object.values(n).forEach(visit);
-  };
-  visit(g.layers);
- }else if(key==='reaction'){
-  if(c.field!=='reaction')return sample;
-  const visit=n=>{
-   if(!n||typeof n!=='object')return;
-   if(n.op==='reaction'){
-    n.spotCount=value;
-    n.spotRadiusMin=value===12?3:1.5;
-    n.seedStrength=value===12 ? .28 : .39;
-   }
-   Object.values(n).forEach(visit);
-  };
-  visit(g.layers);
- }else if(key==='softLight'){
-  if(!['tone','gradient','atmosphere'].includes(kind))return sample;
-  Object.assign(layer,{treatment:'relief',slopeStrength:7,ambient:.46,diffuse:.67,specular:.28,shininess:18,lightElevation:value});
- }else if(key==='waveLight'){
-  if(c.field!=='waves'||kind!=='relief'||layer.treatment!=='relief')return sample;
-  layer.slopeStrength=value;
- }else throw Error(key);
- return {...sample,edits:{...sample.edits,[key]:value},nodes:buildGraph(g).nodes.length};
 }
 
 import {sourceNode,rewriteField} from './engine/guided-abstractions.js';

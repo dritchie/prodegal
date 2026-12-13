@@ -1,4 +1,4 @@
-import {TERMS,emptyModel,features,utility,legacyPaletteFeatures} from './guided-generation.js';
+import {TERMS,emptyModel,features,utility,legacyPaletteFeatures} from './gallery-generator.js';
 import {id} from './hybrid-genome.js?v=warp-distance-1';
 export function pairwiseRows(rows){const pairs=[];for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){if(rows[i].vote===rows[j].vote)continue;const [a,b]=rows[i].vote>rows[j].vote?[rows[i],rows[j]]:[rows[j],rows[i]];const x={};for(const k of new Set([...Object.keys(a.features),...Object.keys(b.features)])){const d=(a.features[k]??0)-(b.features[k]??0);if(d)x[k]=d;}pairs.push(x);}return pairs;}
 export function fitPreferences(rounds,{iterations=240,regularization=.15}={}){

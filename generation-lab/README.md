@@ -7,7 +7,7 @@ lives here; `node build.mjs` publishes its browser files into
 Use the same hostname, port, and browser profile for both apps. A separately
 served port or hostname has a separate browser session, not shared weights.
 
-The lab imports the gallery's actual `guided-generation.js`,
+The lab imports the gallery's actual `gallery-generator.js`,
 `guided-preferences.js` (through graph editing support), renderer, graph viewer,
 and storage implementation. There is no duplicate generator or learning model.
 The canonical shared modules live in `art-gallery/dist/`, matching the existing

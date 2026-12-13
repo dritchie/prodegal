@@ -1,18 +1,27 @@
 # Preference-guided generation
 
-The gallery now uses `dist/guided-generation.js` for new collections. The
-independently authored semantic grammar compiles into existing renderer nodes;
-it does not wrap the previous random generator or rerank a rendered candidate
-pool. The sibling [generation lab](../generation-lab/README.md) inspects exactly
-this implementation and shares its persisted model.
+New collections and the generation lab share `dist/gallery-generator.js`.
+Grammar 7 draws one plan per slot, then edits that graph with the construction
+rules in `dist/gallery-prior.js` and `dist/gallery/`. There is no graph pool,
+aesthetic model, or ranking pass. The authored rules come from iteration 1174.
+Its ranked output frequencies are not a target for the prior. Earlier grammar
+versions remain available for history and saved traces.
+
+The initial style draw folds the experiment's explicit appearance mixture and
+soft-flow routing into a single categorical prior. Mark and relief choices use
+conditional probabilities. Source scale and mark spacing are learnable.
+After construction, eligible prints and Wash drawings select one material or
+layout using their own conditional prior times the exponential preference
+factor. Those terms affect the local decision only. The trace also lists the
+deterministic edits applied to the graph.
 
 Each trace records its eligible alternatives, prior and personalized
 probabilities, random draws, selected abstractions, and graph construction seed.
 The sampler targets `q(t) ∝ p0(t) exp(beta * w·features(t))`. For structural decisions it sums
 semantic continuations exactly in log space, memoizing equivalent suffix states
 by eligibility and interaction dependencies. Consequently, rewarding a
-conditional late choice (such as tangent guidance) also increases the probability
-of the earlier opening and flowing-mark choices that make it available. No
+conditional late choice such as mark spacing can also increase the probability
+of the earlier graphic choices that make it available. No
 rendering occurs in preference fitting or choice planning. All twelve gallery
 slots use the learned distribution. Settings →
 Generation exposes preference strength beta (0–10, default 1). It persists

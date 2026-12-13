@@ -1,5 +1,5 @@
 import {loadGuidedSettings,validateGuidedSettings,saveGuidedSettings} from './guided-settings.js';
-import {guidedBatch,ABSTRACTIONS} from './guided-generation.js';
+import {guidedBatch,INGREDIENTS as ABSTRACTIONS} from './gallery-generator.js';
 import {learningState,completeGallery,reviseCompletedVotes} from './guided-preferences.js';
 import {DEFAULT_PRUNING_SETTINGS,loadPruningSettings,validatePruningSettings,savePruningSettings} from './pruning-settings.js';
 import {graphImage,replaceArtwork} from './graph-integration.js';

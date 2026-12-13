@@ -68,22 +68,5 @@ export function sampleStyle(seed,config,norm,control){
  }
  return result;
 }
-export function strengthen(genome){
- function visit(n){
-  if(!n||typeof n!=='object')return;
-  if(n.op==='hatching'||n.op==='contourBands'){
-   n.lineFrequency*=.68;n.lineWidth=Math.min(.48,n.lineWidth*1.75);
-   if(n.op==='hatching')n.hatchSlope*=.55;
-  }
-  Object.values(n).forEach(visit);
- }
- if(!genome.layers){visit(genome.graph);return;}
- const ground=genome.layers[0].colors[0];
- const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
- const target=rgb(ground).reduce((a,b)=>a+b)<382?255:0;
- for(const layer of genome.layers){
-  if(!layer.mask)continue;
-  visit(layer.mask);
-  layer.colors=layer.colors.map(h=>'#'+rgb(h).map(v=>Math.round(.72*v+.28*target).toString(16).padStart(2,'0')).join(''));
- }
-}
+import {strengthen} from '../../gallery/finishes.js';
+export {strengthen};
