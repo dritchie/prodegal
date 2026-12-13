@@ -339,3 +339,79 @@ for(const layout of ['arches','alternating','assortment']){
  assert(paper.layers[0].colors.includes('#eeeeee'));
  verifyShapeBlends(paper);
 }
+
+for(const variant of ['bloom','soft','veil','density','halo','silk','feather','radiance']){
+ const light={op:'flame',seed:31};
+ const fire={field:light};
+ const veil={field:waves,opacity:.83,mask:{op:'threshold',a:waves,sharpness:12}};
+ const scene={layers:[fire,veil]};
+ assert(applyMotif(scene,{},'flameEdge',variant));
+ if(['density','halo'].includes(variant)){
+  assert.equal(scene.layers[1],fire);
+  assert.equal(fire.mask.a,light);
+  assert.equal(veil.mask,undefined);
+  assert.equal(veil.opacity,1);
+ }else assert.equal(scene.layers[0],fire);
+ if(['feather','radiance'].includes(variant)){
+  assert.equal(fire.pipeline[0].mask.op,'invert');
+  assert.equal(fire.pipeline[0].mask.a,light);
+ }
+ assert(!applyMotif(genome(waves),{},'flameEdge',variant));
+}
+
+for(const variant of ['shadow','peaks','transmit','softlight']){
+ const fire={field:{op:'flame',seed:31}};
+ const veil={field:waves,treatment:'applyPalette',colors:['#ffffff','#000000','#aaaaaa'],opacity:.83,mask:{op:'threshold',a:waves}};
+ const scene={seed:31,layers:[fire,veil]};
+ assert(applyMotif(scene,{},'localLight',variant));
+ if(variant==='softlight')assert.equal(fire.blend,'softlight');
+ else {
+  const mask=variant==='transmit'?fire.mask:veil.mask;
+  const light=variant==='transmit'?mask.b:variant==='peaks'?mask.a.b.a.a.a:mask.b.a;
+  assert.equal(light.channel,'luminance');
+  const [base]=light.artwork.layers;
+  assert.equal(base.field,waves);
+  assert.equal(base.colors,veil.colors);
+  assert.equal(base.mask,undefined);
+  assert.equal(base.opacity,1);
+ }
+ assert(!applyMotif(genome(waves),{},'localLight',variant));
+}
+
+// A pinhole should not erode a whole flame. Test actual signed distances.
+import {distanceTransform as signedDistance} from '../../dist/generator-search/source/engine/contour-ops.js';
+{
+ const source={op:'flame',seed:31};
+ const veil={field:waves,opacity:.83,mask:{op:'threshold',a:waves}};
+ const scene={layers:[{field:source},veil]};
+ assert(applyMotif(scene,{},'flameMargin',[.055,.028,.075,0]));
+ const {a,b}=scene.layers[0].field;
+ assert.equal(a,source);
+ assert.equal(b.a.a.a,source);
+ assert.equal(scene.layers[1],veil);
+ for(const n of [128,256]){
+  const box=Float32Array.from({length:n*n},(_,i)=>+(i%n>=n/4&&i%n<3*n/4&&i!==n*n/2+n/2));
+  const depth=signedDistance(signedDistance(box,n,b.a.a.threshold),n,b.a.threshold);
+  const weight=x=>1/(1+Math.exp((b.amount-depth[n*n/2+x])*b.sharpness));
+  assert(weight(n/4)<.3);
+  assert(weight(n/4)<weight(n/4+n/32));
+  assert(weight(n/2-1)>.99);
+ }
+}
+
+{
+ const ground={op:'fbm',seed:4};
+ const paint={op:'waves'};
+ const mask={op:'patternChannel',channel:'coverage',source:{op:'traceFlow',field:paint}};
+ const scene={seed:2,layers:[{field:ground},{field:paint,mask,treatment:'applyPalette'}]};
+ const black=structuredClone(scene);
+ black.layers[0].field={op:'constant',value:0};
+ assert(!applyMotif(black,{},'featherStudy','selective'));
+ assert(applyMotif(scene,{},'featherStudy','selective'));
+ const coverage=scene.layers[1].mask;
+ assert.equal(coverage.a,mask);
+ assert.equal(coverage.b.a.a.a.a,ground);
+ assert.equal(scene.layers[1].field,paint);
+ verifyShapeBlends(scene);
+ assert(!applyMotif(scene,{},'featherStudy','light'));
+}

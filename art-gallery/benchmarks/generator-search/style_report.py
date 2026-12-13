@@ -1148,6 +1148,55 @@ def jumps(j):
   if paper.get('pool')=='both' or paper.get('finish')=='print' or paper['layout']=='assortment':additions+=1
  return len(ops)+additions
 
+for i,note in enumerate([
+ 'Bloom the flame highlights before adding the textured veil.',
+ 'Diffuse the flame only, retaining some sharp filaments.',
+ 'Broaden the existing texture mask transition without blurring either layer.',
+ 'Place the flame over the texture. Use flame density to fade the edges.',
+ 'Soften and bloom the flame over the texture with the same density mask.'
+],1021):
+ notes[i]=note
+ notes[i+5]='Replication. '+note
+
+notes[1031]='Use inverse flame density to diffuse faint edges preferentially.'
+notes[1032]='Add restrained bloom and a gentler texture transition to selective diffusion.'
+for i in (1031,1032):notes[i+2]='Replication. '+notes[i]
+
+notes[1035]='Combine a small amount of diffusion with a softer transition into the texture.'
+notes[1036]='Replication. '+notes[1035]
+
+for i,note in enumerate([
+ 'Mix the spatial veil with the darkness of the colored background.',
+ 'Increase coverage of the background where dense flame crosses dark pigment.',
+ 'Multiply the flame aperture by the luminance of the underlying pigment.',
+ 'Use Soft Light to modulate the background directly with the flame.'
+],1037):
+ notes[i]=note
+ notes[i+4]='Replication. '+note
+
+for i,note in enumerate([
+ 'Fade flame density inward over a narrow band around the outer envelope.',
+ 'Deepen and widen the fade while bridging more gaps in the silhouette.',
+ 'Use a broad transition with a 20% density floor to protect thin forms.'
+],1045):
+ notes[i]=note
+ notes[i+3]='Replication. '+note
+
+notes[1051]='Fade the outer 5% of canvas width, retaining detail in broad interiors.'
+notes[1052]='Test a deeper fade centered 8.5% of canvas width inside the flame.'
+for i in (1051,1052):notes[i+2]='Replication. '+notes[i]
+
+notes[1055]='Normalize the deep fade so the thickest part of a thin flame stays visible.'
+notes[1056]='Normalize an extra-wide fade to preserve small focal forms.'
+for i in (1055,1056):notes[i+2]='Replication. '+notes[i]
+
+notes[1059]='Taper additional flame sources, deposited pigment, Physarum, relief height and selected Trace Flow coverage. Keep 48% at the edge.'
+notes[1060]='Widen the transition and lower the minimum weight to 18%.'
+for i in (1059,1060):notes[i+2]='Replication. '+notes[i]
+
+notes[1063]='Protect geometric relief, stepped inks and black grounds. Use the underpainting to set stroke coverage.'
+notes[1064]='Replication. '+notes[1063]
+
 def build(ids):
  dest.mkdir(exist_ok=True)
  records=[]

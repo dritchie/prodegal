@@ -33,7 +33,126 @@ function traceField(g,l){
 
 import {fieldFinish} from './field-finish.mjs';
 import {paperForms,shapeStudy} from './shape-study.mjs';
+// The footprint locates the edge. The signal may be a separate coverage map.
+export function feather(footprint,signal,variant,cutoff=.012){
+  // Close gaps smaller than the envelope radius so internal filaments
+  // do not each acquire a separate feather. Distances are in canvas widths.
+  const [radius,inset,width,floor]=variant;
+
+  const outside={op:'distanceTransform',a:footprint,threshold:cutoff};
+  const depth={op:'distanceTransform',a:outside,threshold:radius};
+  const fade={op:'threshold',a:depth,amount:radius+inset,sharpness:4.4/width};
+  // Sparse flames may never reach the requested inset. Rescale the
+  // envelope so their thickest region still reaches full strength.
+  const weight=variant[4]==='adaptive'?normalize(fade):floor?{op:'linearRemap',a:fade,outputMin:floor,outputMax:1}:fade;
+  return {op:'multiply',a:signal,b:weight};
+}
+
+function featherStudy(g,mode){
+ const l=g.layers.at(-1);
+ if(!l)return false;
+ const f=l.field;
+ const operators=new Set();
+ collectOperators(f);
+ function collectOperators(node){
+  if(!node||typeof node!=='object')return;
+  if(node.op)operators.add(node.op);
+  Object.values(node).forEach(collectOperators);
+ }
+ const has=op=>operators.has(op);
+ const selective=mode==='selective';
+ const deep=mode==='deep';
+ const profile=deep?[.045,.025,.08,.18]:[.035,.009,.05,.48];
+ if(l.mask?.source?.op==='traceFlow'&&l.treatment==='applyPalette'){
+  // Sample a fixed subset of painters. Use the paint field to taper stroke groups.
+  if((Math.imul(g.seed,0x85ebca6b)>>>0)/4294967296>=.21)return false;
+  if(selective){
+   // Thin the paint only where an existing underpainting can show through.
+   const base=g.layers[0];
+   if(g.layers.length!==2||base.field.op==='constant')return false;
+   l.mask=feather(base.field,l.mask,[.024,.016,.08,.3],.48);
+  }else l.mask=feather(f,l.mask,profile,.43);
+ }else if(g.layers.length!==1||l.mask)return false;
+ else if(l.treatment==='relief'&&['julia','growth','physarum','shapes'].some(has)){
+  if(selective&&!has('julia')&&!has('growth'))return false;
+  l.field=feather(f,f,selective?[.03,.013,.085,.32]:profile,.32);
+ }else if(l.treatment==='applyPalette'&&has('flame')){
+  // Taper the source before combining it with the continuous ground.
+  const mix=f.op==='deform'?f.a:f;
+  if(mix.op!=='mix')return false;
+  const key=['a','b'].find(k=>mix[k].op==='flame');
+  if(!key)return false;
+  if(selective&&f.op!=='deform')return false;
+  mix[key]=feather(mix[key],mix[key],selective?[.055,.028,.075,0]:profile);
+ }else if(l.treatment==='applyPalette'&&(has('deposition')||has('physarum'))){
+  if(selective&&f.op!=='deform')return false;
+  l.field=feather(f,f,selective?[.022,.012,.065,.36]:profile,selective ? .44 : .28);
+ }else return false;
+ return true;
+}
+
 export function applyMotif(g,c,key,variant){
+ if(key==='featherStudy')return featherStudy(g,variant);
+ if(key==='flameMargin'){
+  const [fire,veil]=g.layers;
+  if(g.layers.length!==2||fire.field.op!=='flame'||veil.mask?.op!=='threshold'||veil.opacity!==.83)return false;
+  fire.field=feather(fire.field,fire.field,variant);
+  return true;
+ }
+ if(key==='localLight'){
+  const [fire,veil]=g.layers;
+  if(g.layers.length!==2||fire.field.op!=='flame'||veil.mask?.op!=='threshold'||veil.opacity!==.83||veil.treatment!=='applyPalette')return false;
+  // Read the unmasked pigment, before global effects. Its palette is nonmonotonic.
+  const ground={...veil,opacity:1};
+  delete ground.mask;
+  const light={op:'channel',channel:'luminance',artwork:{version:2,seed:g.seed,layers:[ground],effects:[]}};
+  const dark={op:'invert',a:light};
+  if(variant==='softlight'){
+   fire.blend='softlight';
+   g.layers=[ground,fire];
+  }else if(variant==='shadow'){
+   veil.mask={op:'mix',a:veil.mask,b:dark,amount:.52};
+  }else if(variant==='transmit'){
+   fire.mask={op:'multiply',a:{op:'invert',a:veil.mask},b:light};
+   g.layers=[ground,fire];
+  }else if(variant==='peaks'){
+   // Increase pigment coverage where high density meets a dark ground.
+   const pressure={op:'multiply',a:dark,b:fire.field};
+   veil.mask={op:'invert',a:{op:'multiply',a:{op:'invert',a:veil.mask},b:{op:'invert',a:pressure}}};
+  }else return false;
+  return true;
+ }
+ if(key==='flameEdge'){
+  const [fire,veil]=g.layers;
+  if(g.layers.length!==2||fire.field.op!=='flame'||veil.mask?.op!=='threshold'||veil.opacity!==.83)return false;
+  const glow={op:'bloom',threshold:.32,highlightGain:1.45,blurRadius:.014,secondaryRadius:.036,intensity:.45};
+  const diffuse={op:'soften',blendAmount:.65,blurRadius:.009,secondaryRadius:.022};
+  if(variant==='bloom')fire.pipeline=[glow];
+  else if(variant==='soft')fire.pipeline=[diffuse];
+  else if(variant==='silk'){
+   fire.pipeline=[{...diffuse,blendAmount:.26,blurRadius:.006,secondaryRadius:.015}];
+   veil.mask.sharpness=7;
+  }
+  else if(variant==='veil')veil.mask.sharpness=4;
+  else if(variant==='feather'||variant==='radiance'){
+   // Diffuse more strongly outside bright filaments. Preserve the original
+   // spatial relationship between the light and the intervening texture.
+   fire.pipeline=[{...diffuse,blendAmount:.52,blurRadius:.005,secondaryRadius:.013,
+    mask:{op:'invert',a:fire.field}}];
+   if(variant==='radiance'){
+    fire.pipeline.push({...glow,intensity:.32,threshold:.24});
+    veil.mask.sharpness=7;
+   }
+  }else if(variant==='density'||variant==='halo'){
+   // Put the light over the pigment, feathering by flame density.
+   delete veil.mask;
+   veil.opacity=1;
+   fire.mask={op:'threshold',a:fire.field,amount:.16,sharpness:9};
+   if(variant==='halo')fire.pipeline=[diffuse,glow];
+   g.layers=[veil,fire];
+  }else return false;
+  return true;
+ }
  if(key==='paperForms')return paperForms(g,variant);
  if(key==='shapeStudy')return shapeStudy(g,variant);
  if(key==='mistDepth'){

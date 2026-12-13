@@ -13,6 +13,12 @@ flame='--flame' in sys.argv
 first=862 if flame else 857
 if flame:labels=['836 · Original','862 · Front only','863 · Flame only','864 · Poster','865 · Flow','866 · Haze']
 trials={
+ '--shared':([1046,1059,1060,1063],[1049,1061,1062,1064],['Original','Light feather','Deep feather','Selective']),
+ '--adaptive':([1015,1046,1051,1055,1056],[1018,1049,1053,1057,1058],['Original','Medium','Deep','Adaptive deep','Adaptive wide']),
+ '--margin':([1015,1045,1046,1047,1051,1052],[1018,1048,1049,1050,1053,1054],['Original','Narrow','Medium','Broad · protected','Deep','Deepest']),
+ '--light':([1015,*range(1037,1041)],[1018,*range(1041,1045)],['Original','Shadow veil','Dense highlights','Transmission','Soft Light']),
+ '--wisps':([1015,1021,1022,1035,1031,1032],[1018,1026,1027,1036,1033,1034],['Original','Bloom','Soften','Light diffusion','Selective soften','Selective + glow']),
+ '--glow':([1015,*range(1021,1026)],[1018,*range(1026,1031)],['Original','Bloom','Soften','Soft veil','Density mask','Soft halo']),
  '--prints':([965,995,1001,1009,1010],[969,999,1005,1012,1013],['Baseline','Arches','Alternating','Carving','Assortment']),
  '--mixes':([965,995,1002,1015,1016,1017],[969,999,1006,1018,1019,1020],['Baseline','Arches','Arches + mosaic','Selective','Open triangles','Open + mosaic']),
  '--paper':([965,977,978,979,980],[969,981,982,983,984],['Original','Arcade','Growth','Weave','Strata']),
@@ -40,17 +46,23 @@ if trial:
  dev,rep,labels=trial
  sets=[study(i)+study(j) for i,j in zip(dev,rep)]
  ix=[j for j,r in enumerate(sets[1]) if r['run']==(dev if j<512 else rep)[1]]
- if '--variety' in sys.argv or '--mixes' in sys.argv:
+ if '--variety' in sys.argv or '--mixes' in sys.argv or '--shared' in sys.argv:
   ix=[j for j,r in enumerate(sets[0]) if any(s[j]['id']!=r['id'] for s in sets[1:])]
 else:
  sets=[study(i) for i in [836,*range(first,first+5)]]
  ix=[j for j,r in enumerate(sets[1]) if r['run']==first]
  assert len(ix)==(15 if flame else 32)
+def feather_family(r):
+ import json
+ layer=json.loads((root/'iterations'/str(r['run'])/r['program']).read_text())['genome']['layers'][-1]
+ if layer.get('mask'):return 'Trace Flow'
+ if layer['treatment']=='relief':return 'Relief'
+ return next(k.title() for k in ['flame','physarum','deposition'] if '"'+k+'"' in json.dumps(layer['field']))
 ix.sort(key=lambda j:-sets[0][j]['artclip'])
 data=[]
 for k,s in enumerate(sets):
  rows=[s[j] for j in ix]
- assert all(r['seed']==sets[0][j]['seed'] and (not k or (('--variety' in sys.argv or '--mixes' in sys.argv) and r['id']==sets[0][j]['id']) or r['run']==((dev if j<512 else rep)[k] if trial else first-1+k)) for r,j in zip(rows,ix))
+ assert all(r['seed']==sets[0][j]['seed'] and (not k or (('--variety' in sys.argv or '--mixes' in sys.argv or '--shared' in sys.argv) and r['id']==sets[0][j]['id']) or r['run']==((dev if j<512 else rep)[k] if trial else first-1+k)) for r,j in zip(rows,ix))
  w=evaluate(rows)['membership']
  scores=np.array([r['artclip'] for r in rows])
  print(labels[k],round(scores.mean(),2),round(scores.max(),2),sum(scores>=65),sum(scores>=70),round(np.mean([r['nodes'] for r in rows]),1),np.bincount(w.argmax(1),minlength=5))
@@ -63,8 +75,9 @@ html.extend(f'<option value="{k}">Highest {n}</option>' for k,n in enumerate(lab
 html.append('</select><div>'+''.join(f'<b>{n}</b>' for n in labels)+'</div></header><dialog onclick="this.close()"></dialog><script>document.onclick=e=>{if(e.target.closest("figure")){let d=document.querySelector("dialog");d.replaceChildren(e.target.closest("figure").querySelector("img").cloneNode());d.showModal()}}</script>')
 sheet=Image.new('RGB',(600,100*len(ix)))
 for t,j in enumerate(ix):
+ family=feather_family(sets[1][j]) if '--shared' in sys.argv else ''
  changed=any(s[j]['sha256']!=sets[0][j]['sha256'] for s in sets[1:])
- html.append('<section data-change="'+str(int(changed))+'" data-s="'+','.join(str(x[t]) for _,_,x in data)+f'"><h3>Seed {sets[0][j]["seed"]}</h3><div>')
+ html.append('<section data-change="'+str(int(changed))+'" data-s="'+','.join(str(x[t]) for _,_,x in data)+f'"><h3>{family} Seed {sets[0][j]["seed"]}</h3><div>')
  for k,(rows,w,x) in enumerate(data):
   r=rows[t];p=w[t]
   im=Image.open(path(r)).convert('RGB')
@@ -79,6 +92,19 @@ for t,j in enumerate(ix):
 page=''.join(html)
 if trial:
  page=page.replace('After relief','Field treatments').replace('repeat(6,',f'repeat({len(labels)},').replace('32 high-scoring sculptural originals from 836. Each row shares its field and palette.',f'{len(ix)} matched changes across both blocks of the {rep[0]} generator. Development {dev}, replication {rep}.')
+if '--shared' in sys.argv:
+ page=page.replace('Field treatments','Shared feathering').replace('Click an image','Selective leaves some originals intact and uses the underpainting to taper Trace Flow strokes. Relief uses the height before lighting. Click an image')
+ page=page.replace('</select>', '''</select> <select aria-label="Filter by treatment" onchange="document.querySelectorAll('section').forEach(s=>s.hidden=!s.querySelector('h3').textContent.startsWith(this.value))"><option value="">All treatments</option>'''+''.join(f'<option>{name}</option>' for name in ['Flame','Deposition','Physarum','Relief','Trace Flow'])+'</select>',1)
+if '--adaptive' in sys.argv:
+ page=page.replace('Field treatments','Adaptive flame edges').replace('Click an image','The last two columns restore full strength at the deepest point of the flame, even on thin forms. Click an image')
+if '--margin' in sys.argv:
+ page=page.replace('Field treatments','Feathered flame edges').replace('Click an image','Flame density fades toward the outer boundary. Broad keeps at least 20% of the original density. Deep and Deepest can lose thin strands. Click an image')
+if '--light' in sys.argv:
+ page=page.replace('Field treatments','Background-driven flame blending').replace('Click an image','Shadow veil increases background visibility in darker regions. Dense highlights limits the effect to stronger flame. Transmission fades the entire flame in shadows. Soft Light changes the contrast of the background itself. Click an image')
+if '--wisps' in sys.argv:
+ page=page.replace('Field treatments','Flame diffusion').replace('Click an image','Selective soften protects dense filaments. The last column adds bloom and softens the transition into the texture. Click an image')
+if '--glow' in sys.argv:
+ page=page.replace('Field treatments','Flame edges').replace('Click an image','Bloom and Soften affect the flame alone. Soft veil broadens the transition of the overlying texture. Density mask and Soft halo put the flame on top with lower opacity in sparse regions. Click an image')
 if '--materials' in sys.argv:
  page=page.replace('Field treatments','Relief and mark studies').replace('Click an image','Low and deep relief light the continuous field. Stepped relief lights the flat print itself. Click an image')
 if '--routes' in sys.argv:
