@@ -3,11 +3,11 @@ import {paletteView} from './palette-view.js';
 import {learningState} from '../art-gallery/dist/guided-preferences.js';
 import {loadGuidedSettings} from '../art-gallery/dist/guided-settings.js';
 import {graphImage} from '../art-gallery/dist/graph-integration.js';
-import {ABSTRACTIONS,FINISHES,TERMS,emptyModel,createPlanner,createRun,stepRun,finishRun,compileRun,nextDecision,graphNodes,graphDelta} from '../art-gallery/dist/gallery-generator.js';
+import {ABSTRACTIONS,FINISHES,emptyModel,createPlanner,createRun,stepRun,finishRun,compileRun,nextDecision,graphNodes,graphDelta} from '../art-gallery/dist/gallery-generator.js';
 import {createStorage} from '../art-gallery/dist/storage.js';
 import {unpackState} from '../art-gallery/dist/exploration.js';
-import {termDescriptions} from './term-descriptions.js';
-import {effectiveModel,setOverride} from './lab-state.js';
+import {createWeightTable} from '../art-gallery/dist/weight-table.js';
+import {effectiveModel} from './lab-state.js';
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let guidedSettings=loadGuidedSettings();
 const storage=createStorage();let gallery=emptyModel(),overrides={},run=createRun(42,emptyModel(),guidedSettings),previous=null,artworks=[],job=0;
@@ -17,32 +17,12 @@ worker.onmessage=({data})=>{if(data.job!==job)return;if(data.progress){$('#previ
 worker.onerror=e=>{$('#preview-status').textContent=`Preview unavailable: ${e.message}`;};
 function preview(){const message=worker.onmessage,failure=worker.onerror;worker.terminate();worker=new Worker(new URL('../art-gallery/dist/render-worker.js',import.meta.url),{type:'module'});worker.onmessage=message;worker.onerror=failure;worker.postMessage({job:++job,g:compileRun(run),size:320,renderer:'auto'});$('#preview-status').textContent='Rendering current graph…';}
 function applyWeights(){run={...run,weights:{...effectiveModel(gallery,overrides).weights},modelGalleries:gallery.galleries,beta:guidedSettings.beta};}
-const weightView={query:'',limit:10,page:0,sort:'weight',direction:-1};
-const termRows=TERMS.map(t=>{const a=ABSTRACTIONS.find(a=>a.id===t.id.split(':')[0]);return {...t,description:termDescriptions[t.id]??t.description,name:t.name??(a?a.options.find(o=>`${a.id}:${o.id}`===t.id)?.label??t.label:t.label),category:t.category??a?.label??'Interactions'};});
-// Fixed symmetric scale: zero is white, increasing magnitude approaches red/green.
-function weightColor(value){const amount=Math.abs(value)/(1+Math.abs(value)),end=value>=0?[78,185,121]:[230,100,100];return `rgb(${end.map(c=>Math.round(255+(c-255)*amount)).join(',')})`;}
-function renderWeights(){
- const rows=termRows.map(t=>({...t,weight:overrides[t.id]??gallery.weights[t.id]??0})).filter(t=>[t.name,t.category,t.description].some(v=>v.toLocaleLowerCase().includes(weightView.query)));
- rows.sort((a,b)=>weightView.direction*(weightView.sort==='weight'?a.weight-b.weight:a[weightView.sort].localeCompare(b[weightView.sort]))||a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
- weightView.page=Math.min(weightView.page,Math.max(0,Math.ceil(rows.length/weightView.limit)-1));
- const start=weightView.page*weightView.limit,visible=rows.slice(start,start+weightView.limit);
- $('#weights').innerHTML=visible.map(t=>`<tr title="${esc(t.description)}"><td>${esc(t.name)}${Object.hasOwn(overrides,t.id)?'<small>Temporary override</small>':''}</td><td>${esc(t.category)}</td><td><input aria-label="${esc(t.label)} lab weight" title="${esc(t.description)} Gallery weight: ${(gallery.weights[t.id]??0).toFixed(3)}" data-term="${t.id}" type="number" min="-8" max="8" step="any" style="background:${weightColor(t.weight)}" value="${t.weight.toFixed(3)}"></td></tr>`).join('')||'<tr><td colspan="3">No matching terms.</td></tr>';
- $('#weight-range').textContent=rows.length?`${start+1}–${Math.min(start+weightView.limit,rows.length)} of ${rows.length} terms`:'0 terms';
- $('#weight-prev').disabled=weightView.page===0;$('#weight-next').disabled=start+weightView.limit>=rows.length;
- $('#weight-table').querySelectorAll('[data-sort]').forEach(button=>{const active=button.dataset.sort===weightView.sort;button.parentElement.setAttribute('aria-sort',active?(weightView.direction===1?'ascending':'descending'):'none');button.innerHTML=({name:'Term name',category:'Category',weight:'Current weight'})[button.dataset.sort]+(active?` <span aria-hidden="true">${weightView.direction===1?'▲':'▼'}</span>`:'');});
- $('#weights').querySelectorAll('input').forEach(input=>{
-  input.oninput=()=>{if(input.value.trim()===''||!input.validity.valid)return;try{const value=Number(input.value);overrides=setOverride(overrides,input.dataset.term,value);input.style.background=weightColor(value);applyWeights();renderRun(false);}catch(e){error(e);}};
-  // Re-sort only after the edit is committed so typing does not move its row.
-  input.onblur=()=>{if(!input.validity.valid||input.value.trim()==='')error(new Error('Enter a weight between -8 and 8.'));renderWeights();};
- });
- renderModelStatus();
-}
-$('#weight-search').oninput=e=>{weightView.query=e.target.value.trim().toLocaleLowerCase();weightView.page=0;renderWeights();};
-$('#weight-limit').max=TERMS.length;
-$('#weight-limit').oninput=e=>{const n=Number(e.target.value);if(Number.isInteger(n)&&n>=1&&n<=TERMS.length){weightView.limit=n;weightView.page=0;renderWeights();}};
-$('#weight-limit').onchange=e=>{e.target.value=weightView.limit;};
-$('#weight-table').querySelectorAll('[data-sort]').forEach(button=>button.onclick=()=>{const key=button.dataset.sort;weightView.direction=weightView.sort===key?-weightView.direction:key==='weight'?-1:1;weightView.sort=key;weightView.page=0;renderWeights();});
-$('#weight-prev').onclick=()=>{weightView.page--;renderWeights();};$('#weight-next').onclick=()=>{weightView.page++;renderWeights();};
+const weightTable=createWeightTable({
+ onEdit:next=>{overrides=next;applyWeights();renderRun(false);},
+ onError:error,
+ onStatus:renderModelStatus
+});
+function renderWeights(){weightTable.show(gallery,overrides);}
 function renderModelStatus(){const count=Object.keys(overrides).length;$('#override-count').textContent=count?`${count} temporary override${count===1?'':'s'}`:'Live';$('#mode').textContent=run.prior?'Authored prior':count?'Temporary lab weights':'Gallery weights';$('#model-stats').textContent=`${gallery.completedGalleries??0} completed collections · ${gallery.galleries??0} informative · ${gallery.pairs??0} pairwise comparisons. Preference strength β = ${run.prior?0:run.beta}. Shared state is read-only here.`;}
 function renderRun(renderPreview=true){
  const decision=createPlanner(effectiveModel(gallery,overrides),run.prior?0:run.beta,run.grammarVersion).distribution(run.choices),baseline=createPlanner(gallery,run.prior?0:run.beta,run.grammarVersion).distribution(run.choices);
@@ -82,7 +62,7 @@ $('#back').onclick=()=>{const steps=run.steps.slice(0,-1);run={...run,choices:Ob
 $('#restore').onclick=()=>{overrides={};applyWeights();renderWeights();renderRun(false);};
 $('#export').onclick=()=>{const blob=new Blob([JSON.stringify({format:'prodegal-program',version:2,genome:compileRun(run)},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`prodegal-guided-${run.seed}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 let refreshSerial=0;
-async function refresh(){guidedSettings=loadGuidedSettings();const serial=++refreshSerial;try{const saved=await storage.load();if(serial!==refreshSerial)return;const state=saved?unpackState(saved):null;gallery=state?learningState(state).model:emptyModel();artworks=(state?.rounds??[]).flat().filter(g=>g.generationTrace?.version===1);$('#shared-status').textContent=state?'Connected to the gallery session on this origin. Updates arrive when the gallery saves.':'No gallery session on this origin yet. Open the gallery from the header and complete a collection.';$('#gallery-trace').innerHTML='<option value="">Choose a gallery artwork…</option>'+artworks.map((g,i)=>`<option value="${i}">Seed ${g.seed} · ${g.generationTrace.prior?'prior':'guided'}</option>`).join('');applyWeights();renderWeights();renderRun(false);}catch(e){$('#shared-status').textContent='Shared storage is unavailable. Diagnostic generation still works with zero weights.';error(e);}}
+async function refresh(){guidedSettings=loadGuidedSettings();const serial=++refreshSerial;try{const saved=await storage.load();if(serial!==refreshSerial)return;const state=saved?unpackState(saved):null;gallery=effectiveModel(state?learningState(state).model:emptyModel(),guidedSettings.overrides);artworks=(state?.rounds??[]).flat().filter(g=>g.generationTrace?.version===1);$('#shared-status').textContent=state?'Connected to the gallery session on this origin. Updates arrive when the gallery saves.':'No gallery session on this origin yet. Open the gallery from the header and complete a collection.';$('#gallery-trace').innerHTML='<option value="">Choose a gallery artwork…</option>'+artworks.map((g,i)=>`<option value="${i}">Seed ${g.seed} · ${g.generationTrace.prior?'prior':'guided'}</option>`).join('');applyWeights();renderWeights();renderRun(false);}catch(e){$('#shared-status').textContent='Shared storage is unavailable. Diagnostic generation still works with zero weights.';error(e);}}
 $('#refresh').onclick=refresh;
 $('#gallery-trace').onchange=e=>{if(e.target.value==='')return;const t=artworks[Number(e.target.value)].generationTrace;run={...createRun(t.seed,effectiveModel(gallery,overrides),{prior:t.prior,beta:t.beta??1}),grammarVersion:t.grammarVersion??1,choices:{...t.choices},steps:structuredClone(t.steps)};$('#seed').value=t.seed;$('#prior').checked=t.prior;previous=null;renderRun();};
 if(typeof BroadcastChannel==='function'){const channel=new BroadcastChannel('prodegal-learning');channel.onmessage=refresh;}

@@ -1,3 +1,5 @@
+import {createWeightTable} from './weight-table.js';
+import {effectiveModel} from './generation-lab/lab-state.js';
 import {loadGuidedSettings,validateGuidedSettings,saveGuidedSettings} from './guided-settings.js';
 import {guidedBatch,INGREDIENTS as ABSTRACTIONS} from './gallery-generator.js';
 import {learningState,completeGallery,reviseCompletedVotes} from './guided-preferences.js';
@@ -31,7 +33,7 @@ try{
 // Only newly sampled discoveries are pruned; saved/history programs stay immutable.
 let pruningSettings;try{pruningSettings=loadPruningSettings(localStorage)}catch{pruningSettings={...DEFAULT_PRUNING_SETTINGS}}
 let guidedSettings=loadGuidedSettings();
-const newGuidedBatch=model=>guidedBatch(model,Math.random,12,guidedSettings);
+const newGuidedBatch=model=>guidedBatch(effectiveModel(model,guidedSettings.overrides),Math.random,12,guidedSettings);
 const pendingPruning=new WeakMap();
 function discoveries(batch){for(const g of batch)if(g.version===2&&g.lineage?.kind==='discovery')pendingPruning.set(g,{...pruningSettings});return batch;}
 if(!state)state={rounds:[newGuidedBatch()],votes:{},favorites:{},generation:1};
@@ -125,11 +127,28 @@ function readPruningSettings(){
 function fillTitleSettings(prompts){for(const key of Object.keys(DEFAULT_TITLE_PROMPTS))$('#prompt-'+key).value=prompts[key];}
 function fillPruningSettings(value){$('#pruning-rms').value=String(value.threshold*100);$('#pruning-ssim').value=String(value.ssimThreshold);$('#pruning-rms-cap').value=String(value.rmsCap*100);}
 $('#reset-pruning').onclick=()=>{fillPruningSettings(DEFAULT_PRUNING_SETTINGS);$('#settings-message').textContent='Pruning defaults restored in this form. Save to apply them.';};
-$('#settings').onclick=()=>{fillTitleSettings(titlePrompts);fillPruningSettings(pruningSettings);$('#preference-beta').value=guidedSettings.beta;$('#auto-titles').value=namingMode;$('#renderer').value=renderer;$('#settings-message').textContent='';$('#settings-dialog').showModal();};
+let draftWeights={};
+const weightTable=createWeightTable({
+ settings:true,
+ onEdit:next=>{draftWeights=next;},
+ onError:error=>{$('#settings-message').textContent=error.message;},
+ onStatus:values=>{
+  const count=Object.keys(values).length;
+  const {galleries=0,pairs=0}=learningState(state).model;
+  $('#model-stats').textContent=`Learned from ${galleries} rated ${galleries===1?'collection':'collections'} · ${pairs} ${pairs===1?'comparison':'comparisons'} · ${count} manual ${count===1?'edit':'edits'}`;
+  $('#restore-weights').disabled=!count;
+ }
+});
+function showWeights(values){
+ draftWeights={...values};
+ weightTable.show(learningState(state).model,draftWeights);
+}
+$('#restore-weights').onclick=()=>showWeights({});
+$('#settings').onclick=()=>{showWeights(guidedSettings.overrides);fillTitleSettings(titlePrompts);fillPruningSettings(pruningSettings);$('#preference-beta').value=guidedSettings.beta;$('#auto-titles').value=namingMode;$('#renderer').value=renderer;$('#settings-message').textContent='';$('#settings-dialog').showModal();};
 $('#reset-prompts').onclick=()=>{fillTitleSettings(DEFAULT_TITLE_PROMPTS);$('#settings-message').textContent='Defaults restored in this form. Save to apply them.';};
 $('#title-settings-form').onsubmit=e=>{
  e.preventDefault();const proposed=Object.fromEntries(Object.keys(DEFAULT_TITLE_PROMPTS).map(key=>[key,$('#prompt-'+key).value]));
- try{const nextPruning=readPruningSettings();const nextGuided=validateGuidedSettings({beta:$('#preference-beta').valueAsNumber});const nextRenderer=$('#renderer').value,rendererChanged=nextRenderer!==renderer;const saved=saveTitlePrompts(localStorage,proposed,$('#auto-titles').value);localStorage.setItem('prodegal-renderer-v1',nextRenderer);pruningSettings=savePruningSettings(localStorage,nextPruning);guidedSettings=saveGuidedSettings(localStorage,nextGuided);names.cancel();manualTitles.clear();titlePrompts=saved;namingMode=$('#auto-titles').value;save();if(namingMode==='none')names.dispose();else if(names.unavailable)names.retry();queueTitles();$('#settings-dialog').close();if(rendererChanged){renderer=nextRenderer;cancelRendering();cache.clear();for(let i=0;i<slots.length;i++){slots[i].worker.terminate();slots[i]=setupSlot();}detailToken++;if($('#detail').open)$('#detail').close();showGallery();}toast('Settings saved in this browser.');}
+ try{const nextPruning=readPruningSettings();const nextGuided=validateGuidedSettings({beta:$('#preference-beta').valueAsNumber,overrides:draftWeights});const nextRenderer=$('#renderer').value,rendererChanged=nextRenderer!==renderer;const saved=saveTitlePrompts(localStorage,proposed,$('#auto-titles').value);localStorage.setItem('prodegal-renderer-v1',nextRenderer);pruningSettings=savePruningSettings(localStorage,nextPruning);guidedSettings=saveGuidedSettings(localStorage,nextGuided);names.cancel();manualTitles.clear();titlePrompts=saved;namingMode=$('#auto-titles').value;save();if(namingMode==='none')names.dispose();else if(names.unavailable)names.retry();queueTitles();$('#settings-dialog').close();if(rendererChanged){renderer=nextRenderer;cancelRendering();cache.clear();for(let i=0;i<slots.length;i++){slots[i].worker.terminate();slots[i]=setupSlot();}detailToken++;if($('#detail').open)$('#detail').close();showGallery();}toast('Settings saved in this browser.');}
  catch(error){$('#settings-message').textContent=`Could not save settings. ${error.message}`;}
 };
 $('#retry-naming').onclick=()=>{names.retry();queueTitles();$('#settings-dialog').close();};
