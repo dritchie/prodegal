@@ -1,4 +1,4 @@
-import {constructionStudy,lineStudy,printMaterial} from './construction-study.mjs';
+import {constructionStudy,lineStudy,printMaterial,distancePrint,fractureInk} from './construction-study.mjs';
 // Single-path edits using only the existing grammar. Work on the sampled
 // program, never an imported or archived artwork.
 import {compactBlackGround} from '../../black-ground.js';
@@ -94,6 +94,8 @@ function featherStudy(g,mode){
 
 export function applyMotif(g,c,key,variant){
  if(key==="printMaterial")return printMaterial(g,variant);
+ if(key==="fractureInk")return fractureInk(g,variant);
+ if(key==="distancePrint")return distancePrint(g,variant);
  if(key==="lineStudy")return lineStudy(g,variant);
  if(key==='constructionStudy')return constructionStudy(g,variant);
  if(key==='featherStudy')return featherStudy(g,variant);

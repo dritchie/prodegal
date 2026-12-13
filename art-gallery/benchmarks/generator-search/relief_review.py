@@ -21,6 +21,10 @@ trials={
  '--wisps':([1015,1021,1022,1035,1031,1032],[1018,1026,1027,1036,1033,1034],['Original','Bloom','Soften','Light diffusion','Selective soften','Selective + glow']),
  '--glow':([1015,*range(1021,1026)],[1018,*range(1026,1031)],['Original','Bloom','Soften','Soft veil','Density mask','Soft halo']),
  '--prints':([965,995,1001,1009,1010],[969,999,1005,1012,1013],['Baseline','Arches','Alternating','Carving','Assortment']),
+ '--wash':([1149,1151,1152,1173],[1150,1157,1158,1174],['Fracture','Loop hatch','Knot hatch','Selected']),
+ '--paths':([1149,*range(1151,1157)],[1150,*range(1157,1163)],['Original','Loop hatch','Knot hatch','Shore hatch','Loop bands','Knot bands','Shore iso']),
+ '--pigments':([1149,*range(1163,1167),1171],[1150,*range(1167,1171),1172],['Original','Wash','Pool','Ribbon','Tide','Varied']),
+ '--fractures':([1141,1143,1144,1145,1149],[1142,1146,1147,1148,1150],['Original','Wash','Bands','Paper','Selective']),
  '--mixes':([965,995,1002,1015,1016,1017],[969,999,1006,1018,1019,1020],['Baseline','Arches','Arches + mosaic','Selective','Open triangles','Open + mosaic']),
  '--paper':([965,977,978,979,980],[969,981,982,983,984],['Original','Arcade','Growth','Weave','Strata']),
  '--tones':([965,985,986,987,988],[969,989,990,991,992],['Original','Arcade','Links','Mosaic','Source print']),
@@ -47,7 +51,7 @@ if trial:
  dev,rep,labels=trial
  sets=[study(i)+study(j) for i,j in zip(dev,rep)]
  ix=[j for j,r in enumerate(sets[1]) if r['run']==(dev if j<512 else rep)[1]]
- if '--variety' in sys.argv or '--mixes' in sys.argv or '--shared' in sys.argv:
+ if '--variety' in sys.argv or '--mixes' in sys.argv or '--wash' in sys.argv or '--pigments' in sys.argv or '--fractures' in sys.argv or '--shared' in sys.argv:
   ix=[j for j,r in enumerate(sets[0]) if any(s[j]['id']!=r['id'] for s in sets[1:])]
 else:
  sets=[study(i) for i in [836,*range(first,first+5)]]
@@ -63,7 +67,7 @@ ix.sort(key=lambda j:-sets[0][j]['artclip'])
 data=[]
 for k,s in enumerate(sets):
  rows=[s[j] for j in ix]
- assert all(r['seed']==sets[0][j]['seed'] and (not k or (('--variety' in sys.argv or '--mixes' in sys.argv or '--shared' in sys.argv) and r['id']==sets[0][j]['id']) or r['run']==((dev if j<512 else rep)[k] if trial else first-1+k)) for r,j in zip(rows,ix))
+ assert all(r['seed']==sets[0][j]['seed'] and (not k or (('--variety' in sys.argv or '--mixes' in sys.argv or '--wash' in sys.argv or '--pigments' in sys.argv or '--fractures' in sys.argv or '--shared' in sys.argv) and r['id']==sets[0][j]['id']) or r['run']==((dev if j<512 else rep)[k] if trial else first-1+k)) for r,j in zip(rows,ix))
  w=evaluate(rows)['membership']
  scores=np.array([r['artclip'] for r in rows])
  print(labels[k],round(scores.mean(),2),round(scores.max(),2),sum(scores>=65),sum(scores>=70),round(np.mean([r['nodes'] for r in rows]),1),np.bincount(w.argmax(1),minlength=5))
@@ -97,6 +101,14 @@ for t,j in enumerate(ix):
 page=''.join(html)
 if trial:
  page=page.replace('After relief','Field treatments').replace('repeat(6,',f'repeat({len(labels)},').replace('32 high-scoring sculptural originals from 836. Each row shares its field and palette.',f'{len(ix)} matched changes across both blocks of the {rep[0]} generator. Development {dev}, replication {rep}.')
+if '--wash' in sys.argv:
+ page=page.replace('Field treatments','Wash drawings').replace('Click an image','The last column shows the sampled layout. All three layouts use the same pigment wash. Click an image')
+if '--paths' in sys.argv:
+ page=page.replace('Field treatments','Distance drawings').replace('Click an image','Pigment is held fixed across each row. Click an image')
+if '--pigments' in sys.argv:
+ page=page.replace('Field treatments','Line pigments').replace('Click an image','Wash through Tide share the same lines. Varied samples a finish and retains the original for washed fractures. Click an image')
+if '--fractures' in sys.argv:
+ page=page.replace('Field treatments','Fracture contours').replace('Click an image','Selective keeps about 30% of branch drawings and uses Wash for the rest. Click an image')
 if '--surfaces' in sys.argv:
  page=page.replace('Field treatments','One layout, different surfaces').replace('Click an image','All reliefs use continuous height. Long and short strokes reuse the same palette colors. Click an image')
  page=page.replace('</select>', '''</select> <select aria-label="Filter by layout" onchange="document.querySelectorAll('section').forEach(s=>s.hidden=!s.querySelector('h3').textContent.startsWith(this.value))"><option value="">All layouts</option><option>Fold</option><option>Line</option></select>''',1)

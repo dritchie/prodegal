@@ -303,3 +303,93 @@ export function printMaterial(g,kind){
  }else return false;
  return true;
 }
+
+// Draw the space around cracks. The distance field controls the strokes,
+// while the slow pigment variation is independent of their placement.
+export function fractureInk(g,kind){
+ const [base,ink]=g.layers??[];
+ if(g.layers?.length!==2||ink?.mask?.op!=='branches'||base.field.op!=='terrace')return false;
+ const seed=g.seed;
+ if(!['wash','bands','paper','selective'].includes(kind))return false;
+ if(kind==='selective'&&sample(seed^(seed>>>16),2246822519)>=.7)return false;
+ const driver={...wash(seed+31),basis:'perlin',frequency:3+sample(seed,2654435761)*2.5,lacunarity:2.03,persistence:.45};
+ const path={op:'fracture',seed,driver,iterations:60,initialCracks:6,maxTips:28,crackWidth:.002};
+ const {depth}=regions(path);
+ const lines={op:'hatching',seed,field:depth,lineFrequency:3.6+1.6*sample(seed,16777619),
+  lineWidth:.27,lineSharpness:30,hatchSlope:-3.5,baseCoverage:0};
+ const [a,b,c,,e]=ink.colors;
+ const colors=setValues([base.colors[0],e,a,b,c],[.19,.34,.54,.76,.91]);
+ const strokes={...ink,field:kind==='bands'?depth:unit(wash(seed+813)),colors,
+  mask:{op:'patternChannel',channel:'coverage',source:lines}};
+ if(kind==='paper'){
+  strokes.colors=setValues([base.colors[0],e,a,b,c],[.05,.09,.16,.26,.4]);
+  g.layers=[{...base,field:{op:'constant',value:0},colors:Array(5).fill(c)},strokes];
+ }else g.layers=[strokes];
+ delete g.pipeline;
+ g.effects=[];
+ return true;
+}
+
+// Coverage is independent of the pigment. Retain the continuous distance
+// so a color treatment can track the drawing without a second transform.
+export function distanceLines(depth,seed,mark){
+ if(mark==='iso')return {op:'isocontour',a:depth,isoLevel:.21,width:.035};
+ const hatch=mark==='hatch'||mark==='open';
+ if(!hatch&&mark!=='bands')throw Error('Unknown line pattern '+mark);
+ const source={op:hatch?'hatching':'contourBands',field:depth,seed,
+  lineFrequency:3.4+1.6*sample(seed,16777619),lineWidth:hatch?.27:.21,
+  lineSharpness:30,baseCoverage:0};
+ if(hatch)source.hatchSlope=-3.5;
+ if(mark==='open'){
+  source.lineFrequency=1.65+.75*sample(seed,16777619);
+  source.lineWidth=.31;
+  source.hatchSlope=-1.55;
+ }
+ return {op:'patternChannel',channel:'coverage',source};
+}
+
+export function linePigment(ink,depth,seed,kind){
+ const pigment=ink.field;
+ if(kind==='wash')return {field:pigment,colors:ink.colors};
+ const [a,b,c,d,e]=ink.colors;
+ const colors=setValues([a,b,c,d,e],[.33,.53,.81,.96,.53]);
+ if(kind==='pool')return {field:steps(pigment,4),colors};
+ if(kind==='ribbon')return {field:unit({...sourceNode('waves',seed),frequency:2.3,planeFrequency:1.7,
+  radialAmplitude:0,planeAmplitude:.5,modulation:.35}),colors};
+ if(kind==='tide')return {field:{op:'mix',a:depth,b:pigment,amount:.58},colors};
+ throw Error('Unknown line pigment '+kind);
+}
+
+// Keep the original fracture drawing intact half the time. Use the
+// regular hatch spacing from the matched Loop and Knot studies.
+export function washLayout(seed){
+ const u=sample(seed^(seed>>>13),3266489917);
+ return u<.5?'cracks':u<.8?'knots':'loops';
+}
+
+export function distancePrint(g,variant){
+ const [ink]=g.layers??[],source=ink?.mask?.source,original=source?.field;
+ if(g.layers?.length!==1||source?.op!=='hatching'||original?.a?.a?.op!=='fracture'||
+    ink.field.op!=='normalize'||ink.field.a?.op!=='fbm')return false;
+ const seed=g.seed;
+ let [layout,mark,pigment]=variant.split('/');
+ if(variant==='collection/hatch/wash'){
+  layout=washLayout(seed);
+  if(layout==='cracks')return false;
+ }
+ if(layout==='assorted'){
+  const u=sample(seed^(seed>>>13),3266489917);
+  layout=u<.4?'cracks':u<.72?'knots':'shore';
+  mark=layout==='cracks'?'hatch':'open';
+ }
+ if(!['cracks','knots','shore','loops'].includes(layout))return false;
+ if(pigment==='varied'){
+  const v=sample(seed^(seed>>>15),1597334677);
+  pigment=v<.55?'wash':v<.85?'tide':'ribbon';
+  if(layout==='cracks'&&pigment==='wash')return false;
+ }
+ const depth=layout==='cracks'?original:regions(drawingPath(layout,seed)).depth;
+ const coverage=distanceLines(depth,seed,mark);
+ g.layers=[{...ink,...linePigment(ink,depth,seed,pigment),mask:coverage}];
+ return true;
+}

@@ -501,3 +501,59 @@ import {choosePrintMaterial} from '../../dist/generator-search/source/constructi
  }
  for(const [name,p] of Object.entries({...weights,flat:.8}))assert(Math.abs(totals[name]/50000-p)<.008);
 }
+
+{
+ let changed=0;
+ for(let seed=1;seed<=1000;seed++){
+  const colors=['#191919','#805511','#eeeeff','#cccccc','#888888'];
+  const scene={seed,layers:[{field:{op:'terrace'},colors},{mask:{op:'branches'},colors}],pipeline:[{op:'reliefLighting'}]};
+  const original=structuredClone(scene);
+  if(!applyMotif(scene,c,'fractureInk','selective')){
+   assert.deepEqual(scene,original);
+   continue;
+  }
+  changed++;
+  assert.equal(scene.layers.length,1);
+  assert.equal(scene.pipeline,undefined);
+  assert.equal(scene.layers[0].mask.source.field.a.a.op,'fracture');
+  assert(!applyMotif(scene,c,'fractureInk','wash'));
+  assert(!printMaterial(scene,'matte'));
+  verifyShapeBlends(scene);
+ }
+ assert(changed>680&&changed<720);
+}
+
+for(const layout of ['knots','loops','shore','cracks']){
+ for(const mark of ['hatch','bands','iso','open']){
+  let reference;
+  for(const pigment of ['wash','pool','ribbon','tide']){
+   const colors=['#191919','#805511','#eeeeff','#cccccc','#888888'];
+   const scene={seed:249,layers:[{field:{op:'terrace'},colors},{mask:{op:'branches'},colors}]};
+   assert(applyMotif(scene,c,'fractureInk','wash'));
+   assert(applyMotif(scene,c,'distancePrint',[layout,mark,pigment].join('/')));
+   const [lines]=scene.layers;
+   reference??=structuredClone(lines.mask);
+   assert.deepEqual(lines.mask,reference);
+   verifyShapeBlends(scene);
+  }
+ }
+}
+
+import {washLayout} from '../../dist/generator-search/source/construction-study.mjs';
+{
+ const counts={cracks:0,loops:0,knots:0};
+ for(let seed=1;seed<=10000;seed++){
+  const choice=washLayout(seed);
+  counts[choice]++;
+  if(seed>100)continue;
+  const colors=['#191919','#805511','#eeeeff','#cccccc','#888888'];
+  const scene={seed,layers:[{field:{op:'terrace'},colors},{mask:{op:'branches'},colors}]};
+  assert(applyMotif(scene,c,'fractureInk','wash'));
+  const expected=structuredClone(scene);
+  if(choice!=='cracks')assert(applyMotif(expected,c,'distancePrint',choice+'/hatch/wash'));
+  assert.equal(applyMotif(scene,c,'distancePrint','collection/hatch/wash'),choice!=='cracks');
+  assert.deepEqual(scene,expected);
+  verifyShapeBlends(scene);
+ }
+ for(const [layout,n] of Object.entries({cracks:5000,loops:2000,knots:3000}))assert(Math.abs(counts[layout]-n)<100);
+}

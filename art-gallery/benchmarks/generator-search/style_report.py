@@ -1267,6 +1267,37 @@ notes[1140]='Replication. '+notes[1139]
 notes[1141]='Keep 80% of eligible prints flat. Sample Matte Relief (6%), Lit Ink (5%), Soft Relief (4%) or Bristle (5%) once per layout.'
 notes[1142]='Replication. '+notes[1141]
 
+notes[1143]='Replace stepped branch drawings with contours around fractures. A slow pigment wash varies the line color over black.'
+notes[1144]='Use the distance from the cracks for ink color as well as line placement.'
+notes[1145]='Dark contours on paper sampled from the original ink palette.'
+notes[1149]='Use washed fracture contours for 70% of eligible branch drawings, retaining the others.'
+for src in (1143,1144,1145,1149):
+ notes[src+ (1 if src==1149 else 3)]='Replication. '+notes[src]
+
+for i,description in enumerate([
+ 'Hatch the distance to a growing loop.',
+ 'Hatch the distance to curved tile paths.',
+ 'Hatch the distance to a noise contour.',
+ 'Follow a growing loop with repeating contour bands.',
+ 'Follow curved tiles with repeating contour bands.',
+ 'Draw one broad isocontour around the shoreline.'
+],1151):
+ notes[i]='Keep the original pigment wash. '+description
+ notes[i+6]='Replication. '+notes[i]
+for i,description in enumerate([
+ 'Wash uses continuous, slowly changing pigment.',
+ 'Pool divides the wash into four values.',
+ 'Ribbon uses a directional wave to move highlights across the page.',
+ 'Tide colors strokes by distance and a slow wash.'
+],1163):
+ notes[i]='Fractures, tiles and shorelines with wider spacing on the latter two. '+description
+ notes[i+4]='Replication. '+notes[i]
+notes[1171]='Draw from fractures (40%), curved tiles (32%) and shorelines (28%). Color independently with Wash (55%), Tide (30%) or Ribbon (15%). Preserve the original fracture drawing for Wash.'
+notes[1172]='Replication. '+notes[1171]
+
+notes[1173]='Keep Wash on every eligible drawing. Preserve the original fracture layout 50% of the time, use Knot hatch 30% and Loop hatch 20%.'
+notes[1174]='Replication. '+notes[1173]
+
 def build(ids):
  dest.mkdir(exist_ok=True)
  records=[]
