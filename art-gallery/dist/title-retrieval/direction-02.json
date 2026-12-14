@@ -1,0 +1,703 @@
+{
+  "version": 2,
+  "date": "2026-12-14",
+  "status": "Direction review only; awaiting user feedback before expansion or adoption.",
+  "scope": "One newly written title for each of the same 96 example artworks. Existing corpus, retrieval evaluation, and production naming are unchanged.",
+  "brief": "Abstract, concise, and emotionally restrained titles suitable for progressive metal artwork. Vary between single words, compact phrases, and occasional short statements. Draw on perception, identity, embodiment, tension, recurrence and transformation as suggested by each image. Avoid domestic mini-narratives, whimsical personification, stock dark-metal ornament, and copying reference titles.",
+  "references": [
+    {
+      "artist": "Periphery",
+      "album": "Periphery V: Djent Is Not a Genre",
+      "url": "https://store.3dotrecordings.com/products/periphery-v-djent-is-not-a-genre-cd"
+    },
+    {
+      "artist": "Meshuggah",
+      "album": "Immutable",
+      "url": "https://open.spotify.com/embed/album/4AyHrqPK1V7OjtkwWMO5R6"
+    },
+    {
+      "artist": "TesseracT",
+      "album": "War of Being",
+      "url": "https://kscopemusic.com/artists/tesseract/"
+    },
+    {
+      "artist": "TesseracT",
+      "album": "Sonder",
+      "url": "https://burningshed.com/store/lunarossa/store/kscope/tesseract_sonder_cd"
+    }
+  ],
+  "rows": [
+    {
+      "number": 1,
+      "seed": 721001,
+      "title": "Phase Debt",
+      "image": "images/721001.png",
+      "observation": "Four triangular sectors meet at the center, interrupting glossy concentric bands of pink, cream, and near-black. Bright rims give the bands a raised, metallic appearance."
+    },
+    {
+      "number": 2,
+      "seed": 721002,
+      "title": "Divergence",
+      "image": "images/721002.png",
+      "observation": "Thin pale turquoise marks curve outward from a central point over a muted orange field. The marks form uneven radiating lanes with soft edges."
+    },
+    {
+      "number": 3,
+      "seed": 721003,
+      "title": "Involute",
+      "image": "images/721003.png",
+      "observation": "Dense black contour-like lines bend and branch over a gray-blue background. Dark folded clusters alternate with lighter narrow channels, producing a tangled, engraved texture."
+    },
+    {
+      "number": 4,
+      "seed": 721004,
+      "title": "Undercurrent",
+      "image": "images/721004.png",
+      "observation": "Soft vertical and diagonal bands of bright green and turquoise cross an olive field. Fine parallel ridges repeat inside the broader flowing bands."
+    },
+    {
+      "number": 5,
+      "seed": 721005,
+      "title": "Nested Hunger",
+      "image": "images/721005.png",
+      "observation": "Rounded olive and dark brown islands are enclosed by irregular cream contour bands. The tightly packed forms fill a pale beige field and resemble soft nested loops."
+    },
+    {
+      "number": 6,
+      "seed": 721006,
+      "title": "Almost Absent",
+      "image": "images/721006.png",
+      "observation": "A nearly featureless dusty-pink field darkens softly toward the edges. A faint pale area sits slightly below the center, without a sharply defined boundary."
+    },
+    {
+      "number": 7,
+      "seed": 721007,
+      "title": "No Fixed Depth",
+      "image": "images/721007.png",
+      "observation": "A blurred turquoise glow curves across a nearly black background. Large dark rounded masses interrupt the light, leaving an uneven narrow opening near the center."
+    },
+    {
+      "number": 8,
+      "seed": 721008,
+      "title": "Gilded Constraint",
+      "image": "images/721008.png",
+      "observation": "Gold and olive rounded bands spiral inward through four rotated sectors. Bright smooth highlights alternate with deep brown hollows around a small central square."
+    },
+    {
+      "number": 9,
+      "seed": 721009,
+      "title": "After the Form",
+      "image": "images/721009.png",
+      "observation": "A soft gray-cream haze occupies most of the image, with a pale vertical streak near the lower center. Brown and muted green shadow gathers along the right side."
+    },
+    {
+      "number": 10,
+      "seed": 721010,
+      "title": "Nerve Map",
+      "image": "images/721010.png",
+      "observation": "A narrow vertical strip of fine yellow, orange, and pink contours crosses a dark brown-black field. Irregular nested shapes crowd the strip, while the left side remains mostly dark."
+    },
+    {
+      "number": 11,
+      "seed": 721011,
+      "title": "A Body Unmade",
+      "image": "images/721011.png",
+      "observation": "A small translucent gray sphere sits against a flat dark gray field. Fine tangled white lines and overlapping crescent-like strokes give it a fragile layered surface, with a dark curved extension at lower right."
+    },
+    {
+      "number": 12,
+      "seed": 721012,
+      "title": "False Center",
+      "image": "images/721012.png",
+      "observation": "Broad blurred violet and pale pink rings surround a small dark purple center. Deep blue bands separate the luminous rings, which extend beyond the square image edges."
+    },
+    {
+      "number": 13,
+      "seed": 721013,
+      "title": "Shear Memory",
+      "image": "images/721013.png",
+      "observation": "Two broad pink-lilac flowing bands curve across a deep blue-black field. Fine raised parallel lines follow their contours, enclosing small elongated dark ovals."
+    },
+    {
+      "number": 14,
+      "seed": 721014,
+      "title": "Attrition",
+      "image": "images/721014.png",
+      "observation": "Fine pale gray speckles form a broad blurred diagonal band on a dark gray background. The grain becomes brighter near the lower left and fades into smoky shadow elsewhere."
+    },
+    {
+      "number": 15,
+      "seed": 721015,
+      "title": "The Shape Insists",
+      "image": "images/721015.png",
+      "observation": "A dark five-pointed star is surrounded by thick blurred mint-green rings with rounded lobes. The repeated glowing outline fills a nearly black background."
+    },
+    {
+      "number": 16,
+      "seed": 721016,
+      "title": "Adjacent Lives",
+      "image": "images/721016.png",
+      "observation": "Smooth gray rounded shapes repeat on a nearly black field. Thin dark and bright contour rims trace their edges, with several forms cropped by the image boundary."
+    },
+    {
+      "number": 17,
+      "seed": 721017,
+      "title": "Sightline Fracture",
+      "image": "images/721017.png",
+      "observation": "Bright silver-white concentric rings alternate with black bands, centered toward the upper left. Broad pale diagonal sectors obscure parts of the rings and create a fractured rotational pattern."
+    },
+    {
+      "number": 18,
+      "seed": 721018,
+      "title": "Interdependence",
+      "image": "images/721018.png",
+      "observation": "Soft gray-green rounded bulges fill the square, separated by deep dark seams. Pale highlights give some forms a cushion-like volume, while the whole image remains muted and blurred."
+    },
+    {
+      "number": 19,
+      "seed": 721019,
+      "title": "Unresolved",
+      "image": "images/721019.png",
+      "observation": "Broad blurred lilac and pale pink waves run horizontally across a deep blue field. Two soft rows of rounded peaks and troughs repeat without sharp boundaries."
+    },
+    {
+      "number": 20,
+      "seed": 721020,
+      "title": "One Becomes Many",
+      "image": "images/721020.png",
+      "observation": "Soft black and white bands undulate across the image in staggered rows. Bright rounded joins connect the white areas, giving the repeating pattern a loose checkerboard rhythm."
+    },
+    {
+      "number": 21,
+      "seed": 721021,
+      "title": "Saturation Point",
+      "image": "images/721021.png",
+      "observation": "A dense green texture is made of soft diagonal streaks and cloudy darker patches. Bright emerald highlights move across the field without a single dominant focal shape."
+    },
+    {
+      "number": 22,
+      "seed": 721022,
+      "title": "Remainder",
+      "image": "images/721022.png",
+      "observation": "A flat light-gray jagged silhouette stands upright in a nearly black field. Its branching irregular edge has tiny white flecks, and a faint dark oval surrounds it."
+    },
+    {
+      "number": 23,
+      "seed": 721023,
+      "title": "Latent",
+      "image": "images/721023.png",
+      "observation": "A softly mottled yellow-green field is brighter toward the upper right and darker on the left. Fine cloudy texture covers the surface without distinct hard-edged forms."
+    },
+    {
+      "number": 24,
+      "seed": 721024,
+      "title": "Where Definition Fails",
+      "image": "images/721024.png",
+      "observation": "A diffuse gray-white glow spreads from the lower left into dark charcoal cloud-like forms. The upper right is almost black, with faint rounded shadow boundaries."
+    },
+    {
+      "number": 25,
+      "seed": 721025,
+      "title": "Counterform",
+      "image": "images/721025.png",
+      "observation": "A single flat pale-pink irregular silhouette lies diagonally across a dark burgundy field. Its jagged outline branches outward, leaving generous dark space around it."
+    },
+    {
+      "number": 26,
+      "seed": 721026,
+      "title": "Incomplete Orbit",
+      "image": "images/721026.png",
+      "observation": "Thin gold and yellow-green rings curl around a dark central opening. Small bright hooks and dots cling to the rings against a near-black field, with slight irregularities in the circular paths."
+    },
+    {
+      "number": 27,
+      "seed": 721027,
+      "title": "Held Under Strain",
+      "image": "images/721027.png",
+      "observation": "Extremely fine bright yellow, cream, and red parallel lines bend into steep waves across a dark field. The dense striped pattern swells and narrows, creating a strong sense of folded motion."
+    },
+    {
+      "number": 28,
+      "seed": 721028,
+      "title": "Inheritance Without Origin",
+      "image": "images/721028.png",
+      "observation": "Sparse delicate pink branching lines spread over a pale gray-white background. Long mostly vertical stems connect to short angular offshoots, leaving large areas of open space."
+    },
+    {
+      "number": 29,
+      "seed": 721029,
+      "title": "Whiteout Doctrine",
+      "image": "images/721029.png",
+      "observation": "A broad pale diagonal band crosses a field of dense teal and rust-colored fine lines. Dark feathery folds are concentrated near the corners, while most of the center is almost blank."
+    },
+    {
+      "number": 30,
+      "seed": 721030,
+      "title": "Mutable Borders",
+      "image": "images/721030.png",
+      "observation": "Dark olive contour lines form scattered rounded loops over a hazy yellow-green field. Several small dark teardrop shapes punctuate the open areas, and the loops are unevenly spaced."
+    },
+    {
+      "number": 31,
+      "seed": 721031,
+      "title": "Slow Displacement",
+      "image": "images/721031.png",
+      "observation": "Broad soft turquoise bands slope across an olive-brown background. A pale luminous center runs through each band, with very blurred boundaries and little fine detail."
+    },
+    {
+      "number": 32,
+      "seed": 721032,
+      "title": "Without Resistance",
+      "image": "images/721032.png",
+      "observation": "A wide blurred pink vertical band curves along the left side of a pale gray-lilac field. The right side is mostly smooth and empty, with a gentle transition between the colors."
+    },
+    {
+      "number": 33,
+      "seed": 722001,
+      "title": "Vestigial",
+      "image": "images/722001.png",
+      "observation": "Fine mint-green branching lines cross a pale green ground, leaving most of the lower image empty. Several paths meet near the top while others end abruptly."
+    },
+    {
+      "number": 34,
+      "seed": 722002,
+      "title": "Severance Plane",
+      "image": "images/722002.png",
+      "observation": "A broad pale diagonal band cuts across a gray field. Thin white branches reach through and beside it, with a separate curved line at the lower left."
+    },
+    {
+      "number": 35,
+      "seed": 722003,
+      "title": "The Unjoining",
+      "image": "images/722003.png",
+      "observation": "Soft gray mottled forms spread across a pale background, with irregular light openings between them. Their darker edges surround brighter cloudy interiors."
+    },
+    {
+      "number": 36,
+      "seed": 722004,
+      "title": "Yield State",
+      "image": "images/722004.png",
+      "observation": "Two broad, smooth golden-green ribbons curve vertically across a muted pink ground. Their edges glow amber while their centers shade into olive and pale green."
+    },
+    {
+      "number": 37,
+      "seed": 722005,
+      "title": "Fault Memory",
+      "image": "images/722005.png",
+      "observation": "Thin white irregular outlines traverse a broad dark teal vertical strip and its pale borders. Brown-green patches interrupt the mottled center, and the strip tilts slightly."
+    },
+    {
+      "number": 38,
+      "seed": 722006,
+      "title": "Return Pressure",
+      "image": "images/722006.png",
+      "observation": "Soft concentric violet bands surround a dark central disk. A bright pale ring dominates the middle, with darker rounded bands expanding toward the edges."
+    },
+    {
+      "number": 39,
+      "seed": 722007,
+      "title": "Axial",
+      "image": "images/722007.png",
+      "observation": "A smooth blue sphere sits against a pale blue-gray background. A broad diagonal highlight crosses its upper right while the lower left is deeply shaded."
+    },
+    {
+      "number": 40,
+      "seed": 722008,
+      "title": "Signal Exhaust",
+      "image": "images/722008.png",
+      "observation": "Numerous fine white concentric circles occupy the lower part of a nearly black image. Broader soft dark rings arch above them, and several fine circles are broken into short dashes."
+    },
+    {
+      "number": 41,
+      "seed": 722009,
+      "title": "Refracted Will",
+      "image": "images/722009.png",
+      "observation": "Broad cloudy blue and mauve areas surround angular pale violet seams. A bright branching junction sits left of center while the lower right fades toward cream."
+    },
+    {
+      "number": 42,
+      "seed": 722010,
+      "title": "Absent Mass",
+      "image": "images/722010.png",
+      "observation": "A small dark circle sits amid pale blue cloudy patches and deep black gaps. The mottled blue field extends across the image without a clear horizon."
+    },
+    {
+      "number": 43,
+      "seed": 722011,
+      "title": "Bloom Threshold",
+      "image": "images/722011.png",
+      "observation": "Diffuse magenta and violet clouds fill the frame, crossed by a soft cream-yellow diagonal glow. A darker blue patch sits toward the right edge."
+    },
+    {
+      "number": 44,
+      "seed": 722012,
+      "title": "A Thread Remains",
+      "image": "images/722012.png",
+      "observation": "Thin luminous teal strands descend through a very dark green field. A small bright loop hangs near the center while other lines fade or leave the frame."
+    },
+    {
+      "number": 45,
+      "seed": 722013,
+      "title": "Recognition Error",
+      "image": "images/722013.png",
+      "observation": "Soft gray vertical forms blur together across the image. Pale patches gather near the upper edge and lower center, separated by broad charcoal shadows."
+    },
+    {
+      "number": 46,
+      "seed": 722014,
+      "title": "Between Impulses",
+      "image": "images/722014.png",
+      "observation": "Two soft horizontal cyan lights float in a muted blue-gray field. One sits left of center and the other near the lower right, with diffuse pale halos."
+    },
+    {
+      "number": 47,
+      "seed": 722015,
+      "title": "Unquiet Anatomy",
+      "image": "images/722015.png",
+      "observation": "Fine pale branching lines spread over a dark reddish-brown ground with faint diagonal ridges. The branches are irregular and angular, with many short offshoots."
+    },
+    {
+      "number": 48,
+      "seed": 722016,
+      "title": "Closed Continuum",
+      "image": "images/722016.png",
+      "observation": "Thick concentric mint and olive rings fill the frame around a small central dot. Dark brown bands separate the luminous green rings, and fine distressed lines edge several circles."
+    },
+    {
+      "number": 49,
+      "seed": 722017,
+      "title": "Recurrence Engine",
+      "image": "images/722017.png",
+      "observation": "Bright silvery concentric ridges fill a black field around a small off-center core. Tiny scattered white specks lie across the rings, giving the surface a grainy, reflective appearance."
+    },
+    {
+      "number": 50,
+      "seed": 722018,
+      "title": "Heat Without Flame",
+      "image": "images/722018.png",
+      "observation": "A broad golden-orange glow rises through a smooth burgundy and violet field. A pale warm area dominates the right-center while darker purple gathers along the left and lower edges."
+    },
+    {
+      "number": 51,
+      "seed": 722019,
+      "title": "Unstable Ground",
+      "image": "images/722019.png",
+      "observation": "Mottled acid green and yellow-green clouds cover the image. Small pale turquoise glows appear unevenly through the densely textured field."
+    },
+    {
+      "number": 52,
+      "seed": 722020,
+      "title": "Abrasion",
+      "image": "images/722020.png",
+      "observation": "Dense diagonal black hatching crosses a pale blue-gray background. Irregular gaps break the strokes into layered patches, with the general direction rising toward the right."
+    },
+    {
+      "number": 53,
+      "seed": 722021,
+      "title": "Blind Proliferation",
+      "image": "images/722021.png",
+      "observation": "Dark burgundy sprays of curved parallel strokes sweep across a dusty pink ground. The repeated fanlike clusters overlap or approach one another, leaving pale pockets between them."
+    },
+    {
+      "number": 54,
+      "seed": 722022,
+      "title": "Suspended Passage",
+      "image": "images/722022.png",
+      "observation": "A wide soft cyan band stretches horizontally across a dark teal field. Its center is pale green-white, and the upper and lower areas fade into green and deep blue."
+    },
+    {
+      "number": 55,
+      "seed": 722023,
+      "title": "No Clear Surface",
+      "image": "images/722023.png",
+      "observation": "Large blurred brown and gray-green masses surround pale gray openings. A bright soft patch sits right of center and another spreads along the lower edge."
+    },
+    {
+      "number": 56,
+      "seed": 722024,
+      "title": "Chromatic Drift",
+      "image": "images/722024.png",
+      "observation": "Broad soft diagonal ribbons in pale green, lavender, muted orange, and teal cross the frame. Their boundaries blend smoothly, with little fine texture or sharply defined structure."
+    },
+    {
+      "number": 57,
+      "seed": 722025,
+      "title": "Porous Authority",
+      "image": "images/722025.png",
+      "observation": "Irregular olive, mint, and near-black layered shapes fill the image. Fine contour lines trace their edges, while a pale circular spot overlays the lower-left region."
+    },
+    {
+      "number": 58,
+      "seed": 722026,
+      "title": "Against the Axis",
+      "image": "images/722026.png",
+      "observation": "Dark concentric bands are interrupted by bright orange and turquoise curved fragments. A dark center sits left of the middle while angular black areas divide the surrounding arcs."
+    },
+    {
+      "number": 59,
+      "seed": 722027,
+      "title": "Plural Self",
+      "image": "images/722027.png",
+      "observation": "Four sets of glowing turquoise concentric rings form a roughly square arrangement on a gray-green field. The outer rings join into a rounded four-lobed outline around a small central diamond."
+    },
+    {
+      "number": 60,
+      "seed": 722028,
+      "title": "Order Devours Itself",
+      "image": "images/722028.png",
+      "observation": "Glossy black and pale pink curved bands repeat across the frame in a dense interlocking pattern. Small checkerlike wedges appear at several junctions, and highlights emphasize the raised-looking arcs."
+    },
+    {
+      "number": 61,
+      "seed": 722029,
+      "title": "Residual Presence",
+      "image": "images/722029.png",
+      "observation": "A smooth monochrome gradient runs from deep charcoal on the left toward pale gray at the right. The image contains almost no distinct edges or fine texture."
+    },
+    {
+      "number": 62,
+      "seed": 722030,
+      "title": "External Nerves",
+      "image": "images/722030.png",
+      "observation": "A muted gray-brown circle sits on a pale cream field beneath thin green branching lines. Several branches extend beyond the circle while their lower ends gather near the bottom edge."
+    },
+    {
+      "number": 63,
+      "seed": 722031,
+      "title": "Metal Fatigue",
+      "image": "images/722031.png",
+      "observation": "Dense golden streaks and flecks sweep diagonally across a dark ground. A tilted rectangular field of texture dominates the center, with darker bands near its edges."
+    },
+    {
+      "number": 64,
+      "seed": 722032,
+      "title": "The Narrowing",
+      "image": "images/722032.png",
+      "observation": "A jagged pale pink ribbon crosses a deep navy field from an intricate upper-left cluster toward the lower-right edge. The center of the image remains largely empty and dark."
+    },
+    {
+      "number": 65,
+      "seed": 723001,
+      "title": "Soft Exclusion",
+      "image": "images/723001.png",
+      "observation": "A broad diagonal band grades from pink through violet against a pale gray ground. A rounded pale notch interrupts its lower edge."
+    },
+    {
+      "number": 66,
+      "seed": 723002,
+      "title": "Ungrounded",
+      "image": "images/723002.png",
+      "observation": "Thin pale lavender branches cross a nearly black green ground. The irregular network is broken into several disconnected pieces."
+    },
+    {
+      "number": 67,
+      "seed": 723003,
+      "title": "Thresholds",
+      "image": "images/723003.png",
+      "observation": "Soft lavender and beige forms join around broad black gaps. Their blurred edges create rounded passages and pinched connections."
+    },
+    {
+      "number": 68,
+      "seed": 723004,
+      "title": "Recursive Instinct",
+      "image": "images/723004.png",
+      "observation": "A bright icy blue branching network spreads across a black field. Short perpendicular twigs project from longer angular stems."
+    },
+    {
+      "number": 69,
+      "seed": 723005,
+      "title": "Territorial",
+      "image": "images/723005.png",
+      "observation": "Irregular olive, gray, and near-black patches form a dense allover pattern. Pale islands sit among darker connected regions with stepped edges."
+    },
+    {
+      "number": 70,
+      "seed": 723006,
+      "title": "Distance Within",
+      "image": "images/723006.png",
+      "observation": "A soft blue ring surrounds a large dark circular center. A small blue glow remains near the middle, with pale blue light near the outer edges."
+    },
+    {
+      "number": 71,
+      "seed": 723007,
+      "title": "Almost Material",
+      "image": "images/723007.png",
+      "observation": "A faint rounded square of pale blue and lavender floats on a flat gray-green ground. Delicate internal swirls and a small ring are barely separated from the background."
+    },
+    {
+      "number": 72,
+      "seed": 723008,
+      "title": "Frictional",
+      "image": "images/723008.png",
+      "observation": "Dense white and gray dotted curves loop across a dark ground. Bright rounded openings punctuate tightly packed bands of small marks."
+    },
+    {
+      "number": 73,
+      "seed": 723009,
+      "title": "Uncertain Weight",
+      "image": "images/723009.png",
+      "observation": "A soft gray disk sits against a pale gray background. Blurred light and dark patches cross its surface, with a brighter highlight near the upper left."
+    },
+    {
+      "number": 74,
+      "seed": 723010,
+      "title": "Fine Division",
+      "image": "images/723010.png",
+      "observation": "Fine dark dashed curves repeat over a dusty pink ground. Rounded rectangular interruptions and small elongated loops create a loosely tiled arrangement."
+    },
+    {
+      "number": 75,
+      "seed": 723011,
+      "title": "Submergence",
+      "image": "images/723011.png",
+      "observation": "Broad soft green-gray bands curve diagonally through a dark green field. The transitions are heavily blurred, without sharp boundaries or fine texture."
+    },
+    {
+      "number": 76,
+      "seed": 723012,
+      "title": "A Line Through Belief",
+      "image": "images/723012.png",
+      "observation": "A wide pale blue diagonal band crosses a nearly white field and deepens to saturated blue at its lower edge. Other pale angular regions frame the band."
+    },
+    {
+      "number": 77,
+      "seed": 723013,
+      "title": "Veined Light",
+      "image": "images/723013.png",
+      "observation": "A bright violet circular area contains rippling striped textures on a much darker patterned ground. White highlights form diagonal bands across the disk."
+    },
+    {
+      "number": 78,
+      "seed": 723014,
+      "title": "Afterburn",
+      "image": "images/723014.png",
+      "observation": "A bright orange and pale ring surrounds a dark reddish center with a tiny warm point. The outer field is dark, with warm light strongest near the circular band."
+    },
+    {
+      "number": 79,
+      "seed": 723015,
+      "title": "Permeable",
+      "image": "images/723015.png",
+      "observation": "Blurred pale lavender shapes sit within turquoise and muted green bands. The broad forms drift into one another without sharp outlines."
+    },
+    {
+      "number": 80,
+      "seed": 723016,
+      "title": "Before Coherence",
+      "image": "images/723016.png",
+      "observation": "Soft gray and blue-gray mottling fills the image. A broad pale band runs roughly vertically through darker blurred regions."
+    },
+    {
+      "number": 81,
+      "seed": 723017,
+      "title": "Load Bearing",
+      "image": "images/723017.png",
+      "observation": "A dense silver-gray surface is covered in rough raised-looking folds and depressions. Bright ridges alternate with dark blue-gray hollows across the entire image."
+    },
+    {
+      "number": 82,
+      "seed": 723018,
+      "title": "The Branching Self",
+      "image": "images/723018.png",
+      "observation": "Lavender angular stems branch upward and outward on a very dark teal background. The main branches join near the lower left, with many short side shoots."
+    },
+    {
+      "number": 83,
+      "seed": 723019,
+      "title": "Dispersal",
+      "image": "images/723019.png",
+      "observation": "Fine teal and blue speckles trace loose nested loops over a pale gray-green background. The marks are sparse and the broad central shape remains mostly empty."
+    },
+    {
+      "number": 84,
+      "seed": 723020,
+      "title": "Axiom Break",
+      "image": "images/723020.png",
+      "observation": "Large angular gray-purple regions meet at a junction right of center. Blurred dark spots and pale streaks lie within the sharply divided planes."
+    },
+    {
+      "number": 85,
+      "seed": 723021,
+      "title": "Contour of Absence",
+      "image": "images/723021.png",
+      "observation": "Pale yellow irregular outlines float over a magenta and purple mottled background. Several closed loops sit beside longer open winding lines."
+    },
+    {
+      "number": 86,
+      "seed": 723022,
+      "title": "Outside the Sequence",
+      "image": "images/723022.png",
+      "observation": "Bright pink and orange seams surround soft dark purple cell-like regions. A sharply defined near-black disk interrupts the pattern below and left of center."
+    },
+    {
+      "number": 87,
+      "seed": 723023,
+      "title": "Pressure Crown",
+      "image": "images/723023.png",
+      "observation": "Concentric purple and lavender ridges surround a central five-pointed star. Bright raised-looking edges and dark grooves give the repeated contours a strong sense of depth."
+    },
+    {
+      "number": 88,
+      "seed": 723024,
+      "title": "Continuity Wound",
+      "image": "images/723024.png",
+      "observation": "Thin warm cream branches spread across a flat slate-blue field. Their angular trunks and short offshoots form a sparse network extending beyond the frame."
+    },
+    {
+      "number": 89,
+      "seed": 723025,
+      "title": "Unbecoming",
+      "image": "images/723025.png",
+      "observation": "Small bright blue torn-looking wisps cluster slightly left of center against an almost black field. Most of the image is empty, with a few curved trails below the cluster."
+    },
+    {
+      "number": 90,
+      "seed": 723026,
+      "title": "Open Circuitry",
+      "image": "images/723026.png",
+      "observation": "Bright green doubled lines form several disconnected angular branch shapes on a very dark reddish background. The branches have pale edges and small hooked ends."
+    },
+    {
+      "number": 91,
+      "seed": 723027,
+      "title": "What Holds Apart",
+      "image": "images/723027.png",
+      "observation": "A few delicate gold branches enter from the lower and side edges of a flat mauve-gray field. Large areas remain empty above the sparse linework."
+    },
+    {
+      "number": 92,
+      "seed": 723028,
+      "title": "Cellular Doubt",
+      "image": "images/723028.png",
+      "observation": "Soft teal light forms broad boundaries around dark rounded cells. Several cells contain small dark spots, while brighter cyan patches glow near the edges."
+    },
+    {
+      "number": 93,
+      "seed": 723029,
+      "title": "Internal Weather",
+      "image": "images/723029.png",
+      "observation": "Gray rounded dark patches sit within pale blurred channels. Fine faint contour-like lines follow the boundaries of the forms across the image."
+    },
+    {
+      "number": 94,
+      "seed": 723030,
+      "title": "Unfinished Transmission",
+      "image": "images/723030.png",
+      "observation": "Broad pale lavender bands wind among deep blue-black regions. The whole arrangement is softly blurred, with roughly squared turns and no fine detail."
+    },
+    {
+      "number": 95,
+      "seed": 723031,
+      "title": "Concentric Dissent",
+      "image": "images/723031.png",
+      "observation": "Bright concentric cyan and pale green rings surround a small yellow-green center on a dark field. Warm yellow and orange fringes border parts of the rings."
+    },
+    {
+      "number": 96,
+      "seed": 723032,
+      "title": "Asymptote",
+      "image": "images/723032.png",
+      "observation": "Warm orange and yellow light fills winding channels between dark red and purple rounded regions. The soft boundaries create a flowing cellular pattern without sharp detail."
+    }
+  ]
+}

@@ -10,14 +10,14 @@ import {graphImage,replaceArtwork} from './graph-integration.js';
 import {encodePrograms,coverageModes} from './program-format.js';
 import {spatialLabel} from './spatial-transforms.js?v=warp-distance-1';
 import {createStorage,loadSession,storageMessage} from './storage.js?v=warp-distance-1';
-import {DEFAULT_TITLE_PROMPTS,loadTitlePrompts,saveTitlePrompts,loadNamingMode} from './title-settings.js?v=warp-distance-1';
-import {NameService} from './name-service.js?v=warp-distance-1';
-import {initTitles,titleFor,titleJobs,acceptTitle,pruneTitles,automaticTitleJobs} from './title-state.js?v=warp-distance-1';
-import {exportLibrary,importLibrary} from './library.js?v=warp-distance-1';
+import {EmbeddingNames,RUNTIME_KEY,sourceTitles,addVariants,pickSourceTitle} from './embedding-names.js?v=2';
+import {NameService} from './name-service.js?v=text-titles-1';
+import {initTitles,titleFor,acceptTitle,pruneTitles} from './title-state.js?v=embedding-names-2';
+import {exportLibrary,importLibrary} from './library.js?v=embedding-names-2';
 import {initCollections,moveFavorite,deleteCollection,collectionItems} from './collections.js?v=warp-distance-1';
 import {describe,labels} from './genetics.js?v=warp-distance-1';
 import {id,ingredients,METHODS,isProgram} from './hybrid-genome.js?v=warp-distance-1';
-import {packState,unpackState} from './exploration.js?v=warp-distance-1';
+import {packState,unpackState} from './exploration.js?v=embedding-names-2';
 import {toggleVote,toggleFavorite,resetFeedback,migrateChoices} from './choices.js?v=warp-distance-1';
 import {render as legacyRender,families} from './legacy-engine.js?v=warp-distance-1';
 const $=s=>document.querySelector(s),storage=createStorage();
@@ -29,7 +29,7 @@ try{
   return decoded;
  },migrateChoices);
 }catch(error){
- $('#render-status').textContent=`Could not load your saved session. Your stored data has not been changed. ${error.message} Reload to retry.`;
+ $('#startup-message').textContent=`Could not load your saved session. Your stored data has not been changed. ${error.message} Reload to retry.`;
  throw error;
 }
 // Only newly sampled discoveries are pruned; saved/history programs stay immutable.
@@ -46,15 +46,41 @@ const displayName=g=>titleFor(state,g);
 const board=mixingBoard({session:()=>state,title:displayName,render,inspect:openArt,
  save:()=>{reviseCompletedVotes(state);save();}});
 const displayIngredients=g=>g.generationTrace?[...(g.generationTrace.choices.reuse??[]).map(p=>(p.label??p.role)+' from '+p.name),...ABSTRACTIONS.flatMap(a=>a.kind==='continuous'&&typeof g.generationTrace.choices[a.id]==='object'?['Continuous palette']:a.options.filter(o=>o.id===g.generationTrace.choices[a.id]).map(o=>a.parameter?`${a.label}: ${o.label}`:o.label))]:ingredients(g);
-let titlePrompts;try{titlePrompts=loadTitlePrompts(localStorage)}catch{titlePrompts={...DEFAULT_TITLE_PROMPTS}}
+let encoderRuntime='webgpu';try{if(localStorage.getItem(RUNTIME_KEY)==='cpu')encoderRuntime='cpu';}catch{}
+const encoder=new EmbeddingNames(showEncoderProgress);
 let renderer='auto';try{if(localStorage.getItem('prodegal-renderer-v1')==='cpu')renderer='cpu';}catch{}
-let namingMode='all';try{namingMode=loadNamingMode(localStorage)}catch{}
+
 const manualTitles=new Set();let briefArtwork=null;
-const names=new NameService({getRecent:()=>Object.values(state.titles).filter(r=>r.source!=='pending').slice(-40).map(r=>r.text),onStatus:(message,key)=>{if(names.unavailable)manualTitles.clear();for(const card of document.querySelectorAll('#gallery .card')){const status=card.querySelector('.name-status');if(status)status.textContent=card.dataset.artId===key?message:'';}},onResult:(key,record)=>{
- if(!acceptTitle(state,key,record,manualTitles.has(key)))return;manualTitles.delete(key);board.rename(key,record.text);save();
- for(const card of document.querySelectorAll('.card'))if(card.dataset.artId===key)refreshTitle(card,record.text,key);
- if(selected&&id(selected)===key)$('#art-title').textContent=record.text;if(briefArtwork&&id(briefArtwork)===key)showNamingBrief(briefArtwork);
-}});
+const titleProposals=new Map(),titleStatuses=new Map();
+const names=new NameService({getRecent:()=>Object.values(state.titles).filter(r=>r.source!=='pending').slice(-40).map(r=>r.text),onStatus:(message,key)=>{
+ if(!message)titleStatuses.clear();else if(key)titleStatuses.set(key,message);
+ if(names.unavailable)manualTitles.clear();refreshNamingStatuses();
+},onResult:(key,record)=>{manualTitles.delete(key);titleStatuses.delete(key);titleProposals.set(key,{record,saving:false});refreshNamingStatuses();}});
+function renderNamingStatus(container,key){
+ container.replaceChildren();const proposal=titleProposals.get(key);
+ if(!proposal){container.textContent=titleStatuses.get(key)||(manualTitles.has(key)?'New title queued…':'');return;}
+ const row=document.createElement('span');row.className='title-proposal';
+ const text=document.createElement('span');text.className='title-candidate';text.textContent=proposal.record.text;row.append(text);
+ for(const [symbol,label,accept] of [['✓','Accept title suggestion',true],['×','Reject title suggestion',false]]){
+  const button=document.createElement('button');button.type='button';button.textContent=symbol;button.setAttribute('aria-label',label);button.title=label;button.disabled=proposal.saving;button.onclick=()=>resolveTitleProposal(key,accept);row.append(button);
+ }
+ container.append(row);
+}
+function refreshNamingStatuses(){
+ renderNamingStatus($('#detail-name-status'),selected?id(selected):null);
+ for(const card of document.querySelectorAll('#gallery .card')){const status=card.querySelector('.name-status');if(status)renderNamingStatus(status,card.dataset.artId);}
+}
+async function resolveTitleProposal(key,accepted){
+ const proposal=titleProposals.get(key);if(!proposal||proposal.saving)return;
+ if(!accepted){titleProposals.delete(key);refreshNamingStatuses();return;}
+ const {record}=proposal;
+ if(!acceptTitle(state,key,{...record,variants:[record.text]},true))return;
+ proposal.saving=true;refreshNamingStatuses();addVariants(state.titleAdditions,record.sourceSeed,[record.text]);
+ board.rename(key,record.text);for(const card of document.querySelectorAll('.card'))if(card.dataset.artId===key)refreshTitle(card,record.text,key);
+ if(selected&&id(selected)===key)$('#art-title').textContent=record.text;
+ if(briefArtwork&&id(briefArtwork)===key)showNamingBrief(briefArtwork);
+ const saved=await save();titleProposals.delete(key);refreshNamingStatuses();if(saved)toast('Title accepted and added to the source’s title pool.');
+}
 function refreshTitle(card,title,key){
  card.querySelector('.art-name').textContent=title;
  for(const [selector,prefix] of [['.art-button','Inspect'],['.like','Like'],['.pass','Don’t like'],['.favorite',state.favorites[key]?'Remove from favorites:':'Favorite'],['.folder-picker select','Collection for']])card.querySelector(selector)?.setAttribute('aria-label',`${prefix} ${title}`);
@@ -76,7 +102,7 @@ function pump(){names.setPaused(queue.length>0||slots.some(s=>s.task));if(slots.
 // Terminate active workers to interrupt CPU work and outstanding GPU jobs.
 // Completed thumbnails remain cached; pending entries must be removed before reuse.
 function cancelRendering(){
-  names.cancel();manualTitles.clear();
+
   galleryToken++;
   const error=new DOMException('Rendering interrupted by navigation.','AbortError');
   for(const task of queue.splice(0)){if(task.key)cache.delete(task.key);task.reject(error)}
@@ -92,26 +118,47 @@ function switchView(next){if(view===next)return;cancelRendering();view=next;show
 function render(g,size=420,onProgress,nativeResolution=false,priority=false){if(!isProgram(g)){const canvas=legacyRender(document.createElement('canvas'),g,size);return Promise.resolve(canvas)}const key=`${id(g)}:${size}:${nativeResolution?'native':'preview'}`;let promise=cache.get(key);if(!promise){promise=new Promise((resolve,reject)=>{if(!slots.some(s=>!s.dead)){reject(new Error('Web Workers are unavailable in this browser.'));return}const task={job:++serial,g,size,key,onProgress,nativeResolution,prune:pendingPruning.has(g),pruningOptions:pendingPruning.get(g),resolve,reject,priority};const ahead=priority?queue.findIndex(t=>!t.priority):-1;if(ahead<0)queue.push(task);else queue.splice(ahead,0,task);pump()}).then(({pixels,size,descriptor,pruned})=>{if(pruned){Object.assign(g,pruned);pendingPruning.delete(g);}if(descriptor)state.descriptors[id(g)]=descriptor;const canvas=document.createElement('canvas');canvas.width=canvas.height=size;canvas.getContext('2d').putImageData(new ImageData(pixels,size,size),0,0);return canvas});if(size===420&&!nativeResolution){cache.set(key,promise);promise.catch(()=>{if(cache.get(key)===promise)cache.delete(key)});if(cache.size>60)cache.delete(cache.keys().next().value)}}return promise.then(canvas=>{const copy=document.createElement('canvas');copy.width=copy.height=size;copy.getContext('2d').drawImage(canvas,0,0);return copy})}
 function update(){$('#history-filters').hidden=view!=='history';$('#history-filter').value=historyFilter;$("#favorite-collections").hidden=view!=="saved";const likes=feedback().filter(f=>f.vote===1).length,passes=feedback().filter(f=>f.vote===-1).length;$('#saved-count').textContent=Object.keys(state.favorites).length;$('#history-count').textContent=Object.keys(state.votes).length;$('#feedback-title').textContent=likes?`${likes} liked. We’ll try new combinations.`:passes?`${passes} disliked. Exploring different structures.`:'Like what draws you in. We’ll explore the possibilities.';$('#feedback-note').textContent='Next collection learns from liked > unmarked > disliked. Every slot uses your preference strength setting.';$('#explore').setAttribute('aria-selected',view==='explore');$('#saved').setAttribute('aria-selected',view==='saved');$('#history-tab').setAttribute('aria-selected',view==='history');$('#round-label').textContent=generationPending?'Next':String(state.generation-state.rounds.length+1+current).padStart(2,'0');$('#history').innerHTML=state.rounds.map((_,i)=>`<option value="${i}">Round ${state.generation-state.rounds.length+1+i}</option>`).join('');$('#history').value=current;$('#history').disabled=view!=='explore'||busy;$('#restart').disabled=false;$('#generate').disabled=busy;$('#generate').innerHTML=busy?'Rendering collection…':'Next collection <span>✳</span>'}
 function refreshEmpty(){const count=$('#gallery').children.length;$('#empty').hidden=count>0;if(!busy)$('#render-status').textContent=count?`${count} static ${view==='saved'?'favorites':view==='history'?'reviewed designs':'programs'} · ready to explore`:''}
-function vote(g,value,card){toggleVote(state,g,value);reviseVote(state,id(g));save();card.dataset.vote=state.votes[id(g)]?.vote??0;card.querySelector('.like').setAttribute('aria-pressed',card.dataset.vote==='1');card.querySelector('.pass').setAttribute('aria-pressed',card.dataset.vote==='-1');const badge=card.querySelector('.history-vote');if(badge)badge.textContent=card.dataset.vote==='1'?'Liked':'Disliked';if(view==='history'&&!historyMatches(state.votes[id(g)])){cancelRendering();showGallery();return;}update();refreshEmpty();queueTitles([g])}
-function favorite(g,card){toggleFavorite(state,g);if(state.favorites[id(g)]){displayName(g);if(state.titles[id(g)].source!=='pending')state.titles[id(g)].source='saved';}save();const saved=!!state.favorites[id(g)],button=card.querySelector('.favorite');if(view==='saved'&&!saved){cancelRendering();showGallery();return;}else{button.textContent=saved?'★ Favorited':'☆ Favorite';button.setAttribute('aria-pressed',String(saved));button.setAttribute('aria-label',`${saved?'Remove from favorites:':'Favorite'} ${displayName(g)}`)}update();refreshEmpty();queueTitles([g])}
-async function showGallery(){if(busy)return;board.refresh();names.cancel();manualTitles.clear();const token=++galleryToken;busy=true;update();$('#gallery').replaceChildren();const items=visibleItems();$('#empty').textContent=view==='history'?(historyFilter==='all'?'No feedback yet in this session. Like or dislike designs in Explore.':`No ${historyFilter} artworks in this session. Choose All to see your other feedback.`):(view==='saved'&&selectedFolder!=='all'?'No favorites in this collection. Move designs here using their collection selector in All favorites.':'No favorites yet. Click Favorite on a design you want to keep.');$('#empty').hidden=items.length>0;$('#gallery').setAttribute('aria-busy','true');const renderFolderPreviews=view==='saved'?renderCollections(token):null;let done=0,errors=0;$('#render-status').textContent=items.length?'Computing frozen simulations and hybrid programs…':'';
+function vote(g,value,card){toggleVote(state,g,value);reviseVote(state,id(g));save();card.dataset.vote=state.votes[id(g)]?.vote??0;card.querySelector('.like').setAttribute('aria-pressed',card.dataset.vote==='1');card.querySelector('.pass').setAttribute('aria-pressed',card.dataset.vote==='-1');const badge=card.querySelector('.history-vote');if(badge)badge.textContent=card.dataset.vote==='1'?'Liked':'Disliked';if(view==='history'&&!historyMatches(state.votes[id(g)])){cancelRendering();showGallery();return;}update();refreshEmpty()}
+function favorite(g,card){toggleFavorite(state,g);if(state.favorites[id(g)]){displayName(g);if(state.titles[id(g)].source!=='pending')state.titles[id(g)].source='saved';}save();const saved=!!state.favorites[id(g)],button=card.querySelector('.favorite');if(view==='saved'&&!saved){cancelRendering();showGallery();return;}else{button.textContent=saved?'★ Favorited':'☆ Favorite';button.setAttribute('aria-pressed',String(saved));button.setAttribute('aria-label',`${saved?'Remove from favorites:':'Favorite'} ${displayName(g)}`)}update();refreshEmpty()}
+async function showGallery(){if(busy)return;board.refresh();const token=++galleryToken;busy=true;update();$('#gallery').replaceChildren();const items=visibleItems();$('#empty').textContent=view==='history'?(historyFilter==='all'?'No feedback yet in this session. Like or dislike designs in Explore.':`No ${historyFilter} artworks in this session. Choose All to see your other feedback.`):(view==='saved'&&selectedFolder!=='all'?'No favorites in this collection. Move designs here using their collection selector in All favorites.':'No favorites yet. Click Favorite on a design you want to keep.');$('#empty').hidden=items.length>0;$('#gallery').setAttribute('aria-busy','true');const renderFolderPreviews=view==='saved'?renderCollections(token):null;let done=0,errors=0;$('#render-status').textContent=items.length?'Computing frozen simulations and hybrid programs…':'';
 await Promise.all(items.map(async g=>{const ok=await renderCard(g,token);if(token!==galleryToken)return;if(ok===false)errors++;done++;$('#render-status').textContent=done<items.length?`Rendering ${done} / ${items.length} · simulations stop at a frozen frame`:errors?`${errors} image(s) could not render. Reload to retry.`:`${items.length} static ${view==='saved'?'favorites':'programs'} · ready to explore`;
-}));if(token!==galleryToken)return;await renderFolderPreviews?.();if(token!==galleryToken)return;save();busy=false;$('#gallery').setAttribute('aria-busy','false');update();if(!errors)refreshEmpty();queueTitles(items)}
+}));if(token!==galleryToken)return;await renderFolderPreviews?.();if(token!==galleryToken)return;save();busy=false;$('#gallery').setAttribute('aria-busy','false');update();if(!errors)refreshEmpty()}
 
-async function renderCard(g,token,priority=false){const title=displayName(g),card=document.createElement('article');card.className='card';card.dataset.artId=id(g);card.dataset.vote=view==='saved'?0:state.votes[id(g)]?.vote??0;card.innerHTML='<button class="art-button"><span class="render-placeholder">Computing fields…</span><span class="expand" aria-hidden="true">⤢</span></button><div class="card-bottom"><div><div class="art-name"></div><div class="art-family"></div></div><div class="votes"><button class="pass">× Don’t like</button><button class="like">♡ Like</button></div></div><div class="ingredients"></div>';if(view==='saved')card.querySelector('.votes').replaceChildren();if(view==='history'){const badge=document.createElement('span');badge.className='history-vote';badge.textContent=state.votes[id(g)].vote===1?'Liked':'Disliked';card.querySelector('.art-family').after(badge)}const bookmark=document.createElement('button');bookmark.className='favorite';const isSaved=!!state.favorites[id(g)];bookmark.textContent=view==='saved'?'Remove from favorites':isSaved?'★ Favorited':'☆ Favorite';bookmark.setAttribute('aria-label',`${isSaved?'Remove from favorites:':'Favorite'} ${title}`);if(view!=='saved')bookmark.setAttribute('aria-pressed',String(isSaved));bookmark.onclick=()=>favorite(g,card);card.append(bookmark);board.attach(card,g);const naming=document.createElement('div');naming.className='naming-actions';const regenerate=document.createElement('button');regenerate.textContent='Regenerate title';regenerate.disabled=true;regenerate.onclick=()=>regenerateTitle(g,card.querySelector('canvas'));const brief=document.createElement('button');brief.textContent='Naming brief';brief.onclick=()=>openNamingBrief(g);naming.append(regenerate,brief);card.append(naming);const namingStatus=document.createElement('div');namingStatus.className='name-status';namingStatus.setAttribute('role','status');namingStatus.setAttribute('aria-live','polite');card.append(namingStatus);if(view==='saved')addCollectionPicker(card,g);
+async function renderCard(g,token,priority=false){const title=displayName(g),card=document.createElement('article');card.className='card';card.dataset.artId=id(g);card.dataset.vote=view==='saved'?0:state.votes[id(g)]?.vote??0;card.innerHTML='<button class="art-button"><span class="render-placeholder">Computing fields…</span><span class="expand" aria-hidden="true">⤢</span></button><div class="card-bottom"><div><div class="art-name"></div><div class="art-family"></div></div><div class="votes"><button class="pass">× Don’t like</button><button class="like">♡ Like</button></div></div><div class="ingredients"></div>';if(view==='saved')card.querySelector('.votes').replaceChildren();if(view==='history'){const badge=document.createElement('span');badge.className='history-vote';badge.textContent=state.votes[id(g)].vote===1?'Liked':'Disliked';card.querySelector('.art-family').after(badge)}const bookmark=document.createElement('button');bookmark.className='favorite';const isSaved=!!state.favorites[id(g)];bookmark.textContent=view==='saved'?'Remove from favorites':isSaved?'★ Favorited':'☆ Favorite';bookmark.setAttribute('aria-label',`${isSaved?'Remove from favorites:':'Favorite'} ${title}`);if(view!=='saved')bookmark.setAttribute('aria-pressed',String(isSaved));bookmark.onclick=()=>favorite(g,card);card.append(bookmark);board.attach(card,g);const naming=document.createElement('div');naming.className='naming-actions';const regenerate=document.createElement('button');regenerate.textContent='Generate New Title';regenerate.disabled=true;regenerate.onclick=()=>regenerateTitle(g,card.querySelector('canvas'));const brief=document.createElement('button');brief.textContent='Naming brief';brief.onclick=()=>openNamingBrief(g);naming.append(regenerate,brief);card.append(naming);const namingStatus=document.createElement('div');namingStatus.className='name-status';namingStatus.setAttribute('role','status');namingStatus.setAttribute('aria-live','polite');card.append(namingStatus);renderNamingStatus(namingStatus,id(g));if(view==='saved')addCollectionPicker(card,g);
 const art=card.querySelector('.art-button');art.setAttribute('aria-label',`Inspect ${title}`);art.disabled=true;card.querySelector('.art-name').textContent=title;card.querySelector('.art-family').textContent=g.version===3?`${METHODS[g.graph.nodes[g.graph.root].method]}${g.graph.nodes[g.graph.root].stack.length?' + layered interaction':''}`:g.version===2?`${g.layers.length} layers · ${g.lineage.kind}`:`Legacy · ${families[g.family]}`;card.querySelector('.ingredients').textContent=isProgram(g)?displayIngredients(g).slice(0,4).join(' × '):'Original gallery artwork';for(const [selector,v]of[['.like',1],['.pass',-1]]){const button=card.querySelector(selector);if(!button)continue;button.setAttribute('aria-label',`${v===1?'Like':'Don’t like'} ${title}`);button.setAttribute('aria-pressed',String(Number(card.dataset.vote)===v));button.onclick=()=>vote(g,v,card)}art.onclick=()=>openArt(g);$('#gallery').append(card);
-try{const canvas=await render(g,420,message=>{if(token!==galleryToken)return;const placeholder=card.querySelector('.render-placeholder');if(placeholder)placeholder.textContent=message},false,priority);if(token!==galleryToken)return;card.querySelector('.art-family').textContent=g.version===2?`${g.layers.length} layers · ${g.lineage.kind}`:card.querySelector('.art-family').textContent;card.querySelector('.ingredients').textContent=isProgram(g)?displayIngredients(g).slice(0,4).join(' × '):'Original gallery artwork';canvas.setAttribute('role','img');canvas.setAttribute('aria-label',displayName(g));card.querySelector('.render-placeholder').replaceWith(canvas);art.disabled=false;regenerate.disabled=false;renderedIds.add(id(g))}catch(error){if(token!==galleryToken)return;card.querySelector('.render-placeholder').textContent=`Render failed: ${error.message}`;return false}
+try{const canvas=await render(g,420,message=>{if(token!==galleryToken)return;const placeholder=card.querySelector('.render-placeholder');if(placeholder)placeholder.textContent=message},false,priority);if(token!==galleryToken)return;await ensureArtworkTitle(g,canvas);if(token!==galleryToken)return;card.dataset.artId=id(g);refreshTitle(card,displayName(g),id(g));card.querySelector('.art-family').textContent=g.version===2?`${g.layers.length} layers · ${g.lineage.kind}`:card.querySelector('.art-family').textContent;card.querySelector('.ingredients').textContent=isProgram(g)?displayIngredients(g).slice(0,4).join(' × '):'Original gallery artwork';canvas.setAttribute('role','img');canvas.setAttribute('aria-label',displayName(g));card.querySelector('.render-placeholder').replaceWith(canvas);art.disabled=false;regenerate.disabled=false;renderedIds.add(id(g))}catch(error){if(token!==galleryToken)return;card.querySelector('.render-placeholder').textContent=`Render failed: ${error.message}`;return false}
 return true;}
 
 function historyMatches(f){return !!f&&(historyFilter==='all'||f.vote===(historyFilter==='liked'?1:-1));}
 $('#history-filter').onchange=e=>{historyFilter=e.target.value;cancelRendering();showGallery();};
 function visibleItems(){return view==='saved'?collectionItems(state,selectedFolder):view==='history'?Object.values(state.votes).map((f,i)=>({...f,order:f.reviewedAt??i})).filter(historyMatches).sort((a,b)=>b.order-a.order).map(f=>f.g):state.rounds[current];}
-function queueTitles(items=visibleItems()){
- if(busy||namingMode==='none')return;
- const canvases=new Map([...document.querySelectorAll('#gallery .card')].map(card=>[card.dataset.artId,card.querySelector('canvas')]));
- const jobs=automaticTitleJobs(state,items,namingMode).filter(job=>canvases.has(job.key)&&canvases.get(job.key)).map(job=>({...job,image:canvases.get(job.key).toDataURL('image/png'),prompts:{...titlePrompts}}));
- for(const job of jobs)names.enqueueAutomatic(job);
+async function ensureArtworkTitle(g,canvas,matchOnly=false){
+ const key=id(g);titleFor(state,g);const previous=state.titles[key];
+ if(previous.source!=='pending'&&(!matchOnly||encoder.sources.has(previous.sourceSeed)))return previous;
+ const match=await encoder.match(canvas),source=encoder.sources.get(match.seed);
+ if(!source)throw Error('Matched title source is missing.');
+ // Preserve named favorites and manual titles; attach a source only when requested.
+ const current=state.titles[key];
+ if(current.source==='pending'){
+  const recent=Object.values(state.titles).filter(r=>r.source!=='pending').map(r=>r.text);
+  state.titles[key]={text:pickSourceTitle(source,state.titleAdditions,g.seed,recent),source:'embedding',version:3,sourceSeed:source.seed,score:match.score,runtime:encoderRuntime};
+ }else current.sourceSeed=source.seed;
+ return state.titles[key];
 }
+function showEncoderProgress({message,value}){
+ $('#startup-message').textContent=message;
+ const progress=$('#startup-progress');if(Number.isFinite(value))progress.value=Math.max(0,Math.min(1,value));else progress.removeAttribute('value');
+}
+async function startGallery(runtime=encoderRuntime){
+ document.body.classList.add('booting');$('#startup').hidden=false;$('#startup-retry').hidden=true;$('#startup-cpu').hidden=true;
+ try{
+  encoderRuntime=runtime;await encoder.init(runtime);try{localStorage.setItem(RUNTIME_KEY,runtime);}catch{}
+  showEncoderProgress({message:'Rendering and naming your artworks…'});
+  await showGallery();document.body.classList.remove('booting');$('#startup').hidden=true;
+ }catch(error){showEncoderProgress({message:`Could not prepare image naming. ${error.message}`});$('#startup-progress').hidden=true;$('#startup-retry').hidden=false;$('#startup-cpu').textContent=encoderRuntime==='cpu'?'Use GPU instead':'Use CPU instead';$('#startup-cpu').hidden=false;}
+}
+$('#startup-retry').onclick=()=>{$('#startup-progress').hidden=false;startGallery();};
+$('#startup-cpu').onclick=()=>{$('#startup-progress').hidden=false;startGallery(encoderRuntime==='cpu'?'webgpu':'cpu');};
 const settingsTabs=[...document.querySelectorAll('.settings-tabs [role="tab"]')];
 function selectSettingsTab(key,focus=false){
  for(const tab of settingsTabs){const active=tab.id===`settings-tab-${key}`;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;document.getElementById(tab.getAttribute('aria-controls')).hidden=!active;if(active&&focus)tab.focus();}
@@ -129,7 +176,7 @@ function readPruningSettings(){
  try{return validatePruningSettings({threshold:$('#pruning-rms').valueAsNumber/100,ssimThreshold:$('#pruning-ssim').valueAsNumber,rmsCap:$('#pruning-rms-cap').valueAsNumber/100});}
  catch(error){selectSettingsTab('generation');$('#pruning-rms-cap').focus();throw error;}
 }
-function fillTitleSettings(prompts){for(const key of Object.keys(DEFAULT_TITLE_PROMPTS))$('#prompt-'+key).value=prompts[key];}
+
 function fillPruningSettings(value){$('#pruning-rms').value=String(value.threshold*100);$('#pruning-ssim').value=String(value.ssimThreshold);$('#pruning-rms-cap').value=String(value.rmsCap*100);}
 $('#reset-pruning').onclick=()=>{fillPruningSettings(DEFAULT_PRUNING_SETTINGS);$('#settings-message').textContent='Pruning defaults restored in this form. Save to apply them.';};
 let draftWeights={};
@@ -149,28 +196,38 @@ function showWeights(values){
  weightTable.show(sessionModel(state),draftWeights);
 }
 $('#restore-weights').onclick=()=>showWeights({});
-$('#settings').onclick=()=>{showWeights(guidedSettings.overrides);fillTitleSettings(titlePrompts);fillPruningSettings(pruningSettings);$('#preference-beta').value=guidedSettings.beta;$('#auto-titles').value=namingMode;$('#renderer').value=renderer;$('#settings-message').textContent='';$('#settings-dialog').showModal();};
-$('#reset-prompts').onclick=()=>{fillTitleSettings(DEFAULT_TITLE_PROMPTS);$('#settings-message').textContent='Defaults restored in this form. Save to apply them.';};
-$('#title-settings-form').onsubmit=e=>{
- e.preventDefault();const proposed=Object.fromEntries(Object.keys(DEFAULT_TITLE_PROMPTS).map(key=>[key,$('#prompt-'+key).value]));
- try{const nextPruning=readPruningSettings();const nextGuided=validateGuidedSettings({beta:$('#preference-beta').valueAsNumber,overrides:draftWeights});const nextRenderer=$('#renderer').value,rendererChanged=nextRenderer!==renderer;const saved=saveTitlePrompts(localStorage,proposed,$('#auto-titles').value);localStorage.setItem('prodegal-renderer-v1',nextRenderer);pruningSettings=savePruningSettings(localStorage,nextPruning);guidedSettings=saveGuidedSettings(localStorage,nextGuided);names.cancel();manualTitles.clear();titlePrompts=saved;namingMode=$('#auto-titles').value;save();if(namingMode==='none')names.dispose();else if(names.unavailable)names.retry();queueTitles();$('#settings-dialog').close();if(rendererChanged){renderer=nextRenderer;cancelRendering();cache.clear();for(let i=0;i<slots.length;i++){slots[i].worker.terminate();slots[i]=setupSlot();}detailToken++;if($('#detail').open)$('#detail').close();showGallery();}toast('Settings saved in this browser.');}
- catch(error){$('#settings-message').textContent=`Could not save settings. ${error.message}`;}
+$('#settings').onclick=()=>{showWeights(guidedSettings.overrides);fillPruningSettings(pruningSettings);$('#preference-beta').value=guidedSettings.beta;$('#encoder-runtime').value=encoderRuntime;$('#renderer').value=renderer;$('#settings-message').textContent='';$('#settings-dialog').showModal();};
+$('#title-settings-form').onsubmit=async e=>{
+ e.preventDefault();
+ try{
+  const nextPruning=readPruningSettings(),nextGuided=validateGuidedSettings({beta:$('#preference-beta').valueAsNumber,overrides:draftWeights});
+  const nextRenderer=$('#renderer').value,nextRuntime=$('#encoder-runtime').value,rendererChanged=nextRenderer!==renderer,runtimeChanged=nextRuntime!==encoderRuntime;
+  localStorage.setItem('prodegal-renderer-v1',nextRenderer);localStorage.setItem(RUNTIME_KEY,nextRuntime);
+  pruningSettings=savePruningSettings(localStorage,nextPruning);guidedSettings=saveGuidedSettings(localStorage,nextGuided);save();$('#settings-dialog').close();
+  if(rendererChanged||runtimeChanged){cancelRendering();renderer=nextRenderer;if(rendererChanged){cache.clear();for(let i=0;i<slots.length;i++){slots[i].worker.terminate();slots[i]=setupSlot();}}detailToken++;$('#detail').close();if(runtimeChanged)await startGallery(nextRuntime);else await showGallery();}
+  toast('Settings saved in this browser.');
+ }catch(error){$('#settings-message').textContent=`Could not save settings. ${error.message}`;}
 };
-$('#retry-naming').onclick=()=>{names.retry();queueTitles();$('#settings-dialog').close();};
-
-
-function regenerateTitle(g,canvas){
- // Explicit naming only needs this artwork's pixels; folder previews may still be rendering.
- const key=id(g);if(!canvas){toast('Wait for the artwork to finish rendering.');return;}
- if(manualTitles.has(key)){toast('This title is already queued.');return;}
- if(names.unavailable)names.retry();manualTitles.add(key);
- names.enqueue({key,image:canvas.toDataURL('image/png'),prompts:{...titlePrompts}});
- toast('Title regeneration queued. The current title stays until its replacement is ready.');
+async function regenerateTitle(g,canvas){
+ if(!g||!canvas){toast('Wait for the artwork to finish rendering.');return;}
+ const key=id(g);if((manualTitles.has(key)||titleProposals.has(key))){toast('This title already has a pending suggestion.');return;}
+ manualTitles.add(key);
+ try{
+  const record=await ensureArtworkTitle(g,canvas,true),source=encoder.sources.get(record.sourceSeed);
+  if(names.unavailable)names.retry();
+  names.enqueue({key,sourceSeed:source.seed,sourceTitles:sourceTitles(source,state.titleAdditions),currentTitle:record.text});
+  toast('New title queued. Qwen language weights load locally on first use.');
+ }catch(error){manualTitles.delete(key);toast(error.message);}
 }
 function showNamingBrief(g){
  const container=$('#naming-brief-content');container.replaceChildren();const record=state.titles[id(g)],brief=record?.brief;
  $('#naming-brief-title').textContent=displayName(g);
- if(!brief){container.textContent='No naming brief was saved for this title. Regenerate it to create one.';return;}
+ if(encoder.sources.has(record?.sourceSeed)){
+  const source=encoder.sources.get(record.sourceSeed),img=document.createElement('img');img.src='./title-bank/'+source.image;img.alt=source.observation;img.width=256;img.height=256;
+  const p=document.createElement('p');p.textContent=`Matched source artwork ${source.number}. ${source.observation}`;
+  const list=document.createElement('ul');for(const title of sourceTitles(source,state.titleAdditions)){const li=document.createElement('li');li.textContent=title;list.append(li);}container.append(img,p,list);return;
+ }
+ if(!brief){container.textContent='This saved title predates image retrieval. Generate New Title will find its source and write a variant.';return;}
  for(const [heading,text] of [['Image description',brief.observation],['Poetic associations',brief.associations],['Candidate titles',brief.candidates.join('\n')]]){const h=document.createElement('h3'),p=document.createElement('p');h.textContent=heading;p.textContent=text;container.append(h,p);}
  const details=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre');summary.textContent='Prompts used';pre.textContent=Object.entries(brief.prompts).map(([k,v])=>k+'\n'+v).join('\n\n');details.append(summary,pre);container.append(details);
 }
@@ -229,7 +286,7 @@ function openGraphEditor(g,trigger){
   if(event.data.type!=='save'||saving)return;
   saving=true;pendingSaves++;
   try{
-   names.cancel();const result=replaceArtwork(state,g,event.data.program);
+   names.cancel();manualTitles.clear();titleProposals.delete(id(g));titleStatuses.delete(id(g));const result=replaceArtwork(state,g,event.data.program);
    await persist(result.state,true);cancelRendering();state=result.state;cache.clear();
    const scroll=$('#detail').scrollTop;
    close();showGallery();openArt(result.artwork);$('#detail').scrollTop=scroll;toast('Artwork changes saved.');
@@ -238,7 +295,7 @@ function openGraphEditor(g,trigger){
  }
  window.addEventListener('message',receive);dialog.showModal();
 }
-async function openArt(g){selected=g;const token=++detailToken;$('#art-title').textContent=displayName(g);$('#art-info').textContent=`Seed ${g.seed} · ${g.version===3?'Hybrid program graph':g.version===2?'Evolving field program':'Legacy artwork'}`;$('#large-art').textContent='Rendering a larger frozen image…';$('#download').disabled=true;programView(g);if(!$('#detail').open)$('#detail').showModal();try{const canvas=await render(g,900,message=>{if(token===detailToken)$('#large-art').textContent=message},true);if(token!==detailToken)return;$('#large-art').replaceChildren(canvas);$('#download').disabled=false}catch(e){if(token===detailToken)$('#large-art').textContent=e.message}}
+async function openArt(g){selected=g;renderNamingStatus($('#detail-name-status'),id(g));const token=++detailToken;$('#art-title').textContent=displayName(g);$('#art-info').textContent=`Seed ${g.seed} · ${g.version===3?'Hybrid program graph':g.version===2?'Evolving field program':'Legacy artwork'}`;$('#large-art').textContent='Rendering a larger frozen image…';$('#download').disabled=true;programView(g);if(!$('#detail').open)$('#detail').showModal();try{const canvas=await render(g,900,message=>{if(token===detailToken)$('#large-art').textContent=message},true);if(token!==detailToken)return;$('#large-art').replaceChildren(canvas);$('#download').disabled=false}catch(e){if(token===detailToken)$('#large-art').textContent=e.message}}
 function downloadBlob(blob,filename){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 $('#download').onclick=async()=>{const g=selected;$('#download').disabled=true;$('#download').textContent='Rendering PNG…';try{const c=await render(g,1600,message=>{$('#download').textContent=message},true),blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(!blob)throw new Error('PNG encoding failed');downloadBlob(blob,`prodegal-${g.seed}.png`);toast('1600 × 1600 PNG downloaded.')}catch(e){toast(e.message)}finally{$('#download').disabled=false;$('#download').textContent='Download PNG'}};
 $('#recipe').onclick=()=>downloadBlob(new Blob([JSON.stringify({format:'prodegal-program',version:selected.version??1,title:displayName(selected),genome:encodePrograms(selected)},null,2)],{type:'application/json'}),`prodegal-${selected.seed}.json`);
@@ -247,14 +304,14 @@ $('#generate').onclick=async()=>{
  completeGallery(state,state.rounds[current],renderedIds);
  if(!await save()){busy=false;update();return;}
  if(token!==galleryToken)return;
- names.cancel();manualTitles.clear();
+
  state.rounds.push(newGuidedBatch(sessionModel(state)));state.generation++;
  if(state.rounds.length>20)state.rounds.shift();
  current=state.rounds.length-1;view='explore';
  await save();if(token!==galleryToken)return;busy=false;await showGallery();
 };
 
-$('#explore').onclick=()=>switchView('explore');$('#saved').onclick=()=>switchView('saved');$('#history-tab').onclick=()=>switchView('history');$('#history').onchange=e=>{if(busy)return;current=Number(e.target.value);showGallery()};$('#restart').onclick=()=>{if(Object.keys(state.votes).length&&!confirm('Start a new search? Favorites and the Mixing Board stay in place; current feedback and collection history will reset.'))return;cancelRendering();delete state.guidedLearning;resetFeedback(state,newGuidedBatch(sessionModel(state)));current=0;view='explore';save();showGallery()};$('#about').onclick=()=>$('#about-dialog').showModal();document.querySelectorAll('dialog').forEach(d=>{d.querySelector('.close').onclick=()=>d.close();d.onclick=e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()}}});save();showGallery();
+$('#explore').onclick=()=>switchView('explore');$('#saved').onclick=()=>switchView('saved');$('#history-tab').onclick=()=>switchView('history');$('#history').onchange=e=>{if(busy)return;current=Number(e.target.value);showGallery()};$('#restart').onclick=()=>{if(Object.keys(state.votes).length&&!confirm('Start a new search? Favorites and the Mixing Board stay in place; current feedback and collection history will reset.'))return;cancelRendering();delete state.guidedLearning;resetFeedback(state,newGuidedBatch(sessionModel(state)));current=0;view='explore';save();showGallery()};$('#about').onclick=()=>$('#about-dialog').showModal();document.querySelectorAll('dialog').forEach(d=>{d.querySelector('.close').onclick=()=>d.close();d.onclick=e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()}}});save();startGallery();
 
 function hybridProgramView(g,container){const root=g.graph.nodes[g.graph.root];const add=(heading,body)=>{const section=document.createElement('section'),h=document.createElement('strong'),p=document.createElement('p');h.textContent=heading;p.textContent=body;section.append(h,p);container.append(section)};add('Automatic combination',METHODS[root.method]+(root.stack.length?' with '+root.stack.map(m=>METHODS[m]).join(', '):''));if(root.pipeline?.length)add('Output stages',root.pipeline.map(describeStage).join(' → '));if(root.symmetry)add('Output mapping',spatialLabel(root.symmetry));add('Inherited programs',`${root.a} × ${root.b}. ${root.reverse?'B supplies structure; A supplies material.':'A supplies structure; B supplies material.'}`);add('Reusable representations','Color, coverage, height, normals, density, boundaries, feature distance, velocity, orientation, and chemical concentrations.');add('Spatial control expression',JSON.stringify(root.mask,null,2));if(g.audit)add('Visible contribution check',`Neutralizing A changes pixels by ${(g.audit.a*100).toFixed(1)}%; neutralizing B by ${(g.audit.b*100).toFixed(1)}% RMS at ${g.audit.resolution}×${g.audit.resolution}. ${g.audit.passed?'Both exceed the contribution threshold.':'Exploratory variation; weak contribution.'} This measures influence, not human-recognizable style.`);add('Ancestry',`${Object.keys(g.graph.nodes).length} reusable nodes. Save program includes the entire graph.`)}
 

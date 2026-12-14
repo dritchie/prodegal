@@ -1,0 +1,419 @@
+{
+  "created": "2026-12-14T21:28:34.287Z",
+  "runtime": "Transformers.js 4.3.2",
+  "device": "webgpu",
+  "dtype": "q4f16",
+  "thinking": false,
+  "generation": {
+    "max_new_tokens": 256,
+    "do_sample": true,
+    "temperature": 0.8,
+    "top_p": 0.9,
+    "top_k": 40,
+    "repetition_penalty": 1.08
+  },
+  "models": {
+    "0.6": {
+      "id": "onnx-community/Qwen3-0.6B-ONNX",
+      "revision": "79346d370dfae34801d26993fda9ae2372900fd0",
+      "rows": [
+        {
+          "number": 33,
+          "promptSha256": "7bd14ca1d3f041a2cfd6f9a118b7885a35540d6c8df303a8ecec2a2c73e64dae",
+          "raw": "- *The Fray*  \n- *Echoes in the Blindness*  \n- *Uncharted Grounds*  \n- *When Time Does Not Walk*  \n- *In Between the Two*  \n- *Where the Lights Fade*",
+          "unexpectedThinking": false,
+          "durationMs": 2154.199999988079,
+          "tokens": 50
+        },
+        {
+          "number": 318,
+          "promptSha256": "bf746f35a4ea7060722e7d63c02ea869db6320dc5a7750c539b973ece4b3398d",
+          "raw": "- *The Hollowed Light*  \n- *Echoes in the Forgotten*  \n- *Beyond the Horizon*  \n- *Between Two Sides*  \n- *Where the Heart And Mind Meet*  \n- *In the Quiet Symphony*",
+          "unexpectedThinking": false,
+          "durationMs": 1606.800000011921,
+          "tokens": 50
+        },
+        {
+          "number": 466,
+          "promptSha256": "2f0c594d58ba16a8d02e5e4e970cdcf21f1c2db07a037dfa5254154b5fdcb9f7",
+          "raw": "- **Echoes in Electric Hours**  \n- **The Chosen Is Not the One Who Loses**  \n- **A Song Without a Final Note**  \n- **The Quiet is a Counterforce**  \n- **Fractured Truths in Shadowplay**  \n- **When All Things Fall into Place**",
+          "unexpectedThinking": false,
+          "durationMs": 1676.300000011921,
+          "tokens": 65
+        },
+        {
+          "number": 34,
+          "promptSha256": "117525b296322a4d790c8ecf8463750663b7f0d5095eedcd8ed8d73ec64add42",
+          "raw": "- *Echoes in the Hollow*  \n- *Ink on the Dead*, a metaphor for unresolved truth  \n- *The Fractured Synthesis*  \n- *Lullaby of the Uncapped Light*  \n- *Between Echo and Elegy*  \n- *What is Left Unsaid?*",
+          "unexpectedThinking": false,
+          "durationMs": 1942.199999988079,
+          "tokens": 65
+        },
+        {
+          "number": 723,
+          "promptSha256": "51982dffd6eeb2e6d42a784d9d287c1cc4c82c96a14a49f46e98e0e686181052",
+          "raw": "- *Echoes in the Dust*  \n- *The Silence Unfolds*  \n- *Light Through Wounds*  \n- *Time Reborn*  \n- *Growth Without Growth*  \n- *Friction in the Flow*",
+          "unexpectedThinking": false,
+          "durationMs": 1323.5999999642372,
+          "tokens": 50
+        },
+        {
+          "number": 86,
+          "promptSha256": "2b031f300b9500d8f1bfc1a43e55defa04cedcbb3970a96c444ab193efa34606",
+          "raw": "- **Echoes in the Hollow**  \n- **Where Time Meets Another's Time**  \n- **A Quiet Symphony**  \n- **The Silence Is a Call**  \n- **Where Light And Shadow Meet**",
+          "unexpectedThinking": false,
+          "durationMs": 1519.0999999642372,
+          "tokens": 45
+        },
+        {
+          "number": 437,
+          "promptSha256": "a3ba427d8802393f02bec07e64d6b9e400fbdbf5ada38377da459e34a9daf5f7",
+          "raw": "- *The Mirror Reflects Not My Mind*  \n- *Echoes in the Hollowed World*  \n- *Strings in the Silent Silence*  \n- *Where Time Dances in Absence of Time*  \n- *Shadows that Do Not Lie*  \n- *In the Shadow of the Unknown*",
+          "unexpectedThinking": false,
+          "durationMs": 1644.199999988079,
+          "tokens": 64
+        },
+        {
+          "number": 88,
+          "promptSha256": "37296383c4a277fb5fe148a74e13851fa075b0d3289339e020348e3af75c9d9c",
+          "raw": "- *The Echoes That Ignite*  \n- *Where the Silence Has Been*  \n- *Unseen Stars in the Horizon*  \n- *A Duality of Truth*  \n- *What Is Left When All is Over?*  \n- *Innervation Beyond the Body*",
+          "unexpectedThinking": false,
+          "durationMs": 1703.8999999761581,
+          "tokens": 60
+        },
+        {
+          "number": 122,
+          "promptSha256": "3992311a14de8525dd707f3e91a2bd68bd23da4a3fcb3dbb6ae5ce2260878257",
+          "raw": "- *The Mirror Repeats Echoes*  \n- *Fences and Folds*  \n- *The Echoes That Are Within*  \n- *Between Worlds and Worlds*  \n- *A Place for Silence in a World*  \n- *We Climb Upward*",
+          "unexpectedThinking": false,
+          "durationMs": 1546.4000000357628,
+          "tokens": 57
+        },
+        {
+          "number": 412,
+          "promptSha256": "5b97dd36448efe29858778a63d6811b0b70320bdc133654b7e5b05b07edc0058",
+          "raw": "- *The Unspoken Mirror*  \n- *Beyond the Edge of Silence*  \n- *In the Shadow of Other Voices*  \n- *Between Two Worlds*  \n- *Echoes Beneath the Noise*  \n- *A Frayt That Sees Through*",
+          "unexpectedThinking": false,
+          "durationMs": 1532.800000011921,
+          "tokens": 56
+        },
+        {
+          "number": 712,
+          "promptSha256": "84dfed5454a169b176df079db53ef513522ec30685074975dc92d11c84ee63df",
+          "raw": "- *Echoes in the Shadow*  \n- *The Unspoken Tension*  \n- *When Time is Not a Mirror*  \n- *A Fracture in the Silence*  \n- *Ourselves Unheard*  \n- *In the Stillness*",
+          "unexpectedThinking": false,
+          "durationMs": 1372.4000000357628,
+          "tokens": 56
+        },
+        {
+          "number": 155,
+          "promptSha256": "a3d8de2cba53ffc7aed7a14ef4d68fd81817344a9e2314c4c3042a4bc073fc0f",
+          "raw": "- **The Fractured Pulse**  \n- **Echoes of Absence**  \n- **Where Logic Meets Silence**  \n- **A Bridge Between Time and Death**  \n- **The Hollowing of Emotion**  \n- **Harmony Without Harmony**",
+          "unexpectedThinking": false,
+          "durationMs": 1448.300000011921,
+          "tokens": 55
+        },
+        {
+          "number": 731,
+          "promptSha256": "e4abd52aae74dd307e15aaf9ec0a3fea2c79aae02ff546860c7dd6deccd9449e",
+          "raw": "- **Echoes of Light**  \n- **Distrust Unfolds**  \n- **Shattered Bonds**  \n- **The Weight of Silence**  \n- **Unspoken Alliances**  \n- **Tides Beyond Time**",
+          "unexpectedThinking": false,
+          "durationMs": 1326.2999999523163,
+          "tokens": 49
+        },
+        {
+          "number": 29,
+          "promptSha256": "a7365c5d667ad8a388afd11b4ba00835a4ca394ec275a6a31579cd558c3dd716",
+          "raw": "- **Echoes in the Shadow**  \n- **Whispers in the Hollow**  \n- **Torn Asylum on the Edge**  \n- **Unspoken Bonds**  \n- **Night's Grace in Silence**  \n- **Cradle of Light**",
+          "unexpectedThinking": false,
+          "durationMs": 1509.5,
+          "tokens": 54
+        },
+        {
+          "number": 61,
+          "promptSha256": "874b51dd0fd7a1ce2854c0156be51f4359c9d138f50d009c4b379cd7133348f8",
+          "raw": "- *A Fray in the Balance of Shadows*  \n- *Echoes in the Void Between Sides*  \n- *The Shadow Beneath the Light*  \n- *Where Mirrors Fall*  \n- *Ink on a Forgotten Clockwork*  \n- *The Silent Thread that Weaves Through*",
+          "unexpectedThinking": false,
+          "durationMs": 1733.5,
+          "tokens": 64
+        },
+        {
+          "number": 109,
+          "promptSha256": "ea742d78080195ddb6cc5c727db095dc3ea37cd393e69aff31f44f83d218e009",
+          "raw": "- **Dust in Motion**  \n- **Echoes in Epoxy**  \n- **Ink on Void** (A poetic metaphor)  \n- **Fractured Overture**  \n- **Shadows in Sopranos** (Evocative exploration)  \n- **Resonance Without Resonance**",
+          "unexpectedThinking": false,
+          "durationMs": 1752.300000011921,
+          "tokens": 68
+        },
+        {
+          "number": 31,
+          "promptSha256": "14b846632c417d93440d540356efa80f4c88ede776de8659ade6a70adc2e4263",
+          "raw": "- *Tides in the Shadowless Forest*  \n- *Unspoken Chains and Hollow Places*  \n- *Metaphors for a Dying Planet*  \n- *The Archive of Forgotten Dreams*  \n- *Echoes at the Edge of Silence*  \n- *A Memory Unfrosted in Time*",
+          "unexpectedThinking": false,
+          "durationMs": 1594.800000011921,
+          "tokens": 65
+        },
+        {
+          "number": 794,
+          "promptSha256": "e116abca906e2c501772efd1a54d591feb5a7b21afe10fc234a4283329cf6a54",
+          "raw": "- *The Echoes of Unspoken Time*  \n- *Between the Rings of Light and Shadow*  \n- *Our Heartbeat is a Silent Song*  \n- *A Mirror Held Above All Others*  \n- *Where the Soul Is, the World is the Shape*  \n- *The Duality of Purpose and Destiny*",
+          "unexpectedThinking": false,
+          "durationMs": 1633.199999988079,
+          "tokens": 68
+        },
+        {
+          "number": 825,
+          "promptSha256": "2691e6e7f48dbfae9f7bb321428797ff58157ecf41de2b24658caddb19e2dda8",
+          "raw": "- *The Echoes Beyond Belief*  \n- *A Fray in Time Without Truth*  \n- *The Fraying Light in a Hollow Moon*  \n- *Where the Silence Meets the Void*  \n- *Unraveling the Threads of Oppression*  \n- *When Worlds Collapse But Hearts Remain*",
+          "unexpectedThinking": false,
+          "durationMs": 1812,
+          "tokens": 67
+        },
+        {
+          "number": 21,
+          "promptSha256": "31852c6b8e08270e6c685111f08d07f8ce31f7e8d5c6114a87982e9f1bcbffad",
+          "raw": "- *Echoes in Absence*  \n- *The Hollowing of Time*  \n- *Unseen Chains*  \n- *Between Voices*  \n- *Rhythm Unbound*  \n- *The Mirror in Motion*",
+          "unexpectedThinking": false,
+          "durationMs": 1406.199999988079,
+          "tokens": 47
+        },
+        {
+          "number": 4,
+          "promptSha256": "ceea266fd4e99cba9b9d0c7e1c038e78dc6c9920885eccbedcbaff85e06c0200",
+          "raw": "- \"Echoes in the Hollows\"  \n- \"The Void Propels Me\"  \n- \"Unyielding Light in Shadows\"  \n- \"Fragments of a Forgotten Truth\"  \n- \"A World Below the Surface\"  \n- \"Whispers from a Lost Age\"",
+          "unexpectedThinking": false,
+          "durationMs": 1582.800000011921,
+          "tokens": 58
+        },
+        {
+          "number": 1,
+          "promptSha256": "cdc54d33543a32cbb1913fde95fe5e812e97a7355b0cc71bc0dd2a10bd56964c",
+          "raw": "- *Echoes in a Hollowed Pulse*  \n- *The Shadow That Never Dies*  \n- *Ink on the Road Where Time Stays*  \n- *Fading Light Under a Storm's Edge*  \n- *Beneath the Silence of a World Without Me*  \n- *When the Sun Dies for All That Remains*",
+          "unexpectedThinking": false,
+          "durationMs": 1730.3999999761581,
+          "tokens": 72
+        },
+        {
+          "number": 716,
+          "promptSha256": "8982e269d09dc730dfbeb23f86413f33ea067826f869eafc79fd760d67027623",
+          "raw": "- *Echoes in Unheard Emotions*  \n- *The Labyrinth of Shared Silence*  \n- *Fractured Echoes and Forgotten Truths*  \n- *Where The Future Does Not Yet Begin*  \n- *Duality in the Dance of Shadows*  \n- *Between Selves and Silent Worlds*",
+          "unexpectedThinking": false,
+          "durationMs": 1580.699999988079,
+          "tokens": 66
+        },
+        {
+          "number": 1000,
+          "promptSha256": "eabd6eb9cc18e08feea8089b8a72bb3ed1cd698fd49916960b32ff86411ce61e",
+          "raw": "- **Echoes in the Silent Canvas**  \n- **Between Time and Truth**  \n- **The Tapestry Unfolds**  \n- **Where Echoes Meet Silence**  \n- **Beyond the Endless Horizon**  \n- **Shrift and Shatter**",
+          "unexpectedThinking": false,
+          "durationMs": 1452,
+          "tokens": 55
+        }
+      ],
+      "loadMs": 266303.5,
+      "warmupMs": 810
+    },
+    "1.7": {
+      "id": "onnx-community/Qwen3-1.7B-ONNX",
+      "revision": "3231b522c6e703b2f9b3cd8ea27426a1289a02f2",
+      "localId": "local-model",
+      "rows": [
+        {
+          "number": 33,
+          "promptSha256": "7bd14ca1d3f041a2cfd6f9a118b7885a35540d6c8df303a8ecec2a2c73e64dae",
+          "raw": "Echoes of the Unspoken Storm  \nFragments of the Unwritten Fate  \nThe Silence Between Commands  \nReverberations in the Void of Time  \nCircuitry of the Unreachable Soul  \nShadows That Refuse to Be Named",
+          "unexpectedThinking": false,
+          "durationMs": 1499.5,
+          "tokens": 49
+        },
+        {
+          "number": 318,
+          "promptSha256": "bf746f35a4ea7060722e7d63c02ea869db6320dc5a7750c539b973ece4b3398d",
+          "raw": "Echoes of Fractured Light  \nTendrils of Quiet Rebellion  \nWhispers in the Static of Time  \nFragments of Forgotten Gears  \nShadows that Won't Fade Away  \nRhythms of Unclaimed Souls",
+          "unexpectedThinking": false,
+          "durationMs": 1466.3999999761581,
+          "tokens": 47
+        },
+        {
+          "number": 466,
+          "promptSha256": "2f0c594d58ba16a8d02e5e4e970cdcf21f1c2db07a037dfa5254154b5fdcb9f7",
+          "raw": "Echoes of Fractured Dawn  \nThe Weight of Unseen Hours  \nShadows That Never Fade  \nSilent Currents Inverting Time  \nFractals of Forgotten Dreams  \nTides Of Memory Reversing",
+          "unexpectedThinking": false,
+          "durationMs": 1338.699999988079,
+          "tokens": 44
+        },
+        {
+          "number": 34,
+          "promptSha256": "117525b296322a4d790c8ecf8463750663b7f0d5095eedcd8ed8d73ec64add42",
+          "raw": "Echoes of the Unseen Flame  \nThe Weight of Unspoken Truths  \nFractured Reflections in the Dark  \nA Heart That Won’t Let Go of the Past  \nWhispers in the Void Between Cries  \nThe Silence That Never Fades Away",
+          "unexpectedThinking": false,
+          "durationMs": 1572.199999988079,
+          "tokens": 53
+        },
+        {
+          "number": 723,
+          "promptSha256": "51982dffd6eeb2e6d42a784d9d287c1cc4c82c96a14a49f46e98e0e686181052",
+          "raw": "Eclipse of Reflected Dawn  \n\nEchoes in the Fractured Hour  \n\nThe Weight of Unraveled Stars  \n\nRust on the Edge of Memory  \n\nLullaby of Accelerated Night  \n\nAshes of the Unbent Sun",
+          "unexpectedThinking": false,
+          "durationMs": 1484.199999988079,
+          "tokens": 49
+        },
+        {
+          "number": 86,
+          "promptSha256": "2b031f300b9500d8f1bfc1a43e55defa04cedcbb3970a96c444ab193efa34606",
+          "raw": "Echoes of the Unspoken Fall\n\nThe Weight of Infinite Silence\n\nA Fracture in the Timeless Thread\n\nWhere Memory Grabs the Breath\n\nThe Aftermath of a Lost Horizon\n\nAn End That Dances in the Dark",
+          "unexpectedThinking": false,
+          "durationMs": 1408.5,
+          "tokens": 48
+        },
+        {
+          "number": 437,
+          "promptSha256": "a3ba427d8802393f02bec07e64d6b9e400fbdbf5ada38377da459e34a9daf5f7",
+          "raw": "Echoes of Dissonance  \n\nFractured Time in Motion  \n\nHorizon Rejects the Clock  \n\nUnstable Currents in Silence  \n\nBeneath the Weight of Velocity  \n\nLeaves the Code Before the Storm",
+          "unexpectedThinking": false,
+          "durationMs": 1338.699999988079,
+          "tokens": 44
+        },
+        {
+          "number": 88,
+          "promptSha256": "37296383c4a277fb5fe148a74e13851fa075b0d3289339e020348e3af75c9d9c",
+          "raw": "Echoes of the Unspoken Flame  \nThe River of Unyielding Breath  \nCrimson Whispers in the Hollow Hour  \nWaves of Disjointed Certainty  \nGhosts That Claim the Unclaimed Sky  \nFractured Mirrors of Eternal Dawn",
+          "unexpectedThinking": false,
+          "durationMs": 1552.6000000238419,
+          "tokens": 53
+        },
+        {
+          "number": 122,
+          "promptSha256": "3992311a14de8525dd707f3e91a2bd68bd23da4a3fcb3dbb6ae5ce2260878257",
+          "raw": "Echoing the Void's Last Breath  \nThe Fracture in Static Silence  \nSoul Unspooled in Electric Night  \nGhosts of Fuel That Won't Burn  \nRhythms of Silence That Never End  \nCircuits of Emotion That Fade Away",
+          "unexpectedThinking": false,
+          "durationMs": 1590.199999988079,
+          "tokens": 53
+        },
+        {
+          "number": 412,
+          "promptSha256": "5b97dd36448efe29858778a63d6811b0b70320bdc133654b7e5b05b07edc0058",
+          "raw": "Echoing the Absent Sound  \nThe Fractured Horizon of Thought  \nA Voice in the Silence of Stars  \nThe Weight of Unspoken Truths  \nRivers of Meaning That Flow Outward  \nFractals of Emotion Unbound",
+          "unexpectedThinking": false,
+          "durationMs": 1432.699999988079,
+          "tokens": 49
+        },
+        {
+          "number": 712,
+          "promptSha256": "84dfed5454a169b176df079db53ef513522ec30685074975dc92d11c84ee63df",
+          "raw": "Beneath the Fractured Echo  \nThe Weight of Unspoken Words  \nA Fracture in the Static Noise  \nReverberations of a Forgotten Pulse  \nThe Silence Between the Bells  \nFrail Threads in the Electric Storm",
+          "unexpectedThinking": false,
+          "durationMs": 1456.1000000238419,
+          "tokens": 49
+        },
+        {
+          "number": 155,
+          "promptSha256": "a3d8de2cba53ffc7aed7a14ef4d68fd81817344a9e2314c4c3042a4bc073fc0f",
+          "raw": "Echoes of the Unspoken Rule  \nThe Weight of Infinite Expectation  \nA Symphony of Silent Orders  \nFractured Certainty in the Dark  \nThe Silence Between the Commands  \nUnseen Currents in the Rhythm of Rules",
+          "unexpectedThinking": false,
+          "durationMs": 1399.8999999761581,
+          "tokens": 47
+        },
+        {
+          "number": 731,
+          "promptSha256": "e4abd52aae74dd307e15aaf9ec0a3fea2c79aae02ff546860c7dd6deccd9449e",
+          "raw": "Echoes of Fractured Time  \nVeins of Unspoken Silence  \nFrail Connections in a Storm  \nSpiral of Lost Words  \nWhispers Where the Sky Ends  \nTendrils of Ghostly Touch",
+          "unexpectedThinking": false,
+          "durationMs": 1409.6000000238419,
+          "tokens": 45
+        },
+        {
+          "number": 29,
+          "promptSha256": "a7365c5d667ad8a388afd11b4ba00835a4ca394ec275a6a31579cd558c3dd716",
+          "raw": "Echoes in the Frost’s Static  \nThe Weight of Silence Between Notes  \nA Fracture in the Blackened Hour  \nLullaby of Drowning Mirrors  \nFlesh Consumed by Hollow Light  \nThe Mirror That Remembers Its Face",
+          "unexpectedThinking": false,
+          "durationMs": 1474,
+          "tokens": 50
+        },
+        {
+          "number": 61,
+          "promptSha256": "874b51dd0fd7a1ce2854c0156be51f4359c9d138f50d009c4b379cd7133348f8",
+          "raw": "Echoed silence in the storm's eye  \nThe mirror cracks beneath the moon's decree  \nFractured logic chases the void's echo  \nCrumbling code where certainty lies  \nA breath that shatters the rigid frame  \nThe ghost in the machine's endless loop",
+          "unexpectedThinking": false,
+          "durationMs": 1612.5,
+          "tokens": 55
+        },
+        {
+          "number": 109,
+          "promptSha256": "ea742d78080195ddb6cc5c727db095dc3ea37cd393e69aff31f44f83d218e009",
+          "raw": "Echoes of the Unspoken Flame  \nA Scream in the Mirror's Eye  \nThe Shattered Silence of All Things  \nFlesh Unwilling to Remember  \nDust That Cannot Be Counted  \nThe Weight of Empty Hands",
+          "unexpectedThinking": false,
+          "durationMs": 1411.9000000357628,
+          "tokens": 47
+        },
+        {
+          "number": 31,
+          "promptSha256": "14b846632c417d93440d540356efa80f4c88ede776de8659ade6a70adc2e4263",
+          "raw": "Walls of Echoes in Static  \n\nFingers in the Throat of Time  \n\nThe Silence That Cannot Be Told  \n\nRains of Reflections  \n\nSoul in the Mirror of Ashes  \n\nGhosts of the Unspoken Clause",
+          "unexpectedThinking": false,
+          "durationMs": 1429,
+          "tokens": 48
+        },
+        {
+          "number": 794,
+          "promptSha256": "e116abca906e2c501772efd1a54d591feb5a7b21afe10fc234a4283329cf6a54",
+          "raw": "Echoes of Fractured Time  \nThe Weight of Unseen Rhythms  \nShadows in the Mirror of Will  \nLament in the Silence of Choices  \nCracks in the Wall of Certainty  \nHorizon Tethered to a Broken Compass",
+          "unexpectedThinking": false,
+          "durationMs": 1563.199999988079,
+          "tokens": 52
+        },
+        {
+          "number": 825,
+          "promptSha256": "2691e6e7f48dbfae9f7bb321428797ff58157ecf41de2b24658caddb19e2dda8",
+          "raw": "Echoes of Fractured Time  \nShadows in the Unseen Frame  \nThe Weight of Unspoken Truths  \nRust on the Edge of Memory  \nLament in the Static of Now  \nCrumbs of a Silent Revolution",
+          "unexpectedThinking": false,
+          "durationMs": 1413.699999988079,
+          "tokens": 48
+        },
+        {
+          "number": 21,
+          "promptSha256": "31852c6b8e08270e6c685111f08d07f8ce31f7e8d5c6114a87982e9f1bcbffad",
+          "raw": "Eyes in the Throat of the Storm  \nEchoes of Unseen Tides  \nFractured Silence in the Darkened Mind  \nThe Weight of Unspoken Words  \nCrimson Cries in the Void  \nBones of a Silent Rebellion",
+          "unexpectedThinking": false,
+          "durationMs": 1484.8999999761581,
+          "tokens": 51
+        },
+        {
+          "number": 4,
+          "promptSha256": "ceea266fd4e99cba9b9d0c7e1c038e78dc6c9920885eccbedcbaff85e06c0200",
+          "raw": "Echoed in the void of forgotten names  \nThe fracture between desire and fate  \nGhosts that whisper through the silence of time  \nA mirror that reflects the face of nothing  \nThe weight of all we've ever called home  \nThe scream that never finds its final note",
+          "unexpectedThinking": false,
+          "durationMs": 1540.199999988079,
+          "tokens": 54
+        },
+        {
+          "number": 1,
+          "promptSha256": "cdc54d33543a32cbb1913fde95fe5e812e97a7355b0cc71bc0dd2a10bd56964c",
+          "raw": "Storms in the Silent Mirror  \nEchoes of Fractured Light  \nSilent Rebellion in the Void  \nCrack of the Unseen Wall  \nFlesh etched by the Unmoved Sky  \nThe Weight of Unshaken Truth",
+          "unexpectedThinking": false,
+          "durationMs": 1429.6000000238419,
+          "tokens": 48
+        },
+        {
+          "number": 716,
+          "promptSha256": "8982e269d09dc730dfbeb23f86413f33ea067826f869eafc79fd760d67027623",
+          "raw": "Echoes of Fractured Time  \n\nWhispers in the Dissonant Frame  \n\nThe Weight of Unseen Mirrors  \n\nClimbing the Wall of Absence  \n\nSoul in the Static of Silence  \n\nFragments That Demand a Name",
+          "unexpectedThinking": false,
+          "durationMs": 1449.4000000357628,
+          "tokens": 49
+        },
+        {
+          "number": 1000,
+          "promptSha256": "eabd6eb9cc18e08feea8089b8a72bb3ed1cd698fd49916960b32ff86411ce61e",
+          "raw": "Echoes of the Unspoken Fall\n\nThe Weight Before the Silence\n\nFractured Time in the Mirror's Eye\n\nBetween the Cries of the Unseen\n\nThe Pulse That Never Fades\n\nUnwritten Hours in the Storm's Wake",
+          "unexpectedThinking": false,
+          "durationMs": 1496.6000000238419,
+          "tokens": 49
+        }
+      ],
+      "loadMs": 25086.30000001192,
+      "warmupMs": 641.3999999761581,
+      "packaging": "Identical weights repackaged as external data; served from localhost"
+    }
+  }
+}

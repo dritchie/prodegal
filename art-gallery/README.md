@@ -77,23 +77,15 @@ Export library downloads a versioned JSON backup containing all favorites, full 
 
 Related background: https://iquilezles.org/articles/distfunctions2d/ and https://iquilezles.org/articles/distfunctions/. The implementation uses local JS renderers, not downloaded shader code.
 
-Repository workflow: Deploy completed changes to the existing Site unless the user explicitly requests otherwise. Standing user authorization, reaffirmed December 6, 2026: “Remember you should always deploy unless I tell you otherwise.” This applies to subsequent completed updates, not just a single release. `art-gallery/` is an ordinary directory in the outer `prodegal` Git repository. Do not initialize a nested repository here. Sites publication should use a separate temporary checkout outside `prodegal`, copying the reviewed app source there; leave the outer working tree uncommitted for SourceTree review unless a commit is requested.
+Repository workflow: serve completed work locally at http://localhost:5173/ and leave changes uncommitted for SourceTree review. Do not deploy unless explicitly requested. See the repository AGENTS.md for the current workflow.
 
 ## Artwork naming
 
-After artwork renders, a separate worker runs Qwen3.5-4B locally in three stages: describe the actual image, develop three poetic associations, then write three concise song titles. The app chooses a title while avoiding recently used phrases. Both original and hybrid designs use the same image-based pipeline; new titles do not use grammar templates.
+Every new artwork receives an embedding-retrieved title. The image encoder loads before the gallery appears; Settings → Naming selects its CPU or WebGPU runtime. Existing titles and favorites are preserved.
 
-Open **Settings** to edit each stage’s prompt. The image and preceding stage’s output are attached automatically. Save settings stores them separately in local storage (`prodegal-title-settings-v1`); they survive reloads and Start fresh. Restore default prompts fills the form for review before saving. Existing names change only through the artwork’s Regenerate title button. Settings are browser-local and are not included in favorite-library exports.
+**Generate New Title** runs text-only Qwen3.5 4B on demand using the matched source’s current title pool and the direct thematic one-title prompt. It uses the pinned `onnx-community/Qwen3.5-4B-ONNX-OPT` revision `bb072268d0912bdc5cf4f41c8c6f53a03fd68624`, q4 language embeddings/decoder, Transformers.js 4.3.2 and WebGPU. No vision encoder is loaded for this action. Model weights are cached locally by the browser when available. Artwork and prompts remain on-device; model/runtime downloads use Hugging Face/jsDelivr.
 
-The worker uses the pinned `onnx-community/Qwen3.5-4B-ONNX-OPT` revision `bb072268d0912bdc5cf4f41c8c6f53a03fd68624` with q4 embeddings/decoder, fp16 vision, and Transformers.js 4.3.2. It requires WebGPU with shader-f16 support. First use downloads about 3.8 GB of model weights; browser caching normally avoids repeat downloads but can be evicted. Artwork and prompts stay on the device; Hugging Face/jsDelivr receive ordinary model/runtime download requests. See `benchmarks/vision/` for the experiments behind this choice.
-
-Naming does not block rendering or navigation. Tabs and Start fresh discard queued work and ignore stale results; an active inference can finish its current stage before cancellation takes effect. Failures or a ten-minute per-design timeout retain the existing label (or an Untitled placeholder). Settings → Retry pending titles restarts the worker. Model output receives basic formatting validation and one repair attempt; poetic quality and grammatical correctness are not guaranteed.
-
-Final titles persist across reloads. Existing favorites retain their titles. A newly favorited design still awaiting its first Qwen title receives that title and then keeps it. Automatic regeneration never renames favorites. Each artwork now has an explicit Regenerate title button, including favorites; its previous title remains until a replacement succeeds. Library backups include favorite titles and accept older backups without them; saved program JSON includes its title. Start fresh preserves favorites, their titles, folders, and prompt settings.
-
-Automatic title generation can be disabled in Settings to save battery; this immediately terminates current naming work and persists across reloads. Manual regeneration still works. Re-enabling automatic naming loads Qwen again if it was released; editing prompts while enabled reuses the loaded model. Naming brief shows the saved image description, poetic associations, candidate titles, and prompts for the current title. These explicit creative artifacts are not hidden model reasoning. Older titles have no retrospective brief; regenerate to create one. Briefs persist with titles and are included in favorite backups.
-
-Automatic naming has four persisted modes: all artworks, only liked artworks, only favorited artworks, or none. The former enabled/disabled setting migrates to all/none. The former combined Like-or-Favorite setting becomes Like-only. Like and Favorite modes also resume eligible unnamed artwork when shown after reload; already named artwork is never renamed automatically. Duplicate requests while naming is queued or running are ignored.
+Candidates appear inline with ✓ accept and × reject buttons. Only acceptance changes the title and adds the phrase to the retrieved source’s pool. Pending candidates survive navigation within the current session. Naming brief shows the source artwork and its title pool. Library backups include titles and accepted additions. See the embedding naming section below and `benchmarks/title-batch-benchmark/` and `benchmarks/title-vision-benchmark/` for measurement details.
 
 ## Shape coordinate warps
 
@@ -655,3 +647,20 @@ New gallery collections use the shared semantic sampler and completed-collection
 ranking learner described in [GENERATOR.md](GENERATOR.md). Open Generation lab
 from the header to inspect abstractions, probabilities, and temporary weight
 overrides. Its source is in the sibling `generation-lab/` directory.
+
+
+## Fast title retrieval experiment
+
+`/title-retrieval/` compares fixed image features and SigLIP 2 image embeddings against the same bank of prewritten song titles, with a random-source control. The bank comes from visual inspection of 96 unfiltered gallery outputs; 48 separate seeded images are held out for retrieval review. The report includes complete titles, factual observations, creative associations, matched outputs, device timings, and browser-local user ratings. This earlier study is historical; production embedding naming is documented below. Reproduction and methodological limits are documented in `benchmarks/title-retrieval/README.md`.
+
+## Default embedding titles (December 14, 2026)
+
+The gallery now loads and warms SigLIP 2 before revealing its initial collection, with a download-progress screen and retry/CPU recovery controls. Each new artwork is matched by exact cosine search against the 1,000-image bank, then receives a title from its source’s pool before its canvas appears. Existing named favorites stay unchanged. Settings → Naming selects WebGPU fp16 (default) or CPU/WASM fp32. Each runtime uses its corresponding index; full-precision CPU queries must not use the half-precision GPU index. Quantized CPU embeddings are deliberately not used.
+
+Generate New Title loads the language component of Qwen3.5 4B on demand (AutoModelForCausalLM, q4 embeddings/decoder, pinned revision above). It uses the measured direct thematic one-title prompt with all current titles for the retrieved source; it does not load or run the vision encoder. Generation uses WebGPU, thinking disabled, temperature 0.8, top-p 0.9, top-k 40, repetition penalty 1.08, a 32-token cap and first-line/EOS stopping. Capped or unusable answers receive at most one repair attempt. It runs only on an explicit Generate New Title click. The candidate appears inline in the progress-message area on the card and artwork detail, with accessible ✓ accept and × reject buttons. A proposal does not change persistent data. Accept changes the artwork’s title and appends only that accepted phrase to the source pool; Reject discards the suggestion. Navigating away preserves a pending suggestion for this session. Additions live in the packed IndexedDB session as `titleAdditions`, survive Start fresh, and merge through library export/import. Naming brief shows the matched source and its complete title pool.
+
+Tests: `node --test embedding-names-test.mjs qwen-titles-test.mjs library-test.mjs exploration-test.mjs storage-test.mjs session-writer-test.mjs`. The earlier 96-image study remains historical.
+
+## Keep the local gallery running
+
+On macOS, double-click `start-local.command` or run `npm run start:background` from `art-gallery`. This registers a loopback-only server with the current login session, independent of Codex and terminal lifetimes. Open http://localhost:5173/. Run the launcher again after logging out or restarting the machine. Logs are in `/tmp/prodegal-local.log` and `/tmp/prodegal-local-error.log`. To stop it, run `launchctl remove com.prodegal.local-gallery`. `npm start` remains available for foreground development.

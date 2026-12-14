@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "generation": {
+    "max_new_tokens": 256,
+    "do_sample": true,
+    "temperature": 0.8,
+    "top_p": 0.9,
+    "top_k": 40,
+    "repetition_penalty": 1.08
+  },
+  "rows": [
+    {
+      "number": 33,
+      "prompt": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n- The Consequences Continue Without Us\n- Every Choice Leaves Descendants\n- I Am Not My First Decision\n- Beyond the Reach of Intention\n- The Cause Cannot Recall Its Effects\n- We Inherit Unfinished Questions\n- No Future Has a Single Author\n- A Life Divided Among Possibilities\n- Responsibility Outlives the Act\n- The Beginning Is Not an Alibi\n- What Follows Does Not Obey\n- Free Will Under Examination\n- Our Paths Outgrow Their Purpose\n- A Multiplicity of Consequences\n- Nothing Ends Where We Leave It\n- The Choice That Chooses Us\n\nReturn only the six titles, one per line.",
+      "promptSha256": "1c7b7bfb180381b1277cf017ecb1fa09be358bd1ab11c46c9194422d0ad970e6"
+    },
+    {
+      "number": 318,
+      "prompt": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n- The Weight We Carry in Company\n- No One Is Empty Behind the Silence\n- A Crowd of Unspoken Histories\n- We Know the Burden Without Its Name\n- The Shared Need to Be Left Whole\n- A Kinship That Does Not Pry\n- The Private Lives Beneath the Common Day\n- No Simple Reading of Another Face\n- We Remain Near the Unknowable\n- Each Person Bears an Unseen World\n- A Company Beyond the Visible Account\n- The Unknown Does Not Cancel Care\n- We Hold a Place for the Hidden\n- No Need to Become Entirely Legible\n- A Belonging Without the Final Explanation\n- The Unspoken Has Room Among Us\n\nReturn only the six titles, one per line.",
+      "promptSha256": "e1fc355f3070f546b82c013ef2e6b575c3d4d26c9b6d7544804e27d323b719fb"
+    },
+    {
+      "number": 466,
+      "prompt": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n- The Living Has No Single Voice\n- A Force Made of Small Insistences\n- We Persist in Uncounted Ways\n- Nothing Alone Explains the Growth\n- The Many Become Unstoppable\n- A Presence Beyond Its Parts\n- The Small Refuse Extinction\n- What Survives Without a Leader\n- An Unclaimed Will to Continue\n- Every Little Life Insists\n- The Whole Is More Than Survival\n- The Future Is Still Taking Breath\n- A Future Made in Fragments\n- No Permission for the Multiplying\n- An Endurance Too Wide to Silence\n- Life Without a Central Command\n\nReturn only the six titles, one per line.",
+      "promptSha256": "62c2ff27a328c885b9a8a3ab12b03cf80e7fd6a3db2c77b6c76e2079fef82ae3"
+    },
+    {
+      "number": 34,
+      "prompt": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n- The Thought That Escaped Its Body\n- A Presence Against All Evidence\n- I Remain in the Interference\n- The Mind Refuses Its Extinction\n- Not Every Absence Is Empty\n- A Signal from the Unresolved\n- We Persist Beyond the Explanation\n- The Shape of an Unfinished Self\n- An Impulse After the End\n- What the Silence Cannot Settle\n- Identity Without a Vessel\n- The Afterimage Still Demands\n- A Consciousness Without a Place\n- I Am the Remaining Question\n- Unaccounted for but Undeniable\n- The Last Idea of Being\n\nReturn only the six titles, one per line.",
+      "promptSha256": "1913ca77b61f11152566786a70e080d4fadbd22eff1827be17d5e20b3a37b47d"
+    },
+    {
+      "number": 723,
+      "prompt": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n- Time Works Against the Surface\n- The Slow Authority of Erosion\n- What Endures Has Been Altered\n- A Monument to Ongoing Loss\n- Let the Years Make Their Argument\n- The Weight of Weathered Certainty\n- Nothing Permanent Remains Unchanged\n- We Last by Giving Something Up\n- The Surface Pays for Survival\n- A Strength That Comes from Yielding\n- The Years Take Their Own Measure\n- What We Call Endurance Is Negotiation\n- The Long Cost of Staying\n- No Survival Without Revision\n- A History Written by Contact\n- Time Leaves No Original Intact\n\nReturn only the six titles, one per line.",
+      "promptSha256": "7d585b64a3e72bfc75c28f7cfb6e4ead6e3b3f11f7f2757a5acffcfbb6cbe597"
+    },
+    {
+      "number": 86,
+      "prompt": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n- The Meeting That Changes Every Path\n- One Life Divides the Future\n- We Touch and the Distance Shifts\n- A Chance That Will Not Stay Small\n- The Unplanned Becomes the Center\n- Nothing Was the Same After You\n- A Presence Across My Intention\n- The Encounter Has No Innocence\n- Where Our Separate Futures Break\n- One Body in the Way of Fate\n- The Moment Takes Possession\n- We Cannot Unmeet Each Other\n- A Consequence Disguised as Chance\n- The Unexpected Holds Us Here\n- You Enter Where My Certainty Ends\n- A Crossing Too Deep to Undo\n\nReturn only the six titles, one per line.",
+      "promptSha256": "234333742d26a9d2892a14df7e9d74a0ee3ebe3c63081adebd2c1ffa50902101"
+    },
+    {
+      "number": 437,
+      "prompt": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n- The Body Refuses the Grid\n- Too Alive to Stay Aligned\n- Break the Rhythm That Commands You\n- An Instinct Against the Schedule\n- I Move Outside the Measure\n- No Order Holds All Motion\n- The Flesh Has Other Plans\n- A Pulse Beyond Permission\n- We Twist Against the Given\n- The Pattern Cannot Keep Us\n- Nothing Living Stays Correct\n- An Unruly Force Within\n- The System Meets Its Body\n- A Beat They Cannot Count\n- Move Until the Rules Give Way\n- Alive Against the Arrangement\n\nReturn only the six titles, one per line.",
+      "promptSha256": "98ff9ef23baaa456dcec97fa3f6c00d68646e66b1f83b6bc154f05afcace09fe"
+    },
+    {
+      "number": 88,
+      "prompt": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n- The Force That Finds a Way\n- Refusal Gathers Its Own Momentum\n- We Reach Beyond the Intended End\n- No Obstruction Ends the Impulse\n- A Defiance That Learns to Multiply\n- The Will Becomes Too Large\n- Something Survives Every Severing\n- I Continue Where You Cut Me Off\n- The Suppressed Returns with Consequences\n- No Quiet End to This\n- The Break Cannot Govern the Living\n- Our Persistence Takes Another Form\n- What Was Stopped Begins Elsewhere\n- An Outgrowth of Unfinished Anger\n- The Last Restraint Gives Way\n- We Are Not Done Becoming\n\nReturn only the six titles, one per line.",
+      "promptSha256": "44fc15ebc962759d30135a03bacf8fafccd425a02e22e20a33b77e1b1e3f6503"
+    },
+    {
+      "number": 122,
+      "prompt": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n- The Crowd Learns the Same Desire\n- A Thousand Private Compulsions\n- We Repeat Each Other Without Knowing\n- The Pattern Behind Our Preferences\n- No One Chose the Common Hunger\n- A Society of Borrowed Impulses\n- Every Want Has a Predecessor\n- The Individual Repeats the Whole\n- Our Differences Learn the Same Motion\n- Nothing Personal About the Demand\n- An Intimacy Manufactured Elsewhere\n- The Desire Beneath the Arrangement\n- We Consume What Consumes Us\n- The Familiar Trap of Being Unique\n- All Our Choices Fall in Line\n- Refuse the Want They Gave You\n\nReturn only the six titles, one per line.",
+      "promptSha256": "d00b8e4216973f058e8ccb24997a9dbeafc2ff3c7bf2ebaa1554655647705871"
+    },
+    {
+      "number": 412,
+      "prompt": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n- The Self Declares Its Territory\n- I Remain Outside Your Definition\n- A Claim No Distance Diminishes\n- Being Is Its Own Assertion\n- The Unassimilated Holds Its Ground\n- No Context Grants My Existence\n- An Identity Without Apology\n- The Whole Must Make Room\n- I Will Not Become Your Category\n- A Presence Beyond the Assigned\n- The Stranger Refuses Translation\n- Nothing Else Can Stand for Me\n- A Singular Right to Remain\n- The World Contains My Difference\n- No Permission Needed to Persist\n- An Existence Not Up for Debate\n\nReturn only the six titles, one per line.",
+      "promptSha256": "e1aa73e577b4ecb207e2c24b2fdf71ab829b36ec36a117c1957553c4ddb232f9"
+    },
+    {
+      "number": 712,
+      "prompt": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n- The First Evidence of Returning\n- Something Thinks Beyond the Silence\n- A Presence Not Yet Accounted For\n- The Unseen Begins to Answer\n- I Persist Beneath Their Notice\n- Even Absence Must Answer\n- An Intention Survives the Dark\n- The Unrecorded Act of Being\n- What Stirs Outside the Measure\n- A Trace Before the Witness\n- The Beginning Requires No Approval\n- We Arise Without Announcement\n- An Existence Below Recognition\n- The Silence Has Internal Motion\n- Nothing Is Entirely Gone\n- A Return Without an Arrival\n\nReturn only the six titles, one per line.",
+      "promptSha256": "2a988623c5b6867a92592664c43919eaed701431dab5fe4e068d5fe90bd55b9e"
+    },
+    {
+      "number": 155,
+      "prompt": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n- The Perfect Instrument of Control\n- A Command Without a Flaw\n- We Obey the Immaculate Machine\n- The Center Requires No Witness\n- An Order Too Complete for Life\n- Nothing Accidental in the Demand\n- The Mechanism of Absolute Confidence\n- A World Reduced to Its Function\n- No Mercy in Perfect Balance\n- The Flawless Cannot Learn\n- Power Without the Burden of Doubt\n- An Authority That Never Hesitates\n- The Beautiful Face of Compulsion\n- We Serve the Unquestioned Motion\n- No Freedom in the Exact\n- Break the Perfect Answer\n\nReturn only the six titles, one per line.",
+      "promptSha256": "265bca19457c85de32f1e9cb0fd50ac2619aa2f7daae21dff901046c04473d36"
+    },
+    {
+      "number": 731,
+      "prompt": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n- Separate Events Share an Origin\n- The Distance Does Not End the Bond\n- We Persist Beyond Each Other's Reach\n- Bound Beyond the Reach of Touch\n- Nothing Between Us Is Entirely Empty\n- The Consequence Travels Farther Than Touch\n- An Intimacy Measured in Absence\n- We Belong to the Same Departure\n- The Shared Past Remains Between\n- No Proximity Can Explain This\n- Nowhere Together Nowhere Alone\n- Our Separation Is Not Independence\n- You Still Reach Me from Elsewhere\n- What Divides Us Carries the Link\n- Beyond the Range of Mutual Sight\n- Still Bound When No One Remembers\n\nReturn only the six titles, one per line.",
+      "promptSha256": "1d72b3a4da95cafc6375832d52db421f65cce9142b7606f6c34dc48ca2bc65ab"
+    },
+    {
+      "number": 29,
+      "prompt": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n- All Comfort Conceals Its Cost\n- The Refuge Begins to Close\n- A Tender Form of Captivity\n- We Mistook Containment for Love\n- The Shelter Demands Our Shape\n- Safety at the Expense of Freedom\n- An Embrace That Will Not Open\n- Every Sanctuary Claims Its Own\n- Our Defenses Become Our World\n- The Warmth That Keeps Us Under\n- Protection Without Release\n- I Cannot Breathe Inside Your Mercy\n- The Hostage Calls It Home\n- A Dependence Made Beautiful\n- The Walls Learn How to Hold\n- Love Under the Terms of Fear\n\nReturn only the six titles, one per line.",
+      "promptSha256": "dbc38635256bd0d1c7713836dfe4f904f78d660204758a2d965951ec9b8919c9"
+    },
+    {
+      "number": 61,
+      "prompt": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n- The Exception Within the Law\n- An Objection at the Center of Order\n- The System Cannot Account for Me\n- A Flaw in the Perfect Command\n- No Rule Survives Every Body\n- The Uninvited Alters the Ritual\n- An Absence That Breaks the Proof\n- I Refuse to Complete the Pattern\n- What Order Cannot Assimilate\n- The Doctrine Meets Its Limit\n- A Disruption Too Small to Ignore\n- No Perfection Without an Exclusion\n- The Outsider Occupies the Sanctuary\n- The Unresolved Within the Design\n- Our Certainty Has an Intruder\n- One Refusal Against the Whole\n\nReturn only the six titles, one per line.",
+      "promptSha256": "7a493800ac8d3b81978b2516c116a199e45fa12234ecc199ad4dd9f557762d30"
+    },
+    {
+      "number": 109,
+      "prompt": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n- I Remain Without an Explanation\n- A Presence Without Permission\n- No Company for the Witness\n- The Weight of a Single Being\n- One Fact Against the Emptiness\n- Nothing Else to Stand Behind\n- An Existence Stripped of Alibi\n- Alone Beyond the Need for Proof\n- I Am What Has Not Left\n- The Last Point of Reference\n- No Greater Whole to Disappear Into\n- A Life Without Its Surroundings\n- The Unaccompanied Holds Its Place\n- One Remaining Claim to Being\n- Nothing Between Myself and Silence\n- The Burden of Undivided Presence\n\nReturn only the six titles, one per line.",
+      "promptSha256": "f49499f04319bd76707f281cb75c9f73dfe755ac6d209e88b4f3b7dc9ac2c739"
+    },
+    {
+      "number": 31,
+      "prompt": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n- A Contract Between the Ruins\n- The Division We Agreed to Keep\n- No Peace Beyond the Partition\n- An Order Made of Distance\n- Our Walls Carry the Agreement\n- The Law Keeps Us Separate\n- A Settlement Without Reconciliation\n- Every Space Accounted For\n- We Inhabit the Terms of Defeat\n- The Treaty Outlasts the Living\n- A System of Mutual Exclusion\n- No Place Outside the Arrangement\n- The Boundary Becomes the Peace\n- All Our Freedom Is Allotted\n- A World Reduced to Parcels\n- We Sign Away the Whole\n\nReturn only the six titles, one per line.",
+      "promptSha256": "59b4f6db407bd6eab1625a2440801280cd8eb199fe9a86ed2bc8758044744b48"
+    },
+    {
+      "number": 794,
+      "prompt": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n- The Pull of Opposing Desires\n- I Am Carried in Two Directions\n- A Will That Cannot Choose Its Want\n- The Conflict Moves Beneath the Choice\n- No Peace Between What I Need\n- The Distance Inside My Own Intention\n- A Self Drawn Beyond Its Agreement\n- What I Want Divides Me\n- The Force of an Unresolved Life\n- I Follow and Resist at Once\n- No Direction Holds the Whole of Me\n- The Compulsion to Go and Stay\n- A Motion Made of Contradiction\n- Every Desire Takes Me from Another\n- The Struggle Is Already Moving\n- I Cannot Rest Between My Wants\n\nReturn only the six titles, one per line.",
+      "promptSha256": "727eece0124a36e3e5bd171c83d86d88d57e8a173df0b772d5f2fbe667526b24"
+    },
+    {
+      "number": 825,
+      "prompt": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n- The End of Every Mark\n- No Difference Left to Recognize\n- A Silence Without Its Witnesses\n- The Last Difference Has Gone\n- Beyond the Last Remaining Difference\n- We Have Passed Beyond Distinction\n- No One Left to Deny the Silence\n- An Absence Without a Boundary\n- The World Without an Event\n- No Evidence of Ever Having Been\n- A Place That Cannot Remember\n- The Unwritten Takes Everything\n- Nothing Here Can Be Compared\n- The End of Being Separate\n- An Expanse Beyond Recognition\n- The Final Refusal of Form\n\nReturn only the six titles, one per line.",
+      "promptSha256": "4245cbe0f8a3e134e8604a9497d76b4297cb5fe0d1d9be0dc8c313f06f9db629"
+    },
+    {
+      "number": 21,
+      "prompt": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n- The Burden of Being Seen\n- One World Without Appeal\n- Suspended Under Judgment\n- The Exposed Cannot Retreat\n- I Stand Beyond the Chorus\n- A Sovereignty of One\n- The Weight of Singular Existence\n- No Shadow Can Conceal Me\n- The Last Whole Thing\n- Witness Without Protection\n- Alone Against the Measure\n- The Self Under Interrogation\n- I Bear My Own Eclipse\n- A World That Answers Nothing\n- The Price of Remaining Separate\n- Nothing Between Me and Judgment\n\nReturn only the six titles, one per line.",
+      "promptSha256": "da0ef869b37ee3bd0bd048940ee2bc58dceddc6c851eda23db43f1c89ec3befd"
+    },
+    {
+      "number": 4,
+      "prompt": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n- Obedience Without an End\n- The Summons Never Ceases\n- Return to What Commands You\n- A Faith That Feeds on Distance\n- The Center Offers No Release\n- Beyond the First Compulsion\n- The Ritual Replaces the Reason\n- An Infinite Debt Comes Due\n- We Orbit Our Own Undoing\n- The Call Beneath All Silence\n- Every Return Deepens the Hunger\n- Enslaved by the Promise of Arrival\n- The Distance Is the Doctrine\n- Nothing Escapes the Refrain\n- A Command Without a Speaker\n- Worship at the Point of Failure\n\nReturn only the six titles, one per line.",
+      "promptSha256": "74795ff9da090a01832ec0e341137be26c62f9063ad9b4c6c58fa35de8e11257"
+    },
+    {
+      "number": 1,
+      "prompt": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n- A Weight Beyond Reckoning\n- The Mountain Within the Wound\n- Born Under Unyielding Pressure\n- No Mercy in the Foundation\n- We Carry What Crushes Us\n- A Monument to Resistance\n- Stone Cannot Confess\n- Where Endurance Becomes a Prison\n- The Ground Demands Its Due\n- All Strength Has a Breaking Point\n- Buried Beneath Our Own Defenses\n- The Cost of Standing Firm\n- Nothing Soft Survives the Ascent\n- An Unfinished Act of Defiance\n- Grind the Past to Dust\n- There Is No Rest in Stone\n\nReturn only the six titles, one per line.",
+      "promptSha256": "42ca7c735110fb08eda39707c1be72f9118567cc071a323a070cedc8b8fc6c7a"
+    },
+    {
+      "number": 716,
+      "prompt": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n- Piece Together the Impossible\n- Contradiction Is Our Starting Point\n- The World Refuses One Account\n- Broken Perspectives Make the Whole\n- See What the Others Cannot\n- A Reality with Competing Authors\n- We Assemble What We Cannot Reconcile\n- No View Is Free of Distortion\n- The Truth Arrives in Different Pieces\n- An Agreement Beyond Consistency\n- What Fits Must Still Be Questioned\n- The Image Turns Against the Eye\n- Our Certainties Interfere\n- Nothing Seen from Nowhere\n- The Observer Is Part of the Fracture\n- Reality Beyond the Single Witness\n\nReturn only the six titles, one per line.",
+      "promptSha256": "5f7412e6c65deb04277ed263b897b0918999403e278029b9b9feedc58393885c"
+    },
+    {
+      "number": 1000,
+      "prompt": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n- The Movement Beyond the Final Account\n- No Last Shape for What Continues\n- We Go Beyond the Need for a Conclusion\n- The Passage Does Not End with the Picture\n- A Life Larger Than Its Final Description\n- Nothing Living Owes the Story an Ending\n- The Motion Carries On Without Our Terms\n- I Leave the Need to Be Resolved\n- The Future Is Not the Last Frame\n- A Continuation Beyond the Witness\n- What Moves Does Not Wait to Be Named\n- The Going Outlives the Given Direction\n- No Ending Can Contain the Entire Life\n- We Are More Than Where the Record Stops\n- The Unfinished Is Still a Way Forward\n- The Last Word Cannot Stop the Becoming\n\nReturn only the six titles, one per line.",
+      "promptSha256": "2576ac92d83f4e7443b25a1bfa4d5fde367283e89c881474c1974ca041485c69"
+    }
+  ]
+}

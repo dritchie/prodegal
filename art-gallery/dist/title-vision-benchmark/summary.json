@@ -1,0 +1,59 @@
+{
+  "stats": {
+    "natural": {
+      "text": {
+        "totalMedian": 1220.449999988079,
+        "firstTokenMedian": 849.3499999642372,
+        "preprocessMedian": 2.7999999821186066,
+        "tokensMedian": 8.0,
+        "totalMean": 1235.7291666592162,
+        "count": 24
+      },
+      "image": {
+        "totalMedian": 2664.4000000059605,
+        "firstTokenMedian": 2219.850000023842,
+        "preprocessMedian": 363.0000000298023,
+        "tokensMedian": 8.0,
+        "totalMean": 2703.912499996523,
+        "count": 24
+      },
+      "paired": {
+        "savingMedian": 1460.5499999821186,
+        "savingMean": 1468.183333337307,
+        "textFaster": 24,
+        "count": 24
+      }
+    },
+    "fixed12": {
+      "text": {
+        "totalMedian": 1569.7999999821186,
+        "firstTokenMedian": 859.5999999940395,
+        "preprocessMedian": 4.1500000059604645,
+        "tokensMedian": 12.0,
+        "totalMean": 1598.2666666607063,
+        "count": 12
+      },
+      "image": {
+        "totalMedian": 2983.9500000178814,
+        "firstTokenMedian": 2289.1500000059605,
+        "preprocessMedian": 359.5,
+        "tokensMedian": 12.0,
+        "totalMean": 3162.5416666666665,
+        "count": 12
+      },
+      "paired": {
+        "savingMedian": 1406.199999988079,
+        "savingMean": 1564.2750000059605,
+        "textFaster": 12,
+        "count": 12
+      }
+    }
+  },
+  "paragraphs": [
+    "Yes\u2014omitting the image substantially reduced per-title time in this matched test. Median natural-title requests took 1.22 seconds text-only versus 2.66 seconds with the image: about 54% less time (2.18\u00d7 the throughput at those medians).",
+    "The fixed-length control agrees: 1.57 seconds text-only versus 2.98 seconds with the image for exactly 12 generated tokens. Most of the difference occurs before the first output token, encompassing image preprocessing, vision encoding and the extra image-token prefill. This does not isolate the vision encoder alone."
+  ],
+  "notes": [
+    "Natural-title pairs completed uninterrupted. The fixed-length control was resumed after one diagnostic request triggered an unexpected-thinking-marker guard. Completed requests were retained; the failed diagnostic attempt is excluded. Fixed-budget continuation text is not presented as a title."
+  ]
+}

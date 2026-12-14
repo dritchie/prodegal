@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-14",
+  "queries": 48,
+  "sourceImages": 1000,
+  "queryRuntime": "wasm",
+  "indexPreparedOn": "webgpu",
+  "dtype": "fp32",
+  "top1Agreement": 48,
+  "minimumQueryCosineAgreement": 0.9999999999715942,
+  "medianQueryMs": 6923.800000011921,
+  "p95QueryMs": 9166.400000035763,
+  "timingScope": "Browser validation run including image decode and worker round trip, with other task activity and background-tab scheduling. Not a controlled latency benchmark.",
+  "result": "All CPU queries retrieved the same source as their matching full-precision GPU reference. The default fp16 GPU index is separate and unchanged."
+}

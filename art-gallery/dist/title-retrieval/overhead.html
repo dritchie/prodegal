@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Retrieval overhead</title><body style="font:18px system-ui;background:#111;color:#eee;padding:32px"><h1>Retrieval overhead</h1><button id="run">Measure title lookup and thumbnail readback</button><pre id="status">Ready.</pre><script type="module">
+import {pickTitles} from './features.js';
+document.querySelector('#run').onclick=async()=>{try{
+const start=performance.now(),text=await(await fetch('titles.json')).text(),fetchMs=performance.now()-start,p=performance.now(),corpus=JSON.parse(text),parseMs=performance.now()-p,data=await(await fetch('results.json')).json(),lookup=[],readback=[];
+for(let pass=0;pass<10;pass++)for(const q of data.rows){let t=performance.now();pickTitles(q.embedding.ranking,corpus.groups,q.seed);lookup.push(performance.now()-t);}
+for(const q of data.rows){const img=await createImageBitmap(await(await fetch(q.image)).blob()),c=new OffscreenCanvas(64,64),ctx=c.getContext('2d',{willReadFrequently:true});for(let pass=0;pass<10;pass++){const t=performance.now();ctx.drawImage(img,0,0,64,64);ctx.getImageData(0,0,64,64);readback.push(performance.now()-t);}img.close();}
+const result={fetchMs,parseMs,bytes:new TextEncoder().encode(text).length,lookup,readback,note:'Localhost corpus fetch, JSON parse once; 480 title selections and 480 canvas downsample/readbacks from already decoded 256px bitmaps. Not a production network or GPU-renderer readback measurement.'};const r=await fetch('/title-results/overhead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(result)});if(!r.ok)throw Error('Save failed');document.querySelector('#status').textContent='Complete: '+JSON.stringify({fetchMs,parseMs,bytes:result.bytes,lookupMedian:[...lookup].sort((a,b)=>a-b)[240],readbackMedian:[...readback].sort((a,b)=>a-b)[240]});
+}catch(e){document.querySelector('#status').textContent=String(e.stack)}};
+</script></body></html>

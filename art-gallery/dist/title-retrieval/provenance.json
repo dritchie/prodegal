@@ -1,0 +1,10 @@
+{
+  "sourceHashes": {
+    "guided-generation.js": "a53064eb8c5b9e293bb086da2352446cf8fb9ee4ba92bf2b95d7ab05646e754a",
+    "engine.js": "3c06e13c94349581e86e875138e5bda90e33896b16d161fdd93e8f12fb444370",
+    "hybrid-renderer.js": "c848b4cbc36330d5d8c6f1069e6cc3ff240d970d5ce5a1b209d90af1b5bf0d7f",
+    "title-settings.js": "e29e54e5f8b0edfb66ba97671a90e5398946d0ae88509e59fd75cb4cb5987692"
+  },
+  "date": "2026-12-13",
+  "authorship": "Assistant-authored from visual inspection using saved default prompts; no Qwen inference; browser-local user prompt overrides were not read."
+}

@@ -19,12 +19,12 @@ test('ranking selects a candidate; rejection allows only one regeneration, then 
  calls=[];result=await reviewName(job,async(d,t)=>{calls.push(t);return Infinity});assert.equal(result.source,'grammar');assert.equal(calls.length,3);
 });
 test('titles persist in reloads and backups; migration and Start fresh preserve favorites',()=>{
- const s=state();initTitles(s);assert.equal(titleFor(s,a),legacyPoeticName(a));assert.equal(titleJobs(s,[a]).length,0);
+ const s=state();initTitles(s);assert.equal(titleJobs(s,[a]).length,1);assert.ok(acceptTitle(s,id(a),{text:'A Saved Title',source:'qwen'}));assert.equal(titleFor(s,a),'A Saved Title');
  titleFor(s,b);assert.ok(acceptTitle(s,id(b),{text:'A River of Ink',source:'qwen'}));assert.equal(titleFor(unpackState(packState(s)),b),'A River of Ink');
  assert.equal(acceptTitle(s,id(a),{text:'Changed Title',source:'qwen'}),false);
  const fresh={...state(),favorites:{},collections:{},favoriteFolders:{}};initTitles(fresh);const restored=importLibrary(fresh,JSON.stringify(exportLibrary(s))).state;assert.equal(titleFor(restored,a),titleFor(s,a));assert.equal(restored.favoriteFolders[id(a)],'folder');
  const old=exportLibrary(s);delete old.library.titles;assert.equal(importLibrary(fresh,JSON.stringify(old)).added,1);
- resetFeedback(s,[makeGenome(rng(55))]);pruneTitles(s);assert.equal(s.titles[id(b)],undefined);assert.equal(titleFor(s,a),legacyPoeticName(a));
+ resetFeedback(s,[makeGenome(rng(55))]);pruneTitles(s);assert.equal(s.titles[id(b)],undefined);assert.equal(titleFor(s,a),'A Saved Title');
 });
 test('navigation drops stale results and queued work without blocking new jobs',()=>{
  const results=[],worker={postMessage:job=>worker.sent.push(job),sent:[],terminate(){}};

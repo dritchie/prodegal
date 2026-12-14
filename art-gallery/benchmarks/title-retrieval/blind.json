@@ -1,0 +1,866 @@
+[
+  {
+    "seed": 729001,
+    "image": "images/729001.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "Back to Life by Inches"
+      },
+      {
+        "label": "B",
+        "title": "Read It When I Leave"
+      },
+      {
+        "label": "C",
+        "title": "Something Small Above Us"
+      }
+    ]
+  },
+  {
+    "seed": 729002,
+    "image": "images/729002.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "Halfway Asleep on the Road"
+      },
+      {
+        "label": "B",
+        "title": "The Street Respects the Silence"
+      },
+      {
+        "label": "C",
+        "title": "We Ordered Yesterday"
+      }
+    ]
+  },
+  {
+    "seed": 729003,
+    "image": "images/729003.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "What I Keep Asking"
+      },
+      {
+        "label": "B",
+        "title": "One More Street Together"
+      },
+      {
+        "label": "C",
+        "title": "A Memory Without Its Date"
+      }
+    ]
+  },
+  {
+    "seed": 729004,
+    "image": "images/729004.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "A Bench Beside Our Path"
+      },
+      {
+        "label": "B",
+        "title": "A Small Unmelted Country"
+      },
+      {
+        "label": "C",
+        "title": "The Street Lays Its Table"
+      }
+    ]
+  },
+  {
+    "seed": 729005,
+    "image": "images/729005.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "The Dish We Never Replace"
+      },
+      {
+        "label": "B",
+        "title": "The Dish We Never Replace"
+      },
+      {
+        "label": "C",
+        "title": "The Street Starts Supper"
+      }
+    ]
+  },
+  {
+    "seed": 729006,
+    "image": "images/729006.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "Not Ready to Get Up"
+      },
+      {
+        "label": "B",
+        "title": "Inside We Sit Quietly"
+      },
+      {
+        "label": "C",
+        "title": "No Contact Just a Song"
+      }
+    ]
+  },
+  {
+    "seed": 729007,
+    "image": "images/729007.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "A Town Made of Backyards"
+      },
+      {
+        "label": "B",
+        "title": "An Unclaimed Goodbye"
+      },
+      {
+        "label": "C",
+        "title": "An Ordinary Sheet Transformed"
+      }
+    ]
+  },
+  {
+    "seed": 729008,
+    "image": "images/729008.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "A Day Out of Order"
+      },
+      {
+        "label": "B",
+        "title": "The Watcher Sees Morning"
+      },
+      {
+        "label": "C",
+        "title": "A Bed I Can't Place"
+      }
+    ]
+  },
+  {
+    "seed": 729009,
+    "image": "images/729009.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "Don't Throw It Yet"
+      },
+      {
+        "label": "B",
+        "title": "The Mirror Still Guides"
+      },
+      {
+        "label": "C",
+        "title": "A Timetable in the Wind"
+      }
+    ]
+  },
+  {
+    "seed": 729010,
+    "image": "images/729010.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "Returning Above the Water"
+      },
+      {
+        "label": "B",
+        "title": "The Last Sign Disappears"
+      },
+      {
+        "label": "C",
+        "title": "Nobody Sees the Booth"
+      }
+    ]
+  },
+  {
+    "seed": 729011,
+    "image": "images/729011.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "The Glassblower Pauses"
+      },
+      {
+        "label": "B",
+        "title": "Small Town Tomorrow"
+      },
+      {
+        "label": "C",
+        "title": "Bare Trees Keep Watch"
+      }
+    ]
+  },
+  {
+    "seed": 729012,
+    "image": "images/729012.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "Tomorrow on the Branch"
+      },
+      {
+        "label": "B",
+        "title": "Small Kingdoms Touch"
+      },
+      {
+        "label": "C",
+        "title": "A Dent We Recognize"
+      }
+    ]
+  },
+  {
+    "seed": 729013,
+    "image": "images/729013.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "Traveling Toward Evening"
+      },
+      {
+        "label": "B",
+        "title": "The Ballroom from Outside"
+      },
+      {
+        "label": "C",
+        "title": "Traveling Toward Evening"
+      }
+    ]
+  },
+  {
+    "seed": 729014,
+    "image": "images/729014.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "Church Bells Before the View"
+      },
+      {
+        "label": "B",
+        "title": "Warm Water Cold Glass"
+      },
+      {
+        "label": "C",
+        "title": "Storm Over Breakfast"
+      }
+    ]
+  },
+  {
+    "seed": 729015,
+    "image": "images/729015.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "Read the Old Contours"
+      },
+      {
+        "label": "B",
+        "title": "Everyone Finds Their Key"
+      },
+      {
+        "label": "C",
+        "title": "The Path Is Missing Tonight"
+      }
+    ]
+  },
+  {
+    "seed": 729016,
+    "image": "images/729016.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "The Water Doesn't Know"
+      },
+      {
+        "label": "B",
+        "title": "The Question Outlasts Us"
+      },
+      {
+        "label": "C",
+        "title": "My Voice Finds Its Way"
+      }
+    ]
+  },
+  {
+    "seed": 729017,
+    "image": "images/729017.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "The Seamstress Studies the Color"
+      },
+      {
+        "label": "B",
+        "title": "The Unready Harvest"
+      },
+      {
+        "label": "C",
+        "title": "A Window Answers Another"
+      }
+    ]
+  },
+  {
+    "seed": 729018,
+    "image": "images/729018.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "The Radio's Small Promise"
+      },
+      {
+        "label": "B",
+        "title": "The Radio's Small Promise"
+      },
+      {
+        "label": "C",
+        "title": "Something Round to Hold"
+      }
+    ]
+  },
+  {
+    "seed": 729019,
+    "image": "images/729019.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "A River Without Landmarks"
+      },
+      {
+        "label": "B",
+        "title": "Hands Know the Passage"
+      },
+      {
+        "label": "C",
+        "title": "Below the Returning Boats"
+      }
+    ]
+  },
+  {
+    "seed": 729020,
+    "image": "images/729020.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "Drifting Under Broken Clouds"
+      },
+      {
+        "label": "B",
+        "title": "Tracing the Unmarked Cable"
+      },
+      {
+        "label": "C",
+        "title": "The Groove Knows the Words"
+      }
+    ]
+  },
+  {
+    "seed": 729021,
+    "image": "images/729021.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "A House Without an Address"
+      },
+      {
+        "label": "B",
+        "title": "The Courtyard Collects the Weather"
+      },
+      {
+        "label": "C",
+        "title": "This Was Your Mourning"
+      }
+    ]
+  },
+  {
+    "seed": 729022,
+    "image": "images/729022.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "The Suitcase Can Wait"
+      },
+      {
+        "label": "B",
+        "title": "Worklight at the Back"
+      },
+      {
+        "label": "C",
+        "title": "Years Away One Bridge"
+      }
+    ]
+  },
+  {
+    "seed": 729023,
+    "image": "images/729023.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "An Ocean Between Stories"
+      },
+      {
+        "label": "B",
+        "title": "Home Behind the Weather"
+      },
+      {
+        "label": "C",
+        "title": "Waiting Behind the Window"
+      }
+    ]
+  },
+  {
+    "seed": 729024,
+    "image": "images/729024.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "Caught Before the Chorus"
+      },
+      {
+        "label": "B",
+        "title": "Only the Near Things"
+      },
+      {
+        "label": "C",
+        "title": "The Child Takes a Bow"
+      }
+    ]
+  },
+  {
+    "seed": 729025,
+    "image": "images/729025.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "A Stitch Beneath the Heel"
+      },
+      {
+        "label": "B",
+        "title": "Pass the Bucket Along"
+      },
+      {
+        "label": "C",
+        "title": "A Flaw in Good Hands"
+      }
+    ]
+  },
+  {
+    "seed": 729026,
+    "image": "images/729026.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "An Empty Summer Classroom"
+      },
+      {
+        "label": "B",
+        "title": "Left Behind by Laughter"
+      },
+      {
+        "label": "C",
+        "title": "Enough of the Envelope"
+      }
+    ]
+  },
+  {
+    "seed": 729027,
+    "image": "images/729027.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "The Spoon Still Fits"
+      },
+      {
+        "label": "B",
+        "title": "The Trellis Holds Its Place"
+      },
+      {
+        "label": "C",
+        "title": "Custody of the Earth"
+      }
+    ]
+  },
+  {
+    "seed": 729028,
+    "image": "images/729028.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "A Route Before the Journey"
+      },
+      {
+        "label": "B",
+        "title": "House on the Far Hill"
+      },
+      {
+        "label": "C",
+        "title": "First Kitchen Then Bedroom"
+      }
+    ]
+  },
+  {
+    "seed": 729029,
+    "image": "images/729029.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "First Person on the Pitch"
+      },
+      {
+        "label": "B",
+        "title": "A Country on the Table"
+      },
+      {
+        "label": "C",
+        "title": "Static Around Your Yes"
+      }
+    ]
+  },
+  {
+    "seed": 729030,
+    "image": "images/729030.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "No One Checks the Clock"
+      },
+      {
+        "label": "B",
+        "title": "Stay Until the Morning"
+      },
+      {
+        "label": "C",
+        "title": "Let Me Start Again"
+      }
+    ]
+  },
+  {
+    "seed": 729031,
+    "image": "images/729031.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "Where the Gate Should Go"
+      },
+      {
+        "label": "B",
+        "title": "The Empty Room Still Learns"
+      },
+      {
+        "label": "C",
+        "title": "Your Hand Near the Water"
+      }
+    ]
+  },
+  {
+    "seed": 729032,
+    "image": "images/729032.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "Past the Last Address"
+      },
+      {
+        "label": "B",
+        "title": "The Phone Beside the Bed"
+      },
+      {
+        "label": "C",
+        "title": "Wheels Beneath Our Courage"
+      }
+    ]
+  },
+  {
+    "seed": 729033,
+    "image": "images/729033.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "The Train Owes Us Shelter"
+      },
+      {
+        "label": "B",
+        "title": "Summer Under Christmas Lights"
+      },
+      {
+        "label": "C",
+        "title": "Your Voice Between Stations"
+      }
+    ]
+  },
+  {
+    "seed": 729034,
+    "image": "images/729034.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "A Pattern Not Yet Chosen"
+      },
+      {
+        "label": "B",
+        "title": "One Last Afternoon"
+      },
+      {
+        "label": "C",
+        "title": "The Envelope Has Branches"
+      }
+    ]
+  },
+  {
+    "seed": 729035,
+    "image": "images/729035.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "Pass the Old Dish"
+      },
+      {
+        "label": "B",
+        "title": "The Light Survives Division"
+      },
+      {
+        "label": "C",
+        "title": "Your Usual Window"
+      }
+    ]
+  },
+  {
+    "seed": 729036,
+    "image": "images/729036.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "Working in the Empty Rooms"
+      },
+      {
+        "label": "B",
+        "title": "Ready When the Tide Comes"
+      },
+      {
+        "label": "C",
+        "title": "A Box with Your Name"
+      }
+    ]
+  },
+  {
+    "seed": 729037,
+    "image": "images/729037.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "Wobbly on the First Turn"
+      },
+      {
+        "label": "B",
+        "title": "The Diver Turns Back"
+      },
+      {
+        "label": "C",
+        "title": "Every Window Is an Option"
+      }
+    ]
+  },
+  {
+    "seed": 729038,
+    "image": "images/729038.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "The House Keeps Dividing"
+      },
+      {
+        "label": "B",
+        "title": "No Border for Wind"
+      },
+      {
+        "label": "C",
+        "title": "We Consider Our Positions"
+      }
+    ]
+  },
+  {
+    "seed": 729039,
+    "image": "images/729039.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "Back Where We Began"
+      },
+      {
+        "label": "B",
+        "title": "A Townful of Returning Shapes"
+      },
+      {
+        "label": "C",
+        "title": "The Building Keeps Its Names"
+      }
+    ]
+  },
+  {
+    "seed": 729040,
+    "image": "images/729040.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "We Postpone the Weather"
+      },
+      {
+        "label": "B",
+        "title": "Doors Within the Deed"
+      },
+      {
+        "label": "C",
+        "title": "Disconnect at the Wharf"
+      }
+    ]
+  },
+  {
+    "seed": 729041,
+    "image": "images/729041.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "The Plan Beneath the Glass"
+      },
+      {
+        "label": "B",
+        "title": "Bright Ground After Weather"
+      },
+      {
+        "label": "C",
+        "title": "The Long Way Out"
+      }
+    ]
+  },
+  {
+    "seed": 729042,
+    "image": "images/729042.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "We Know That Sound"
+      },
+      {
+        "label": "B",
+        "title": "The Wall Joins In"
+      },
+      {
+        "label": "C",
+        "title": "The Water Between Fields"
+      }
+    ]
+  },
+  {
+    "seed": 729043,
+    "image": "images/729043.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "Not All of It Goes"
+      },
+      {
+        "label": "B",
+        "title": "Waiting Beyond the Spotlight"
+      },
+      {
+        "label": "C",
+        "title": "Dinner on the Next Island"
+      }
+    ]
+  },
+  {
+    "seed": 729044,
+    "image": "images/729044.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "The Day Leaves a Space"
+      },
+      {
+        "label": "B",
+        "title": "Another Lap of the Market"
+      },
+      {
+        "label": "C",
+        "title": "The Night Ferry"
+      }
+    ]
+  },
+  {
+    "seed": 729045,
+    "image": "images/729045.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "The Rooftop Laundry"
+      },
+      {
+        "label": "B",
+        "title": "A Place for the Glass"
+      },
+      {
+        "label": "C",
+        "title": "Someone Saw the Signal"
+      }
+    ]
+  },
+  {
+    "seed": 729046,
+    "image": "images/729046.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "The Sleeve Smells of Dust"
+      },
+      {
+        "label": "B",
+        "title": "The Parties Go Around Us"
+      },
+      {
+        "label": "C",
+        "title": "The Pond Doesn't Keep Secrets"
+      }
+    ]
+  },
+  {
+    "seed": 729047,
+    "image": "images/729047.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "Your Voice Gets Through"
+      },
+      {
+        "label": "B",
+        "title": "Behind the Sleeping Avenue"
+      },
+      {
+        "label": "C",
+        "title": "One More Night Unsure"
+      }
+    ]
+  },
+  {
+    "seed": 729048,
+    "image": "images/729048.png",
+    "candidates": [
+      {
+        "label": "A",
+        "title": "A Lesson Left in Light"
+      },
+      {
+        "label": "B",
+        "title": "A Field Without Surrender"
+      },
+      {
+        "label": "C",
+        "title": "A Scarf at Rest"
+      }
+    ]
+  }
+]

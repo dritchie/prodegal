@@ -1,0 +1,607 @@
+{
+  "version": 3,
+  "date": "2026-12-14T18:38:37.596Z",
+  "rows": [
+    {
+      "number": 1,
+      "seed": 721001,
+      "title": "Every Turn Divides Us"
+    },
+    {
+      "number": 2,
+      "seed": 721002,
+      "title": "What We Become in Separation"
+    },
+    {
+      "number": 3,
+      "seed": 721003,
+      "title": "Folded Into What Remains"
+    },
+    {
+      "number": 4,
+      "seed": 721004,
+      "title": "Beneath the Weight of Motion",
+      "verdict": "keep"
+    },
+    {
+      "number": 5,
+      "seed": 721005,
+      "title": "Hunger Takes the Shape of Shelter",
+      "verdict": "keep"
+    },
+    {
+      "number": 6,
+      "seed": 721006,
+      "title": "Almost Beyond Recall",
+      "verdict": "keep"
+    },
+    {
+      "number": 7,
+      "seed": 721007,
+      "title": "No Depth Will Hold Us",
+      "verdict": "keep"
+    },
+    {
+      "number": 8,
+      "seed": 721008,
+      "title": "Bound by the Shape We Worship",
+      "verdict": "keep"
+    },
+    {
+      "number": 9,
+      "seed": 721009,
+      "title": "After the World Loses Definition",
+      "verdict": "reject",
+      "notes": "The concept is good, but this phrasing is awkward."
+    },
+    {
+      "number": 10,
+      "seed": 721010,
+      "title": "Follow the Nerve Into Silence",
+      "verdict": "reject",
+      "notes": "This doesn't really make sense. What would it mean to \"follow the nerve?\""
+    },
+    {
+      "number": 11,
+      "seed": 721011,
+      "title": "A Body Unmade by Its Boundaries",
+      "verdict": "keep"
+    },
+    {
+      "number": 12,
+      "seed": 721012,
+      "title": "Mistake the Center for the Source",
+      "verdict": "unsure"
+    },
+    {
+      "number": 13,
+      "seed": 721013,
+      "title": "The Surface Remembers Being Torn",
+      "verdict": "keep"
+    },
+    {
+      "number": 14,
+      "seed": 721014,
+      "title": "Until the Shape Forgets Its Origin",
+      "verdict": "keep"
+    },
+    {
+      "number": 15,
+      "seed": 721015,
+      "title": "An Outline That Refuses to Die",
+      "verdict": "reject",
+      "notes": "This seems a little too literal. \"An outline,\" because the shape has lots of blurred lines?"
+    },
+    {
+      "number": 16,
+      "seed": 721016,
+      "title": "Separate by the Narrowest Margin",
+      "notes": "Makes sense, but not a very 'cool' phrase, you know? ",
+      "verdict": "reject"
+    },
+    {
+      "number": 17,
+      "seed": 721017,
+      "title": "Cut Across the Returning Light",
+      "verdict": "reject",
+      "notes": "Again, seems too literal an interpretation of the artwork"
+    },
+    {
+      "number": 18,
+      "seed": 721018,
+      "title": "All That Holds Us Under",
+      "verdict": "keep"
+    },
+    {
+      "number": 19,
+      "seed": 721019,
+      "title": "Never Quite Resolving",
+      "verdict": "unsure"
+    },
+    {
+      "number": 20,
+      "seed": 721020,
+      "title": "One Becomes the Space Between Many",
+      "verdict": "keep"
+    },
+    {
+      "number": 21,
+      "seed": 721021,
+      "title": "Too Much Life to Hold",
+      "verdict": "keep"
+    },
+    {
+      "number": 22,
+      "seed": 721022,
+      "title": "The Last Thing Left Upright",
+      "verdict": "keep"
+    },
+    {
+      "number": 23,
+      "seed": 721023,
+      "title": "All That Has Yet to Surface",
+      "verdict": "keep"
+    },
+    {
+      "number": 24,
+      "seed": 721024,
+      "title": "Where Definition Fails",
+      "verdict": "keep"
+    },
+    {
+      "number": 25,
+      "seed": 721025,
+      "title": "An Absence With Edges",
+      "verdict": "keep"
+    },
+    {
+      "number": 26,
+      "seed": 721026,
+      "title": "Nothing Returns Intact",
+      "verdict": "keep"
+    },
+    {
+      "number": 27,
+      "seed": 721027,
+      "title": "Hold Until the Lines Give Way",
+      "verdict": "reject",
+      "notes": "Again, too literal. Title has \"lines\" bc the image has lots of lines."
+    },
+    {
+      "number": 28,
+      "seed": 721028,
+      "title": "Inherit the Branches, Lose the Root",
+      "verdict": "reject",
+      "notes": "Too literal about this image. Branches in the title bc branches in the image."
+    },
+    {
+      "number": 29,
+      "seed": 721029,
+      "title": "Erase the Ground Beneath the Pattern",
+      "verdict": "reject",
+      "notes": "Too literal."
+    },
+    {
+      "number": 30,
+      "seed": 721030,
+      "title": "Borders Drawn Around Nothing",
+      "verdict": "keep"
+    },
+    {
+      "number": 31,
+      "seed": 721031,
+      "title": "Carried Beyond Our Own Resistance",
+      "verdict": "keep"
+    },
+    {
+      "number": 32,
+      "seed": 721032,
+      "title": "Without an Edge to Hold",
+      "verdict": "reject",
+      "notes": "Doesn't make sense. What would it mean to 'hold an edge?\""
+    },
+    {
+      "number": 33,
+      "seed": 722001,
+      "title": "What Outlives Its Purpose",
+      "verdict": "keep"
+    },
+    {
+      "number": 34,
+      "seed": 722002,
+      "title": "Sever the Path, Preserve the Impulse",
+      "verdict": "unsure"
+    },
+    {
+      "number": 35,
+      "seed": 722003,
+      "title": "As the Whole Comes Undone",
+      "verdict": "keep"
+    },
+    {
+      "number": 36,
+      "seed": 722004,
+      "title": "Yield to a Slower Force",
+      "verdict": "reject",
+      "notes": "Sounds kind of lame. Why would you yield to a slower force? A superior force, or a stronger force, maybe."
+    },
+    {
+      "number": 37,
+      "seed": 722005,
+      "title": "The Fault Runs Through Us",
+      "verdict": "keep"
+    },
+    {
+      "number": 38,
+      "seed": 722006,
+      "title": "Drawn Back Into the Pressure",
+      "verdict": "keep"
+    },
+    {
+      "number": 39,
+      "seed": 722007,
+      "title": "A World Without a Witness",
+      "verdict": "keep"
+    },
+    {
+      "number": 40,
+      "seed": 722008,
+      "title": "The Signal Outlasts Its Source",
+      "verdict": "keep"
+    },
+    {
+      "number": 41,
+      "seed": 722009,
+      "title": "Split Along the Lines of Want",
+      "verdict": "keep"
+    },
+    {
+      "number": 42,
+      "seed": 722010,
+      "title": "Nothing Occupies the Center",
+      "verdict": "keep"
+    },
+    {
+      "number": 43,
+      "seed": 722011,
+      "title": "On the Verge of Becoming Visible",
+      "verdict": "reject",
+      "notes": "Just sounds lame."
+    },
+    {
+      "number": 44,
+      "seed": 722012,
+      "title": "One Thread Refuses to Break",
+      "verdict": "keep"
+    },
+    {
+      "number": 45,
+      "seed": 722013,
+      "title": "I No Longer Know the Shape",
+      "verdict": "keep"
+    },
+    {
+      "number": 46,
+      "seed": 722014,
+      "title": "Between One Pulse and the Next",
+      "verdict": "keep"
+    },
+    {
+      "number": 47,
+      "seed": 722015,
+      "title": "No Rest Within the Structure",
+      "verdict": "keep"
+    },
+    {
+      "number": 48,
+      "seed": 722016,
+      "title": "The End Reenters Through the Beginning",
+      "verdict": "keep"
+    },
+    {
+      "number": 49,
+      "seed": 722017,
+      "title": "Each Return Removes Something",
+      "verdict": "keep"
+    },
+    {
+      "number": 50,
+      "seed": 722018,
+      "title": "Heat Without a Visible Cause",
+      "verdict": "reject",
+      "notes": "Too literal."
+    },
+    {
+      "number": 51,
+      "seed": 722019,
+      "title": "Even the Ground Is Unfinished",
+      "verdict": "keep"
+    },
+    {
+      "number": 52,
+      "seed": 722020,
+      "title": "Worn Through by Repetition",
+      "verdict": "unsure",
+      "notes": "Good concept, but the phrasing is too banal, I think."
+    },
+    {
+      "number": 53,
+      "seed": 722021,
+      "title": "Growth Without an Answer",
+      "verdict": "unsure",
+      "notes": "Almost too literally about the image. Also kind of nonsensical--growth doesn't ever have 'an answer,' does it?"
+    },
+    {
+      "number": 54,
+      "seed": 722022,
+      "title": "Held Between Two Depths",
+      "verdict": "keep"
+    },
+    {
+      "number": 55,
+      "seed": 722023,
+      "title": "Nothing Solid Beneath the Surface",
+      "verdict": "keep"
+    },
+    {
+      "number": 56,
+      "seed": 722024,
+      "title": "All Colors Lose Their Names",
+      "verdict": "keep"
+    },
+    {
+      "number": 57,
+      "seed": 722025,
+      "title": "Boundaries Admit the Stranger",
+      "verdict": "keep"
+    },
+    {
+      "number": 58,
+      "seed": 722026,
+      "title": "Against Every Axis",
+      "verdict": "keep"
+    },
+    {
+      "number": 59,
+      "seed": 722027,
+      "title": "Four Ways to Become Divided",
+      "verdict": "reject",
+      "notes": "Too literally about the image."
+    },
+    {
+      "number": 60,
+      "seed": 722028,
+      "title": "The Order That Consumes Its Maker",
+      "verdict": "keep",
+      "notes": "This is fucking great."
+    },
+    {
+      "number": 61,
+      "seed": 722029,
+      "title": "The Remainder of a Presence",
+      "verdict": "keep"
+    },
+    {
+      "number": 62,
+      "seed": 722030,
+      "title": "A Body Beyond Its Skin",
+      "verdict": "keep"
+    },
+    {
+      "number": 63,
+      "seed": 722031,
+      "title": "Under the Weight of Gold",
+      "verdict": "keep"
+    },
+    {
+      "number": 64,
+      "seed": 722032,
+      "title": "Through the Narrowest Part of Us",
+      "verdict": "keep"
+    },
+    {
+      "number": 65,
+      "seed": 723001,
+      "title": "A Space the Light Refuses",
+      "verdict": "keep"
+    },
+    {
+      "number": 66,
+      "seed": 723002,
+      "title": "Branches Without a Place to Begin",
+      "verdict": "reject",
+      "notes": "Too literally about the image."
+    },
+    {
+      "number": 67,
+      "seed": 723003,
+      "title": "Where the Passage Closes",
+      "verdict": "keep"
+    },
+    {
+      "number": 68,
+      "seed": 723004,
+      "title": "Repeat Until the Root Is Lost",
+      "verdict": "reject",
+      "notes": "Too literally about the image."
+    },
+    {
+      "number": 69,
+      "seed": 723005,
+      "title": "No Ground Remains Unclaimed",
+      "verdict": "keep"
+    },
+    {
+      "number": 70,
+      "seed": 723006,
+      "title": "Distance Turned Inward",
+      "verdict": "keep"
+    },
+    {
+      "number": 71,
+      "seed": 723007,
+      "title": "Almost Enough to Become Real",
+      "verdict": "reject",
+      "notes": "Sounds lame, like that 'almost becoming visible' title from earlier."
+    },
+    {
+      "number": 72,
+      "seed": 723008,
+      "title": "The Friction of Returning",
+      "verdict": "unsure"
+    },
+    {
+      "number": 73,
+      "seed": 723009,
+      "title": "Weight Without a Point of Contact",
+      "verdict": "unsure"
+    },
+    {
+      "number": 74,
+      "seed": 723010,
+      "title": "Each Interval Divides the Whole",
+      "verdict": "unsure"
+    },
+    {
+      "number": 75,
+      "seed": 723011,
+      "title": "Below the Reach of Recognition",
+      "verdict": "keep"
+    },
+    {
+      "number": 76,
+      "seed": 723012,
+      "title": "A Line Through Belief",
+      "verdict": "keep"
+    },
+    {
+      "number": 77,
+      "seed": 723013,
+      "title": "Light Runs Through the Fracture",
+      "verdict": "keep"
+    },
+    {
+      "number": 78,
+      "seed": 723014,
+      "title": "After the Fire Has Lost Its Name",
+      "verdict": "keep"
+    },
+    {
+      "number": 79,
+      "seed": 723015,
+      "title": "Let the Outside Enter",
+      "verdict": "keep"
+    },
+    {
+      "number": 80,
+      "seed": 723016,
+      "title": "Before We Agree on a Shape",
+      "verdict": "reject",
+      "notes": "Not a cool phrase. "
+    },
+    {
+      "number": 81,
+      "seed": 723017,
+      "title": "Everything That Bears the Weight",
+      "verdict": "keep"
+    },
+    {
+      "number": 82,
+      "seed": 723018,
+      "title": "I Divide Where I Once Began",
+      "verdict": "keep",
+      "notes": "THIS is a better example of how to name branching images"
+    },
+    {
+      "number": 83,
+      "seed": 723019,
+      "title": "Dispersed Beyond the Need for Form",
+      "verdict": "keep",
+      "notes": "Cool"
+    },
+    {
+      "number": 84,
+      "seed": 723020,
+      "title": "The Planes Refuse to Meet",
+      "verdict": "keep"
+    },
+    {
+      "number": 85,
+      "seed": 723021,
+      "title": "Only the Edges Remember",
+      "verdict": "unsure",
+      "notes": "I like the \"Only the X remember\" phrasing, but Edges is too literally about the image."
+    },
+    {
+      "number": 86,
+      "seed": 723022,
+      "title": "An Exception in the Living Pattern",
+      "verdict": "keep"
+    },
+    {
+      "number": 87,
+      "seed": 723023,
+      "title": "The Weight Inside the Crown",
+      "verdict": "unsure",
+      "notes": "\"The weight of the crown\" is a cool phrase, but no one says \"the weight inside the crown\""
+    },
+    {
+      "number": 88,
+      "seed": 723024,
+      "title": "Continue Beyond the Broken Branch",
+      "verdict": "reject",
+      "notes": "Too literally about the image."
+    },
+    {
+      "number": 89,
+      "seed": 723025,
+      "title": "Undo the Shape That Holds You",
+      "verdict": "keep",
+      "notes": "Awesome"
+    },
+    {
+      "number": 90,
+      "seed": 723026,
+      "title": "An Impulse With Nowhere to Go",
+      "verdict": "keep"
+    },
+    {
+      "number": 91,
+      "seed": 723027,
+      "title": "What the Distance Holds Apart",
+      "verdict": "keep"
+    },
+    {
+      "number": 92,
+      "seed": 723028,
+      "title": "Each Cell Conceals Another Absence",
+      "verdict": "reject",
+      "notes": "Too literally about the image."
+    },
+    {
+      "number": 93,
+      "seed": 723029,
+      "title": "The Pressure of Unspoken Things",
+      "verdict": "keep"
+    },
+    {
+      "number": 94,
+      "seed": 723030,
+      "title": "No Clear Way Through",
+      "verdict": "keep"
+    },
+    {
+      "number": 95,
+      "seed": 723031,
+      "title": "Return to an Unreachable Center",
+      "verdict": "reject",
+      "notes": "Too literally about the image."
+    },
+    {
+      "number": 96,
+      "seed": 723032,
+      "title": "No Distance Left to Close",
+      "verdict": "keep"
+    }
+  ]
+}

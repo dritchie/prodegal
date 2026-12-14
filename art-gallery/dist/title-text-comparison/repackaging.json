@@ -1,0 +1,8 @@
+{
+  "sourceRevision": "3231b522c6e703b2f9b3cd8ea27426a1289a02f2",
+  "sourceSha256": "fb85b44defdf43ace50c7a4937127e889b9f8a0483eb87a6c4151a815c5da3b5",
+  "initializerCount": 508,
+  "allTensorValuesAndDimensionsIdenticalAfterReload": true,
+  "graphNodesIdentical": true,
+  "packaging": "Same graph and tensor weights, split into ONNX graph + external data to avoid browser session allocation failure."
+}

@@ -8,3 +8,16 @@
 /art-gallery/dist/generator-search/style-data/
 /art-gallery/dist/generator-search/batches/
 /art-gallery/dist/generator-search/batches.js
+
+# Local Python caches.
+__pycache__/
+*.py[cod]
+
+# Expanded title-bank intermediates. Keep runtime images, titles, packed indexes,
+# source corpus and compact replay archive under version control.
+/art-gallery/benchmarks/title-retrieval/expanded/manifests/
+/art-gallery/benchmarks/title-retrieval/expanded/sheets/
+/art-gallery/benchmarks/title-retrieval/expanded/vectors.json
+/art-gallery/benchmarks/title-retrieval/expanded/duplicates.json
+/art-gallery/dist/title-bank/programs/
+/art-gallery/dist/title-bank/titles.csv

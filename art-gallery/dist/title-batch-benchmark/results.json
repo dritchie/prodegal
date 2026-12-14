@@ -1,0 +1,3357 @@
+{
+  "created": "2026-12-14T22:53:45.817Z",
+  "runtime": "Transformers.js 4.3.2",
+  "device": "webgpu",
+  "thinking": false,
+  "generation": {
+    "max_new_tokens": 32,
+    "do_sample": true,
+    "temperature": 0.8,
+    "top_p": 0.9,
+    "top_k": 40,
+    "repetition_penalty": 1.08
+  },
+  "models": {
+    "qwen35-2": {
+      "id": "onnx-community/Qwen3.5-2B-ONNX-OPT",
+      "revision": "ed446636739bf426e73c5a00714fd8e010d36c21",
+      "label": "Qwen3.5 2B",
+      "dtype": {
+        "embed_tokens": "q4",
+        "decoder_model_merged": "q4"
+      },
+      "localId": "qwen35-2",
+      "localRoot": "/title-model-comparison/",
+      "runs": [
+        {
+          "id": "0/1",
+          "group": 0,
+          "batchSize": 1,
+          "totalMs": 8232.299999952316,
+          "firstTitleMs": 1103.8999999761581,
+          "chunks": [
+            {
+              "batchSize": 1,
+              "totalMs": 1104.7999999523163,
+              "generationMs": 1072.699999988079,
+              "firstTokenMs": 558.5999999642372,
+              "firstTitleMs": 1103.8999999761581,
+              "paddedInputTokens": 224,
+              "inputShape": [
+                1,
+                224
+              ],
+              "outputs": [
+                {
+                  "number": 33,
+                  "raw": "The Echo Lingers After We Go",
+                  "title": "The Echo Lingers After We Go",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 1103.8999999761581
+                }
+              ],
+              "offsetMs": 0
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 871.8999999761581,
+              "generationMs": 859.8999999761581,
+              "firstTokenMs": 471.5,
+              "firstTitleMs": 870.8999999761581,
+              "paddedInputTokens": 240,
+              "inputShape": [
+                1,
+                240
+              ],
+              "outputs": [
+                {
+                  "number": 318,
+                  "raw": "The Echoes Are Loud Where Words Hide",
+                  "title": "The Echoes Are Loud Where Words Hide",
+                  "reason": "eos",
+                  "tokens": 9,
+                  "readyMs": 870.8999999761581
+                }
+              ],
+              "offsetMs": 1104.8999999761581
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 828.1000000238419,
+              "generationMs": 819.3999999761581,
+              "firstTokenMs": 390,
+              "firstTitleMs": 827,
+              "paddedInputTokens": 225,
+              "inputShape": [
+                1,
+                225
+              ],
+              "outputs": [
+                {
+                  "number": 466,
+                  "raw": "Silence Beneath the Swarm of Echoes",
+                  "title": "Silence Beneath the Swarm of Echoes",
+                  "reason": "eos",
+                  "tokens": 10,
+                  "readyMs": 827
+                }
+              ],
+              "offsetMs": 1976.8999999761581
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 609.1999999880791,
+              "generationMs": 605.1999999880791,
+              "firstTokenMs": 345.69999998807907,
+              "firstTitleMs": 608.6999999880791,
+              "paddedInputTokens": 223,
+              "inputShape": [
+                1,
+                223
+              ],
+              "outputs": [
+                {
+                  "number": 34,
+                  "raw": "The Weight of Unspoken Words",
+                  "title": "The Weight of Unspoken Words",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 608.6999999880791
+                }
+              ],
+              "offsetMs": 2805
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 762.1999999880791,
+              "generationMs": 759.6999999880791,
+              "firstTokenMs": 395.30000001192093,
+              "firstTitleMs": 761.5,
+              "paddedInputTokens": 225,
+              "inputShape": [
+                1,
+                225
+              ],
+              "outputs": [
+                {
+                  "number": 723,
+                  "raw": "The Soil Remembers Only What It Keeps",
+                  "title": "The Soil Remembers Only What It Keeps",
+                  "reason": "eos",
+                  "tokens": 9,
+                  "readyMs": 761.5
+                }
+              ],
+              "offsetMs": 3414.199999988079
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 575.0999999642372,
+              "generationMs": 572.5,
+              "firstTokenMs": 379.5,
+              "firstTitleMs": 574.0999999642372,
+              "paddedInputTokens": 229,
+              "inputShape": [
+                1,
+                229
+              ],
+              "outputs": [
+                {
+                  "number": 86,
+                  "raw": "The Threshold Between Us Opens",
+                  "title": "The Threshold Between Us Opens",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 574.0999999642372
+                }
+              ],
+              "offsetMs": 4176.5
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 514.6999999880791,
+              "generationMs": 511.60000002384186,
+              "firstTokenMs": 346.19999998807907,
+              "firstTitleMs": 514.0999999642372,
+              "paddedInputTokens": 215,
+              "inputShape": [
+                1,
+                215
+              ],
+              "outputs": [
+                {
+                  "number": 437,
+                  "raw": "The Soul Has Another Direction",
+                  "title": "The Soul Has Another Direction",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 514.0999999642372
+                }
+              ],
+              "offsetMs": 4751.699999988079
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 559.3000000119209,
+              "generationMs": 556.3000000119209,
+              "firstTokenMs": 368.39999997615814,
+              "firstTitleMs": 558.6999999880791,
+              "paddedInputTokens": 233,
+              "inputShape": [
+                1,
+                233
+              ],
+              "outputs": [
+                {
+                  "number": 88,
+                  "raw": "The Silence Holds Its Breath",
+                  "title": "The Silence Holds Its Breath",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 558.6999999880791
+                }
+              ],
+              "offsetMs": 5266.399999976158
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 684.3999999761581,
+              "generationMs": 679,
+              "firstTokenMs": 375.69999998807907,
+              "firstTitleMs": 683.1999999880791,
+              "paddedInputTokens": 232,
+              "inputShape": [
+                1,
+                232
+              ],
+              "outputs": [
+                {
+                  "number": 122,
+                  "raw": "The Mirror Reveals Only Its Own Reflections",
+                  "title": "The Mirror Reveals Only Its Own Reflections",
+                  "reason": "eos",
+                  "tokens": 10,
+                  "readyMs": 683.1999999880791
+                }
+              ],
+              "offsetMs": 5825.699999988079
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 610.6000000238419,
+              "generationMs": 605.3000000119209,
+              "firstTokenMs": 362.69999998807907,
+              "firstTitleMs": 609.6999999880791,
+              "paddedInputTokens": 219,
+              "inputShape": [
+                1,
+                219
+              ],
+              "outputs": [
+                {
+                  "number": 412,
+                  "raw": "The Silence Waits for No Explanation",
+                  "title": "The Silence Waits for No Explanation",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 609.6999999880791
+                }
+              ],
+              "offsetMs": 6510.099999964237
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 596.3999999761581,
+              "generationMs": 592.6999999880791,
+              "firstTokenMs": 346,
+              "firstTitleMs": 596,
+              "paddedInputTokens": 218,
+              "inputShape": [
+                1,
+                218
+              ],
+              "outputs": [
+                {
+                  "number": 712,
+                  "raw": "The Shadow Walks Unblurred",
+                  "title": "The Shadow Walks Unblurred",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 596
+                }
+              ],
+              "offsetMs": 7120.699999988079
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 515.1000000238419,
+              "generationMs": 511.69999998807907,
+              "firstTokenMs": 345.4000000357628,
+              "firstTitleMs": 514.6000000238419,
+              "paddedInputTokens": 223,
+              "inputShape": [
+                1,
+                223
+              ],
+              "outputs": [
+                {
+                  "number": 155,
+                  "raw": "The Architect Who Designed Us",
+                  "title": "The Architect Who Designed Us",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 514.6000000238419
+                }
+              ],
+              "offsetMs": 7717.099999964237
+            }
+          ]
+        },
+        {
+          "id": "0/3",
+          "group": 0,
+          "batchSize": 3,
+          "totalMs": 5724.099999964237,
+          "firstTitleMs": 1438.3999999761581,
+          "chunks": [
+            {
+              "batchSize": 3,
+              "totalMs": 1440.0999999642372,
+              "generationMs": 1435,
+              "firstTokenMs": 1000,
+              "firstTitleMs": 1438.3999999761581,
+              "paddedInputTokens": 240,
+              "inputShape": [
+                3,
+                240
+              ],
+              "outputs": [
+                {
+                  "number": 33,
+                  "raw": "The Weight of Forgotten Promises",
+                  "title": "The Weight of Forgotten Promises",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 1438.3999999761581
+                },
+                {
+                  "number": 318,
+                  "raw": "The Architecture of Quiet Echoes",
+                  "title": "The Architecture of Quiet Echoes",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 1438.3999999761581
+                },
+                {
+                  "number": 466,
+                  "raw": "The Silence Demands a Response",
+                  "title": "The Silence Demands a Response",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 1438.3999999761581
+                }
+              ],
+              "offsetMs": 0
+            },
+            {
+              "batchSize": 3,
+              "totalMs": 1433.699999988079,
+              "generationMs": 1427.699999988079,
+              "firstTokenMs": 953.3000000119209,
+              "firstTitleMs": 1254,
+              "paddedInputTokens": 229,
+              "inputShape": [
+                3,
+                229
+              ],
+              "outputs": [
+                {
+                  "number": 34,
+                  "raw": "The Weight of the Unwashed Land",
+                  "title": "The Weight of the Unwashed Land",
+                  "reason": "eos",
+                  "tokens": 9,
+                  "readyMs": 1432.699999988079
+                },
+                {
+                  "number": 723,
+                  "raw": "The Quiet Resistance of Roots",
+                  "title": "The Quiet Resistance of Roots",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 1254
+                },
+                {
+                  "number": 86,
+                  "raw": "The Silence That Reveals All Voices",
+                  "title": "The Silence That Reveals All Voices",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 1369.699999988079
+                }
+              ],
+              "offsetMs": 1440.199999988079
+            },
+            {
+              "batchSize": 3,
+              "totalMs": 1452.5,
+              "generationMs": 1444.300000011921,
+              "firstTokenMs": 971.5,
+              "firstTitleMs": 1332.800000011921,
+              "paddedInputTokens": 233,
+              "inputShape": [
+                3,
+                233
+              ],
+              "outputs": [
+                {
+                  "number": 437,
+                  "raw": "The Organ Seeks its True Frequency",
+                  "title": "The Organ Seeks its True Frequency",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 1451.8999999761581
+                },
+                {
+                  "number": 88,
+                  "raw": "The Silence Has Only Just Begun",
+                  "title": "The Silence Has Only Just Begun",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 1452
+                },
+                {
+                  "number": 122,
+                  "raw": "The Ritual of Shared Consumption",
+                  "title": "The Ritual of Shared Consumption",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 1332.800000011921
+                }
+              ],
+              "offsetMs": 2873.899999976158
+            },
+            {
+              "batchSize": 3,
+              "totalMs": 1397.699999988079,
+              "generationMs": 1385.7000000476837,
+              "firstTokenMs": 961.3000000119209,
+              "firstTitleMs": 1336.5,
+              "paddedInputTokens": 223,
+              "inputShape": [
+                3,
+                223
+              ],
+              "outputs": [
+                {
+                  "number": 412,
+                  "raw": "The Silence Asserts Itself",
+                  "title": "The Silence Asserts Itself",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 1336.5
+                },
+                {
+                  "number": 712,
+                  "raw": "The Long Walk into the Unknown",
+                  "title": "The Long Walk into the Unknown",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 1336.5
+                },
+                {
+                  "number": 155,
+                  "raw": "The Architecture of Unswerving Will",
+                  "title": "The Architecture of Unswerving Will",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 1396.699999988079
+                }
+              ],
+              "offsetMs": 4326.399999976158
+            }
+          ]
+        },
+        {
+          "id": "0/12",
+          "group": 0,
+          "batchSize": 12,
+          "totalMs": 5642.900000035763,
+          "firstTitleMs": 4839.400000035763,
+          "chunks": [
+            {
+              "batchSize": 12,
+              "totalMs": 5642.700000047684,
+              "generationMs": 5622.100000023842,
+              "firstTokenMs": 4052.2000000476837,
+              "firstTitleMs": 4839.400000035763,
+              "paddedInputTokens": 240,
+              "inputShape": [
+                12,
+                240
+              ],
+              "outputs": [
+                {
+                  "number": 33,
+                  "raw": "The Echoes Have No Origin",
+                  "title": "The Echoes Have No Origin",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 5151.800000011921
+                },
+                {
+                  "number": 318,
+                  "raw": "The Architecture of What We Cannot Say",
+                  "title": "The Architecture of What We Cannot Say",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 5330.200000047684
+                },
+                {
+                  "number": 466,
+                  "raw": "The Silence Grows Too Loud",
+                  "title": "The Silence Grows Too Loud",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 5151.900000035763
+                },
+                {
+                  "number": 34,
+                  "raw": "The Ghost of Lost Time",
+                  "title": "The Ghost of Lost Time",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 4991.900000035763
+                },
+                {
+                  "number": 723,
+                  "raw": "The Architecture of Waiting",
+                  "title": "The Architecture of Waiting",
+                  "reason": "eos",
+                  "tokens": 5,
+                  "readyMs": 4839.400000035763
+                },
+                {
+                  "number": 86,
+                  "raw": "The Echo Lingers Longer Than Silence",
+                  "title": "The Echo Lingers Longer Than Silence",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 5330.200000047684
+                },
+                {
+                  "number": 437,
+                  "raw": "We Outgrow the Compass",
+                  "title": "We Outgrow the Compass",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 4992
+                },
+                {
+                  "number": 88,
+                  "raw": "The Unbroken Line Keeps Growing Longer",
+                  "title": "The Unbroken Line Keeps Growing Longer",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 5330.200000047684
+                },
+                {
+                  "number": 122,
+                  "raw": "The Unbroken Cycle of Silent Needs",
+                  "title": "The Unbroken Cycle of Silent Needs",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 5330.200000047684
+                },
+                {
+                  "number": 412,
+                  "raw": "The Silence Cannot Be Shared",
+                  "title": "The Silence Cannot Be Shared",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 4992.100000023842
+                },
+                {
+                  "number": 712,
+                  "raw": "The Echo Dwell Where Words Do Not Speak",
+                  "title": "The Echo Dwell Where Words Do Not Speak",
+                  "reason": "eos",
+                  "tokens": 10,
+                  "readyMs": 5640.600000023842
+                },
+                {
+                  "number": 155,
+                  "raw": "The Silence Before the Choice",
+                  "title": "The Silence Before the Choice",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 4992.100000023842
+                }
+              ],
+              "offsetMs": 0
+            }
+          ]
+        },
+        {
+          "id": "1/12",
+          "group": 1,
+          "batchSize": 12,
+          "totalMs": 5403,
+          "firstTitleMs": 4592.600000023842,
+          "chunks": [
+            {
+              "batchSize": 12,
+              "totalMs": 5403,
+              "generationMs": 5352.299999952316,
+              "firstTokenMs": 3934.400000035763,
+              "firstTitleMs": 4592.600000023842,
+              "paddedInputTokens": 249,
+              "inputShape": [
+                12,
+                249
+              ],
+              "outputs": [
+                {
+                  "number": 731,
+                  "raw": "We Have Become One in Silence",
+                  "title": "We Have Become One in Silence",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 4935.300000011921
+                },
+                {
+                  "number": 29,
+                  "raw": "The Compassion We Offer Never Ends the Bond",
+                  "title": "The Compassion We Offer Never Ends the Bond",
+                  "reason": "eos",
+                  "tokens": 10,
+                  "readyMs": 5401
+                },
+                {
+                  "number": 61,
+                  "raw": "The Silence Breaks the Script",
+                  "title": "The Silence Breaks the Script",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 4935.300000011921
+                },
+                {
+                  "number": 109,
+                  "raw": "The Silence Keeps its Door Shut",
+                  "title": "The Silence Keeps its Door Shut",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 4935.300000011921
+                },
+                {
+                  "number": 31,
+                  "raw": "The Unbroken Vow",
+                  "title": "The Unbroken Vow",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 4758.5
+                },
+                {
+                  "number": 794,
+                  "raw": "The Weight of a Voice Against Itself",
+                  "title": "The Weight of a Voice Against Itself",
+                  "reason": "eos",
+                  "tokens": 9,
+                  "readyMs": 5265.300000011921
+                },
+                {
+                  "number": 825,
+                  "raw": "The Geometry of Void",
+                  "title": "The Geometry of Void",
+                  "reason": "eos",
+                  "tokens": 5,
+                  "readyMs": 4592.600000023842
+                },
+                {
+                  "number": 21,
+                  "raw": "The Silence After All Whispers Have Stopped",
+                  "title": "The Silence After All Whispers Have Stopped",
+                  "reason": "eos",
+                  "tokens": 10,
+                  "readyMs": 5401.100000023842
+                },
+                {
+                  "number": 4,
+                  "raw": "The Horizon Holds No Truth",
+                  "title": "The Horizon Holds No Truth",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 4758.600000023842
+                },
+                {
+                  "number": 1,
+                  "raw": "The Silence Between Shouts",
+                  "title": "The Silence Between Shouts",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 4758.600000023842
+                },
+                {
+                  "number": 716,
+                  "raw": "The Mirror Breaks When It Reflects",
+                  "title": "The Mirror Breaks When It Reflects",
+                  "reason": "eos",
+                  "tokens": 9,
+                  "readyMs": 5265.5
+                },
+                {
+                  "number": 1000,
+                  "raw": "The Horizon Holds No Boundary",
+                  "title": "The Horizon Holds No Boundary",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 4758.700000047684
+                }
+              ],
+              "offsetMs": 0
+            }
+          ]
+        },
+        {
+          "id": "1/3",
+          "group": 1,
+          "batchSize": 3,
+          "totalMs": 6158.600000023842,
+          "firstTitleMs": 1293.1000000238419,
+          "chunks": [
+            {
+              "batchSize": 3,
+              "totalMs": 1516.300000011921,
+              "generationMs": 1511.8999999761581,
+              "firstTokenMs": 984,
+              "firstTitleMs": 1293.1000000238419,
+              "paddedInputTokens": 238,
+              "inputShape": [
+                3,
+                238
+              ],
+              "outputs": [
+                {
+                  "number": 731,
+                  "raw": "The Chasm Opens Where There Was Never Silence",
+                  "title": "The Chasm Opens Where There Was Never Silence",
+                  "reason": "eos",
+                  "tokens": 10,
+                  "readyMs": 1515.6000000238419
+                },
+                {
+                  "number": 29,
+                  "raw": "The Shield Requires Our Silence",
+                  "title": "The Shield Requires Our Silence",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 1293.1000000238419
+                },
+                {
+                  "number": 61,
+                  "raw": "The Silence Between the Loops",
+                  "title": "The Silence Between the Loops",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 1345.5
+                }
+              ],
+              "offsetMs": 0
+            },
+            {
+              "batchSize": 3,
+              "totalMs": 1726.5,
+              "generationMs": 1720.300000011921,
+              "firstTokenMs": 1001.1999999880791,
+              "firstTitleMs": 1464.3999999761581,
+              "paddedInputTokens": 234,
+              "inputShape": [
+                3,
+                234
+              ],
+              "outputs": [
+                {
+                  "number": 109,
+                  "raw": "The Unchained Breath",
+                  "title": "The Unchained Breath",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 1464.3999999761581
+                },
+                {
+                  "number": 31,
+                  "raw": "The Cost Paid in Silence",
+                  "title": "The Cost Paid in Silence",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 1464.3999999761581
+                },
+                {
+                  "number": 794,
+                  "raw": "The Weight of Whose Feet I Walk Upon",
+                  "title": "The Weight of Whose Feet I Walk Upon",
+                  "reason": "eos",
+                  "tokens": 10,
+                  "readyMs": 1725.5
+                }
+              ],
+              "offsetMs": 1516.300000011921
+            },
+            {
+              "batchSize": 3,
+              "totalMs": 1308.300000011921,
+              "generationMs": 1297.2000000476837,
+              "firstTokenMs": 991.5999999642372,
+              "firstTitleMs": 1307.0999999642372,
+              "paddedInputTokens": 221,
+              "inputShape": [
+                3,
+                221
+              ],
+              "outputs": [
+                {
+                  "number": 825,
+                  "raw": "The Unmeasurable Reach",
+                  "title": "The Unmeasurable Reach",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 1307.0999999642372
+                },
+                {
+                  "number": 21,
+                  "raw": "The Unseen Still Watches",
+                  "title": "The Unseen Still Watches",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 1307.300000011921
+                },
+                {
+                  "number": 4,
+                  "raw": "The Horizon Holds the Weight",
+                  "title": "The Horizon Holds the Weight",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 1307.300000011921
+                }
+              ],
+              "offsetMs": 3242.800000011921
+            },
+            {
+              "batchSize": 3,
+              "totalMs": 1607.3999999761581,
+              "generationMs": 1600.800000011921,
+              "firstTokenMs": 1015.0999999642372,
+              "firstTitleMs": 1314.5,
+              "paddedInputTokens": 249,
+              "inputShape": [
+                3,
+                249
+              ],
+              "outputs": [
+                {
+                  "number": 1,
+                  "raw": "The Silence Before the Collapse",
+                  "title": "The Silence Before the Collapse",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 1314.5
+                },
+                {
+                  "number": 716,
+                  "raw": "Silent Noise Breaks the Monolith",
+                  "title": "Silent Noise Breaks the Monolith",
+                  "reason": "eos",
+                  "tokens": 9,
+                  "readyMs": 1481.5
+                },
+                {
+                  "number": 1000,
+                  "raw": "The Flow Uninterrupted by the Closure of Sight",
+                  "title": "The Flow Uninterrupted by the Closure of Sight",
+                  "reason": "eos",
+                  "tokens": 11,
+                  "readyMs": 1606.7999999523163
+                }
+              ],
+              "offsetMs": 4551.100000023842
+            }
+          ]
+        },
+        {
+          "id": "1/1",
+          "group": 1,
+          "batchSize": 1,
+          "totalMs": 6689.899999976158,
+          "firstTitleMs": 561.0999999642372,
+          "chunks": [
+            {
+              "batchSize": 1,
+              "totalMs": 561.5,
+              "generationMs": 560.3000000119209,
+              "firstTokenMs": 376.69999998807907,
+              "firstTitleMs": 561.0999999642372,
+              "paddedInputTokens": 238,
+              "inputShape": [
+                1,
+                238
+              ],
+              "outputs": [
+                {
+                  "number": 731,
+                  "raw": "The Echoes Continue After Silence",
+                  "title": "The Echoes Continue After Silence",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 561.0999999642372
+                }
+              ],
+              "offsetMs": 0
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 514.4000000357628,
+              "generationMs": 513.1000000238419,
+              "firstTokenMs": 338.9000000357628,
+              "firstTitleMs": 513.6000000238419,
+              "paddedInputTokens": 223,
+              "inputShape": [
+                1,
+                223
+              ],
+              "outputs": [
+                {
+                  "number": 29,
+                  "raw": "The Cage Is Finally Closed",
+                  "title": "The Cage Is Finally Closed",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 513.6000000238419
+                }
+              ],
+              "offsetMs": 561.5999999642372
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 595.3000000119209,
+              "generationMs": 592.2000000476837,
+              "firstTokenMs": 370.89999997615814,
+              "firstTitleMs": 594.5,
+              "paddedInputTokens": 233,
+              "inputShape": [
+                1,
+                233
+              ],
+              "outputs": [
+                {
+                  "number": 61,
+                  "raw": "The Unseen Breaches the Map",
+                  "title": "The Unseen Breaches the Map",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 594.5
+                }
+              ],
+              "offsetMs": 1076
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 720.6999999880791,
+              "generationMs": 718,
+              "firstTokenMs": 351.30000001192093,
+              "firstTitleMs": 720.0999999642372,
+              "paddedInputTokens": 224,
+              "inputShape": [
+                1,
+                224
+              ],
+              "outputs": [
+                {
+                  "number": 109,
+                  "raw": "The Quietness That Defies Naming",
+                  "title": "The Quietness That Defies Naming",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 720.0999999642372
+                }
+              ],
+              "offsetMs": 1671.5
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 519.3000000119209,
+              "generationMs": 517.8000000119209,
+              "firstTokenMs": 357.89999997615814,
+              "firstTitleMs": 518.8000000119209,
+              "paddedInputTokens": 221,
+              "inputShape": [
+                1,
+                221
+              ],
+              "outputs": [
+                {
+                  "number": 31,
+                  "raw": "The Cartography of Silence",
+                  "title": "The Cartography of Silence",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 518.8000000119209
+                }
+              ],
+              "offsetMs": 2392.199999988079
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 575.1999999880791,
+              "generationMs": 573.8000000119209,
+              "firstTokenMs": 374,
+              "firstTitleMs": 574.6999999880791,
+              "paddedInputTokens": 234,
+              "inputShape": [
+                1,
+                234
+              ],
+              "outputs": [
+                {
+                  "number": 794,
+                  "raw": "The Silence Between Choice and Desire",
+                  "title": "The Silence Between Choice and Desire",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 574.6999999880791
+                }
+              ],
+              "offsetMs": 2911.5
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 589.3999999761581,
+              "generationMs": 588,
+              "firstTokenMs": 338.10000002384186,
+              "firstTitleMs": 589,
+              "paddedInputTokens": 216,
+              "inputShape": [
+                1,
+                216
+              ],
+              "outputs": [
+                {
+                  "number": 825,
+                  "raw": "The Quiet Where All Names Are Forgotten",
+                  "title": "The Quiet Where All Names Are Forgotten",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 589
+                }
+              ],
+              "offsetMs": 3486.699999988079
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 479.19999998807907,
+              "generationMs": 477.5999999642372,
+              "firstTokenMs": 346.80000001192093,
+              "firstTitleMs": 478.69999998807907,
+              "paddedInputTokens": 207,
+              "inputShape": [
+                1,
+                207
+              ],
+              "outputs": [
+                {
+                  "number": 21,
+                  "raw": "The Gravity of Silence",
+                  "title": "The Gravity of Silence",
+                  "reason": "eos",
+                  "tokens": 5,
+                  "readyMs": 478.69999998807907
+                }
+              ],
+              "offsetMs": 4076.099999964237
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 556.1000000238419,
+              "generationMs": 554.6999999880791,
+              "firstTokenMs": 340.10000002384186,
+              "firstTitleMs": 555.4000000357628,
+              "paddedInputTokens": 221,
+              "inputShape": [
+                1,
+                221
+              ],
+              "outputs": [
+                {
+                  "number": 4,
+                  "raw": "The Horizon Demands a Price",
+                  "title": "The Horizon Demands a Price",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 555.4000000357628
+                }
+              ],
+              "offsetMs": 4555.399999976158
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 492.60000002384186,
+              "generationMs": 491.10000002384186,
+              "firstTokenMs": 331.5,
+              "firstTitleMs": 492.10000002384186,
+              "paddedInputTokens": 223,
+              "inputShape": [
+                1,
+                223
+              ],
+              "outputs": [
+                {
+                  "number": 1,
+                  "raw": "The Silence After the Strike",
+                  "title": "The Silence After the Strike",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 492.10000002384186
+                }
+              ],
+              "offsetMs": 5111.599999964237
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 558.5999999642372,
+              "generationMs": 557.1999999880791,
+              "firstTokenMs": 363,
+              "firstTitleMs": 558.1999999880791,
+              "paddedInputTokens": 226,
+              "inputShape": [
+                1,
+                226
+              ],
+              "outputs": [
+                {
+                  "number": 716,
+                  "raw": "The Unwitting Audience",
+                  "title": "The Unwitting Audience",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 558.1999999880791
+                }
+              ],
+              "offsetMs": 5604.300000011921
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 526.8999999761581,
+              "generationMs": 525,
+              "firstTokenMs": 367.19999998807907,
+              "firstTitleMs": 526.3000000119209,
+              "paddedInputTokens": 249,
+              "inputShape": [
+                1,
+                249
+              ],
+              "outputs": [
+                {
+                  "number": 1000,
+                  "raw": "The Unbound Becomes",
+                  "title": "The Unbound Becomes",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 526.3000000119209
+                }
+              ],
+              "offsetMs": 6163
+            }
+          ]
+        }
+      ],
+      "loadMs": 3676.699999988079,
+      "warmupMs": 684.8000000119209,
+      "sessions": [
+        "embed_tokens",
+        "decoder_model_merged"
+      ],
+      "eosTokenIds": [
+        248046,
+        248044
+      ]
+    },
+    "qwen35-4": {
+      "id": "onnx-community/Qwen3.5-4B-ONNX-OPT",
+      "revision": "bb072268d0912bdc5cf4f41c8c6f53a03fd68624",
+      "label": "Qwen3.5 4B",
+      "dtype": {
+        "embed_tokens": "q4",
+        "decoder_model_merged": "q4"
+      },
+      "runs": [
+        {
+          "id": "0/1",
+          "group": 0,
+          "batchSize": 1,
+          "totalMs": 15887.700000047684,
+          "firstTitleMs": 1847.6000000238419,
+          "chunks": [
+            {
+              "batchSize": 1,
+              "totalMs": 1849.800000011921,
+              "generationMs": 1797.800000011921,
+              "firstTokenMs": 1131.1000000238419,
+              "firstTitleMs": 1847.6000000238419,
+              "paddedInputTokens": 224,
+              "inputShape": [
+                1,
+                224
+              ],
+              "outputs": [
+                {
+                  "number": 33,
+                  "raw": "The Past Grows Up Beneath Our Feet",
+                  "title": "The Past Grows Up Beneath Our Feet",
+                  "reason": "eos",
+                  "tokens": 10,
+                  "readyMs": 1847.6000000238419
+                }
+              ],
+              "offsetMs": 0
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 1414.300000011921,
+              "generationMs": 1402.5,
+              "firstTokenMs": 898,
+              "firstTitleMs": 1413.699999988079,
+              "paddedInputTokens": 240,
+              "inputShape": [
+                1,
+                240
+              ],
+              "outputs": [
+                {
+                  "number": 318,
+                  "raw": "We Keep Our Fragments Together in Quiet",
+                  "title": "We Keep Our Fragments Together in Quiet",
+                  "reason": "eos",
+                  "tokens": 9,
+                  "readyMs": 1413.699999988079
+                }
+              ],
+              "offsetMs": 1849.800000011921
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 1197.0999999642372,
+              "generationMs": 1188.300000011921,
+              "firstTokenMs": 881,
+              "firstTitleMs": 1196,
+              "paddedInputTokens": 225,
+              "inputShape": [
+                1,
+                225
+              ],
+              "outputs": [
+                {
+                  "number": 466,
+                  "raw": "Silence Cannot Stop the Gathering",
+                  "title": "Silence Cannot Stop the Gathering",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 1196
+                }
+              ],
+              "offsetMs": 3264.2000000476837
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 1230.199999988079,
+              "generationMs": 1227.699999988079,
+              "firstTokenMs": 805,
+              "firstTitleMs": 1229.300000011921,
+              "paddedInputTokens": 223,
+              "inputShape": [
+                1,
+                223
+              ],
+              "outputs": [
+                {
+                  "number": 34,
+                  "raw": "The Ghost That Outlives the Mind",
+                  "title": "The Ghost That Outlives the Mind",
+                  "reason": "eos",
+                  "tokens": 9,
+                  "readyMs": 1229.300000011921
+                }
+              ],
+              "offsetMs": 4461.300000011921
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 1316.9000000357628,
+              "generationMs": 1313.4000000357628,
+              "firstTokenMs": 877.3000000119209,
+              "firstTitleMs": 1316.300000011921,
+              "paddedInputTokens": 225,
+              "inputShape": [
+                1,
+                225
+              ],
+              "outputs": [
+                {
+                  "number": 723,
+                  "raw": "Survival Demands the Death of Yesterday",
+                  "title": "Survival Demands the Death of Yesterday",
+                  "reason": "eos",
+                  "tokens": 9,
+                  "readyMs": 1316.300000011921
+                }
+              ],
+              "offsetMs": 5691.5
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 1358.5999999642372,
+              "generationMs": 1355,
+              "firstTokenMs": 881,
+              "firstTitleMs": 1357.5999999642372,
+              "paddedInputTokens": 229,
+              "inputShape": [
+                1,
+                229
+              ],
+              "outputs": [
+                {
+                  "number": 86,
+                  "raw": "No Two Paths Ever Walk Alone Again",
+                  "title": "No Two Paths Ever Walk Alone Again",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 1357.5999999642372
+                }
+              ],
+              "offsetMs": 7008.400000035763
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 1136.800000011921,
+              "generationMs": 1132.6000000238419,
+              "firstTokenMs": 811.1000000238419,
+              "firstTitleMs": 1135.699999988079,
+              "paddedInputTokens": 215,
+              "inputShape": [
+                1,
+                215
+              ],
+              "outputs": [
+                {
+                  "number": 437,
+                  "raw": "The Flesh Defies the Blueprint",
+                  "title": "The Flesh Defies the Blueprint",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 1135.699999988079
+                }
+              ],
+              "offsetMs": 8367.100000023842
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 1263.7000000476837,
+              "generationMs": 1259.6000000238419,
+              "firstTokenMs": 885.4000000357628,
+              "firstTitleMs": 1262.6000000238419,
+              "paddedInputTokens": 233,
+              "inputShape": [
+                1,
+                233
+              ],
+              "outputs": [
+                {
+                  "number": 88,
+                  "raw": "The Resistance Forgets How to Stop",
+                  "title": "The Resistance Forgets How to Stop",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 1262.6000000238419
+                }
+              ],
+              "offsetMs": 9504
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 1483.4000000357628,
+              "generationMs": 1477.2000000476837,
+              "firstTokenMs": 879.6999999880791,
+              "firstTitleMs": 1482.1000000238419,
+              "paddedInputTokens": 232,
+              "inputShape": [
+                1,
+                232
+              ],
+              "outputs": [
+                {
+                  "number": 122,
+                  "raw": "The Collective Gags Itself into a Single Taste",
+                  "title": "The Collective Gags Itself into a Single Taste",
+                  "reason": "eos",
+                  "tokens": 11,
+                  "readyMs": 1482.1000000238419
+                }
+              ],
+              "offsetMs": 10767.800000011921
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 1275.5999999642372,
+              "generationMs": 1270.5999999642372,
+              "firstTokenMs": 825,
+              "firstTitleMs": 1274.5999999642372,
+              "paddedInputTokens": 219,
+              "inputShape": [
+                1,
+                219
+              ],
+              "outputs": [
+                {
+                  "number": 412,
+                  "raw": "The Soul Draws Lines Where Others See Walls",
+                  "title": "The Soul Draws Lines Where Others See Walls",
+                  "reason": "eos",
+                  "tokens": 9,
+                  "readyMs": 1274.5999999642372
+                }
+              ],
+              "offsetMs": 12251.200000047684
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 1146.300000011921,
+              "generationMs": 1142.3999999761581,
+              "firstTokenMs": 826.1000000238419,
+              "firstTitleMs": 1145,
+              "paddedInputTokens": 218,
+              "inputShape": [
+                1,
+                218
+              ],
+              "outputs": [
+                {
+                  "number": 712,
+                  "raw": "A Shadow That Precedes Tomorrow",
+                  "title": "A Shadow That Precedes Tomorrow",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 1145
+                }
+              ],
+              "offsetMs": 13526.800000011921
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 1214.6000000238419,
+              "generationMs": 1209.800000011921,
+              "firstTokenMs": 831.1000000238419,
+              "firstTitleMs": 1213.8999999761581,
+              "paddedInputTokens": 223,
+              "inputShape": [
+                1,
+                223
+              ],
+              "outputs": [
+                {
+                  "number": 155,
+                  "raw": "The Glittering Trap of Precision",
+                  "title": "The Glittering Trap of Precision",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 1213.8999999761581
+                }
+              ],
+              "offsetMs": 14673.100000023842
+            }
+          ]
+        },
+        {
+          "id": "0/3",
+          "group": 0,
+          "batchSize": 3,
+          "totalMs": 13727.099999964237,
+          "firstTitleMs": 3691.199999988079,
+          "chunks": [
+            {
+              "batchSize": 3,
+              "totalMs": 4006.899999976158,
+              "generationMs": 4002.099999964237,
+              "firstTokenMs": 2905,
+              "firstTitleMs": 3691.199999988079,
+              "paddedInputTokens": 240,
+              "inputShape": [
+                3,
+                240
+              ],
+              "outputs": [
+                {
+                  "number": 33,
+                  "raw": "The Past Demands What Can Never Be Repaid",
+                  "title": "The Past Demands What Can Never Be Repaid",
+                  "reason": "eos",
+                  "tokens": 11,
+                  "readyMs": 4005.599999964237
+                },
+                {
+                  "number": 318,
+                  "raw": "A Gathering That Honors What Remains Unsaid",
+                  "title": "A Gathering That Honors What Remains Unsaid",
+                  "reason": "eos",
+                  "tokens": 11,
+                  "readyMs": 4005.599999964237
+                },
+                {
+                  "number": 466,
+                  "raw": "The Long Echo of Disparate Voices",
+                  "title": "The Long Echo of Disparate Voices",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 3691.199999988079
+                }
+              ],
+              "offsetMs": 0
+            },
+            {
+              "batchSize": 3,
+              "totalMs": 3079.600000023842,
+              "generationMs": 3072.600000023842,
+              "firstTokenMs": 2324,
+              "firstTitleMs": 2862.199999988079,
+              "paddedInputTokens": 229,
+              "inputShape": [
+                3,
+                229
+              ],
+              "outputs": [
+                {
+                  "number": 34,
+                  "raw": "The Echo That Haunts the Void",
+                  "title": "The Echo That Haunts the Void",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 3077.600000023842
+                },
+                {
+                  "number": 723,
+                  "raw": "The Value Found in Change",
+                  "title": "The Value Found in Change",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 2862.199999988079
+                },
+                {
+                  "number": 86,
+                  "raw": "Two Paths Become One Road",
+                  "title": "Two Paths Become One Road",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 2862.199999988079
+                }
+              ],
+              "offsetMs": 4006.899999976158
+            },
+            {
+              "batchSize": 3,
+              "totalMs": 3433.800000011921,
+              "generationMs": 3429.5,
+              "firstTokenMs": 2442,
+              "firstTitleMs": 3127.600000023842,
+              "paddedInputTokens": 233,
+              "inputShape": [
+                3,
+                233
+              ],
+              "outputs": [
+                {
+                  "number": 437,
+                  "raw": "The Shape Defies the Line",
+                  "title": "The Shape Defies the Line",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 3127.600000023842
+                },
+                {
+                  "number": 88,
+                  "raw": "The Unstoppable Shape Continues to Form",
+                  "title": "The Unstoppable Shape Continues to Form",
+                  "reason": "eos",
+                  "tokens": 10,
+                  "readyMs": 3432.600000023842
+                },
+                {
+                  "number": 122,
+                  "raw": "The Will We Do for Others",
+                  "title": "The Will We Do for Others",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 3127.600000023842
+                }
+              ],
+              "offsetMs": 7086.599999964237
+            },
+            {
+              "batchSize": 3,
+              "totalMs": 3206.600000023842,
+              "generationMs": 3197.100000023842,
+              "firstTokenMs": 2254.5,
+              "firstTitleMs": 2870.5,
+              "paddedInputTokens": 223,
+              "inputShape": [
+                3,
+                223
+              ],
+              "outputs": [
+                {
+                  "number": 412,
+                  "raw": "Silence Demands Space",
+                  "title": "Silence Demands Space",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 2870.5
+                },
+                {
+                  "number": 712,
+                  "raw": "The Echo Walks Before the Door Opens",
+                  "title": "The Echo Walks Before the Door Opens",
+                  "reason": "eos",
+                  "tokens": 9,
+                  "readyMs": 3205.199999988079
+                },
+                {
+                  "number": 155,
+                  "raw": "A Harmony Built on Silence",
+                  "title": "A Harmony Built on Silence",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 2870.600000023842
+                }
+              ],
+              "offsetMs": 10520.399999976158
+            }
+          ]
+        },
+        {
+          "id": "0/12",
+          "group": 0,
+          "batchSize": 12,
+          "totalMs": 11379.900000035763,
+          "firstTitleMs": 10592.300000011921,
+          "chunks": [
+            {
+              "batchSize": 12,
+              "totalMs": 11379.800000011921,
+              "generationMs": 11359.699999988079,
+              "firstTokenMs": 9553.700000047684,
+              "firstTitleMs": 10592.300000011921,
+              "paddedInputTokens": 240,
+              "inputShape": [
+                12,
+                240
+              ],
+              "outputs": [
+                {
+                  "number": 33,
+                  "raw": "The Ripple Before the Stone Was Dropped",
+                  "title": "The Ripple Before the Stone Was Dropped",
+                  "reason": "eos",
+                  "tokens": 9,
+                  "readyMs": 11177.700000047684
+                },
+                {
+                  "number": 318,
+                  "raw": "We Coexist With the Parts That Cannot Speak",
+                  "title": "We Coexist With the Parts That Cannot Speak",
+                  "reason": "eos",
+                  "tokens": 10,
+                  "readyMs": 11378.400000035763
+                },
+                {
+                  "number": 466,
+                  "raw": "A World Built of Dissonant Beats",
+                  "title": "A World Built of Dissonant Beats",
+                  "reason": "eos",
+                  "tokens": 9,
+                  "readyMs": 11177.800000011921
+                },
+                {
+                  "number": 34,
+                  "raw": "The Echo That Outlasts the Source",
+                  "title": "The Echo That Outlasts the Source",
+                  "reason": "eos",
+                  "tokens": 9,
+                  "readyMs": 11177.900000035763
+                },
+                {
+                  "number": 723,
+                  "raw": "Survival Demands Constant Reconstruction",
+                  "title": "Survival Demands Constant Reconstruction",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 10784
+                },
+                {
+                  "number": 86,
+                  "raw": "The Collision That Redefines Our Tomorrow",
+                  "title": "The Collision That Redefines Our Tomorrow",
+                  "reason": "eos",
+                  "tokens": 9,
+                  "readyMs": 11177.900000035763
+                },
+                {
+                  "number": 437,
+                  "raw": "Resistance Lives When Clocks Stop Working",
+                  "title": "Resistance Lives When Clocks Stop Working",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 10979.400000035763
+                },
+                {
+                  "number": 88,
+                  "raw": "The Resistance Forges Its Own Path",
+                  "title": "The Resistance Forges Its Own Path",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 10979.400000035763
+                },
+                {
+                  "number": 122,
+                  "raw": "The Silence Behind the Collective Cry",
+                  "title": "The Silence Behind the Collective Cry",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 10784.100000023842
+                },
+                {
+                  "number": 412,
+                  "raw": "My Reality Is Not Yours To Define",
+                  "title": "My Reality Is Not Yours To Define",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 10979.400000035763
+                },
+                {
+                  "number": 712,
+                  "raw": "The Quiet Continues to Stir",
+                  "title": "The Quiet Continues to Stir",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 10784.100000023842
+                },
+                {
+                  "number": 155,
+                  "raw": "The Silence of Total Precision",
+                  "title": "The Silence of Total Precision",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 10592.300000011921
+                }
+              ],
+              "offsetMs": 0
+            }
+          ]
+        },
+        {
+          "id": "1/12",
+          "group": 1,
+          "batchSize": 12,
+          "totalMs": 12264.300000011921,
+          "firstTitleMs": 11133.5,
+          "chunks": [
+            {
+              "batchSize": 12,
+              "totalMs": 12264.200000047684,
+              "generationMs": 12219.900000035763,
+              "firstTokenMs": 9744.700000047684,
+              "firstTitleMs": 11133.5,
+              "paddedInputTokens": 249,
+              "inputShape": [
+                12,
+                249
+              ],
+              "outputs": [
+                {
+                  "number": 731,
+                  "raw": "The Silence Between Us Echoes the Distance That Never Was",
+                  "title": "The Silence Between Us Echoes the Distance That Never Was",
+                  "reason": "eos",
+                  "tokens": 12,
+                  "readyMs": 12262.800000011921
+                },
+                {
+                  "number": 29,
+                  "raw": "The Cage Where We Are Loved",
+                  "title": "The Cage Where We Are Loved",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 11133.5
+                },
+                {
+                  "number": 61,
+                  "raw": "The Harmony Isrupts Itself",
+                  "title": "The Harmony Isrupts Itself",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 11363.300000011921
+                },
+                {
+                  "number": 109,
+                  "raw": "A Solitude Without a Mirror",
+                  "title": "A Solitude Without a Mirror",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 11133.5
+                },
+                {
+                  "number": 31,
+                  "raw": "The Line Divides Our Breath",
+                  "title": "The Line Divides Our Breath",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 11133.600000023842
+                },
+                {
+                  "number": 794,
+                  "raw": "A Heart Battled Within Itself",
+                  "title": "A Heart Battled Within Itself",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 11363.300000011921
+                },
+                {
+                  "number": 825,
+                  "raw": "The Void Where Shapes Cease",
+                  "title": "The Void Where Shapes Cease",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 11133.600000023842
+                },
+                {
+                  "number": 21,
+                  "raw": "A Solitude That Refuses Silence",
+                  "title": "A Solitude That Refuses Silence",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 11363.300000011921
+                },
+                {
+                  "number": 4,
+                  "raw": "The Ritual Eats Back the Hand",
+                  "title": "The Ritual Eats Back the Hand",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 11363.300000011921
+                },
+                {
+                  "number": 1,
+                  "raw": "Chains Cast in the Name of Strength",
+                  "title": "Chains Cast in the Name of Strength",
+                  "reason": "eos",
+                  "tokens": 9,
+                  "readyMs": 11594.100000023842
+                },
+                {
+                  "number": 716,
+                  "raw": "A Harmony Built From Unreliable Parts",
+                  "title": "A Harmony Built From Unreliable Parts",
+                  "reason": "eos",
+                  "tokens": 9,
+                  "readyMs": 11594.100000023842
+                },
+                {
+                  "number": 1000,
+                  "raw": "The Trail Merges Into the Unseen Flow",
+                  "title": "The Trail Merges Into the Unseen Flow",
+                  "reason": "eos",
+                  "tokens": 11,
+                  "readyMs": 12036.600000023842
+                }
+              ],
+              "offsetMs": 0
+            }
+          ]
+        },
+        {
+          "id": "1/3",
+          "group": 1,
+          "batchSize": 3,
+          "totalMs": 13950,
+          "firstTitleMs": 3198,
+          "chunks": [
+            {
+              "batchSize": 3,
+              "totalMs": 3698.099999964237,
+              "generationMs": 3679.7999999523163,
+              "firstTokenMs": 2634,
+              "firstTitleMs": 3198,
+              "paddedInputTokens": 238,
+              "inputShape": [
+                3,
+                238
+              ],
+              "outputs": [
+                {
+                  "number": 731,
+                  "raw": "A Silence That Connects Us More Firmly",
+                  "title": "A Silence That Connects Us More Firmly",
+                  "reason": "eos",
+                  "tokens": 10,
+                  "readyMs": 3696.800000011921
+                },
+                {
+                  "number": 29,
+                  "raw": "A Prison Wrapped in Grace",
+                  "title": "A Prison Wrapped in Grace",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 3198
+                },
+                {
+                  "number": 61,
+                  "raw": "The Void Where the Algorithm Fails",
+                  "title": "The Void Where the Algorithm Fails",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 3438.699999988079
+                }
+              ],
+              "offsetMs": 0
+            },
+            {
+              "batchSize": 3,
+              "totalMs": 3270.800000011921,
+              "generationMs": 3263.199999988079,
+              "firstTokenMs": 2372.300000011921,
+              "firstTitleMs": 3045.5,
+              "paddedInputTokens": 234,
+              "inputShape": [
+                3,
+                234
+              ],
+              "outputs": [
+                {
+                  "number": 109,
+                  "raw": "The Solitary Duty to Be Seen",
+                  "title": "The Solitary Duty to Be Seen",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 3268.600000023842
+                },
+                {
+                  "number": 31,
+                  "raw": "The Silence of Assigned Territory",
+                  "title": "The Silence of Assigned Territory",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 3045.5
+                },
+                {
+                  "number": 794,
+                  "raw": "The Heart Moves Against Itself",
+                  "title": "The Heart Moves Against Itself",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 3157.300000011921
+                }
+              ],
+              "offsetMs": 3698.199999988079
+            },
+            {
+              "batchSize": 3,
+              "totalMs": 3496.699999988079,
+              "generationMs": 3492,
+              "firstTokenMs": 2304.899999976158,
+              "firstTitleMs": 3096.300000011921,
+              "paddedInputTokens": 221,
+              "inputShape": [
+                3,
+                221
+              ],
+              "outputs": [
+                {
+                  "number": 825,
+                  "raw": "The Erasure of What Remains Distinguishable",
+                  "title": "The Erasure of What Remains Distinguishable",
+                  "reason": "eos",
+                  "tokens": 11,
+                  "readyMs": 3496
+                },
+                {
+                  "number": 21,
+                  "raw": "The Silence of Unheard Truth",
+                  "title": "The Silence of Unheard Truth",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 3096.300000011921
+                },
+                {
+                  "number": 4,
+                  "raw": "The Vow Consumes the Witness",
+                  "title": "The Vow Consumes the Witness",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 3195.699999988079
+                }
+              ],
+              "offsetMs": 6969
+            },
+            {
+              "batchSize": 3,
+              "totalMs": 3484.099999964237,
+              "generationMs": 3479.099999964237,
+              "firstTokenMs": 2513,
+              "firstTitleMs": 3259.7999999523163,
+              "paddedInputTokens": 249,
+              "inputShape": [
+                3,
+                249
+              ],
+              "outputs": [
+                {
+                  "number": 1,
+                  "raw": "Stone Remembers When It Slept",
+                  "title": "Stone Remembers When It Slept",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 3259.7999999523163
+                },
+                {
+                  "number": 716,
+                  "raw": "The Map Requires Multiple Lenses To Exist",
+                  "title": "The Map Requires Multiple Lenses To Exist",
+                  "reason": "eos",
+                  "tokens": 9,
+                  "readyMs": 3372.699999988079
+                },
+                {
+                  "number": 1000,
+                  "raw": "The Journey Outlasts the Marked Boundary",
+                  "title": "The Journey Outlasts the Marked Boundary",
+                  "reason": "eos",
+                  "tokens": 10,
+                  "readyMs": 3483.2999999523163
+                }
+              ],
+              "offsetMs": 10465.800000011921
+            }
+          ]
+        },
+        {
+          "id": "1/1",
+          "group": 1,
+          "batchSize": 1,
+          "totalMs": 15124.299999952316,
+          "firstTitleMs": 1407.8999999761581,
+          "chunks": [
+            {
+              "batchSize": 1,
+              "totalMs": 1408.8999999761581,
+              "generationMs": 1406.2999999523163,
+              "firstTokenMs": 954.7999999523163,
+              "firstTitleMs": 1407.8999999761581,
+              "paddedInputTokens": 238,
+              "inputShape": [
+                1,
+                238
+              ],
+              "outputs": [
+                {
+                  "number": 731,
+                  "raw": "Ties That Forge Where Space Breaks Down",
+                  "title": "Ties That Forge Where Space Breaks Down",
+                  "reason": "eos",
+                  "tokens": 10,
+                  "readyMs": 1407.8999999761581
+                }
+              ],
+              "offsetMs": 0
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 1178.300000011921,
+              "generationMs": 1175.5,
+              "firstTokenMs": 828.8999999761581,
+              "firstTitleMs": 1176.300000011921,
+              "paddedInputTokens": 223,
+              "inputShape": [
+                1,
+                223
+              ],
+              "outputs": [
+                {
+                  "number": 29,
+                  "raw": "Safe Until It Is Too Late",
+                  "title": "Safe Until It Is Too Late",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 1176.300000011921
+                }
+              ],
+              "offsetMs": 1408.8999999761581
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 1337.8999999761581,
+              "generationMs": 1333.8999999761581,
+              "firstTokenMs": 856.3999999761581,
+              "firstTitleMs": 1337.199999988079,
+              "paddedInputTokens": 233,
+              "inputShape": [
+                1,
+                233
+              ],
+              "outputs": [
+                {
+                  "number": 61,
+                  "raw": "The Logic Cracks Beneath the Edict",
+                  "title": "The Logic Cracks Beneath the Edict",
+                  "reason": "eos",
+                  "tokens": 10,
+                  "readyMs": 1337.199999988079
+                }
+              ],
+              "offsetMs": 2587.199999988079
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 1270.5,
+              "generationMs": 1266.300000011921,
+              "firstTokenMs": 819.5,
+              "firstTitleMs": 1269.4000000357628,
+              "paddedInputTokens": 224,
+              "inputShape": [
+                1,
+                224
+              ],
+              "outputs": [
+                {
+                  "number": 109,
+                  "raw": "A Voice Left to Echo in Itself",
+                  "title": "A Voice Left to Echo in Itself",
+                  "reason": "eos",
+                  "tokens": 9,
+                  "readyMs": 1269.4000000357628
+                }
+              ],
+              "offsetMs": 3925.099999964237
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 1187.0999999642372,
+              "generationMs": 1182.3999999761581,
+              "firstTokenMs": 843.3000000119209,
+              "firstTitleMs": 1183.3999999761581,
+              "paddedInputTokens": 221,
+              "inputShape": [
+                1,
+                221
+              ],
+              "outputs": [
+                {
+                  "number": 31,
+                  "raw": "The Land Remains Divided",
+                  "title": "The Land Remains Divided",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 1183.3999999761581
+                }
+              ],
+              "offsetMs": 5195.699999988079
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 1273.5,
+              "generationMs": 1266.3999999761581,
+              "firstTokenMs": 882.2000000476837,
+              "firstTitleMs": 1272.7000000476837,
+              "paddedInputTokens": 234,
+              "inputShape": [
+                1,
+                234
+              ],
+              "outputs": [
+                {
+                  "number": 794,
+                  "raw": "My Body Is Both Home and Stranger",
+                  "title": "My Body Is Both Home and Stranger",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 1272.7000000476837
+                }
+              ],
+              "offsetMs": 6382.799999952316
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 1126.9000000357628,
+              "generationMs": 1125.300000011921,
+              "firstTokenMs": 798.9000000357628,
+              "firstTitleMs": 1124.6000000238419,
+              "paddedInputTokens": 216,
+              "inputShape": [
+                1,
+                216
+              ],
+              "outputs": [
+                {
+                  "number": 825,
+                  "raw": "The Dissolution Before a Name",
+                  "title": "The Dissolution Before a Name",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 1124.6000000238419
+                }
+              ],
+              "offsetMs": 7656.299999952316
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 1157.9000000357628,
+              "generationMs": 1149.5,
+              "firstTokenMs": 797.5,
+              "firstTitleMs": 1157.2000000476837,
+              "paddedInputTokens": 207,
+              "inputShape": [
+                1,
+                207
+              ],
+              "outputs": [
+                {
+                  "number": 21,
+                  "raw": "The Silence of Unheard Judgment",
+                  "title": "The Silence of Unheard Judgment",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 1157.2000000476837
+                }
+              ],
+              "offsetMs": 8783.299999952316
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 1397.800000011921,
+              "generationMs": 1395.9000000357628,
+              "firstTokenMs": 837.8999999761581,
+              "firstTitleMs": 1397.199999988079,
+              "paddedInputTokens": 221,
+              "inputShape": [
+                1,
+                221
+              ],
+              "outputs": [
+                {
+                  "number": 4,
+                  "raw": "The Vow Demands the Sacrifice It Begat",
+                  "title": "The Vow Demands the Sacrifice It Begat",
+                  "reason": "eos",
+                  "tokens": 12,
+                  "readyMs": 1397.199999988079
+                }
+              ],
+              "offsetMs": 9941.199999988079
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 1126.3999999761581,
+              "generationMs": 1124.8999999761581,
+              "firstTokenMs": 804.2999999523163,
+              "firstTitleMs": 1125.3999999761581,
+              "paddedInputTokens": 223,
+              "inputShape": [
+                1,
+                223
+              ],
+              "outputs": [
+                {
+                  "number": 1,
+                  "raw": "The Silence That Bears the Load",
+                  "title": "The Silence That Bears the Load",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 1125.3999999761581
+                }
+              ],
+              "offsetMs": 11339
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 1293.6000000238419,
+              "generationMs": 1290.9000000357628,
+              "firstTokenMs": 861.3000000119209,
+              "firstTitleMs": 1292.3999999761581,
+              "paddedInputTokens": 226,
+              "inputShape": [
+                1,
+                226
+              ],
+              "outputs": [
+                {
+                  "number": 716,
+                  "raw": "Every Truth Shines Through a Different Lens",
+                  "title": "Every Truth Shines Through a Different Lens",
+                  "reason": "eos",
+                  "tokens": 9,
+                  "readyMs": 1292.3999999761581
+                }
+              ],
+              "offsetMs": 12465.399999976158
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 1365.2999999523163,
+              "generationMs": 1361.5,
+              "firstTokenMs": 900.5,
+              "firstTitleMs": 1364.699999988079,
+              "paddedInputTokens": 249,
+              "inputShape": [
+                1,
+                249
+              ],
+              "outputs": [
+                {
+                  "number": 1000,
+                  "raw": "The Journey Continues Even After the Script Ends",
+                  "title": "The Journey Continues Even After the Script Ends",
+                  "reason": "eos",
+                  "tokens": 10,
+                  "readyMs": 1364.699999988079
+                }
+              ],
+              "offsetMs": 13759
+            }
+          ]
+        }
+      ],
+      "loadMs": 10693.599999964237,
+      "warmupMs": 1040.5999999642372,
+      "sessions": [
+        "embed_tokens",
+        "decoder_model_merged"
+      ],
+      "eosTokenIds": [
+        248046,
+        248044
+      ]
+    },
+    "qwen3-0.6": {
+      "id": "onnx-community/Qwen3-0.6B-ONNX",
+      "revision": "79346d370dfae34801d26993fda9ae2372900fd0",
+      "label": "Qwen3 0.6B",
+      "dtype": "q4f16",
+      "runs": [
+        {
+          "id": "0/1",
+          "group": 0,
+          "batchSize": 1,
+          "totalMs": 6872.699999988079,
+          "firstTitleMs": 1200.300000011921,
+          "chunks": [
+            {
+              "batchSize": 1,
+              "totalMs": 1201,
+              "generationMs": 1178.9000000357628,
+              "firstTokenMs": 797.5,
+              "firstTitleMs": 1200.300000011921,
+              "paddedInputTokens": 222,
+              "inputShape": [
+                1,
+                222
+              ],
+              "outputs": [
+                {
+                  "number": 33,
+                  "raw": "The Unspoken Weight of Responsibility",
+                  "title": "The Unspoken Weight of Responsibility",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 1200.300000011921
+                }
+              ],
+              "offsetMs": 0
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 698.1000000238419,
+              "generationMs": 689.6000000238419,
+              "firstTokenMs": 330.69999998807907,
+              "firstTitleMs": 696.6000000238419,
+              "paddedInputTokens": 238,
+              "inputShape": [
+                1,
+                238
+              ],
+              "outputs": [
+                {
+                  "number": 318,
+                  "raw": "A Bridge Between Knowing & Remaining Unfathomable",
+                  "title": "A Bridge Between Knowing & Remaining Unfathomable",
+                  "reason": "eos",
+                  "tokens": 11,
+                  "readyMs": 696.6000000238419
+                }
+              ],
+              "offsetMs": 1201
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 533,
+              "generationMs": 526.8999999761581,
+              "firstTokenMs": 293.9000000357628,
+              "firstTitleMs": 532,
+              "paddedInputTokens": 223,
+              "inputShape": [
+                1,
+                223
+              ],
+              "outputs": [
+                {
+                  "number": 466,
+                  "raw": "A Future That Cannot Be Named But Is Always Going On",
+                  "title": "A Future That Cannot Be Named But Is Always Going On",
+                  "reason": "eos",
+                  "tokens": 12,
+                  "readyMs": 532
+                }
+              ],
+              "offsetMs": 1899.199999988079
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 606.8999999761581,
+              "generationMs": 601.3999999761581,
+              "firstTokenMs": 462.60000002384186,
+              "firstTitleMs": 606.1999999880791,
+              "paddedInputTokens": 221,
+              "inputShape": [
+                1,
+                221
+              ],
+              "outputs": [
+                {
+                  "number": 34,
+                  "raw": "An Echo Beyond the Horizon",
+                  "title": "An Echo Beyond the Horizon",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 606.1999999880791
+                }
+              ],
+              "offsetMs": 2432.300000011921
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 540.4000000357628,
+              "generationMs": 532,
+              "firstTokenMs": 319.5,
+              "firstTitleMs": 539.3000000119209,
+              "paddedInputTokens": 223,
+              "inputShape": [
+                1,
+                223
+              ],
+              "outputs": [
+                {
+                  "number": 723,
+                  "raw": "The Echoes of Time in the Shadow of Silence",
+                  "title": "The Echoes of Time in the Shadow of Silence",
+                  "reason": "eos",
+                  "tokens": 11,
+                  "readyMs": 539.3000000119209
+                }
+              ],
+              "offsetMs": 3039.199999988079
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 505.30000001192093,
+              "generationMs": 500.89999997615814,
+              "firstTokenMs": 331.9000000357628,
+              "firstTitleMs": 504.80000001192093,
+              "paddedInputTokens": 227,
+              "inputShape": [
+                1,
+                227
+              ],
+              "outputs": [
+                {
+                  "number": 86,
+                  "raw": "A Stranger's Journey Through Time and Self",
+                  "title": "A Stranger's Journey Through Time and Self",
+                  "reason": "eos",
+                  "tokens": 9,
+                  "readyMs": 504.80000001192093
+                }
+              ],
+              "offsetMs": 3579.699999988079
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 471,
+              "generationMs": 467.5,
+              "firstTokenMs": 319.5999999642372,
+              "firstTitleMs": 470.0999999642372,
+              "paddedInputTokens": 213,
+              "inputShape": [
+                1,
+                213
+              ],
+              "outputs": [
+                {
+                  "number": 437,
+                  "raw": "A Movement That Shapes Rather Than Controls",
+                  "title": "A Movement That Shapes Rather Than Controls",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 470.0999999642372
+                }
+              ],
+              "offsetMs": 4085.100000023842
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 467.5,
+              "generationMs": 462.4000000357628,
+              "firstTokenMs": 282.39999997615814,
+              "firstTitleMs": 467,
+              "paddedInputTokens": 231,
+              "inputShape": [
+                1,
+                231
+              ],
+              "outputs": [
+                {
+                  "number": 88,
+                  "raw": "The Force That Finds the Way",
+                  "title": "The Force That Finds the Way",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 467
+                }
+              ],
+              "offsetMs": 4556.100000023842
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 422,
+              "generationMs": 416.89999997615814,
+              "firstTokenMs": 284.4000000357628,
+              "firstTitleMs": 420.7000000476837,
+              "paddedInputTokens": 231,
+              "inputShape": [
+                1,
+                231
+              ],
+              "outputs": [
+                {
+                  "number": 122,
+                  "raw": "The Echo of Shared Intentions",
+                  "title": "The Echo of Shared Intentions",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 420.7000000476837
+                }
+              ],
+              "offsetMs": 5023.699999988079
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 486.5,
+              "generationMs": 482.19999998807907,
+              "firstTokenMs": 285.60000002384186,
+              "firstTitleMs": 485.9000000357628,
+              "paddedInputTokens": 217,
+              "inputShape": [
+                1,
+                217
+              ],
+              "outputs": [
+                {
+                  "number": 412,
+                  "raw": "A Voice Unbound by Boundaries",
+                  "title": "A Voice Unbound by Boundaries",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 485.9000000357628
+                }
+              ],
+              "offsetMs": 5445.699999988079
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 486,
+              "generationMs": 481.7999999523163,
+              "firstTokenMs": 278.5,
+              "firstTitleMs": 485.4000000357628,
+              "paddedInputTokens": 216,
+              "inputShape": [
+                1,
+                216
+              ],
+              "outputs": [
+                {
+                  "number": 712,
+                  "raw": "The Echoes That Remain Forever In the Silent Minds",
+                  "title": "The Echoes That Remain Forever In the Silent Minds",
+                  "reason": "eos",
+                  "tokens": 11,
+                  "readyMs": 485.4000000357628
+                }
+              ],
+              "offsetMs": 5932.199999988079
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 454.30000001192093,
+              "generationMs": 450.80000001192093,
+              "firstTokenMs": 302.80000001192093,
+              "firstTitleMs": 453.60000002384186,
+              "paddedInputTokens": 222,
+              "inputShape": [
+                1,
+                222
+              ],
+              "outputs": [
+                {
+                  "number": 155,
+                  "raw": "A Silent Symphony of Order and Silence",
+                  "title": "A Silent Symphony of Order and Silence",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 453.60000002384186
+                }
+              ],
+              "offsetMs": 6418.199999988079
+            }
+          ]
+        },
+        {
+          "id": "0/3",
+          "group": 0,
+          "batchSize": 3,
+          "totalMs": 5646,
+          "firstTitleMs": 1879.2000000476837,
+          "chunks": [
+            {
+              "batchSize": 3,
+              "totalMs": 2254.7000000476837,
+              "generationMs": 2213.2000000476837,
+              "firstTokenMs": 1776.6000000238419,
+              "firstTitleMs": 1879.2000000476837,
+              "paddedInputTokens": 238,
+              "inputShape": [
+                3,
+                238
+              ],
+              "outputs": [
+                {
+                  "number": 33,
+                  "raw": " its purpose\n\n",
+                  "title": "its purpose",
+                  "reason": "newline",
+                  "tokens": 3,
+                  "readyMs": 1879.2000000476837
+                },
+                {
+                  "number": 318,
+                  "raw": "A Dialogue Between Embers and Emanations",
+                  "title": "A Dialogue Between Embers and Emanations",
+                  "reason": "eos",
+                  "tokens": 10,
+                  "readyMs": 2199.800000011921
+                },
+                {
+                  "number": 466,
+                  "raw": " the title has to be in proper grammar and structure\n\n",
+                  "title": "the title has to be in proper grammar and structure",
+                  "reason": "newline",
+                  "tokens": 11,
+                  "readyMs": 2253.5
+                }
+              ],
+              "offsetMs": 0
+            },
+            {
+              "batchSize": 3,
+              "totalMs": 1175.5,
+              "generationMs": 1157.9000000357628,
+              "firstTokenMs": 924.8000000119209,
+              "firstTitleMs": 1017.5,
+              "paddedInputTokens": 227,
+              "inputShape": [
+                3,
+                227
+              ],
+              "outputs": [
+                {
+                  "number": 34,
+                  "raw": "[Invalid output omitted]",
+                  "title": "",
+                  "reason": "newline",
+                  "tokens": 3,
+                  "readyMs": 1017.5,
+                  "invalid": "Unexpected thinking marker"
+                },
+                {
+                  "number": 723,
+                  "raw": " the sun shines\n",
+                  "title": "the sun shines",
+                  "reason": "newline",
+                  "tokens": 4,
+                  "readyMs": 1056.1000000238419
+                },
+                {
+                  "number": 86,
+                  "raw": "Where Our Fates Meet in Motion",
+                  "title": "Where Our Fates Meet in Motion",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 1174.6000000238419
+                }
+              ],
+              "offsetMs": 2254.800000011921
+            },
+            {
+              "batchSize": 3,
+              "totalMs": 1119.699999988079,
+              "generationMs": 1104.300000011921,
+              "firstTokenMs": 821.6999999880791,
+              "firstTitleMs": 872.8000000119209,
+              "paddedInputTokens": 231,
+              "inputShape": [
+                3,
+                231
+              ],
+              "outputs": [
+                {
+                  "number": 437,
+                  "raw": " permission\n\n",
+                  "title": "permission",
+                  "reason": "newline",
+                  "tokens": 2,
+                  "readyMs": 872.8000000119209
+                },
+                {
+                  "number": 88,
+                  "raw": "The Force That Finders Nothing Left",
+                  "title": "The Force That Finders Nothing Left",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 1116.199999988079
+                },
+                {
+                  "number": 122,
+                  "raw": "The Shadow That Duplicates Us",
+                  "title": "The Shadow That Duplicates Us",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 1048.699999988079
+                }
+              ],
+              "offsetMs": 3430.300000011921
+            },
+            {
+              "batchSize": 3,
+              "totalMs": 1095.5999999642372,
+              "generationMs": 1043.0999999642372,
+              "firstTokenMs": 819.6999999880791,
+              "firstTitleMs": 923.8999999761581,
+              "paddedInputTokens": 222,
+              "inputShape": [
+                3,
+                222
+              ],
+              "outputs": [
+                {
+                  "number": 412,
+                  "raw": "esper\n",
+                  "title": "esper",
+                  "reason": "newline",
+                  "tokens": 2,
+                  "readyMs": 923.8999999761581
+                },
+                {
+                  "number": 712,
+                  "raw": "[Invalid output omitted]",
+                  "title": "",
+                  "reason": "newline",
+                  "tokens": 3,
+                  "readyMs": 987.5,
+                  "invalid": "Unexpected thinking marker"
+                },
+                {
+                  "number": 155,
+                  "raw": "An Order Without a Voice",
+                  "title": "An Order Without a Voice",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 1095
+                }
+              ],
+              "offsetMs": 4550.200000047684
+            }
+          ]
+        },
+        {
+          "id": "0/12",
+          "group": 0,
+          "batchSize": 12,
+          "error": "memory access out of bounds",
+          "totalMs": 3073.400000035763,
+          "chunks": []
+        },
+        {
+          "id": "1/12",
+          "group": 1,
+          "batchSize": 12,
+          "error": "Stopped after prolonged non-completion in a fresh session; no valid timing",
+          "chunks": []
+        },
+        {
+          "id": "1/3",
+          "group": 1,
+          "batchSize": 3,
+          "totalMs": 7461.5,
+          "firstTitleMs": 2341,
+          "chunks": [
+            {
+              "batchSize": 3,
+              "totalMs": 2501.699999988079,
+              "generationMs": 2446.199999988079,
+              "firstTokenMs": 2087.800000011921,
+              "firstTitleMs": 2341,
+              "paddedInputTokens": 236,
+              "inputShape": [
+                3,
+                236
+              ],
+              "outputs": [
+                {
+                  "number": 731,
+                  "raw": "Beyond the Reach of Touch",
+                  "title": "Beyond the Reach of Touch",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 2341
+                },
+                {
+                  "number": 29,
+                  "raw": " get a title that is as per the theme.\n",
+                  "title": "get a title that is as per the theme.",
+                  "reason": "newline",
+                  "tokens": 10,
+                  "readyMs": 2500.399999976158
+                },
+                {
+                  "number": 61,
+                  "raw": "**A Felt Isn't Enough**\n\n",
+                  "title": "**A Felt Isn't Enough**",
+                  "reason": "newline",
+                  "tokens": 9,
+                  "readyMs": 2458.399999976158
+                }
+              ],
+              "offsetMs": 0
+            },
+            {
+              "batchSize": 3,
+              "totalMs": 1545.199999988079,
+              "generationMs": 1525.1000000238419,
+              "firstTokenMs": 982.2999999523163,
+              "firstTitleMs": 1077,
+              "paddedInputTokens": 232,
+              "inputShape": [
+                3,
+                232
+              ],
+              "outputs": [
+                {
+                  "number": 109,
+                  "raw": " theses above? Please make sure it is in Vietnamese, using proper grammar and syntax.\n",
+                  "title": "theses above? Please make sure it is in Vietnamese, using proper grammar and syntax.",
+                  "reason": "newline",
+                  "tokens": 18,
+                  "readyMs": 1544.5
+                },
+                {
+                  "number": 31,
+                  "raw": " include both.\n\n",
+                  "title": "include both.",
+                  "reason": "newline",
+                  "tokens": 3,
+                  "readyMs": 1077
+                },
+                {
+                  "number": 794,
+                  "raw": "A Will That Cannot Choose Its Want",
+                  "title": "A Will That Cannot Choose Its Want",
+                  "reason": "eos",
+                  "tokens": 8,
+                  "readyMs": 1244.0999999642372
+                }
+              ],
+              "offsetMs": 2501.800000011921
+            },
+            {
+              "batchSize": 3,
+              "totalMs": 1133.300000011921,
+              "generationMs": 1124.8999999761581,
+              "firstTokenMs": 908.1000000238419,
+              "firstTitleMs": 908.4000000357628,
+              "paddedInputTokens": 219,
+              "inputShape": [
+                3,
+                219
+              ],
+              "outputs": [
+                {
+                  "number": 825,
+                  "raw": "[Invalid output omitted]",
+                  "title": "",
+                  "reason": "newline",
+                  "tokens": 3,
+                  "readyMs": 1000.5,
+                  "invalid": "Unexpected thinking marker"
+                },
+                {
+                  "number": 21,
+                  "raw": ":\n\n",
+                  "title": ":",
+                  "reason": "newline",
+                  "tokens": 1,
+                  "readyMs": 908.4000000357628
+                },
+                {
+                  "number": 4,
+                  "raw": "The Call Beneath All Silence",
+                  "title": "The Call Beneath All Silence",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 1132.5
+                }
+              ],
+              "offsetMs": 4047.099999964237
+            },
+            {
+              "batchSize": 3,
+              "totalMs": 2281,
+              "generationMs": 2267.899999976158,
+              "firstTokenMs": 1202.4000000357628,
+              "firstTitleMs": 1257.300000011921,
+              "paddedInputTokens": 247,
+              "inputShape": [
+                3,
+                247
+              ],
+              "outputs": [
+                {
+                  "number": 1,
+                  "raw": " That\n",
+                  "title": "That",
+                  "reason": "newline",
+                  "tokens": 2,
+                  "readyMs": 1257.300000011921
+                },
+                {
+                  "number": 716,
+                  "raw": " the original title is used. If it doesn't work, rewrite it or pick a different title. You must use your own. Choose it according to your preference",
+                  "title": "the original title is used. If it doesn't work, rewrite it or pick a different title. You must use your own. Choose it according to your preference",
+                  "reason": "cap",
+                  "tokens": 32,
+                  "readyMs": 2280.300000011921
+                },
+                {
+                  "number": 1000,
+                  "raw": "The Unending Thread of Time",
+                  "title": "The Unending Thread of Time",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 1406.800000011921
+                }
+              ],
+              "offsetMs": 5180.399999976158
+            }
+          ]
+        },
+        {
+          "id": "1/1",
+          "group": 1,
+          "batchSize": 1,
+          "totalMs": 7071.199999988079,
+          "firstTitleMs": 515.8000000119209,
+          "chunks": [
+            {
+              "batchSize": 1,
+              "totalMs": 516.3000000119209,
+              "generationMs": 514.4000000357628,
+              "firstTokenMs": 335.80000001192093,
+              "firstTitleMs": 515.8000000119209,
+              "paddedInputTokens": 236,
+              "inputShape": [
+                1,
+                236
+              ],
+              "outputs": [
+                {
+                  "number": 731,
+                  "raw": "Tension Deepens When Echoes Remain",
+                  "title": "Tension Deepens When Echoes Remain",
+                  "reason": "eos",
+                  "tokens": 9,
+                  "readyMs": 515.8000000119209
+                }
+              ],
+              "offsetMs": 0
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 620.8000000119209,
+              "generationMs": 618.7000000476837,
+              "firstTokenMs": 335.0999999642372,
+              "firstTitleMs": 619.8999999761581,
+              "paddedInputTokens": 221,
+              "inputShape": [
+                1,
+                221
+              ],
+              "outputs": [
+                {
+                  "number": 29,
+                  "raw": "The Cost That Cannot Be Met but Must Be Known",
+                  "title": "The Cost That Cannot Be Met but Must Be Known",
+                  "reason": "eos",
+                  "tokens": 11,
+                  "readyMs": 619.8999999761581
+                }
+              ],
+              "offsetMs": 516.3000000119209
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 670.1999999880791,
+              "generationMs": 666.4000000357628,
+              "firstTokenMs": 378.19999998807907,
+              "firstTitleMs": 669.6999999880791,
+              "paddedInputTokens": 233,
+              "inputShape": [
+                1,
+                233
+              ],
+              "outputs": [
+                {
+                  "number": 61,
+                  "raw": "A Clash Between Order and Integrity in a World Without a Clear Core",
+                  "title": "A Clash Between Order and Integrity in a World Without a Clear Core",
+                  "reason": "eos",
+                  "tokens": 14,
+                  "readyMs": 669.6999999880791
+                }
+              ],
+              "offsetMs": 1137.1000000238419
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 620.0999999642372,
+              "generationMs": 618.6999999880791,
+              "firstTokenMs": 419.30000001192093,
+              "firstTitleMs": 619.5999999642372,
+              "paddedInputTokens": 222,
+              "inputShape": [
+                1,
+                222
+              ],
+              "outputs": [
+                {
+                  "number": 109,
+                  "raw": "The Failing World That Remains Unspoken",
+                  "title": "The Failing World That Remains Unspoken",
+                  "reason": "eos",
+                  "tokens": 10,
+                  "readyMs": 619.5999999642372
+                }
+              ],
+              "offsetMs": 1807.300000011921
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 467.30000001192093,
+              "generationMs": 465.80000001192093,
+              "firstTokenMs": 271.4000000357628,
+              "firstTitleMs": 465.2000000476837,
+              "paddedInputTokens": 220,
+              "inputShape": [
+                1,
+                220
+              ],
+              "outputs": [
+                {
+                  "number": 31,
+                  "raw": "A Deliberation Without Peace",
+                  "title": "A Deliberation Without Peace",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 465.2000000476837
+                }
+              ],
+              "offsetMs": 2427.399999976158
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 648.4000000357628,
+              "generationMs": 647,
+              "firstTokenMs": 387.19999998807907,
+              "firstTitleMs": 647.9000000357628,
+              "paddedInputTokens": 232,
+              "inputShape": [
+                1,
+                232
+              ],
+              "outputs": [
+                {
+                  "number": 794,
+                  "raw": "No Peace Between What I Need and What I Wield",
+                  "title": "No Peace Between What I Need and What I Wield",
+                  "reason": "eos",
+                  "tokens": 12,
+                  "readyMs": 647.9000000357628
+                }
+              ],
+              "offsetMs": 2894.699999988079
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 576.6999999880791,
+              "generationMs": 573.7999999523163,
+              "firstTokenMs": 335,
+              "firstTitleMs": 576.1999999880791,
+              "paddedInputTokens": 214,
+              "inputShape": [
+                1,
+                214
+              ],
+              "outputs": [
+                {
+                  "number": 825,
+                  "raw": "No Sign Resides There And No End To Recognition.",
+                  "title": "No Sign Resides There And No End To Recognition.",
+                  "reason": "eos",
+                  "tokens": 12,
+                  "readyMs": 576.1999999880791
+                }
+              ],
+              "offsetMs": 3543.199999988079
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 431.30000001192093,
+              "generationMs": 428.39999997615814,
+              "firstTokenMs": 299.7000000476837,
+              "firstTitleMs": 430.80000001192093,
+              "paddedInputTokens": 205,
+              "inputShape": [
+                1,
+                205
+              ],
+              "outputs": [
+                {
+                  "number": 21,
+                  "raw": "A Nation Without a Voice",
+                  "title": "A Nation Without a Voice",
+                  "reason": "eos",
+                  "tokens": 6,
+                  "readyMs": 430.80000001192093
+                }
+              ],
+              "offsetMs": 4119.899999976158
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 669.6000000238419,
+              "generationMs": 668.4000000357628,
+              "firstTokenMs": 442.60000002384186,
+              "firstTitleMs": 668.8000000119209,
+              "paddedInputTokens": 219,
+              "inputShape": [
+                1,
+                219
+              ],
+              "outputs": [
+                {
+                  "number": 4,
+                  "raw": "A Vision That Shapes the Future from Within",
+                  "title": "A Vision That Shapes the Future from Within",
+                  "reason": "eos",
+                  "tokens": 9,
+                  "readyMs": 668.8000000119209
+                }
+              ],
+              "offsetMs": 4551.199999988079
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 668.8000000119209,
+              "generationMs": 665.8999999761581,
+              "firstTokenMs": 296.30000001192093,
+              "firstTitleMs": 668,
+              "paddedInputTokens": 221,
+              "inputShape": [
+                1,
+                221
+              ],
+              "outputs": [
+                {
+                  "number": 1,
+                  "raw": "Where the bones hold a silent vow while we march uncautiously forward.",
+                  "title": "Where the bones hold a silent vow while we march uncautiously forward.",
+                  "reason": "eos",
+                  "tokens": 17,
+                  "readyMs": 668
+                }
+              ],
+              "offsetMs": 5220.899999976158
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 539.8999999761581,
+              "generationMs": 537.0999999642372,
+              "firstTokenMs": 341.19999998807907,
+              "firstTitleMs": 539.0999999642372,
+              "paddedInputTokens": 225,
+              "inputShape": [
+                1,
+                225
+              ],
+              "outputs": [
+                {
+                  "number": 716,
+                  "raw": "Truth is seen beyond sight.",
+                  "title": "Truth is seen beyond sight.",
+                  "reason": "eos",
+                  "tokens": 7,
+                  "readyMs": 539.0999999642372
+                }
+              ],
+              "offsetMs": 5889.800000011921
+            },
+            {
+              "batchSize": 1,
+              "totalMs": 641.4000000357628,
+              "generationMs": 637.4000000357628,
+              "firstTokenMs": 470.10000002384186,
+              "firstTitleMs": 640.5,
+              "paddedInputTokens": 247,
+              "inputShape": [
+                1,
+                247
+              ],
+              "outputs": [
+                {
+                  "number": 1000,
+                  "raw": "The Motion Takes Place Without Waiting for You",
+                  "title": "The Motion Takes Place Without Waiting for You",
+                  "reason": "eos",
+                  "tokens": 9,
+                  "readyMs": 640.5
+                }
+              ],
+              "offsetMs": 6429.699999988079
+            }
+          ]
+        }
+      ],
+      "loadMs": 16250.300000011921,
+      "warmupMs": 495.60000002384186,
+      "sessions": [
+        "model"
+      ],
+      "eosTokenIds": [
+        151645,
+        151643
+      ],
+      "failedAttempts": [
+        {
+          "id": "0/3",
+          "group": 0,
+          "batchSize": 3,
+          "error": "Unexpected thinking output",
+          "totalMs": 2850.399999976158,
+          "chunks": [
+            {
+              "batchSize": 3,
+              "totalMs": 1680.3999999761581,
+              "generationMs": 1674.0999999642372,
+              "firstTokenMs": 916.8000000119209,
+              "firstTitleMs": 1331,
+              "paddedInputTokens": 238,
+              "inputShape": [
+                3,
+                238
+              ],
+              "outputs": [
+                {
+                  "number": 33,
+                  "raw": "\nOkay, so let me proceed with my answer.\n",
+                  "title": "Okay, so let me proceed with my answer.",
+                  "reason": "newline",
+                  "tokens": 11,
+                  "readyMs": 1331
+                },
+                {
+                  "number": 318,
+                  "raw": "A Voice Without a Name, Which Remains Untold.",
+                  "title": "A Voice Without a Name, Which Remains Untold.",
+                  "reason": "eos",
+                  "tokens": 13,
+                  "readyMs": 1400.1000000238419
+                },
+                {
+                  "number": 466,
+                  "raw": " thesaurus (two separate lines, but not more than 10 words) instead of the previous.\n",
+                  "title": "thesaurus (two separate lines, but not more than 10 words) instead of the previous.",
+                  "reason": "newline",
+                  "tokens": 22,
+                  "readyMs": 1679
+                }
+              ],
+              "offsetMs": 0
+            }
+          ]
+        },
+        {
+          "id": "0/12",
+          "group": 0,
+          "batchSize": 12,
+          "error": "memory access out of bounds",
+          "totalMs": 2720.5,
+          "chunks": []
+        },
+        {
+          "id": "1/12",
+          "group": 1,
+          "batchSize": 12,
+          "error": "memory access out of bounds",
+          "totalMs": 39.10000002384186,
+          "chunks": []
+        },
+        {
+          "id": "1/3",
+          "group": 1,
+          "batchSize": 3,
+          "error": "memory access out of bounds",
+          "totalMs": 5.300000011920929,
+          "chunks": []
+        },
+        {
+          "id": "1/1",
+          "group": 1,
+          "batchSize": 1,
+          "error": "memory access out of bounds",
+          "totalMs": 2,
+          "chunks": []
+        }
+      ]
+    }
+  }
+}

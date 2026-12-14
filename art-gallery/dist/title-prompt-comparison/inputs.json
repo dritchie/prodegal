@@ -1,0 +1,528 @@
+{
+  "generation": {
+    "max_new_tokens": 256,
+    "do_sample": true,
+    "temperature": 0.8,
+    "top_p": 0.9,
+    "top_k": 40,
+    "repetition_penalty": 1.08
+  },
+  "device": "webgpu",
+  "dtype": "q4f16",
+  "thinking": false,
+  "version": 1,
+  "requestedTitlesPerImage": 6,
+  "themeGeneration": {
+    "max_new_tokens": 128,
+    "do_sample": false
+  },
+  "rows": [
+    {
+      "number": 33,
+      "titles": [
+        "The Consequences Continue Without Us",
+        "Every Choice Leaves Descendants",
+        "I Am Not My First Decision",
+        "Beyond the Reach of Intention",
+        "The Cause Cannot Recall Its Effects",
+        "We Inherit Unfinished Questions",
+        "No Future Has a Single Author",
+        "A Life Divided Among Possibilities",
+        "Responsibility Outlives the Act",
+        "The Beginning Is Not an Alibi",
+        "What Follows Does Not Obey",
+        "Free Will Under Examination",
+        "Our Paths Outgrow Their Purpose",
+        "A Multiplicity of Consequences",
+        "Nothing Ends Where We Leave It",
+        "The Choice That Chooses Us"
+      ]
+    },
+    {
+      "number": 318,
+      "titles": [
+        "The Weight We Carry in Company",
+        "No One Is Empty Behind the Silence",
+        "A Crowd of Unspoken Histories",
+        "We Know the Burden Without Its Name",
+        "The Shared Need to Be Left Whole",
+        "A Kinship That Does Not Pry",
+        "The Private Lives Beneath the Common Day",
+        "No Simple Reading of Another Face",
+        "We Remain Near the Unknowable",
+        "Each Person Bears an Unseen World",
+        "A Company Beyond the Visible Account",
+        "The Unknown Does Not Cancel Care",
+        "We Hold a Place for the Hidden",
+        "No Need to Become Entirely Legible",
+        "A Belonging Without the Final Explanation",
+        "The Unspoken Has Room Among Us"
+      ]
+    },
+    {
+      "number": 466,
+      "titles": [
+        "The Living Has No Single Voice",
+        "A Force Made of Small Insistences",
+        "We Persist in Uncounted Ways",
+        "Nothing Alone Explains the Growth",
+        "The Many Become Unstoppable",
+        "A Presence Beyond Its Parts",
+        "The Small Refuse Extinction",
+        "What Survives Without a Leader",
+        "An Unclaimed Will to Continue",
+        "Every Little Life Insists",
+        "The Whole Is More Than Survival",
+        "The Future Is Still Taking Breath",
+        "A Future Made in Fragments",
+        "No Permission for the Multiplying",
+        "An Endurance Too Wide to Silence",
+        "Life Without a Central Command"
+      ]
+    },
+    {
+      "number": 34,
+      "titles": [
+        "The Thought That Escaped Its Body",
+        "A Presence Against All Evidence",
+        "I Remain in the Interference",
+        "The Mind Refuses Its Extinction",
+        "Not Every Absence Is Empty",
+        "A Signal from the Unresolved",
+        "We Persist Beyond the Explanation",
+        "The Shape of an Unfinished Self",
+        "An Impulse After the End",
+        "What the Silence Cannot Settle",
+        "Identity Without a Vessel",
+        "The Afterimage Still Demands",
+        "A Consciousness Without a Place",
+        "I Am the Remaining Question",
+        "Unaccounted for but Undeniable",
+        "The Last Idea of Being"
+      ]
+    },
+    {
+      "number": 723,
+      "titles": [
+        "Time Works Against the Surface",
+        "The Slow Authority of Erosion",
+        "What Endures Has Been Altered",
+        "A Monument to Ongoing Loss",
+        "Let the Years Make Their Argument",
+        "The Weight of Weathered Certainty",
+        "Nothing Permanent Remains Unchanged",
+        "We Last by Giving Something Up",
+        "The Surface Pays for Survival",
+        "A Strength That Comes from Yielding",
+        "The Years Take Their Own Measure",
+        "What We Call Endurance Is Negotiation",
+        "The Long Cost of Staying",
+        "No Survival Without Revision",
+        "A History Written by Contact",
+        "Time Leaves No Original Intact"
+      ]
+    },
+    {
+      "number": 86,
+      "titles": [
+        "The Meeting That Changes Every Path",
+        "One Life Divides the Future",
+        "We Touch and the Distance Shifts",
+        "A Chance That Will Not Stay Small",
+        "The Unplanned Becomes the Center",
+        "Nothing Was the Same After You",
+        "A Presence Across My Intention",
+        "The Encounter Has No Innocence",
+        "Where Our Separate Futures Break",
+        "One Body in the Way of Fate",
+        "The Moment Takes Possession",
+        "We Cannot Unmeet Each Other",
+        "A Consequence Disguised as Chance",
+        "The Unexpected Holds Us Here",
+        "You Enter Where My Certainty Ends",
+        "A Crossing Too Deep to Undo"
+      ]
+    },
+    {
+      "number": 437,
+      "titles": [
+        "The Body Refuses the Grid",
+        "Too Alive to Stay Aligned",
+        "Break the Rhythm That Commands You",
+        "An Instinct Against the Schedule",
+        "I Move Outside the Measure",
+        "No Order Holds All Motion",
+        "The Flesh Has Other Plans",
+        "A Pulse Beyond Permission",
+        "We Twist Against the Given",
+        "The Pattern Cannot Keep Us",
+        "Nothing Living Stays Correct",
+        "An Unruly Force Within",
+        "The System Meets Its Body",
+        "A Beat They Cannot Count",
+        "Move Until the Rules Give Way",
+        "Alive Against the Arrangement"
+      ]
+    },
+    {
+      "number": 88,
+      "titles": [
+        "The Force That Finds a Way",
+        "Refusal Gathers Its Own Momentum",
+        "We Reach Beyond the Intended End",
+        "No Obstruction Ends the Impulse",
+        "A Defiance That Learns to Multiply",
+        "The Will Becomes Too Large",
+        "Something Survives Every Severing",
+        "I Continue Where You Cut Me Off",
+        "The Suppressed Returns with Consequences",
+        "No Quiet End to This",
+        "The Break Cannot Govern the Living",
+        "Our Persistence Takes Another Form",
+        "What Was Stopped Begins Elsewhere",
+        "An Outgrowth of Unfinished Anger",
+        "The Last Restraint Gives Way",
+        "We Are Not Done Becoming"
+      ]
+    },
+    {
+      "number": 122,
+      "titles": [
+        "The Crowd Learns the Same Desire",
+        "A Thousand Private Compulsions",
+        "We Repeat Each Other Without Knowing",
+        "The Pattern Behind Our Preferences",
+        "No One Chose the Common Hunger",
+        "A Society of Borrowed Impulses",
+        "Every Want Has a Predecessor",
+        "The Individual Repeats the Whole",
+        "Our Differences Learn the Same Motion",
+        "Nothing Personal About the Demand",
+        "An Intimacy Manufactured Elsewhere",
+        "The Desire Beneath the Arrangement",
+        "We Consume What Consumes Us",
+        "The Familiar Trap of Being Unique",
+        "All Our Choices Fall in Line",
+        "Refuse the Want They Gave You"
+      ]
+    },
+    {
+      "number": 412,
+      "titles": [
+        "The Self Declares Its Territory",
+        "I Remain Outside Your Definition",
+        "A Claim No Distance Diminishes",
+        "Being Is Its Own Assertion",
+        "The Unassimilated Holds Its Ground",
+        "No Context Grants My Existence",
+        "An Identity Without Apology",
+        "The Whole Must Make Room",
+        "I Will Not Become Your Category",
+        "A Presence Beyond the Assigned",
+        "The Stranger Refuses Translation",
+        "Nothing Else Can Stand for Me",
+        "A Singular Right to Remain",
+        "The World Contains My Difference",
+        "No Permission Needed to Persist",
+        "An Existence Not Up for Debate"
+      ]
+    },
+    {
+      "number": 712,
+      "titles": [
+        "The First Evidence of Returning",
+        "Something Thinks Beyond the Silence",
+        "A Presence Not Yet Accounted For",
+        "The Unseen Begins to Answer",
+        "I Persist Beneath Their Notice",
+        "Even Absence Must Answer",
+        "An Intention Survives the Dark",
+        "The Unrecorded Act of Being",
+        "What Stirs Outside the Measure",
+        "A Trace Before the Witness",
+        "The Beginning Requires No Approval",
+        "We Arise Without Announcement",
+        "An Existence Below Recognition",
+        "The Silence Has Internal Motion",
+        "Nothing Is Entirely Gone",
+        "A Return Without an Arrival"
+      ]
+    },
+    {
+      "number": 155,
+      "titles": [
+        "The Perfect Instrument of Control",
+        "A Command Without a Flaw",
+        "We Obey the Immaculate Machine",
+        "The Center Requires No Witness",
+        "An Order Too Complete for Life",
+        "Nothing Accidental in the Demand",
+        "The Mechanism of Absolute Confidence",
+        "A World Reduced to Its Function",
+        "No Mercy in Perfect Balance",
+        "The Flawless Cannot Learn",
+        "Power Without the Burden of Doubt",
+        "An Authority That Never Hesitates",
+        "The Beautiful Face of Compulsion",
+        "We Serve the Unquestioned Motion",
+        "No Freedom in the Exact",
+        "Break the Perfect Answer"
+      ]
+    },
+    {
+      "number": 731,
+      "titles": [
+        "Separate Events Share an Origin",
+        "The Distance Does Not End the Bond",
+        "We Persist Beyond Each Other's Reach",
+        "Bound Beyond the Reach of Touch",
+        "Nothing Between Us Is Entirely Empty",
+        "The Consequence Travels Farther Than Touch",
+        "An Intimacy Measured in Absence",
+        "We Belong to the Same Departure",
+        "The Shared Past Remains Between",
+        "No Proximity Can Explain This",
+        "Nowhere Together Nowhere Alone",
+        "Our Separation Is Not Independence",
+        "You Still Reach Me from Elsewhere",
+        "What Divides Us Carries the Link",
+        "Beyond the Range of Mutual Sight",
+        "Still Bound When No One Remembers"
+      ]
+    },
+    {
+      "number": 29,
+      "titles": [
+        "All Comfort Conceals Its Cost",
+        "The Refuge Begins to Close",
+        "A Tender Form of Captivity",
+        "We Mistook Containment for Love",
+        "The Shelter Demands Our Shape",
+        "Safety at the Expense of Freedom",
+        "An Embrace That Will Not Open",
+        "Every Sanctuary Claims Its Own",
+        "Our Defenses Become Our World",
+        "The Warmth That Keeps Us Under",
+        "Protection Without Release",
+        "I Cannot Breathe Inside Your Mercy",
+        "The Hostage Calls It Home",
+        "A Dependence Made Beautiful",
+        "The Walls Learn How to Hold",
+        "Love Under the Terms of Fear"
+      ]
+    },
+    {
+      "number": 61,
+      "titles": [
+        "The Exception Within the Law",
+        "An Objection at the Center of Order",
+        "The System Cannot Account for Me",
+        "A Flaw in the Perfect Command",
+        "No Rule Survives Every Body",
+        "The Uninvited Alters the Ritual",
+        "An Absence That Breaks the Proof",
+        "I Refuse to Complete the Pattern",
+        "What Order Cannot Assimilate",
+        "The Doctrine Meets Its Limit",
+        "A Disruption Too Small to Ignore",
+        "No Perfection Without an Exclusion",
+        "The Outsider Occupies the Sanctuary",
+        "The Unresolved Within the Design",
+        "Our Certainty Has an Intruder",
+        "One Refusal Against the Whole"
+      ]
+    },
+    {
+      "number": 109,
+      "titles": [
+        "I Remain Without an Explanation",
+        "A Presence Without Permission",
+        "No Company for the Witness",
+        "The Weight of a Single Being",
+        "One Fact Against the Emptiness",
+        "Nothing Else to Stand Behind",
+        "An Existence Stripped of Alibi",
+        "Alone Beyond the Need for Proof",
+        "I Am What Has Not Left",
+        "The Last Point of Reference",
+        "No Greater Whole to Disappear Into",
+        "A Life Without Its Surroundings",
+        "The Unaccompanied Holds Its Place",
+        "One Remaining Claim to Being",
+        "Nothing Between Myself and Silence",
+        "The Burden of Undivided Presence"
+      ]
+    },
+    {
+      "number": 31,
+      "titles": [
+        "A Contract Between the Ruins",
+        "The Division We Agreed to Keep",
+        "No Peace Beyond the Partition",
+        "An Order Made of Distance",
+        "Our Walls Carry the Agreement",
+        "The Law Keeps Us Separate",
+        "A Settlement Without Reconciliation",
+        "Every Space Accounted For",
+        "We Inhabit the Terms of Defeat",
+        "The Treaty Outlasts the Living",
+        "A System of Mutual Exclusion",
+        "No Place Outside the Arrangement",
+        "The Boundary Becomes the Peace",
+        "All Our Freedom Is Allotted",
+        "A World Reduced to Parcels",
+        "We Sign Away the Whole"
+      ]
+    },
+    {
+      "number": 794,
+      "titles": [
+        "The Pull of Opposing Desires",
+        "I Am Carried in Two Directions",
+        "A Will That Cannot Choose Its Want",
+        "The Conflict Moves Beneath the Choice",
+        "No Peace Between What I Need",
+        "The Distance Inside My Own Intention",
+        "A Self Drawn Beyond Its Agreement",
+        "What I Want Divides Me",
+        "The Force of an Unresolved Life",
+        "I Follow and Resist at Once",
+        "No Direction Holds the Whole of Me",
+        "The Compulsion to Go and Stay",
+        "A Motion Made of Contradiction",
+        "Every Desire Takes Me from Another",
+        "The Struggle Is Already Moving",
+        "I Cannot Rest Between My Wants"
+      ]
+    },
+    {
+      "number": 825,
+      "titles": [
+        "The End of Every Mark",
+        "No Difference Left to Recognize",
+        "A Silence Without Its Witnesses",
+        "The Last Difference Has Gone",
+        "Beyond the Last Remaining Difference",
+        "We Have Passed Beyond Distinction",
+        "No One Left to Deny the Silence",
+        "An Absence Without a Boundary",
+        "The World Without an Event",
+        "No Evidence of Ever Having Been",
+        "A Place That Cannot Remember",
+        "The Unwritten Takes Everything",
+        "Nothing Here Can Be Compared",
+        "The End of Being Separate",
+        "An Expanse Beyond Recognition",
+        "The Final Refusal of Form"
+      ]
+    },
+    {
+      "number": 21,
+      "titles": [
+        "The Burden of Being Seen",
+        "One World Without Appeal",
+        "Suspended Under Judgment",
+        "The Exposed Cannot Retreat",
+        "I Stand Beyond the Chorus",
+        "A Sovereignty of One",
+        "The Weight of Singular Existence",
+        "No Shadow Can Conceal Me",
+        "The Last Whole Thing",
+        "Witness Without Protection",
+        "Alone Against the Measure",
+        "The Self Under Interrogation",
+        "I Bear My Own Eclipse",
+        "A World That Answers Nothing",
+        "The Price of Remaining Separate",
+        "Nothing Between Me and Judgment"
+      ]
+    },
+    {
+      "number": 4,
+      "titles": [
+        "Obedience Without an End",
+        "The Summons Never Ceases",
+        "Return to What Commands You",
+        "A Faith That Feeds on Distance",
+        "The Center Offers No Release",
+        "Beyond the First Compulsion",
+        "The Ritual Replaces the Reason",
+        "An Infinite Debt Comes Due",
+        "We Orbit Our Own Undoing",
+        "The Call Beneath All Silence",
+        "Every Return Deepens the Hunger",
+        "Enslaved by the Promise of Arrival",
+        "The Distance Is the Doctrine",
+        "Nothing Escapes the Refrain",
+        "A Command Without a Speaker",
+        "Worship at the Point of Failure"
+      ]
+    },
+    {
+      "number": 1,
+      "titles": [
+        "A Weight Beyond Reckoning",
+        "The Mountain Within the Wound",
+        "Born Under Unyielding Pressure",
+        "No Mercy in the Foundation",
+        "We Carry What Crushes Us",
+        "A Monument to Resistance",
+        "Stone Cannot Confess",
+        "Where Endurance Becomes a Prison",
+        "The Ground Demands Its Due",
+        "All Strength Has a Breaking Point",
+        "Buried Beneath Our Own Defenses",
+        "The Cost of Standing Firm",
+        "Nothing Soft Survives the Ascent",
+        "An Unfinished Act of Defiance",
+        "Grind the Past to Dust",
+        "There Is No Rest in Stone"
+      ]
+    },
+    {
+      "number": 716,
+      "titles": [
+        "Piece Together the Impossible",
+        "Contradiction Is Our Starting Point",
+        "The World Refuses One Account",
+        "Broken Perspectives Make the Whole",
+        "See What the Others Cannot",
+        "A Reality with Competing Authors",
+        "We Assemble What We Cannot Reconcile",
+        "No View Is Free of Distortion",
+        "The Truth Arrives in Different Pieces",
+        "An Agreement Beyond Consistency",
+        "What Fits Must Still Be Questioned",
+        "The Image Turns Against the Eye",
+        "Our Certainties Interfere",
+        "Nothing Seen from Nowhere",
+        "The Observer Is Part of the Fracture",
+        "Reality Beyond the Single Witness"
+      ]
+    },
+    {
+      "number": 1000,
+      "titles": [
+        "The Movement Beyond the Final Account",
+        "No Last Shape for What Continues",
+        "We Go Beyond the Need for a Conclusion",
+        "The Passage Does Not End with the Picture",
+        "A Life Larger Than Its Final Description",
+        "Nothing Living Owes the Story an Ending",
+        "The Motion Carries On Without Our Terms",
+        "I Leave the Need to Be Resolved",
+        "The Future Is Not the Last Frame",
+        "A Continuation Beyond the Witness",
+        "What Moves Does Not Wait to Be Named",
+        "The Going Outlives the Given Direction",
+        "No Ending Can Contain the Entire Life",
+        "We Are More Than Where the Record Stops",
+        "The Unfinished Is Still a Way Forward",
+        "The Last Word Cannot Stop the Becoming"
+      ]
+    }
+  ],
+  "singleTemplate": "Write six new titles about the same underlying subject, conflict, or tension as the existing titles below. Each new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n{examples}\n\nReturn only the six titles, one per line.",
+  "themeTemplate": "Describe the shared subject, conflict, or tension of the titles below in one or two plain-language sentences. Be specific about what these titles are saying. Describe their meaning, not their writing style. Do not invent a new title. Return only the description.\n\nExisting titles:\n{examples}",
+  "twoTemplate": "Write six new titles exploring this theme:\n{theme}\n\nThe existing titles below show the intended tone and phrasing. Each new title should express a distinct implication, conflict, or perspective within this theme. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n{examples}\n\nReturn only the six titles, one per line."
+}

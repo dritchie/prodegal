@@ -1,0 +1,15 @@
+{
+  "version":1,
+  "purpose":"Compare fixed visual features and SigLIP 2 image-to-image retrieval for a shared offline-authored song-title bank.",
+  "bankSeeds":[[721001,721032],[722001,722032],[723001,723032]],
+  "testSeeds":[729001,729048],
+  "generator":"finishRun(createRun(seed)) then compileRun; unpersonalized current gallery guided-generation.js; every draw retained",
+  "size":256,
+  "featureSize":64,
+  "model":"onnx-community/siglip2-base-patch16-224-ONNX",
+  "revision":"dedd1e35000301332db9d8d769b3c0f9d5af72ad",
+  "comparison":"Both methods rank the same 96 visual exemplars; each exemplar owns 64 complete titles. Select one deterministic title per exemplar using the same query/source hash in both methods, top 3 distinct exemplars. No grammar, no runtime text generation, no text-model download. Random-exemplar control uses same title selection.",
+  "frozenBeforeRetrievalReview":true,
+  "review":{"author":"assistant, not independent human ground truth","blind":"Per-row shuffled method labels, key withheld until ratings written","allTestImages":48,"relevance":{"0":"No defensible connection or strong contradiction","1":"Broad mood association; could fit many images","2":"Clear connection to at least one visible organizing quality","3":"Distinctive connection to arrangement, material or interaction; strong evocative fit"},"writing":{"0":"Awkward or unintelligible","1":"Natural but ordinary, literal or cliched","2":"Natural, memorable and evocative"},"scope":"Rate top-1 title, not best of three; inspect actual query image. Associations are metaphor, not literal captions. Review is subjective; similarity scores are not quality evidence."},
+  "timing":{"batch":1,"warmPasses":3,"noEmbeddingCache":true,"featurePasses":10,"measure":"Preprocessing + encoding + normalization/readback + 96-anchor search. Thumbnail fetch/decode excluded; reported separately for embeddings. Features start with 64x64 RGBA; canvas downsample/readback benchmark reported separately.","caveats":"WebGPU fp16 versus WASM q8 is a practical configuration comparison, not a pure hardware speedup. Same-image precision agreement is measured. First model load may include browser/network caches; do not call it guaranteed cold."}
+}

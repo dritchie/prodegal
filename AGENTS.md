@@ -1,8 +1,7 @@
 # Project workflow
 
-- Deploy completed changes to the existing Site unless the user explicitly says otherwise. This is standing authorization, reaffirmed December 7, 2026.
-- Follow the Sites skill and preserve the Site's existing audience and identity in `art-gallery/.openai/hosting.json`.
-- Publish from a separate temporary checkout outside this repository, copying the reviewed `art-gallery/` source there. Never initialize a nested Git repository in `art-gallery/`.
+- Serve completed changes locally and provide localhost links for all work, including the main gallery and review reports. Do not deploy to the Private Site unless the user explicitly requests deployment. This supersedes the previous standing deployment authorization (December 14, 2026).
+- If deployment is explicitly requested, follow the Sites skill and preserve the Site's existing audience and identity in `art-gallery/.openai/hosting.json`. Publish from a separate temporary checkout outside this repository, copying the reviewed `art-gallery/` source there. Never initialize a nested Git repository in `art-gallery/`.
 - Leave this repository's working changes uncommitted for SourceTree review unless the user requests a commit.
 
 ## Art and design review

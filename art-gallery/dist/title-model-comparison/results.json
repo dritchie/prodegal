@@ -1,0 +1,888 @@
+{
+  "created": "2026-12-14T22:31:15.538Z",
+  "runtime": "Transformers.js 4.3.2",
+  "device": "webgpu",
+  "thinking": false,
+  "generation": {
+    "max_new_tokens": 256,
+    "do_sample": true,
+    "temperature": 0.8,
+    "top_p": 0.9,
+    "top_k": 40,
+    "repetition_penalty": 1.08
+  },
+  "models": {
+    "qwen3-1.7": {
+      "id": "onnx-community/Qwen3-1.7B-ONNX",
+      "revision": "3231b522c6e703b2f9b3cd8ea27426a1289a02f2",
+      "localId": "local-model",
+      "label": "Qwen3 1.7B",
+      "dtype": "q4f16",
+      "localRoot": "/title-text-comparison/",
+      "rows": [
+        {
+          "number": 33,
+          "promptSha256": "1c7b7bfb180381b1277cf017ecb1fa09be358bd1ab11c46c9194422d0ad970e6",
+          "raw": "- The Weight of Unseen Warnings  \n- Echoes of Choices That Never Took Hold  \n- The Silence Between Decisions  \n- The Ghosts of What Could Have Been  \n- The Fracture in Time's Logic  \n- The Shadow of What Was Left Behind",
+          "totalMs": 2784.600000023842,
+          "generationMs": 2726.099999964237,
+          "preprocessMs": 57.60000002384186,
+          "tokens": 55,
+          "inputTokens": 214,
+          "tokensPerSecond": 20.175342064018754
+        },
+        {
+          "number": 318,
+          "promptSha256": "e1fc355f3070f546b82c013ef2e6b575c3d4d26c9b6d7544804e27d323b719fb",
+          "raw": "- Echoes of solitude in shared company  \n- The silent stories that shape our identity  \n- Burdens we carry without uttering their name  \n- Connections forged through unspoken words  \n- The weight of understanding in collective silence  \n- Faces we know but never fully see",
+          "totalMs": 2108.899999976158,
+          "generationMs": 2105.800000011921,
+          "preprocessMs": 2.300000011920929,
+          "tokens": 55,
+          "inputTokens": 230,
+          "tokensPerSecond": 26.11833982319719
+        },
+        {
+          "number": 466,
+          "promptSha256": "62c2ff27a328c885b9a8a3ab12b03cf80e7fd6a3db2c77b6c76e2079fef82ae3",
+          "raw": "- The Echoes of Individual Resilience  \n- The Weight of Unseen Determination  \n- The Fractal of Persistent Effort  \n- The Silence That Never Fades  \n- The Tenderness of Unyielding Will  \n- The Dawn of Infinite Repeated Acts",
+          "totalMs": 2081.600000023842,
+          "generationMs": 2078.300000011921,
+          "preprocessMs": 2.899999976158142,
+          "tokens": 56,
+          "inputTokens": 215,
+          "tokensPerSecond": 26.945099359899338
+        },
+        {
+          "number": 34,
+          "promptSha256": "1913ca77b61f11152566786a70e080d4fadbd22eff1827be17d5e20b3a37b47d",
+          "raw": "- Echoes of a Thought That Never Felt Free  \n- The Weight of a Question That Won’t Answer  \n- Fractured Certainty in the Void Between Souls  \n- A Voice That Refuses to Be Muted  \n- The Silence That Never Holds a Name  \n- The Ghost of a Mind That Remains Unspoken",
+          "totalMs": 2499.199999988079,
+          "generationMs": 2494.199999988079,
+          "preprocessMs": 4,
+          "tokens": 67,
+          "inputTokens": 213,
+          "tokensPerSecond": 26.8623205838827
+        },
+        {
+          "number": 723,
+          "promptSha256": "7d585b64a3e72bfc75c28f7cfb6e4ead6e3b3f11f7f2757a5acffcfbb6cbe597",
+          "raw": "- The Echoes of Time's Unrelenting Current  \n- The Surface Carries the Weight of Memory  \n- What Endures Is Rewritten by the Winding River  \n- The Silence Between the Cracks of Time  \n- The Story Told by the Frayed Edge of Existence  \n- The Weight of Becoming Overcomes the Weight of Being",
+          "totalMs": 2508.099999964237,
+          "generationMs": 2502.699999988079,
+          "preprocessMs": 5.099999964237213,
+          "tokens": 72,
+          "inputTokens": 215,
+          "tokensPerSecond": 28.768929556216467
+        },
+        {
+          "number": 86,
+          "promptSha256": "234333742d26a9d2892a14df7e9d74a0ee3ebe3c63081adebd2c1ffa50902101",
+          "raw": "- The Weight of Unseen Connections  \n- The Echoes of What Was Left Behind  \n- The Fracture in Time and Place  \n- The Shadow That Remains Unspoken  \n- The Tension Between Now and Then  \n- The Silence That Resists Reunion",
+          "totalMs": 2344.300000011921,
+          "generationMs": 2338.800000011921,
+          "preprocessMs": 4.899999976158142,
+          "tokens": 55,
+          "inputTokens": 219,
+          "tokensPerSecond": 23.51633316218559
+        },
+        {
+          "number": 437,
+          "promptSha256": "98ff9ef23baaa456dcec97fa3f6c00d68646e66b1f83b6bc154f05afcace09fe",
+          "raw": "- Motion Unbound by Time  \n- Life Defies the Clock's Rule  \n- Body Reclaims the Unmeasured  \n- Will Outpaces the Ordered Mind  \n- Chaos in the Silent Synchronization  \n- Soul Resists the Mechanized Flow",
+          "totalMs": 1890.9000000357628,
+          "generationMs": 1883.8999999761581,
+          "preprocessMs": 5.800000011920929,
+          "tokens": 50,
+          "inputTokens": 205,
+          "tokensPerSecond": 26.54068687331216
+        },
+        {
+          "number": 88,
+          "promptSha256": "44fc15ebc962759d30135a03bacf8fafccd425a02e22e20a33b77e1b1e3f6503",
+          "raw": "- The Echoes of Unfinished Desire  \n- The Fractured Thread of Resolve  \n- The Weight of Unyielding Will  \n- The Cracked Surface of Persistent Truth  \n- The Gully in the River of Progress  \n- The Burnt Remnant of Unstoppable Fate",
+          "totalMs": 2296.2999999523163,
+          "generationMs": 2293.100000023842,
+          "preprocessMs": 2.799999952316284,
+          "tokens": 58,
+          "inputTokens": 223,
+          "tokensPerSecond": 25.29327111743795
+        },
+        {
+          "number": 122,
+          "promptSha256": "d00b8e4216973f058e8ccb24997a9dbeafc2ff3c7bf2ebaa1554655647705871",
+          "raw": "- The Echoes of Shared Longing  \n- The Grammar of Unspoken Needs  \n- The Mirror of Shared Desires  \n- The Rhythm of Repeated Wants  \n- The Language of Compelled Fancies  \n- The Code of Stuck Preferences",
+          "totalMs": 1757,
+          "generationMs": 1753.4000000357628,
+          "preprocessMs": 3.399999976158142,
+          "tokens": 51,
+          "inputTokens": 223,
+          "tokensPerSecond": 29.08634652615478
+        },
+        {
+          "number": 412,
+          "promptSha256": "e1aa73e577b4ecb207e2c24b2fdf71ab829b36ec36a117c1957553c4ddb232f9",
+          "raw": "- The Boundless Claim of Existence  \n- The Fractured Claim of Being  \n- The Unshaped Claim of Presence  \n- The Eroding Claim of Identity  \n- The Unyielding Claim of Reality  \n- The Absent Claim of Purpose",
+          "totalMs": 1922.8999999761581,
+          "generationMs": 1918.300000011921,
+          "preprocessMs": 4.299999952316284,
+          "tokens": 53,
+          "inputTokens": 209,
+          "tokensPerSecond": 27.628629515545345
+        },
+        {
+          "number": 712,
+          "promptSha256": "2a988623c5b6867a92592664c43919eaed701431dab5fe4e068d5fe90bd55b9e",
+          "raw": "- The Echoes That Remain Unseen  \n- The Silence That Carries a Name  \n- The Breath That Outlives the Moment  \n- The Weight That Drowns the Void  \n- The Sound That Doesn't Need to Be Heard  \n- The Dawn That Doesn't Require Light",
+          "totalMs": 1977.7999999523163,
+          "generationMs": 1974.800000011921,
+          "preprocessMs": 2.799999952316284,
+          "tokens": 58,
+          "inputTokens": 208,
+          "tokensPerSecond": 29.370062790991433
+        },
+        {
+          "number": 155,
+          "promptSha256": "265bca19457c85de32f1e9cb0fd50ac2619aa2f7daae21dff901046c04473d36",
+          "raw": "- The Silent Hand That Shapes All Decisions  \n- The Unyielding Will That Consumes the Mind  \n- The Echoes of Command That Never Waveshape  \n- The Unerring Path Where Fear Takes Root  \n- The Perfect Rule That Remains Unchallenged  \n- The Unbroken Chain That Commands the Soul",
+          "totalMs": 3201.600000023842,
+          "generationMs": 3193.199999988079,
+          "preprocessMs": 7.5,
+          "tokens": 67,
+          "inputTokens": 214,
+          "tokensPerSecond": 20.982086934814646
+        },
+        {
+          "number": 731,
+          "promptSha256": "1d72b3a4da95cafc6375832d52db421f65cce9142b7606f6c34dc48ca2bc65ab",
+          "raw": "- Emptiness Bridging the Gap  \n- Echoes That Outlast the Moment  \n- Tethered by Silence  \n- Fragile Connection in the Void  \n- The Weight of Unspoken Truths  \n- Fractured But Linked",
+          "totalMs": 1945.199999988079,
+          "generationMs": 1937.6000000238419,
+          "preprocessMs": 7.099999964237213,
+          "tokens": 49,
+          "inputTokens": 228,
+          "tokensPerSecond": 25.289017340729284
+        },
+        {
+          "number": 29,
+          "promptSha256": "dbc38635256bd0d1c7713836dfe4f904f78d660204758a2d965951ec9b8919c9",
+          "raw": "- Bound by Silence, Bound by Sorrow  \n- The Cage That Breathes Like a Heart  \n- Solitude Forged in Shared Terror  \n- Security Beneath a Fractured Sky  \n- Escape Denied, Hope Compromised  \n- Love Haunted by the Weight of Guard",
+          "totalMs": 2005.9000000357628,
+          "generationMs": 2002.3999999761581,
+          "preprocessMs": 3.100000023841858,
+          "tokens": 58,
+          "inputTokens": 213,
+          "tokensPerSecond": 28.965241710292936
+        },
+        {
+          "number": 61,
+          "promptSha256": "7a493800ac8d3b81978b2516c116a199e45fa12234ecc199ad4dd9f557762d30",
+          "raw": "- The Fracture in the Rule of Law  \n- The Echoes of Defiance in Order  \n- The Gap That Cannot Be Closed  \n- The Weight of an Unsaid Rule  \n- The Silence That Shatters the Frame  \n- The Threshold Where Compliance Fails",
+          "totalMs": 2243.400000035763,
+          "generationMs": 2239.899999976158,
+          "preprocessMs": 2.900000035762787,
+          "tokens": 55,
+          "inputTokens": 225,
+          "tokensPerSecond": 24.554667619351502
+        },
+        {
+          "number": 109,
+          "promptSha256": "f49499f04319bd76707f281cb75c9f73dfe755ac6d209e88b4f3b7dc9ac2c739",
+          "raw": "- The Echo of Absence  \n- The Weight of Solemn Stillness  \n- The Horizon Without a Guide  \n- The Silence That Cannot Be Named  \n- The Edge of Empty Truth  \n- The Breath That Remains Unspoken",
+          "totalMs": 1676.4000000357628,
+          "generationMs": 1671.1000000238419,
+          "preprocessMs": 5.100000023841858,
+          "tokens": 47,
+          "inputTokens": 214,
+          "tokensPerSecond": 28.125187002171888
+        },
+        {
+          "number": 31,
+          "promptSha256": "59b4f6db407bd6eab1625a2440801280cd8eb199fe9a86ed2bc8758044744b48",
+          "raw": "- The Weight of Boundaries  \n- The Echoes of Shared Silence  \n- Fractures in the Fabric of Consent  \n- The Logic of Separation  \n- The Cost of Unyielding Terms  \n- The Silence That Bonds Us",
+          "totalMs": 1980.8999999761581,
+          "generationMs": 1977.699999988079,
+          "preprocessMs": 2.800000011920929,
+          "tokens": 48,
+          "inputTokens": 212,
+          "tokensPerSecond": 24.270617383975996
+        },
+        {
+          "number": 794,
+          "promptSha256": "727eece0124a36e3e5bd171c83d86d88d57e8a173df0b772d5f2fbe667526b24",
+          "raw": "- The Weight of Two Unseen Tides  \n- The Echoes of Separate Desires  \n- The Fracture in What I Hold On To  \n- The Siren Call of Opposite Needs  \n- The Silence Before the Next Desire  \n- The Dance of Clashes Within Me",
+          "totalMs": 2110.599999964237,
+          "generationMs": 2099.599999964237,
+          "preprocessMs": 10.800000011920929,
+          "tokens": 58,
+          "inputTokens": 224,
+          "tokensPerSecond": 27.62430939273572
+        },
+        {
+          "number": 825,
+          "promptSha256": "4245cbe0f8a3e134e8604a9497d76b4297cb5fe0d1d9be0dc8c313f06f9db629",
+          "raw": "- Echoes of what was never spoken  \n- The weight of absence in a silent room  \n- Fractures in a world without difference  \n- The echo chamber of forgotten distinctions  \n- Where truth becomes the silence of memory  \n- The final breath of a once-there world",
+          "totalMs": 2143.800000011921,
+          "generationMs": 2137,
+          "preprocessMs": 5.600000023841858,
+          "tokens": 57,
+          "inputTokens": 206,
+          "tokensPerSecond": 26.67290594291062
+        },
+        {
+          "number": 21,
+          "promptSha256": "da0ef869b37ee3bd0bd048940ee2bc58dceddc6c851eda23db43f1c89ec3befd",
+          "raw": "- Echoes of Silence in a Loud World  \n- The Weight of Solitude in a Crowded Mind  \n- A Mirror Held Up to the Void  \n- The Ghosts of Unseen Choices  \n- The Edge of Certainty in a Shifting Landscape  \n- The Silence That Holds All Truths",
+          "totalMs": 2133.399999976158,
+          "generationMs": 2124.199999988079,
+          "preprocessMs": 8.899999976158142,
+          "tokens": 61,
+          "inputTokens": 197,
+          "tokensPerSecond": 28.71669334353749
+        },
+        {
+          "number": 4,
+          "promptSha256": "74795ff9da090a01832ec0e341137be26c62f9063ad9b4c6c58fa35de8e11257",
+          "raw": "- The Echoes of Unending Desire  \n- The Weight of Silent Expectations  \n- The Fracture in the Commanding Voice  \n- The Suffering of Eternal Waiting  \n- The Shattering of What Was Given  \n- The Silence That Fails to Release",
+          "totalMs": 2133.2999999523163,
+          "generationMs": 2126.7999999523163,
+          "preprocessMs": 6,
+          "tokens": 55,
+          "inputTokens": 211,
+          "tokensPerSecond": 25.860447621418622
+        },
+        {
+          "number": 1,
+          "promptSha256": "42ca7c735110fb08eda39707c1be72f9118567cc071a323a070cedc8b8fc6c7a",
+          "raw": "- The Weight That Shapes the Soul  \n- The Stone That Cannot Be Moved  \n- The Fracture in the Foundation  \n- The Echo of Unyielding Will  \n- The Burden That Cannot Be Carried  \n- The Scream of the Broken Earth",
+          "totalMs": 1890.5,
+          "generationMs": 1886,
+          "preprocessMs": 4,
+          "tokens": 53,
+          "inputTokens": 213,
+          "tokensPerSecond": 28.10180275715801
+        },
+        {
+          "number": 716,
+          "promptSha256": "5f7412e6c65deb04277ed263b897b0918999403e278029b9b9feedc58393885c",
+          "raw": "- Fragments of Truth, Bound by Silence  \n- The Unseen Shaping the Visible  \n- Reflections That Challenge the Real  \n- Echoes That Demand Reconsideration  \n- The Weight of Multiplicity in Reality  \n- Words That Split the Shared Experience",
+          "totalMs": 2269.5,
+          "generationMs": 2265.800000011921,
+          "preprocessMs": 2.800000011920929,
+          "tokens": 53,
+          "inputTokens": 217,
+          "tokensPerSecond": 23.391296672133976
+        },
+        {
+          "number": 1000,
+          "promptSha256": "2576ac92d83f4e7443b25a1bfa4d5fde367283e89c881474c1974ca041485c69",
+          "raw": "- The Echoes of What Remains Untold  \n- The Weight of What Never Felt Complete  \n- The Dance of Words Beyond the Page  \n- The Silence That Does Not Conclude the Tale  \n- The Horizon That Never Holds the Last Verse  \n- The Fracture of Time Before the Final Line",
+          "totalMs": 2168.900000035763,
+          "generationMs": 2164.300000011921,
+          "preprocessMs": 4.400000035762787,
+          "tokens": 63,
+          "inputTokens": 239,
+          "tokensPerSecond": 29.108718754171324
+        }
+      ],
+      "loadMs": 24516.399999976158,
+      "warmupMs": 799.5,
+      "sessions": [
+        "model"
+      ],
+      "loadedFiles": [
+        "config.json",
+        "onnx/model_q4f16.onnx",
+        "onnx/model_q4f16.onnx_data",
+        "generation_config.json"
+      ],
+      "started": "2026-12-14T22:31:44.524Z",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+    },
+    "qwen35-4": {
+      "id": "onnx-community/Qwen3.5-4B-ONNX-OPT",
+      "revision": "bb072268d0912bdc5cf4f41c8c6f53a03fd68624",
+      "label": "Qwen3.5 4B",
+      "dtype": {
+        "embed_tokens": "q4",
+        "decoder_model_merged": "q4"
+      },
+      "rows": [
+        {
+          "number": 33,
+          "promptSha256": "1c7b7bfb180381b1277cf017ecb1fa09be358bd1ab11c46c9194422d0ad970e6",
+          "raw": "The Weight of Actions We Never Took\nDestiny Is Written in Broken Plans\nOur History Refuses to Be a Straight Line\nEvery Action Casts Shadows on Tomorrow\nThe Past Is Too Heavy for the Present\nWhere Decisions Split, Time Stalls",
+          "totalMs": 4379.199999988079,
+          "generationMs": 4366.200000047684,
+          "preprocessMs": 12.199999988079071,
+          "tokens": 52,
+          "inputTokens": 216,
+          "tokensPerSecond": 11.909669735566878
+        },
+        {
+          "number": 318,
+          "promptSha256": "e1fc355f3070f546b82c013ef2e6b575c3d4d26c9b6d7544804e27d323b719fb",
+          "raw": "The Quiet Space Where Truths Hide  \nA Fellowship Built on What Is Hidden  \nWe Walk With Each Other's Shadows  \nNo Demand for the Full Story  \nTo Stay Close While Secrets Grow  \nThe Comfort of Not Knowing",
+          "totalMs": 3289.899999976158,
+          "generationMs": 3283.2000000476837,
+          "preprocessMs": 6.299999952316284,
+          "tokens": 44,
+          "inputTokens": 232,
+          "tokensPerSecond": 13.401559453996395
+        },
+        {
+          "number": 466,
+          "promptSha256": "62c2ff27a328c885b9a8a3ab12b03cf80e7fd6a3db2c77b6c76e2079fef82ae3",
+          "raw": "The Collective Chooses Fragmented Voices\nPower Gathers from Forgotten Gears\nSurvival Defies Singular Design\nA Momentum Built on Silent Steps\nNo Authority Can Contain This Spread\nLife Expands Through Lost Signals",
+          "totalMs": 3539.099999964237,
+          "generationMs": 3532.800000011921,
+          "preprocessMs": 5.699999988079071,
+          "tokens": 45,
+          "inputTokens": 217,
+          "tokensPerSecond": 12.737771739087453
+        },
+        {
+          "number": 34,
+          "promptSha256": "1913ca77b61f11152566786a70e080d4fadbd22eff1827be17d5e20b3a37b47d",
+          "raw": "A Voice That Outlasts the Speaker\nThe Memory Resists Its Own Decay\nWhere the Shadow Meets the Light\nEchoes from the Dissolved Form\nThe Weight of an Unheard Word\nA Pulse Beneath the Shell",
+          "totalMs": 3561.5,
+          "generationMs": 3557.7999999523163,
+          "preprocessMs": 3.200000047683716,
+          "tokens": 48,
+          "inputTokens": 215,
+          "tokensPerSecond": 13.49148350122079
+        },
+        {
+          "number": 723,
+          "promptSha256": "7d585b64a3e72bfc75c28f7cfb6e4ead6e3b3f11f7f2757a5acffcfbb6cbe597",
+          "raw": "The Beauty of Breaking Down\nSurvival Demands Constant Modification\nOur History Is Always Becoming New\nResistance Requires Breaking the Shape\nPermanence Is a Myth We Tell Ourselves\nGrowth Begins When Things Fall Apart",
+          "totalMs": 3353.899999976158,
+          "generationMs": 3348.100000023842,
+          "preprocessMs": 4.5,
+          "tokens": 47,
+          "inputTokens": 217,
+          "tokensPerSecond": 14.037812490566385
+        },
+        {
+          "number": 86,
+          "promptSha256": "234333742d26a9d2892a14df7e9d74a0ee3ebe3c63081adebd2c1ffa50902101",
+          "raw": "Two Paths Fracture at the Threshold  \nFate Is Found in the Silence Between Words  \nThe World Remakes Itself Around Your Arrival  \nOne Choice Carves the Fork in Time  \nWe Are Bound By a Secret We Ignored  \nA Door Opens Before Logic Can Follow",
+          "totalMs": 3815.5,
+          "generationMs": 3807.2000000476837,
+          "preprocessMs": 7.899999976158142,
+          "tokens": 56,
+          "inputTokens": 221,
+          "tokensPerSecond": 14.708972473024433
+        },
+        {
+          "number": 437,
+          "promptSha256": "98ff9ef23baaa456dcec97fa3f6c00d68646e66b1f83b6bc154f05afcace09fe",
+          "raw": "Our Skin Defies the Chronology\nA Chaos We Cannot Contain\nThe Rhythm Cracks Under Pressure\nNot Built to Fit the Line\nBecoming Too Complex for Control\nThey Count Until the Pulse Fades First",
+          "totalMs": 3524.800000011921,
+          "generationMs": 3522.199999988079,
+          "preprocessMs": 2.199999988079071,
+          "tokens": 47,
+          "inputTokens": 207,
+          "tokensPerSecond": 13.343932769337082
+        },
+        {
+          "number": 88,
+          "promptSha256": "44fc15ebc962759d30135a03bacf8fafccd425a02e22e20a33b77e1b1e3f6503",
+          "raw": "The Resistance Finds New Paths\nPressure Turns Into Pressure\nWe Forge Through the Walls\nSilence Cracks to Let Sound Out\nThe Heart Keeps Beating Despite the Stop\nSomething Unlocks When Locked Tight\nOur Thread Continues Under the Seam\nFear Turns into Fuel\nThe Boundary Is Not Final\nLife Reclaims the Ruined Space",
+          "totalMs": 4623.800000011921,
+          "generationMs": 4619.300000011921,
+          "preprocessMs": 3.5,
+          "tokens": 69,
+          "inputTokens": 225,
+          "tokensPerSecond": 14.93732816656678
+        },
+        {
+          "number": 122,
+          "promptSha256": "d00b8e4216973f058e8ccb24997a9dbeafc2ff3c7bf2ebaa1554655647705871",
+          "raw": "The Illusion of Distinct Needs\nWe Manufacture Our Own Conformity\nThe Echo Chamber of Human Wants\nNo Origin for Our Shared Drift\nA Collective Will Without Consent\nOur Varieties Feed the Same Machine",
+          "totalMs": 3125.399999976158,
+          "generationMs": 3119.099999964237,
+          "preprocessMs": 5.699999988079071,
+          "tokens": 45,
+          "inputTokens": 224,
+          "tokensPerSecond": 14.427238626692303
+        },
+        {
+          "number": 412,
+          "promptSha256": "e1aa73e577b4ecb207e2c24b2fdf71ab829b36ec36a117c1957553c4ddb232f9",
+          "raw": "My Presence Defies Your Frameworks\nI Am Not Made for Your Purpose\nTo Be Here Requires No Consent\nA Life That Needs No Justification\nThe Boundary Draws Around Me Alone\nExistence Resists Getting Stamped",
+          "totalMs": 3329.400000035763,
+          "generationMs": 3325,
+          "preprocessMs": 4.100000023841858,
+          "tokens": 46,
+          "inputTokens": 211,
+          "tokensPerSecond": 13.834586466165414
+        },
+        {
+          "number": 712,
+          "promptSha256": "2a988623c5b6867a92592664c43919eaed701431dab5fe4e068d5fe90bd55b9e",
+          "raw": "The Quiet Holds a Secret History\nVoices Rise from the Edge of Memory\nBefore the Light, There Was a Shape\nNo Signature Attached to the Victory\nA Shadow Moves Where Maps End\nTime Itself Bends to This Truth",
+          "totalMs": 3350.199999988079,
+          "generationMs": 3347.599999964237,
+          "preprocessMs": 2.300000011920929,
+          "tokens": 48,
+          "inputTokens": 210,
+          "tokensPerSecond": 14.338630660925077
+        },
+        {
+          "number": 155,
+          "promptSha256": "265bca19457c85de32f1e9cb0fd50ac2619aa2f7daae21dff901046c04473d36",
+          "raw": "- The Cost of Total Precision\n- Where Reason Ends in Silence\n- To Trust the Unbroken Law\n- Beauty Born of Rigidity\n- The Freedom to Never Err\n- A Mind Built for Submission",
+          "totalMs": 3047.399999976158,
+          "generationMs": 3043.199999988079,
+          "preprocessMs": 3.899999976158142,
+          "tokens": 43,
+          "inputTokens": 215,
+          "tokensPerSecond": 14.129863301842942
+        },
+        {
+          "number": 731,
+          "promptSha256": "1d72b3a4da95cafc6375832d52db421f65cce9142b7606f6c34dc48ca2bc65ab",
+          "raw": "The Void Holds More Than Silence\nUnseen Ties Stretch Through the Night\nTwo Worlds Yet One Heartbeat\nDistance Only Deepens the Knot\nEven When Heavens Pull Apart\nA Thread Runs Where There Should Be None",
+          "totalMs": 3286,
+          "generationMs": 3275.800000011921,
+          "preprocessMs": 9.599999964237213,
+          "tokens": 47,
+          "inputTokens": 230,
+          "tokensPerSecond": 14.347640271026608
+        },
+        {
+          "number": 29,
+          "promptSha256": "dbc38635256bd0d1c7713836dfe4f904f78d660204758a2d965951ec9b8919c9",
+          "raw": "Love Requires the Price of Silence\nThe Prison Becomes the Family Hall\nTo Be Held Is to Be Trapped\nSafe Until No One Comes Near\nOur Peace Is Bought with Chains\nThe Lullaby Sounds Like a Gavel\nBeing Protected Means No Leaving Allowed\nWe Chose Walls Over Wings",
+          "totalMs": 4208.800000011921,
+          "generationMs": 4201.400000035763,
+          "preprocessMs": 6.899999976158142,
+          "tokens": 62,
+          "inputTokens": 215,
+          "tokensPerSecond": 14.756985766523599
+        },
+        {
+          "number": 61,
+          "promptSha256": "7a493800ac8d3b81978b2516c116a199e45fa12234ecc199ad4dd9f557762d30",
+          "raw": "The Inevitable Crack in Uniformity  \nA Silence Defying the Ledger  \nPerfection Requires a Lapse  \nThe Quiet Rebellion Inside the Code  \nNo Authority Is All-Seeing  \nThe Friction That Destabilizes the Plan",
+          "totalMs": 3468.199999988079,
+          "generationMs": 3465.199999988079,
+          "preprocessMs": 2.800000011920929,
+          "tokens": 47,
+          "inputTokens": 225,
+          "tokensPerSecond": 13.563430682258366
+        },
+        {
+          "number": 109,
+          "promptSha256": "f49499f04319bd76707f281cb75c9f73dfe755ac6d209e88b4f3b7dc9ac2c739",
+          "raw": "- My Story Remains Unsaid in the Dark\n- I Walk Forward Without a Guide Behind\n- This Space Becomes Too Heavy to Ignore\n- There Is No Echo for My Voice Here\n- I Carry Everything That Should Be Shared\n- Silence Becomes My Only Companion Now\n- The World Around Me Fades Before Me",
+          "totalMs": 4883.5,
+          "generationMs": 4879.800000011921,
+          "preprocessMs": 2.699999988079071,
+          "tokens": 68,
+          "inputTokens": 216,
+          "tokensPerSecond": 13.93499733592235
+        },
+        {
+          "number": 31,
+          "promptSha256": "59b4f6db407bd6eab1625a2440801280cd8eb199fe9a86ed2bc8758044744b48",
+          "raw": "These Are the Lines We Draw\nThe Silence of Our Shared Border\nOnly What Is Allowed May Stay\nA Peace That Requires Distance\nOur Lives Become the Map\nTo Divide Is To Survive",
+          "totalMs": 3094.800000011921,
+          "generationMs": 3088.199999988079,
+          "preprocessMs": 6.300000011920929,
+          "tokens": 40,
+          "inputTokens": 213,
+          "tokensPerSecond": 12.952528981333595
+        },
+        {
+          "number": 794,
+          "promptSha256": "727eece0124a36e3e5bd171c83d86d88d57e8a173df0b772d5f2fbe667526b24",
+          "raw": "- A Heart Split By Feared Needs\n- Two Paths Run Through My Chest\n- The Weight of Simultaneous Longings\n- Where One Wish Kills Another\n- My Soul Remains Unpinned\n- A Life Built On Mutual Rejection\n- The Echo Of What I Should Not Want\n- To Reach Out And Turn Away\n- No Single Step Satisfies Both Voices\n- Bound By Forces That Repel",
+          "totalMs": 5698,
+          "generationMs": 5688.399999976158,
+          "preprocessMs": 6.399999976158142,
+          "tokens": 88,
+          "inputTokens": 226,
+          "tokensPerSecond": 15.470079460018429
+        },
+        {
+          "number": 825,
+          "promptSha256": "4245cbe0f8a3e134e8604a9497d76b4297cb5fe0d1d9be0dc8c313f06f9db629",
+          "raw": "- The Final Erasure of Boundaries\n- Where Memory Is No Longer Possible\n- All Marks Have Become Indistinguishable\n- A Void Too Large for Definition\n- The End of Something Once Unique\n- Nothing Remains but the Same\n- When the Line Between Vanishes\n- There Is No Way Backward from This\n- Unity Consumed by Total Assimilation\n- The Quiet Completion of Similarity",
+          "totalMs": 5701.199999988079,
+          "generationMs": 5673.300000011921,
+          "preprocessMs": 26.5,
+          "tokens": 85,
+          "inputTokens": 208,
+          "tokensPerSecond": 14.982461706559038
+        },
+        {
+          "number": 21,
+          "promptSha256": "da0ef869b37ee3bd0bd048940ee2bc58dceddc6c851eda23db43f1c89ec3befd",
+          "raw": "The Silence of Unmediated Voices\nA Fortress Built on Isolation\nWhen the Mirror Refuses to Speak\nOne Path That Knows No Return\nThe Solitude of Absolute Presence\nNo Alliance in the Final Hour",
+          "totalMs": 3169.300000011921,
+          "generationMs": 3156.600000023842,
+          "preprocessMs": 12.099999964237213,
+          "tokens": 45,
+          "inputTokens": 199,
+          "tokensPerSecond": 14.255844896299852
+        },
+        {
+          "number": 4,
+          "promptSha256": "74795ff9da090a01832ec0e341137be26c62f9063ad9b4c6c58fa35de8e11257",
+          "raw": "The Vow Binds Us to the Void\nA Path Built Upon No Foundation\nHeard Voices Speak in Empty Halls\nWhere Freedom Ends, Duty Reigns Supreme\nThe Door Leads Only Deeper Inward\nSacred Duties demand Total Surrender",
+          "totalMs": 3783.900000035763,
+          "generationMs": 3773.800000011921,
+          "preprocessMs": 9.100000023841858,
+          "tokens": 53,
+          "inputTokens": 213,
+          "tokensPerSecond": 14.044199480585242
+        },
+        {
+          "number": 1,
+          "promptSha256": "42ca7c735110fb08eda39707c1be72f9118567cc071a323a070cedc8b8fc6c7a",
+          "raw": "Echoes That Never Fade\nForged in Silence, Shaped by Storms\nWhen Stone Remembers Pain\nThe Price of Holding On\nA Cracked Crown for Broken Kings\nWhere Roots Refuse to Yield",
+          "totalMs": 3482.5,
+          "generationMs": 3474.800000011921,
+          "preprocessMs": 7.399999976158142,
+          "tokens": 44,
+          "inputTokens": 215,
+          "tokensPerSecond": 12.662599286246417
+        },
+        {
+          "number": 716,
+          "promptSha256": "5f7412e6c65deb04277ed263b897b0918999403e278029b9b9feedc58393885c",
+          "raw": "Truth Requires Multiple Witnesses\nNo Map Captures the Terrain\nThe Fragments Form a Greater Lie\nCertainty Demands New Forms\nSight Becomes a Flawed Lens\nWe Build From Unresolved Clues",
+          "totalMs": 3422.099999964237,
+          "generationMs": 3413.100000023842,
+          "preprocessMs": 8.099999964237213,
+          "tokens": 45,
+          "inputTokens": 218,
+          "tokensPerSecond": 13.184495033748105
+        },
+        {
+          "number": 1000,
+          "promptSha256": "2576ac92d83f4e7443b25a1bfa4d5fde367283e89c881474c1974ca041485c69",
+          "raw": "The Journey Survives the Written Map\nOur Path Transcends the Final Chapter\nLife Expands Past the Recorded Voice\nThe Flow Defies the Boundary of Closure\nHorizon Remains Open Beyond the Viewfinder\nTime Unfolds Without the Pen's Final Stroke",
+          "totalMs": 3833.7999999523163,
+          "generationMs": 3824.100000023842,
+          "preprocessMs": 9.099999964237213,
+          "tokens": 55,
+          "inputTokens": 241,
+          "tokensPerSecond": 14.382469077601813
+        }
+      ],
+      "loadMs": 14262.300000011921,
+      "warmupMs": 967.5,
+      "sessions": [
+        "embed_tokens",
+        "decoder_model_merged"
+      ],
+      "loadedFiles": [
+        "config.json",
+        "onnx/embed_tokens_q4.onnx",
+        "onnx/embed_tokens_q4.onnx_data",
+        "onnx/decoder_model_merged_q4.onnx",
+        "onnx/decoder_model_merged_q4.onnx_data",
+        "onnx/decoder_model_merged_q4.onnx_data_1",
+        "generation_config.json"
+      ],
+      "started": "2026-12-14T22:35:51.871Z",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+    },
+    "qwen35-2": {
+      "id": "onnx-community/Qwen3.5-2B-ONNX-OPT",
+      "revision": "ed446636739bf426e73c5a00714fd8e010d36c21",
+      "label": "Qwen3.5 2B",
+      "dtype": {
+        "embed_tokens": "q4",
+        "decoder_model_merged": "q4"
+      },
+      "localId": "qwen35-2",
+      "localRoot": "/title-model-comparison/",
+      "rows": [
+        {
+          "number": 33,
+          "promptSha256": "1c7b7bfb180381b1277cf017ecb1fa09be358bd1ab11c46c9194422d0ad970e6",
+          "raw": "The Weight of Silence Accumulates\nThe Hands That Build Begin Too Soon\nThe Mirror Reflects a Future We Delay\nA Question No One Stops Asking\nLight Casts Shadows Into Uncertainty\nThe Silence After Words Unfolds",
+          "totalMs": 1607.8999999761581,
+          "generationMs": 1605.0999999642372,
+          "preprocessMs": 2.600000023841858,
+          "tokens": 47,
+          "inputTokens": 216,
+          "tokensPerSecond": 29.281664694440966
+        },
+        {
+          "number": 318,
+          "promptSha256": "e1fc355f3070f546b82c013ef2e6b575c3d4d26c9b6d7544804e27d323b719fb",
+          "raw": "The Gravity of the Unwritten\nThe Architecture of the Unsaid\nThe Geometry of the Unfinished\nThe Mirror's Reflection of the Restless\nThe Space Where the Unheard Echoes Live\nThe Canvas Still Waiting for the First Stroke",
+          "totalMs": 1621.300000011921,
+          "generationMs": 1619.199999988079,
+          "preprocessMs": 1.9000000357627869,
+          "tokens": 49,
+          "inputTokens": 232,
+          "tokensPerSecond": 30.261857707732677
+        },
+        {
+          "number": 466,
+          "promptSha256": "62c2ff27a328c885b9a8a3ab12b03cf80e7fd6a3db2c77b6c76e2079fef82ae3",
+          "raw": "The Shattered Sky Holds One Whisper\nA Noise From Below Grows Too Loud\nA Dream That Does Not Demand Answers\nTo Move Apart Is To Meet Together\nThe Memory Finds Itself\nBeneath the Silence, Everything Awake",
+          "totalMs": 1534.5,
+          "generationMs": 1532.6000000238419,
+          "preprocessMs": 1.699999988079071,
+          "tokens": 48,
+          "inputTokens": 217,
+          "tokensPerSecond": 31.31932663399014
+        },
+        {
+          "number": 34,
+          "promptSha256": "1913ca77b61f11152566786a70e080d4fadbd22eff1827be17d5e20b3a37b47d",
+          "raw": "The Echo Returns Before It Fades\nA Door Left Shut on the Other Side\nThe Weight of What Was Omitted\nThe Mirror Reflects Only What I Suppress\nScreams That Never Reached Outward",
+          "totalMs": 1438,
+          "generationMs": 1436.5,
+          "preprocessMs": 1.4000000357627869,
+          "tokens": 43,
+          "inputTokens": 215,
+          "tokensPerSecond": 29.933867037939432
+        },
+        {
+          "number": 723,
+          "promptSha256": "7d585b64a3e72bfc75c28f7cfb6e4ead6e3b3f11f7f2757a5acffcfbb6cbe597",
+          "raw": "The Silence After the Storm\nThe Architecture of Forgetting\nHow Broken Things Heal\nThe Weight of Unfinished Business\nA Bridge Built Between Ruins\nEchoes in the Dust",
+          "totalMs": 1284.199999988079,
+          "generationMs": 1282.3999999761581,
+          "preprocessMs": 1.699999988079071,
+          "tokens": 37,
+          "inputTokens": 217,
+          "tokensPerSecond": 28.852152215134037
+        },
+        {
+          "number": 86,
+          "promptSha256": "234333742d26a9d2892a14df7e9d74a0ee3ebe3c63081adebd2c1ffa50902101",
+          "raw": "The Echo Lingers Beyond the Threshold\nThe Weight of Silence Falls Upon You\nAll Boundaries Are Ultimately Broken\nThe Choice Requires Total Surrender\nThe Distance Vanishes At The Last Breath\nEvery Heartbeat Carries a Previous Memory",
+          "totalMs": 1555.5,
+          "generationMs": 1553.699999988079,
+          "preprocessMs": 1.699999988079071,
+          "tokens": 48,
+          "inputTokens": 221,
+          "tokensPerSecond": 30.89399497996285
+        },
+        {
+          "number": 437,
+          "promptSha256": "98ff9ef23baaa456dcec97fa3f6c00d68646e66b1f83b6bc154f05afcace09fe",
+          "raw": "The Machine Denies Our Breath\nThe Logic Rejects Our Desire\nThe Blueprint Obscures Our Flow\nThe Cage Breaks Under Our Weight\nThe Clock Lies When It Moves",
+          "totalMs": 1243,
+          "generationMs": 1241.699999988079,
+          "preprocessMs": 1.199999988079071,
+          "tokens": 37,
+          "inputTokens": 207,
+          "tokensPerSecond": 29.797857775916256
+        },
+        {
+          "number": 88,
+          "promptSha256": "44fc15ebc962759d30135a03bacf8fafccd425a02e22e20a33b77e1b1e3f6503",
+          "raw": "The Silence Cracks Under Pressure\nA Shadow Follows Its Own Trail\nBreaking Points Build Bridges\nWhat Is Cut Rewrites Itself\nThe Unbroken Echo Pours In\nSilence Finally Turns to Sound",
+          "totalMs": 1579.199999988079,
+          "generationMs": 1577.6000000238419,
+          "preprocessMs": 1.5,
+          "tokens": 43,
+          "inputTokens": 225,
+          "tokensPerSecond": 27.256592291677325
+        },
+        {
+          "number": 122,
+          "promptSha256": "d00b8e4216973f058e8ccb24997a9dbeafc2ff3c7bf2ebaa1554655647705871",
+          "raw": "The Mirror Reflections Beneath Us\nA Symphony of Shared Silence\nThe Architecture of Unspoken Needs\nThe Echo That Spills Over Time\nThe Geometry of Collective Restlessness\nThe Quiet Architecture of Shared Needs",
+          "totalMs": 1394,
+          "generationMs": 1392.2000000476837,
+          "preprocessMs": 1.699999988079071,
+          "tokens": 43,
+          "inputTokens": 224,
+          "tokensPerSecond": 30.886366900249406
+        },
+        {
+          "number": 412,
+          "promptSha256": "e1aa73e577b4ecb207e2c24b2fdf71ab829b36ec36a117c1957553c4ddb232f9",
+          "raw": "The Body Reclaims its Flesh\nI Stand Upon Your Silence\nClaim Without Consent\nA Voice That Cannot Be Muffled\nThe Mirror Reflects Itself Alone\nNo Name Is Forced Down My Tongue",
+          "totalMs": 1399.6000000238419,
+          "generationMs": 1398.3999999761581,
+          "preprocessMs": 1.100000023841858,
+          "tokens": 43,
+          "inputTokens": 211,
+          "tokensPerSecond": 30.7494279181444
+        },
+        {
+          "number": 712,
+          "promptSha256": "2a988623c5b6867a92592664c43919eaed701431dab5fe4e068d5fe90bd55b9e",
+          "raw": "The Unwritten Script Resonates\nA Shadow Unveiled Against Dawn\nEchoes From the Margin\nHear the Weight of Waiting\n\n**Correction:** Upon reviewing the provided list, none of these titles actually match the exact wording of the \"existing titles\" you listed (e.g., *The First Evidence of Returning*, *Something Thinks Beyond the Silence*, etc.). This appears to be a creative task where I am generating titles for a *different* story to compare against.\n\nHowever, if your intent was to generate **six new titles based on the specific themes found in the existing list** (return, silence, persistence, existence), here are six original titles reflecting that conflict and tension:\n\n1. The Return Remains Unsung\n2. Silence Holds a Voice It Cannot Speak\n3. The Longest Walk Begins Nowhere\n4. Memory Leaves Its Mark Upon Time\n5. To Be Heard Requires No Permission\n6. The Aftermath Exceeds the Noise",
+          "totalMs": 5474.699999988079,
+          "generationMs": 5473.300000011921,
+          "preprocessMs": 1.0999999642372131,
+          "tokens": 201,
+          "inputTokens": 210,
+          "tokensPerSecond": 36.7237315695398
+        },
+        {
+          "number": 155,
+          "promptSha256": "265bca19457c85de32f1e9cb0fd50ac2619aa2f7daae21dff901046c04473d36",
+          "raw": "The Silent Counterweight\nThe Architecture of Silence\nA Choice Wrapped in Iron\nThe Hierarchy of Quiet\nThe Weight of Unspoken\nThe Mirror Left Untouched",
+          "totalMs": 1168.3999999761581,
+          "generationMs": 1167.1000000238419,
+          "preprocessMs": 1.2999999523162842,
+          "tokens": 34,
+          "inputTokens": 215,
+          "tokensPerSecond": 29.132036671498106
+        },
+        {
+          "number": 731,
+          "promptSha256": "1d72b3a4da95cafc6375832d52db421f65cce9142b7606f6c34dc48ca2bc65ab",
+          "raw": "Silent Echoes Meet at the Edge of Sight\nA Fracture That Still Resonates Through Time\nThe Weight of Silence Heavy Enough to Hold Us\nMemory Becomes the Only Compass We Trust\nWe Are Separate Yet Still Drawn to the Same Lullaby\nWhere Distance Meets the Unreachable Horizon",
+          "totalMs": 2071.800000011921,
+          "generationMs": 2070.399999976158,
+          "preprocessMs": 1.300000011920929,
+          "tokens": 65,
+          "inputTokens": 230,
+          "tokensPerSecond": 31.394899536683017
+        },
+        {
+          "number": 29,
+          "promptSha256": "dbc38635256bd0d1c7713836dfe4f904f78d660204758a2d965951ec9b8919c9",
+          "raw": "The Bridge Ends Where We Started\nA Prison Built for Eyes Only\nHiding in Plain Sight\nThe Cage Opens Into a Garden\nWalking Out of the Doorway\nBreaking the Chains Within",
+          "totalMs": 1328.2000000476837,
+          "generationMs": 1326.3999999761581,
+          "preprocessMs": 1.600000023841858,
+          "tokens": 39,
+          "inputTokens": 215,
+          "tokensPerSecond": 29.40289505481078
+        },
+        {
+          "number": 61,
+          "promptSha256": "7a493800ac8d3b81978b2516c116a199e45fa12234ecc199ad4dd9f557762d30",
+          "raw": "The Architecter's Blind Spot\nEchoes That Refuse to Echo\nThe Gilded Cage Within the Lock\nThe Silent Ledger of Errors\nA Mirror Shattered by Silence\nThe Unfinished Script Before the Reader",
+          "totalMs": 1452.5999999642372,
+          "generationMs": 1451.2000000476837,
+          "preprocessMs": 1.2999999523162842,
+          "tokens": 44,
+          "inputTokens": 225,
+          "tokensPerSecond": 30.31973539040397
+        },
+        {
+          "number": 109,
+          "promptSha256": "f49499f04319bd76707f281cb75c9f73dfe755ac6d209e88b4f3b7dc9ac2c739",
+          "raw": "The Unbound Horizon of Meaning\nA Shadow That Cannot Be Followed\nThe Silence Withholding Itself\nNo Trace Remaining After Me\nThe Echo Without a Vessel\nThe Unbroken Thread of Self",
+          "totalMs": 1367.6000000238419,
+          "generationMs": 1366.5,
+          "preprocessMs": 1,
+          "tokens": 42,
+          "inputTokens": 216,
+          "tokensPerSecond": 30.735455543358945
+        },
+        {
+          "number": 31,
+          "promptSha256": "59b4f6db407bd6eab1625a2440801280cd8eb199fe9a86ed2bc8758044744b48",
+          "raw": "The Silence Holds the Weight\nWhere Words Meet Silence\nA Map of Unreachable Territory\nThe Silence Holds the Weight\nNo Door Opens Into Us\nThe Sound is Absent Now",
+          "totalMs": 1246.800000011921,
+          "generationMs": 1245.5,
+          "preprocessMs": 1.0999999642372131,
+          "tokens": 37,
+          "inputTokens": 213,
+          "tokensPerSecond": 29.706945002007224
+        },
+        {
+          "number": 794,
+          "promptSha256": "727eece0124a36e3e5bd171c83d86d88d57e8a173df0b772d5f2fbe667526b24",
+          "raw": "The Weight of a Broken Promise\nThe Silence Where a Voice Should Echo\nA Heart Holding Two Voices at Rest\nThe Architecture of Something We Cannot Build\nWhere All Paths Lead Backward\nThe Memory of a Step Never Taken",
+          "totalMs": 1500.199999988079,
+          "generationMs": 1498.800000011921,
+          "preprocessMs": 1.2999999523162842,
+          "tokens": 46,
+          "inputTokens": 226,
+          "tokensPerSecond": 30.691219642136467
+        },
+        {
+          "number": 825,
+          "promptSha256": "4245cbe0f8a3e134e8604a9497d76b4297cb5fe0d1d9be0dc8c313f06f9db629",
+          "raw": "The Quiet After All\nNo Trace of Before\nThe Closing of Echoes\nOutside the Margin\nLast Words Never Heard",
+          "totalMs": 935.7000000476837,
+          "generationMs": 934.8000000119209,
+          "preprocessMs": 0.800000011920929,
+          "tokens": 25,
+          "inputTokens": 208,
+          "tokensPerSecond": 26.743688489175426
+        },
+        {
+          "number": 21,
+          "promptSha256": "da0ef869b37ee3bd0bd048940ee2bc58dceddc6c851eda23db43f1c89ec3befd",
+          "raw": "The Unwitting Echoes\nThe Silent Ledger\nThe Gilded Cage's Key\nThe Hollow Mirror's Reflection\nThe Unbound Current\nThe Unfathomable Edge\n\n(The following titles are derived from your list but represent distinct philosophical angles on the themes already covered.)",
+          "totalMs": 1715.7999999523163,
+          "generationMs": 1714.5,
+          "preprocessMs": 1.0999999642372131,
+          "tokens": 56,
+          "inputTokens": 199,
+          "tokensPerSecond": 32.66258384368621
+        },
+        {
+          "number": 4,
+          "promptSha256": "74795ff9da090a01832ec0e341137be26c62f9063ad9b4c6c58fa35de8e11257",
+          "raw": "The Weight of Unfulfilled Echoes\nA Silence That Grows Too Loud\nTo Walk Where Feet Are Broken\nWhen Light Becomes False\nThe Shadow Follows the Hand\nWaiting for the Truth Behind\n\n**Correction:** Upon reviewing the list provided, the original titles generally maintain their specific poetic tension and imagery. Therefore, I have created new titles that match this established style rather than attempting to mirror them directly, ensuring each new option offers a unique conceptual angle within the overall theme.\n\nHere are six new titles based on the suggested themes/distinct perspectives:\n\n1. The Anchor Holds But the Sea Rises\n2. The Mirror Shows Only What Is Hiding\n3. To Break Is to Begin Again\n4. The Door Opens When No One Looks Inside\n5. My Words Become Stone in Your Mouth\n6. The Map Is Already Marked with Blood",
+          "totalMs": 4786.100000023842,
+          "generationMs": 4785,
+          "preprocessMs": 0.9000000357627869,
+          "tokens": 177,
+          "inputTokens": 213,
+          "tokensPerSecond": 36.990595611285265
+        },
+        {
+          "number": 1,
+          "promptSha256": "42ca7c735110fb08eda39707c1be72f9118567cc071a323a070cedc8b8fc6c7a",
+          "raw": "- Echoes Resonate Against Silence\n- Fractured Dreams Meet Concrete Walls\n- The Echoes of Yesterday Are Broken Glass\n- Shadows Stretch Too Long for Light\n- A Compass Without North Star\n- The Echoes of Yesterday",
+          "totalMs": 1585.800000011921,
+          "generationMs": 1584.699999988079,
+          "preprocessMs": 1,
+          "tokens": 50,
+          "inputTokens": 215,
+          "tokensPerSecond": 31.55171325826726
+        },
+        {
+          "number": 716,
+          "promptSha256": "5f7412e6c65deb04277ed263b897b0918999403e278029b9b9feedc58393885c",
+          "raw": "The Unfinished Horizon\nThe Lens Requires Blending\nFragmentation Builds the Scene\nTruth Lives Across Multiple Lenses\nThe Mirror Reflects Conflicts Not Truth\nBeyond Any Single Frame",
+          "totalMs": 1282,
+          "generationMs": 1280.5,
+          "preprocessMs": 1.4000000357627869,
+          "tokens": 38,
+          "inputTokens": 218,
+          "tokensPerSecond": 29.67590784849668
+        },
+        {
+          "number": 1000,
+          "promptSha256": "2576ac92d83f4e7443b25a1bfa4d5fde367283e89c881474c1974ca041485c69",
+          "raw": "The Horizon Remains Open Beyond the Viewport\nThe Draft Is Never Finished in the Editor's Hand\nThe Current Keeps Flowing Despite the Valve Close\nWe Build More than the Blueprint Allows\nThe Archive Holds More than the Final Page Bears\nThe Journey Starts Where the Map Ends",
+          "totalMs": 1841.7000000476837,
+          "generationMs": 1840.300000011921,
+          "preprocessMs": 1.300000011920929,
+          "tokens": 57,
+          "inputTokens": 241,
+          "tokensPerSecond": 30.973210889328247
+        }
+      ],
+      "loadMs": 24111.200000047684,
+      "warmupMs": 265.69999998807907,
+      "sessions": [
+        "embed_tokens",
+        "decoder_model_merged"
+      ],
+      "loadedFiles": [
+        "config.json",
+        "onnx/embed_tokens_q4.onnx",
+        "onnx/embed_tokens_q4.onnx_data",
+        "onnx/decoder_model_merged_q4.onnx",
+        "onnx/decoder_model_merged_q4.onnx_data",
+        "generation_config.json"
+      ],
+      "started": "2026-12-14T22:41:38.044Z",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+    }
+  }
+}

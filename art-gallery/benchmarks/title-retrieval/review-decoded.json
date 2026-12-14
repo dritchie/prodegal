@@ -1,0 +1,1032 @@
+{
+  "reviewer": "Assistant; subjective, not independent human ground truth",
+  "rubric": {
+    "author": "assistant, not independent human ground truth",
+    "blind": "Per-row shuffled method labels, key withheld until ratings written",
+    "allTestImages": 48,
+    "relevance": {
+      "0": "No defensible connection or strong contradiction",
+      "1": "Broad mood association; could fit many images",
+      "2": "Clear connection to at least one visible organizing quality",
+      "3": "Distinctive connection to arrangement, material or interaction; strong evocative fit"
+    },
+    "writing": {
+      "0": "Awkward or unintelligible",
+      "1": "Natural but ordinary, literal or cliched",
+      "2": "Natural, memorable and evocative"
+    },
+    "scope": "Rate top-1 title, not best of three; inspect actual query image. Associations are metaphor, not literal captions. Review is subjective; similarity scores are not quality evidence."
+  },
+  "rows": [
+    {
+      "seed": 729001,
+      "ratings": {
+        "features": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "Warm mottling suggests vitality, but the gradual recovery is mostly supplied by the words."
+        },
+        "random": {
+          "relevance": 0,
+          "writing": 2,
+          "note": "The message-and-departure scene has no clear connection to the isolated overlapping disks."
+        },
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "The small dark disk and planetary appearance support the overhead/celestial association."
+        }
+      }
+    },
+    {
+      "seed": 729002,
+      "ratings": {
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Soft winding bands plausibly evoke a blurred road and drowsy travel."
+        },
+        "features": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "The quiet atmosphere fits, though a street is only loosely suggested."
+        },
+        "random": {
+          "relevance": 0,
+          "writing": 1,
+          "note": "The ordering scene does not connect to the flowing purple bands."
+        }
+      }
+    },
+    {
+      "seed": 729003,
+      "ratings": {
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "The returning circular structure gives repeated questioning a visible analogue."
+        },
+        "features": {
+          "relevance": 1,
+          "writing": 1,
+          "note": "Soft light supports a gentle mood, but street travel is weakly connected."
+        },
+        "random": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "Blurred edges support memory, although this is a broadly applicable association."
+        }
+      }
+    },
+    {
+      "seed": 729004,
+      "ratings": {
+        "random": {
+          "relevance": 1,
+          "writing": 1,
+          "note": "Jagged pale branches can suggest a wintry path; the bench is not visually motivated."
+        },
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "The broken white relief strongly suggests remaining ice or snow."
+        },
+        "features": {
+          "relevance": 0,
+          "writing": 2,
+          "note": "The communal meal association has no clear anchor in this fractured pattern."
+        }
+      }
+    },
+    {
+      "seed": 729005,
+      "ratings": {
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "The reflective, battered surface supports an old metal household object."
+        },
+        "features": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "The reflective, battered surface supports an old metal household object."
+        },
+        "random": {
+          "relevance": 0,
+          "writing": 1,
+          "note": "A street meal does not follow from the dense metallic surface."
+        }
+      }
+    },
+    {
+      "seed": 729006,
+      "ratings": {
+        "embedding": {
+          "relevance": 1,
+          "writing": 1,
+          "note": "The soft blue field can evoke rest, but the title is interchangeable with many calm images."
+        },
+        "features": {
+          "relevance": 1,
+          "writing": 1,
+          "note": "Quietness fits the soft image; the interior scene has little specific support."
+        },
+        "random": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "Separated blue bands loosely support distant connection, but not a distinct song scene."
+        }
+      }
+    },
+    {
+      "seed": 729007,
+      "ratings": {
+        "random": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Partitioned triangular areas plausibly evoke adjoining parcels seen from above."
+        },
+        "features": {
+          "relevance": 0,
+          "writing": 2,
+          "note": "The farewell has no clear relation to the crisp repeated geometry."
+        },
+        "embedding": {
+          "relevance": 3,
+          "writing": 1,
+          "note": "Folded-paper planes and highlights make the transformed-sheet association unusually specific."
+        }
+      }
+    },
+    {
+      "seed": 729008,
+      "ratings": {
+        "random": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "The uncertain blurred form can support disorientation, but only broadly."
+        },
+        "embedding": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "A light-to-dark transition suggests emerging light; the watcher is invented."
+        },
+        "features": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "Indistinct forms support uncertain recognition, without particularly suggesting a bed."
+        }
+      }
+    },
+    {
+      "seed": 729009,
+      "ratings": {
+        "features": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "The rings can suggest a target for throwing, though the title needs that extra inference."
+        },
+        "embedding": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "Circular guidance is plausible; a mirror is weakly supported by these flat bands."
+        },
+        "random": {
+          "relevance": 0,
+          "writing": 2,
+          "note": "Neither a timetable nor drifting movement is suggested by the rigid concentric pattern."
+        }
+      }
+    },
+    {
+      "seed": 729010,
+      "ratings": {
+        "random": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "The soft light column permits a surfacing metaphor, but lacks a water boundary."
+        },
+        "embedding": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "Fading contrast supports disappearance, though no particular sign is indicated."
+        },
+        "features": {
+          "relevance": 0,
+          "writing": 1,
+          "note": "A hidden booth has no useful visual connection to the smooth vertical field."
+        }
+      }
+    },
+    {
+      "seed": 729011,
+      "ratings": {
+        "features": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "The thin bright curved strand against darker ripples suggests a delicate worked material."
+        },
+        "random": {
+          "relevance": 0,
+          "writing": 1,
+          "note": "The town and future scene is ungrounded in the sparse line composition."
+        },
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "The bare wandering strokes make a spare winter-tree association plausible."
+        }
+      }
+    },
+    {
+      "seed": 729012,
+      "ratings": {
+        "embedding": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "Organic green color supports growth, but no branching structure is visible."
+        },
+        "random": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "Soft adjoining patches can imply territories, though the boundaries are weak."
+        },
+        "features": {
+          "relevance": 0,
+          "writing": 1,
+          "note": "The hazy field does not suggest a dented solid object."
+        }
+      }
+    },
+    {
+      "seed": 729013,
+      "ratings": {
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Long luminous bands suggest passing light or a route into sunset."
+        },
+        "random": {
+          "relevance": 1,
+          "writing": 1,
+          "note": "Warm pink light supports the mood, but the ballroom scene is mostly external."
+        },
+        "features": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Long luminous bands suggest passing light or a route into sunset."
+        }
+      }
+    },
+    {
+      "seed": 729014,
+      "ratings": {
+        "embedding": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "Obscured visibility suits hearing before seeing; church bells are a loose addition."
+        },
+        "features": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Clouded pale patches and fine traces resemble condensation on glass."
+        },
+        "random": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "The gray cloudlike field supports an approaching-weather scene."
+        }
+      }
+    },
+    {
+      "seed": 729015,
+      "ratings": {
+        "features": {
+          "relevance": 1,
+          "writing": 1,
+          "note": "The phrase invokes topography, but the image is diffuse rather than distinctly contoured."
+        },
+        "random": {
+          "relevance": 0,
+          "writing": 1,
+          "note": "Finding keys has no clear link to the cloudy composition."
+        },
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Obscuring gray mist plausibly hides a route and supports the sense of lost direction."
+        }
+      }
+    },
+    {
+      "seed": 729016,
+      "ratings": {
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "The broad cyan wave supports a personified water association."
+        },
+        "random": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "The continuing curve can suggest persistence, but the question is very general."
+        },
+        "features": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "The bright channel through darkness supports a voice finding a route."
+        }
+      }
+    },
+    {
+      "seed": 729017,
+      "ratings": {
+        "random": {
+          "relevance": 1,
+          "writing": 1,
+          "note": "Color contemplation fits any colored field; the sewing scene is not otherwise supported."
+        },
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "The yellow-green organic haze suggests crops or fruit not yet ripe."
+        },
+        "features": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "Separate patches of light loosely suggest answering windows, but there is little architecture."
+        }
+      }
+    },
+    {
+      "seed": 729018,
+      "ratings": {
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Concentric metallic rings can evoke a radio dial and a signal finding its station."
+        },
+        "features": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Concentric metallic rings can evoke a radio dial and a signal finding its station."
+        },
+        "random": {
+          "relevance": 2,
+          "writing": 1,
+          "note": "The rounded, tactile surface supports the idea, though the title is rather literal."
+        }
+      }
+    },
+    {
+      "seed": 729019,
+      "ratings": {
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Soft winding bands support a flowing river without fixed landmarks."
+        },
+        "features": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "The curves suggest passage, but the hands are a loose addition."
+        },
+        "random": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Repeated wave-like bands support water below passing boats."
+        }
+      }
+    },
+    {
+      "seed": 729020,
+      "ratings": {
+        "embedding": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "Mottled light on the disk can suggest cloud shadow, but drift is weak."
+        },
+        "random": {
+          "relevance": 0,
+          "writing": 1,
+          "note": "There is no strong cable or line structure in the textured disk."
+        },
+        "features": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "The round textured object and inner circular mark support a record/groove association."
+        }
+      }
+    },
+    {
+      "seed": 729021,
+      "ratings": {
+        "embedding": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "A bounded tilted plane can suggest a building, but an address is entirely supplied."
+        },
+        "random": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "The hard bounded plane containing soft shadow supports an architectural surface holding weather."
+        },
+        "features": {
+          "relevance": 1,
+          "writing": 1,
+          "note": "The subdued gray palette supports mourning as a broad mood, but the personal claim is interchangeable."
+        }
+      }
+    },
+    {
+      "seed": 729022,
+      "ratings": {
+        "features": {
+          "relevance": 0,
+          "writing": 2,
+          "note": "The luggage and delayed departure have no clear tie to the color field."
+        },
+        "random": {
+          "relevance": 1,
+          "writing": 1,
+          "note": "A bright patch behind dark haze loosely supports a distant worklight."
+        },
+        "embedding": {
+          "relevance": 0,
+          "writing": 2,
+          "note": "The field contains no convincing span, crossing or separated banks."
+        }
+      }
+    },
+    {
+      "seed": 729023,
+      "ratings": {
+        "random": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "The broad dark interval separates lighter regions and supports distance between narratives."
+        },
+        "features": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "Obscured light suits shelter and weather, though a home is not distinctly suggested."
+        },
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "The dark horizontal obstruction and soft light beyond evoke looking through a partially blocked window."
+        }
+      }
+    },
+    {
+      "seed": 729024,
+      "ratings": {
+        "embedding": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "Repeated rings permit musical recurrence, but being caught before a chorus is only loosely connected."
+        },
+        "random": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "Large close forms loosely fit nearness, but the title does not use the paired ring structure."
+        },
+        "features": {
+          "relevance": 0,
+          "writing": 1,
+          "note": "A child's performance has no clear support in the repeating oval pattern."
+        }
+      }
+    },
+    {
+      "seed": 729025,
+      "ratings": {
+        "embedding": {
+          "relevance": 3,
+          "writing": 2,
+          "note": "Fine broken contour marks strongly resemble stitching on dark fabric."
+        },
+        "random": {
+          "relevance": 0,
+          "writing": 1,
+          "note": "The bucket-passing scene lacks a link to the delicate line work."
+        },
+        "features": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Fragile interrupted marks suggest handwork being repaired or cared for."
+        }
+      }
+    },
+    {
+      "seed": 729026,
+      "ratings": {
+        "embedding": {
+          "relevance": 1,
+          "writing": 1,
+          "note": "Warm light suggests summer, but the classroom scene is otherwise arbitrary."
+        },
+        "random": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "The small isolated center supports being left behind; laughter is not specifically connected."
+        },
+        "features": {
+          "relevance": 0,
+          "writing": 1,
+          "note": "The envelope association has no useful connection to the concentrated glowing form."
+        }
+      }
+    },
+    {
+      "seed": 729027,
+      "ratings": {
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Nested elongated rounded outlines plausibly suggest fitted utensils or their impressions."
+        },
+        "features": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "The repeated line network supports a structured trellis association."
+        },
+        "random": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "The contour-like lines evoke a map and make stewardship of land plausible."
+        }
+      }
+    },
+    {
+      "seed": 729028,
+      "ratings": {
+        "features": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "A circular route is possible, though the single blurred ring provides little journey detail."
+        },
+        "embedding": {
+          "relevance": 1,
+          "writing": 1,
+          "note": "Green haze can evoke distant landscape, but neither house nor hill is distinct."
+        },
+        "random": {
+          "relevance": 0,
+          "writing": 1,
+          "note": "The sequence of domestic rooms is not grounded in the circular composition."
+        }
+      }
+    },
+    {
+      "seed": 729029,
+      "ratings": {
+        "features": {
+          "relevance": 1,
+          "writing": 1,
+          "note": "An open green field can loosely suggest an empty playing surface."
+        },
+        "random": {
+          "relevance": 0,
+          "writing": 2,
+          "note": "The smooth gradient supplies neither territorial divisions nor a table-like arrangement."
+        },
+        "embedding": {
+          "relevance": 0,
+          "writing": 2,
+          "note": "Static suggests broken texture, while the image is notably smooth and continuous."
+        }
+      }
+    },
+    {
+      "seed": 729030,
+      "ratings": {
+        "features": {
+          "relevance": 1,
+          "writing": 1,
+          "note": "Warm diffuse color supports an unhurried mood, but this fits many images."
+        },
+        "random": {
+          "relevance": 1,
+          "writing": 1,
+          "note": "Dawn-like pink light supports the mood without explaining the dark disk."
+        },
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "The isolated dark interruption against a repeated pattern supports a restart or break in continuity."
+        }
+      }
+    },
+    {
+      "seed": 729031,
+      "ratings": {
+        "random": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "The open pale field permits imagined placement, but no boundary or gate is evident."
+        },
+        "embedding": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "A vacant softly lit space supports the room metaphor only broadly."
+        },
+        "features": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "Soft green light can evoke water nearby, but the hand is not structurally motivated."
+        }
+      }
+    },
+    {
+      "seed": 729032,
+      "ratings": {
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Sparse disconnected lines resemble routes continuing beyond marked settlements."
+        },
+        "random": {
+          "relevance": 2,
+          "writing": 1,
+          "note": "A thin curved cord against darkness supports a telephone association, though the bed is extra."
+        },
+        "features": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "The strokes suggest possible travel routes, but wheels and courage are broad additions."
+        }
+      }
+    },
+    {
+      "seed": 729033,
+      "ratings": {
+        "random": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Nested illuminated frames plausibly evoke train windows or enclosed shelter."
+        },
+        "features": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Warm luminous outlining supports decorative lights and an out-of-season celebration."
+        },
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "The repeated rounded frames can suggest a radio dial or transmission passing through stations."
+        }
+      }
+    },
+    {
+      "seed": 729034,
+      "ratings": {
+        "random": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "The overlapping pale band and circular pattern suggest a partly revealed textile or paper choice."
+        },
+        "embedding": {
+          "relevance": 1,
+          "writing": 1,
+          "note": "Soft pink light supports a late-afternoon mood, but little more."
+        },
+        "features": {
+          "relevance": 0,
+          "writing": 2,
+          "note": "There is no branching structure to support the unusual envelope metaphor."
+        }
+      }
+    },
+    {
+      "seed": 729035,
+      "ratings": {
+        "features": {
+          "relevance": 2,
+          "writing": 1,
+          "note": "Reflective concentric forms suggest stacked or overlapping dishes."
+        },
+        "embedding": {
+          "relevance": 3,
+          "writing": 2,
+          "note": "The bright rings visibly continue across divided light and dark regions."
+        },
+        "random": {
+          "relevance": 1,
+          "writing": 1,
+          "note": "A translucent pane is plausible, but the title misses the distinctive crossed rings."
+        }
+      }
+    },
+    {
+      "seed": 729036,
+      "ratings": {
+        "features": {
+          "relevance": 1,
+          "writing": 1,
+          "note": "The framed form supplies enclosure, though rooms and work are weakly related."
+        },
+        "random": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "Swirling internal texture permits water, but a tide is not strongly suggested."
+        },
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "The isolated rounded square looks like a small luminous box or container."
+        }
+      }
+    },
+    {
+      "seed": 729037,
+      "ratings": {
+        "random": {
+          "relevance": 2,
+          "writing": 1,
+          "note": "Unsteady curving highlights support a tentative turn."
+        },
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Deep darkness and submerged-looking cyan edges support a diver retreating from an opening."
+        },
+        "features": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "Angular dark areas loosely suggest openings, but windows are not distinct."
+        }
+      }
+    },
+    {
+      "seed": 729038,
+      "ratings": {
+        "features": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Nested boundaries can suggest subdivided spaces, though a house remains metaphorical."
+        },
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Continuous swirling bands support movement that crosses boundaries."
+        },
+        "random": {
+          "relevance": 0,
+          "writing": 1,
+          "note": "The social deliberation has no particular link to the single dense circular structure."
+        }
+      }
+    },
+    {
+      "seed": 729039,
+      "ratings": {
+        "random": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Planes recur around a common center, supporting return to an origin."
+        },
+        "features": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Repeated angular planes suggest a town assembled from recurring forms."
+        },
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Faceted planes resemble architecture; the retention of names adds a loose human association."
+        }
+      }
+    },
+    {
+      "seed": 729040,
+      "ratings": {
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "The cloudy purple field makes weather a clear metaphorical starting point."
+        },
+        "random": {
+          "relevance": 0,
+          "writing": 1,
+          "note": "Doorways and property documents have no clear counterpart in the diffuse haze."
+        },
+        "features": {
+          "relevance": 0,
+          "writing": 1,
+          "note": "No waterline, structure or edge supports the wharf scene."
+        }
+      }
+    },
+    {
+      "seed": 729041,
+      "ratings": {
+        "random": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "The repeated patches resemble a plan or map softened by a translucent covering."
+        },
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Earthy colors and blurred irregular regions suggest damp ground after changing weather."
+        },
+        "features": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "The repeating field permits a labyrinth association, but no route is distinct."
+        }
+      }
+    },
+    {
+      "seed": 729042,
+      "ratings": {
+        "embedding": {
+          "relevance": 1,
+          "writing": 1,
+          "note": "Undulating forms can evoke sound, though recognition is a broad emotional addition."
+        },
+        "features": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "A rippling wall is imaginable, but there is no clear surface or architectural boundary."
+        },
+        "random": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Meandering pale channels between olive masses resemble waterways dividing fields."
+        }
+      }
+    },
+    {
+      "seed": 729043,
+      "ratings": {
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Residual dark marks beside a broad pale clearing support incomplete erasure."
+        },
+        "features": {
+          "relevance": 3,
+          "writing": 2,
+          "note": "The strong diagonal pale beam with dark texture at its edges supports waiting outside illumination."
+        },
+        "random": {
+          "relevance": 0,
+          "writing": 1,
+          "note": "The meal-and-island scene is unrelated to the dominant diagonal beam and hatching."
+        }
+      }
+    },
+    {
+      "seed": 729044,
+      "ratings": {
+        "features": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "Small bright gaps among the dark cells support absence only broadly."
+        },
+        "random": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "Repeating circular units permit a round of activity, but a market is not otherwise suggested."
+        },
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Blue light and repeated dark round openings can evoke a vessel's portholes at night."
+        }
+      }
+    },
+    {
+      "seed": 729045,
+      "ratings": {
+        "random": {
+          "relevance": 0,
+          "writing": 1,
+          "note": "No hanging or fabric-like structure supports rooftop laundry."
+        },
+        "features": {
+          "relevance": 1,
+          "writing": 1,
+          "note": "Glowing curved edges can evoke glass, though the idea of a place is weak."
+        },
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Small luminous traces in darkness support a signal noticed at a distance."
+        }
+      }
+    },
+    {
+      "seed": 729046,
+      "ratings": {
+        "features": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "Fine particles suggest dust, but the sleeve is only loosely connected."
+        },
+        "random": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Colored particles arranged in circles plausibly evoke activity revolving around an observer."
+        },
+        "embedding": {
+          "relevance": 3,
+          "writing": 2,
+          "note": "Concentric dotted ripples strongly support a pond revealing a disturbance."
+        }
+      }
+    },
+    {
+      "seed": 729047,
+      "ratings": {
+        "random": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "A clear isolated form can evoke successful contact, but a voice is nonspecific."
+        },
+        "features": {
+          "relevance": 0,
+          "writing": 2,
+          "note": "The singular red sphere does not suggest an avenue or activity behind one."
+        },
+        "embedding": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "The orb against darkness supports night, while uncertainty is a broad addition."
+        }
+      }
+    },
+    {
+      "seed": 729048,
+      "ratings": {
+        "random": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "The luminous field supports a trace left in light, but the lesson is general."
+        },
+        "features": {
+          "relevance": 1,
+          "writing": 2,
+          "note": "Green regions permit a field association; resistance is not visually distinctive."
+        },
+        "embedding": {
+          "relevance": 2,
+          "writing": 2,
+          "note": "Soft diagonal blue-green folds plausibly evoke draped cloth."
+        }
+      }
+    }
+  ],
+  "summary": {
+    "features": {
+      "meanFit": 1.1041666666666667,
+      "clearFit": 14,
+      "strongFit": 1,
+      "noFit": 10,
+      "meanWriting": 1.7083333333333333,
+      "counts": {
+        "1": 24,
+        "0": 10,
+        "2": 13,
+        "3": 1
+      }
+    },
+    "embedding": {
+      "meanFit": 1.6875,
+      "clearFit": 31,
+      "strongFit": 4,
+      "noFit": 2,
+      "meanWriting": 1.875,
+      "counts": {
+        "2": 27,
+        "1": 15,
+        "3": 4,
+        "0": 2
+      }
+    },
+    "random": {
+      "meanFit": 1.0208333333333333,
+      "clearFit": 15,
+      "strongFit": 0,
+      "noFit": 14,
+      "meanWriting": 1.5833333333333333,
+      "counts": {
+        "0": 14,
+        "1": 19,
+        "2": 15
+      }
+    },
+    "paired": {
+      "embeddingWins": 27,
+      "featureWins": 4,
+      "ties": 17,
+      "meanDifference": 0.5833333333333334
+    }
+  },
+  "findings": [],
+  "annotationCorrections": [
+    "729021: corrected a morning/mourning transcription in the explanatory note after unblinding; scores unchanged."
+  ]
+}

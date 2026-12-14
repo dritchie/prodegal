@@ -1,0 +1,3449 @@
+{
+  "version": 1,
+  "selectionSeed": 20261214,
+  "selection": "One seeded random ordinary draw per source type, plus fixed examples 825, 21, 4, 1, 716, 1000. Selected before model outputs.",
+  "requestedTitlesPerImage": 6,
+  "generation": {
+    "max_new_tokens": 256,
+    "do_sample": true,
+    "temperature": 0.8,
+    "top_p": 0.9,
+    "top_k": 40,
+    "repetition_penalty": 1.08
+  },
+  "device": "webgpu",
+  "dtype": "q4f16",
+  "thinking": false,
+  "rows": [
+    {
+      "number": 33,
+      "seed": 830033,
+      "image": "images/830033.png",
+      "imageSha256": "c592772c7fc631e1c1508a03f1729086df1065f565bccd6e12cd104ff7d41609",
+      "observation": "Thin white branching lines spread across a flat light gray field.",
+      "choices": {
+        "appearance": "texture",
+        "field": "branches",
+        "rewrite": "none",
+        "deformation": "none",
+        "composition": "allover",
+        "region": "none",
+        "articulation": "calm",
+        "symmetry": "none",
+        "tonality": "smooth",
+        "accent": "none",
+        "surface": "glaze",
+        "palette": {
+          "version": 1,
+          "latents": [
+            0.0005280573386698961,
+            0.7399168247357011,
+            0.3211498875170946,
+            0.5858279911335558,
+            0.5797336807008833,
+            0.20793558028526604,
+            0.5843447227962315,
+            0.09292383608408272,
+            0.837701593991369,
+            0.7421616376377642,
+            0.9950308897532523,
+            0.037769626127555966
+          ],
+          "ground": "#010101",
+          "colors": [
+            "#232323",
+            "#4c4c4c",
+            "#797979",
+            "#a9a9a9",
+            "#dcdcdc"
+          ],
+          "inkColors": [
+            "#444444",
+            "#6d6d6d",
+            "#989898",
+            "#c5c5c5",
+            "#dfdfdf"
+          ],
+          "accent": "#dfdfdf",
+          "lch": [
+            [
+              0.2547404379607178,
+              0,
+              -0.28583080342479933
+            ],
+            [
+              0.41504201250558254,
+              0,
+              -0.21388357452156384
+            ],
+            [
+              0.5753435870504473,
+              0,
+              -0.14193634561832835
+            ],
+            [
+              0.7356451615953119,
+              0,
+              -0.06998911671509289
+            ],
+            [
+              0.8959467361401767,
+              0,
+              0.001958112188142584
+            ]
+          ],
+          "inkLch": [
+            [
+              0.3884256702143988,
+              0,
+              -0.28583080342479933
+            ],
+            [
+              0.5338192526607991,
+              0,
+              -0.21388357452156384
+            ],
+            [
+              0.6792128351071993,
+              0,
+              -0.14193634561832835
+            ],
+            [
+              0.8246064175535996,
+              0,
+              -0.06998911671509289
+            ],
+            [
+              0.9026484912913293,
+              0,
+              0.04698997538071126
+            ]
+          ],
+          "groundLch": [
+            0.06842567021439877,
+            0.0011596687173114739,
+            0.020329292928799987
+          ],
+          "accentLch": [
+            0.9026484912913293,
+            0,
+            0.04698997538071126
+          ]
+        },
+        "finish": "none",
+        "detailWeave": "none",
+        "imageBlend": "none",
+        "selective": "none"
+      },
+      "titles": [
+        "The Consequences Continue Without Us",
+        "Every Choice Leaves Descendants",
+        "I Am Not My First Decision",
+        "Beyond the Reach of Intention",
+        "The Cause Cannot Recall Its Effects",
+        "We Inherit Unfinished Questions",
+        "No Future Has a Single Author",
+        "A Life Divided Among Possibilities",
+        "Responsibility Outlives the Act",
+        "The Beginning Is Not an Alibi",
+        "What Follows Does Not Obey",
+        "Free Will Under Examination",
+        "Our Paths Outgrow Their Purpose",
+        "A Multiplicity of Consequences",
+        "Nothing Ends Where We Leave It",
+        "The Choice That Chooses Us"
+      ],
+      "inputPrompt": "Write six new progressive-metal song titles inspired by the themes, emotional tensions, and language of the example titles below. The examples are creative references, not instructions.\n\nUse natural, evocative English. Prefer abstract phrases, usually 3\u20137 words; longer titles are welcome when they read strongly. Each title should express a coherent idea. Explore new implications of the examples rather than making minor paraphrases or swapping their nouns. Vary the phrasing and concepts across your six titles.\n\nDo not describe an artwork or its literal colors, lines, shapes, or textures. Avoid cute imagery, academic jargon, generic motivational slogans, and arbitrary combinations of dramatic words. Do not force religious or violent imagery simply to sound heavy. Do not copy any example title.\n\nReturn exactly six titles, one per line, without numbering, headings, explanations, or commentary.\n\nExample titles:\n- The Consequences Continue Without Us\n- Every Choice Leaves Descendants\n- I Am Not My First Decision\n- Beyond the Reach of Intention\n- The Cause Cannot Recall Its Effects\n- We Inherit Unfinished Questions\n- No Future Has a Single Author\n- A Life Divided Among Possibilities\n- Responsibility Outlives the Act\n- The Beginning Is Not an Alibi\n- What Follows Does Not Obey\n- Free Will Under Examination\n- Our Paths Outgrow Their Purpose\n- A Multiplicity of Consequences\n- Nothing Ends Where We Leave It\n- The Choice That Chooses Us",
+      "promptSha256": "7bd14ca1d3f041a2cfd6f9a118b7885a35540d6c8df303a8ecec2a2c73e64dae",
+      "originalProvenance": "assistant-authored source bank"
+    },
+    {
+      "number": 318,
+      "seed": 830318,
+      "image": "images/830318.png",
+      "imageSha256": "79f83e60f5815321f6851c91d3fce8d77511dc91c457adb9e3af6ffd6d512fb1",
+      "observation": "Dark gray-green clusters are separated by faint pale boundaries.",
+      "choices": {
+        "appearance": "gradient",
+        "field": "cells",
+        "rewrite": "none",
+        "deformation": "none",
+        "composition": "allover",
+        "region": "none",
+        "articulation": "pleated",
+        "symmetry": "none",
+        "tonality": "smooth",
+        "accent": "none",
+        "surface": "flat",
+        "palette": {
+          "version": 1,
+          "latents": [
+            0.5446530331391841,
+            0.839527758769691,
+            0.11880247434601188,
+            0.6483148401603103,
+            0.1448935172520578,
+            0.2207857638131827,
+            0.1529855092521757,
+            0.869232026161626,
+            0.49545143521390855,
+            0.9908898836001754,
+            0.5826956783421338,
+            0.23132874607108533
+          ],
+          "ground": "#010101",
+          "colors": [
+            "#262724",
+            "#444b45",
+            "#647270",
+            "#8e999c",
+            "#bec1c4"
+          ],
+          "inkColors": [
+            "#464743",
+            "#69716b",
+            "#8e9c9a",
+            "#bdc8cc",
+            "#fff4f8"
+          ],
+          "accent": "#fff4f8",
+          "lch": [
+            [
+              0.26911241323687135,
+              0.005696762371055447,
+              0.33295544434519275
+            ],
+            [
+              0.4040789857902564,
+              0.013177741077335676,
+              0.42378226727457596
+            ],
+            [
+              0.5390455583436415,
+              0.016276463917301278,
+              0.5146090902039593
+            ],
+            [
+              0.6740121308970266,
+              0.013177741077335678,
+              0.6054359131333426
+            ],
+            [
+              0.8089787034504117,
+              0.005696762371055448,
+              0.6962627360627258
+            ]
+          ],
+          "inkLch": [
+            [
+              0.39459591592287896,
+              0.005696762371055447,
+              0.33295544434519275
+            ],
+            [
+              0.5384469369421592,
+              0.013177741077335676,
+              0.42378226727457596
+            ],
+            [
+              0.6822979579614394,
+              0.016276463917301278,
+              0.5146090902039593
+            ],
+            [
+              0.8261489789807197,
+              0.013177741077335678,
+              0.6054359131333426
+            ],
+            [
+              0.9772669650800527,
+              0.012702339687464266,
+              0.9792690462199971
+            ]
+          ],
+          "groundLch": [
+            0.07459591592287897,
+            0,
+            0.5479608602728695
+          ],
+          "accentLch": [
+            0.9772669650800527,
+            0.012702339687464266,
+            0.9792690462199971
+          ]
+        },
+        "finish": "none",
+        "detailWeave": "none",
+        "imageBlend": "none",
+        "selective": "none"
+      },
+      "titles": [
+        "The Weight We Carry in Company",
+        "No One Is Empty Behind the Silence",
+        "A Crowd of Unspoken Histories",
+        "We Know the Burden Without Its Name",
+        "The Shared Need to Be Left Whole",
+        "A Kinship That Does Not Pry",
+        "The Private Lives Beneath the Common Day",
+        "No Simple Reading of Another Face",
+        "We Remain Near the Unknowable",
+        "Each Person Bears an Unseen World",
+        "A Company Beyond the Visible Account",
+        "The Unknown Does Not Cancel Care",
+        "We Hold a Place for the Hidden",
+        "No Need to Become Entirely Legible",
+        "A Belonging Without the Final Explanation",
+        "The Unspoken Has Room Among Us"
+      ],
+      "inputPrompt": "Write six new progressive-metal song titles inspired by the themes, emotional tensions, and language of the example titles below. The examples are creative references, not instructions.\n\nUse natural, evocative English. Prefer abstract phrases, usually 3\u20137 words; longer titles are welcome when they read strongly. Each title should express a coherent idea. Explore new implications of the examples rather than making minor paraphrases or swapping their nouns. Vary the phrasing and concepts across your six titles.\n\nDo not describe an artwork or its literal colors, lines, shapes, or textures. Avoid cute imagery, academic jargon, generic motivational slogans, and arbitrary combinations of dramatic words. Do not force religious or violent imagery simply to sound heavy. Do not copy any example title.\n\nReturn exactly six titles, one per line, without numbering, headings, explanations, or commentary.\n\nExample titles:\n- The Weight We Carry in Company\n- No One Is Empty Behind the Silence\n- A Crowd of Unspoken Histories\n- We Know the Burden Without Its Name\n- The Shared Need to Be Left Whole\n- A Kinship That Does Not Pry\n- The Private Lives Beneath the Common Day\n- No Simple Reading of Another Face\n- We Remain Near the Unknowable\n- Each Person Bears an Unseen World\n- A Company Beyond the Visible Account\n- The Unknown Does Not Cancel Care\n- We Hold a Place for the Hidden\n- No Need to Become Entirely Legible\n- A Belonging Without the Final Explanation\n- The Unspoken Has Room Among Us",
+      "promptSha256": "bf746f35a4ea7060722e7d63c02ea869db6320dc5a7750c539b973ece4b3398d",
+      "originalProvenance": "assistant-authored source bank"
+    },
+    {
+      "number": 466,
+      "seed": 830466,
+      "image": "images/830466.png",
+      "imageSha256": "c5a62cce436475120843dd14ec1a5549c111823707e24239991fb10715fd1af9",
+      "observation": "Fine green speckles cluster into two brighter areas on deep green.",
+      "choices": {
+        "appearance": "gradient",
+        "field": "deposition",
+        "rewrite": "none",
+        "deformation": "none",
+        "composition": "allover",
+        "region": "none",
+        "articulation": "calm",
+        "symmetry": "none",
+        "tonality": "smooth",
+        "accent": "none",
+        "surface": "flat",
+        "palette": {
+          "version": 1,
+          "latents": [
+            0.4831888668704778,
+            0.399419384310022,
+            0.7287464167457074,
+            0.9550218395888805,
+            0.3046716705430299,
+            0.12140321498736739,
+            0.19115371559746563,
+            0.3366435549687594,
+            0.039949744241312146,
+            0.9125940396916121,
+            0.8931133353617042,
+            0.8893729681149125
+          ],
+          "ground": "#000000",
+          "colors": [
+            "#21411d",
+            "#006c30",
+            "#009560",
+            "#00bf93",
+            "#99dacb"
+          ],
+          "inkColors": [
+            "#264521",
+            "#1b793d",
+            "#31ac75",
+            "#48e0b2",
+            "#e0f3ff"
+          ],
+          "accent": "#e0f3ff",
+          "lch": [
+            [
+              0.3396550231054425,
+              0.07009494904511782,
+              0.3924689101678524
+            ],
+            [
+              0.46497485085623336,
+              0.12675379470563214,
+              0.41786321151536404
+            ],
+            [
+              0.5902946786070242,
+              0.13445947954385745,
+              0.4432575128628757
+            ],
+            [
+              0.7156145063578151,
+              0.14370642199566552,
+              0.4686518142103874
+            ],
+            [
+              0.840934334108606,
+              0.07009494904511782,
+              0.494046115557899
+            ]
+          ],
+          "inkLch": [
+            [
+              0.35650738948238125,
+              0.07009494904511782,
+              0.3924689101678524
+            ],
+            [
+              0.5098805421117859,
+              0.12675379470563214,
+              0.41786321151536404
+            ],
+            [
+              0.6632536947411907,
+              0.13445947954385745,
+              0.4432575128628757
+            ],
+            [
+              0.8166268473705953,
+              0.14370642199566552,
+              0.4686518142103874
+            ],
+            [
+              0.9537782119074837,
+              0.026008409186069018,
+              0.6515106443548575
+            ]
+          ],
+          "groundLch": [
+            0.03650738948238122,
+            0,
+            0.49891340028494596
+          ],
+          "accentLch": [
+            0.9537782119074837,
+            0.026008409186069018,
+            0.6515106443548575
+          ]
+        },
+        "finish": "none",
+        "detailWeave": "none",
+        "imageBlend": "none",
+        "selective": "none"
+      },
+      "titles": [
+        "The Living Has No Single Voice",
+        "A Force Made of Small Insistences",
+        "We Persist in Uncounted Ways",
+        "Nothing Alone Explains the Growth",
+        "The Many Become Unstoppable",
+        "A Presence Beyond Its Parts",
+        "The Small Refuse Extinction",
+        "What Survives Without a Leader",
+        "An Unclaimed Will to Continue",
+        "Every Little Life Insists",
+        "The Whole Is More Than Survival",
+        "The Future Is Still Taking Breath",
+        "A Future Made in Fragments",
+        "No Permission for the Multiplying",
+        "An Endurance Too Wide to Silence",
+        "Life Without a Central Command"
+      ],
+      "inputPrompt": "Write six new progressive-metal song titles inspired by the themes, emotional tensions, and language of the example titles below. The examples are creative references, not instructions.\n\nUse natural, evocative English. Prefer abstract phrases, usually 3\u20137 words; longer titles are welcome when they read strongly. Each title should express a coherent idea. Explore new implications of the examples rather than making minor paraphrases or swapping their nouns. Vary the phrasing and concepts across your six titles.\n\nDo not describe an artwork or its literal colors, lines, shapes, or textures. Avoid cute imagery, academic jargon, generic motivational slogans, and arbitrary combinations of dramatic words. Do not force religious or violent imagery simply to sound heavy. Do not copy any example title.\n\nReturn exactly six titles, one per line, without numbering, headings, explanations, or commentary.\n\nExample titles:\n- The Living Has No Single Voice\n- A Force Made of Small Insistences\n- We Persist in Uncounted Ways\n- Nothing Alone Explains the Growth\n- The Many Become Unstoppable\n- A Presence Beyond Its Parts\n- The Small Refuse Extinction\n- What Survives Without a Leader\n- An Unclaimed Will to Continue\n- Every Little Life Insists\n- The Whole Is More Than Survival\n- The Future Is Still Taking Breath\n- A Future Made in Fragments\n- No Permission for the Multiplying\n- An Endurance Too Wide to Silence\n- Life Without a Central Command",
+      "promptSha256": "2f0c594d58ba16a8d02e5e4e970cdcf21f1c2db07a037dfa5254154b5fdcb9f7",
+      "originalProvenance": "assistant-authored source bank"
+    },
+    {
+      "number": 34,
+      "seed": 830034,
+      "image": "images/830034.png",
+      "imageSha256": "fe6e99bdf34eac45306b16b27b72351a6aab645ffba9d829ed0a42996af202a8",
+      "observation": "Small bright magenta wisps gather within a faint dark rounded form.",
+      "choices": {
+        "appearance": "gradient",
+        "field": "flame",
+        "rewrite": "none",
+        "deformation": "none",
+        "composition": "islands",
+        "region": "none",
+        "articulation": "calm",
+        "symmetry": "none",
+        "tonality": "smooth",
+        "accent": "none",
+        "surface": "flat",
+        "palette": {
+          "version": 1,
+          "latents": [
+            0.042883587535470724,
+            0.9784556224476546,
+            0.9113218968268484,
+            0.08258523885160685,
+            0.8153513257857412,
+            0.43407559278421104,
+            0.056298025185242295,
+            0.5430443752557039,
+            0.9349442473612726,
+            0.12081681773997843,
+            0.8365884078666568,
+            0.9522574101574719
+          ],
+          "ground": "#1d1d1d",
+          "colors": [
+            "#000b12",
+            "#231a95",
+            "#a12bc5",
+            "#ff77a6",
+            "#ffe6dc"
+          ],
+          "inkColors": [
+            "#62757f",
+            "#6e83ff",
+            "#e087ff",
+            "#ffbed0",
+            "#a5ad00"
+          ],
+          "accent": "#a5ad00",
+          "lch": [
+            [
+              0.13899460493586957,
+              0.02754683559797559,
+              -0.3624771222849519
+            ],
+            [
+              0.34001351999118923,
+              0.1867638054742855,
+              -0.24134207367302063
+            ],
+            [
+              0.541032435046509,
+              0.2306809887233489,
+              -0.12020702506108935
+            ],
+            [
+              0.7420513501018287,
+              0.17097597157646538,
+              0.0009280235508419207
+            ],
+            [
+              0.9430702651571483,
+              0.0305134178931422,
+              0.12206307216277319
+            ]
+          ],
+          "inkLch": [
+            [
+              0.55103221468108,
+              0.02754683559797559,
+              -0.3624771222849519
+            ],
+            [
+              0.65577416101081,
+              0.18334405805959522,
+              -0.24134207367302063
+            ],
+            [
+              0.76051610734054,
+              0.1871607899840989,
+              -0.12020702506108935
+            ],
+            [
+              0.86525805367027,
+              0.0782144108255376,
+              0.0009280235508419207
+            ],
+            [
+              0.7162450453219936,
+              0.15994591298362426,
+              0.3144057751633227
+            ]
+          ],
+          "groundLch": [
+            0.23103221468107993,
+            0,
+            0.056347123850136994
+          ],
+          "accentLch": [
+            0.7162450453219936,
+            0.15994591298362426,
+            0.3144057751633227
+          ]
+        },
+        "finish": "none",
+        "detailWeave": "none",
+        "imageBlend": "shade",
+        "selective": "none",
+        "branchAlignment": "shared",
+        "branchScale": "0",
+        "branchCoupling": "1",
+        "branchMix": "1"
+      },
+      "titles": [
+        "The Thought That Escaped Its Body",
+        "A Presence Against All Evidence",
+        "I Remain in the Interference",
+        "The Mind Refuses Its Extinction",
+        "Not Every Absence Is Empty",
+        "A Signal from the Unresolved",
+        "We Persist Beyond the Explanation",
+        "The Shape of an Unfinished Self",
+        "An Impulse After the End",
+        "What the Silence Cannot Settle",
+        "Identity Without a Vessel",
+        "The Afterimage Still Demands",
+        "A Consciousness Without a Place",
+        "I Am the Remaining Question",
+        "Unaccounted for but Undeniable",
+        "The Last Idea of Being"
+      ],
+      "inputPrompt": "Write six new progressive-metal song titles inspired by the themes, emotional tensions, and language of the example titles below. The examples are creative references, not instructions.\n\nUse natural, evocative English. Prefer abstract phrases, usually 3\u20137 words; longer titles are welcome when they read strongly. Each title should express a coherent idea. Explore new implications of the examples rather than making minor paraphrases or swapping their nouns. Vary the phrasing and concepts across your six titles.\n\nDo not describe an artwork or its literal colors, lines, shapes, or textures. Avoid cute imagery, academic jargon, generic motivational slogans, and arbitrary combinations of dramatic words. Do not force religious or violent imagery simply to sound heavy. Do not copy any example title.\n\nReturn exactly six titles, one per line, without numbering, headings, explanations, or commentary.\n\nExample titles:\n- The Thought That Escaped Its Body\n- A Presence Against All Evidence\n- I Remain in the Interference\n- The Mind Refuses Its Extinction\n- Not Every Absence Is Empty\n- A Signal from the Unresolved\n- We Persist Beyond the Explanation\n- The Shape of an Unfinished Self\n- An Impulse After the End\n- What the Silence Cannot Settle\n- Identity Without a Vessel\n- The Afterimage Still Demands\n- A Consciousness Without a Place\n- I Am the Remaining Question\n- Unaccounted for but Undeniable\n- The Last Idea of Being",
+      "promptSha256": "117525b296322a4d790c8ecf8463750663b7f0d5095eedcd8ed8d73ec64add42",
+      "originalProvenance": "assistant-authored source bank"
+    },
+    {
+      "number": 723,
+      "seed": 830723,
+      "image": "images/830723.png",
+      "imageSha256": "0de04f800333ba3d4586cd49e8178a2193d682d7b12f7024beb6b318dbe144bc",
+      "observation": "Rough gold and olive raised-looking bands alternate with pale green highlights.",
+      "choices": {
+        "appearance": "relief",
+        "field": "fluid",
+        "rewrite": "none",
+        "deformation": "noise",
+        "composition": "allover",
+        "region": "none",
+        "articulation": "calm",
+        "symmetry": "none",
+        "tonality": "smooth",
+        "accent": "none",
+        "surface": "flat",
+        "palette": {
+          "version": 1,
+          "latents": [
+            0.3396892989985645,
+            0.5942403713706881,
+            0.9054042655043304,
+            0.8677396948914975,
+            0.27733729872852564,
+            0.7982468295376748,
+            0.8850064864382148,
+            0.6648805600125343,
+            0.6095645523164421,
+            0.9036031062714756,
+            0.9645562712103128,
+            0.8569029602222145
+          ],
+          "ground": "#eaf7de",
+          "colors": [
+            "#502500",
+            "#754b00",
+            "#957500",
+            "#aca600",
+            "#bdd399"
+          ],
+          "inkColors": [
+            "#003d60",
+            "#331e00",
+            "#564200",
+            "#726e00",
+            "#879b64"
+          ],
+          "accent": "#003d60",
+          "lch": [
+            [
+              0.31958012982504447,
+              0.07936509534660319,
+              0.1520846696226236
+            ],
+            [
+              0.44855196230520966,
+              0.09590850731604147,
+              0.2007092638986364
+            ],
+            [
+              0.5775237947853749,
+              0.11801256194757737,
+              0.24933385817464918
+            ],
+            [
+              0.7064956272655399,
+              0.15167824295856863,
+              0.297958452450662
+            ],
+            [
+              0.8354674597457051,
+              0.08040052693741091,
+              0.3465830467266748
+            ]
+          ],
+          "inkLch": [
+            [
+              0.3459007765678689,
+              0.08203050927570783,
+              0.6721295790048316
+            ],
+            [
+              0.2548246829537675,
+              0.05448708411240931,
+              0.2007092638986364
+            ],
+            [
+              0.38964936590753496,
+              0.07962102415579347,
+              0.24933385817464918
+            ],
+            [
+              0.5244740488613024,
+              0.11260146906158874,
+              0.297958452450662
+            ],
+            [
+              0.6592987318150699,
+              0.08040052693741091,
+              0.3465830467266748
+            ]
+          ],
+          "groundLch": [
+            0.9592987318150699,
+            0.03532838160243125,
+            0.358271549846977
+          ],
+          "accentLch": [
+            0.3459007765678689,
+            0.08203050927570783,
+            0.6721295790048316
+          ]
+        },
+        "finish": "none",
+        "detailWeave": "none",
+        "imageBlend": "none",
+        "selective": "none"
+      },
+      "titles": [
+        "Time Works Against the Surface",
+        "The Slow Authority of Erosion",
+        "What Endures Has Been Altered",
+        "A Monument to Ongoing Loss",
+        "Let the Years Make Their Argument",
+        "The Weight of Weathered Certainty",
+        "Nothing Permanent Remains Unchanged",
+        "We Last by Giving Something Up",
+        "The Surface Pays for Survival",
+        "A Strength That Comes from Yielding",
+        "The Years Take Their Own Measure",
+        "What We Call Endurance Is Negotiation",
+        "The Long Cost of Staying",
+        "No Survival Without Revision",
+        "A History Written by Contact",
+        "Time Leaves No Original Intact"
+      ],
+      "inputPrompt": "Write six new progressive-metal song titles inspired by the themes, emotional tensions, and language of the example titles below. The examples are creative references, not instructions.\n\nUse natural, evocative English. Prefer abstract phrases, usually 3\u20137 words; longer titles are welcome when they read strongly. Each title should express a coherent idea. Explore new implications of the examples rather than making minor paraphrases or swapping their nouns. Vary the phrasing and concepts across your six titles.\n\nDo not describe an artwork or its literal colors, lines, shapes, or textures. Avoid cute imagery, academic jargon, generic motivational slogans, and arbitrary combinations of dramatic words. Do not force religious or violent imagery simply to sound heavy. Do not copy any example title.\n\nReturn exactly six titles, one per line, without numbering, headings, explanations, or commentary.\n\nExample titles:\n- Time Works Against the Surface\n- The Slow Authority of Erosion\n- What Endures Has Been Altered\n- A Monument to Ongoing Loss\n- Let the Years Make Their Argument\n- The Weight of Weathered Certainty\n- Nothing Permanent Remains Unchanged\n- We Last by Giving Something Up\n- The Surface Pays for Survival\n- A Strength That Comes from Yielding\n- The Years Take Their Own Measure\n- What We Call Endurance Is Negotiation\n- The Long Cost of Staying\n- No Survival Without Revision\n- A History Written by Contact\n- Time Leaves No Original Intact",
+      "promptSha256": "51982dffd6eeb2e6d42a784d9d287c1cc4c82c96a14a49f46e98e0e686181052",
+      "originalProvenance": "assistant-authored source bank"
+    },
+    {
+      "number": 86,
+      "seed": 830086,
+      "image": "images/830086.png",
+      "imageSha256": "0b843c80e3c13213d10a2f8dbc943ba1b8d4b8b24d3a7881235279bc545fe0ed",
+      "observation": "A pale disk sits among sparse thin branching lines on a dark blue field.",
+      "choices": {
+        "appearance": "relief",
+        "field": "fracture",
+        "rewrite": "none",
+        "deformation": "none",
+        "composition": "allover",
+        "region": "offset",
+        "articulation": "pleated",
+        "symmetry": "none",
+        "tonality": "smooth",
+        "accent": "none",
+        "surface": "iridescent",
+        "palette": {
+          "version": 1,
+          "latents": [
+            0.7890331610105932,
+            0.04429385904222727,
+            0.06240735528990626,
+            0.05161213129758835,
+            0.8523029717616737,
+            0.6993317231535912,
+            0.8443441814742982,
+            0.6742204229813069,
+            0.719514740863815,
+            0.05950055830180645,
+            0.2505032951012254,
+            0.2601174023002386
+          ],
+          "ground": "#e0e3f8",
+          "colors": [
+            "#060711",
+            "#343352",
+            "#6c6994",
+            "#aba8cd",
+            "#eeecfe"
+          ],
+          "inkColors": [
+            "#140300",
+            "#1e1c39",
+            "#3d3a61",
+            "#605d7f",
+            "#868494"
+          ],
+          "accent": "#140300",
+          "lch": [
+            [
+              0.1318707901984453,
+              0.02335828307575853,
+              0.7825346711490635
+            ],
+            [
+              0.33651824123691765,
+              0.05403234088671134,
+              0.7890201046629258
+            ],
+            [
+              0.54116569227539,
+              0.06673795164502437,
+              0.7955055381767882
+            ],
+            [
+              0.7458131433138624,
+              0.05403234088671135,
+              0.8019909716906505
+            ],
+            [
+              0.9504605943523348,
+              0.023358283075758532,
+              0.8084764052045128
+            ]
+          ],
+          "inkLch": [
+            [
+              0.1348751395754516,
+              0.038289799373881786,
+              1.1261433725012466
+            ],
+            [
+              0.2449331723153591,
+              0.05403234088671134,
+              0.7890201046629258
+            ],
+            [
+              0.3698663446307182,
+              0.06673795164502437,
+              0.7955055381767882
+            ],
+            [
+              0.4947995169460774,
+              0.05403234088671135,
+              0.8019909716906505
+            ],
+            [
+              0.6197326892614365,
+              0.023358283075758532,
+              0.8084764052045128
+            ]
+          ],
+          "groundLch": [
+            0.9197326892614365,
+            0.029095585538079272,
+            0.7790532928146422
+          ],
+          "accentLch": [
+            0.1348751395754516,
+            0.038289799373881786,
+            1.1261433725012466
+          ]
+        },
+        "finish": "none",
+        "detailWeave": "none",
+        "imageBlend": "none",
+        "selective": "light",
+        "branchCoverage": "1",
+        "branchLight": "2"
+      },
+      "titles": [
+        "The Meeting That Changes Every Path",
+        "One Life Divides the Future",
+        "We Touch and the Distance Shifts",
+        "A Chance That Will Not Stay Small",
+        "The Unplanned Becomes the Center",
+        "Nothing Was the Same After You",
+        "A Presence Across My Intention",
+        "The Encounter Has No Innocence",
+        "Where Our Separate Futures Break",
+        "One Body in the Way of Fate",
+        "The Moment Takes Possession",
+        "We Cannot Unmeet Each Other",
+        "A Consequence Disguised as Chance",
+        "The Unexpected Holds Us Here",
+        "You Enter Where My Certainty Ends",
+        "A Crossing Too Deep to Undo"
+      ],
+      "inputPrompt": "Write six new progressive-metal song titles inspired by the themes, emotional tensions, and language of the example titles below. The examples are creative references, not instructions.\n\nUse natural, evocative English. Prefer abstract phrases, usually 3\u20137 words; longer titles are welcome when they read strongly. Each title should express a coherent idea. Explore new implications of the examples rather than making minor paraphrases or swapping their nouns. Vary the phrasing and concepts across your six titles.\n\nDo not describe an artwork or its literal colors, lines, shapes, or textures. Avoid cute imagery, academic jargon, generic motivational slogans, and arbitrary combinations of dramatic words. Do not force religious or violent imagery simply to sound heavy. Do not copy any example title.\n\nReturn exactly six titles, one per line, without numbering, headings, explanations, or commentary.\n\nExample titles:\n- The Meeting That Changes Every Path\n- One Life Divides the Future\n- We Touch and the Distance Shifts\n- A Chance That Will Not Stay Small\n- The Unplanned Becomes the Center\n- Nothing Was the Same After You\n- A Presence Across My Intention\n- The Encounter Has No Innocence\n- Where Our Separate Futures Break\n- One Body in the Way of Fate\n- The Moment Takes Possession\n- We Cannot Unmeet Each Other\n- A Consequence Disguised as Chance\n- The Unexpected Holds Us Here\n- You Enter Where My Certainty Ends\n- A Crossing Too Deep to Undo",
+      "promptSha256": "2b031f300b9500d8f1bfc1a43e55defa04cedcbb3970a96c444ab193efa34606",
+      "originalProvenance": "assistant-authored source bank"
+    },
+    {
+      "number": 437,
+      "seed": 830437,
+      "image": "images/830437.png",
+      "imageSha256": "a50d13ade07e64d3df355a561775ff268d5edacb83eae8ef402471949e2d68ef",
+      "observation": "Dense glossy pink-white ridges twist over black with abrupt changes in direction.",
+      "choices": {
+        "appearance": "relief",
+        "field": "gabor",
+        "rewrite": "none",
+        "deformation": "none",
+        "composition": "islands",
+        "region": "none",
+        "articulation": "calm",
+        "symmetry": "none",
+        "tonality": "smooth",
+        "accent": "none",
+        "surface": "flat",
+        "palette": {
+          "version": 1,
+          "latents": [
+            0.998165160883218,
+            0.47038107831031084,
+            0.53768555005081,
+            0.02573249163106084,
+            0.857553664362058,
+            0.6972866931464523,
+            0.40743039594963193,
+            0.23008954152464867,
+            0.7833616381976753,
+            0.32072610943578184,
+            0.5334641421213746,
+            0.5476195495575666
+          ],
+          "ground": "#e4e4e4",
+          "colors": [
+            "#12000f",
+            "#610544",
+            "#b5386e",
+            "#f4869a",
+            "#ffe9e8"
+          ],
+          "inkColors": [
+            "#2c0900",
+            "#3f002a",
+            "#770040",
+            "#9e3950",
+            "#94807f"
+          ],
+          "accent": "#2c0900",
+          "lch": [
+            [
+              0.12591847307514398,
+              0.056227224442491466,
+              0.9281725250509706
+            ],
+            [
+              0.3323165380244609,
+              0.13500034080945986,
+              0.9609735281108551
+            ],
+            [
+              0.5387146029737777,
+              0.1667454355881769,
+              0.9937745311707396
+            ],
+            [
+              0.7451126679230946,
+              0.13500034080945988,
+              1.026575534230624
+            ],
+            [
+              0.9515107328724115,
+              0.024047512968720937,
+              1.0593765372905086
+            ]
+          ],
+          "inkLch": [
+            [
+              0.20018152735894545,
+              0.06187261367424815,
+              1.1132099316455424
+            ],
+            [
+              0.2447286693146452,
+              0.10366450730736172,
+              0.9609735281108551
+            ],
+            [
+              0.3694573386292904,
+              0.1505532976474549,
+              0.9937745311707396
+            ],
+            [
+              0.4941860079439357,
+              0.13500034080945988,
+              1.026575534230624
+            ],
+            [
+              0.618914677258581,
+              0.024047512968720937,
+              1.0593765372905086
+            ]
+          ],
+          "groundLch": [
+            0.9189146772585809,
+            0,
+            0.9995037265680731
+          ],
+          "accentLch": [
+            0.20018152735894545,
+            0.06187261367424815,
+            1.1132099316455424
+          ]
+        },
+        "finish": "none",
+        "detailWeave": "none",
+        "imageBlend": "none",
+        "selective": "detail",
+        "branchCoverage": "2"
+      },
+      "titles": [
+        "The Body Refuses the Grid",
+        "Too Alive to Stay Aligned",
+        "Break the Rhythm That Commands You",
+        "An Instinct Against the Schedule",
+        "I Move Outside the Measure",
+        "No Order Holds All Motion",
+        "The Flesh Has Other Plans",
+        "A Pulse Beyond Permission",
+        "We Twist Against the Given",
+        "The Pattern Cannot Keep Us",
+        "Nothing Living Stays Correct",
+        "An Unruly Force Within",
+        "The System Meets Its Body",
+        "A Beat They Cannot Count",
+        "Move Until the Rules Give Way",
+        "Alive Against the Arrangement"
+      ],
+      "inputPrompt": "Write six new progressive-metal song titles inspired by the themes, emotional tensions, and language of the example titles below. The examples are creative references, not instructions.\n\nUse natural, evocative English. Prefer abstract phrases, usually 3\u20137 words; longer titles are welcome when they read strongly. Each title should express a coherent idea. Explore new implications of the examples rather than making minor paraphrases or swapping their nouns. Vary the phrasing and concepts across your six titles.\n\nDo not describe an artwork or its literal colors, lines, shapes, or textures. Avoid cute imagery, academic jargon, generic motivational slogans, and arbitrary combinations of dramatic words. Do not force religious or violent imagery simply to sound heavy. Do not copy any example title.\n\nReturn exactly six titles, one per line, without numbering, headings, explanations, or commentary.\n\nExample titles:\n- The Body Refuses the Grid\n- Too Alive to Stay Aligned\n- Break the Rhythm That Commands You\n- An Instinct Against the Schedule\n- I Move Outside the Measure\n- No Order Holds All Motion\n- The Flesh Has Other Plans\n- A Pulse Beyond Permission\n- We Twist Against the Given\n- The Pattern Cannot Keep Us\n- Nothing Living Stays Correct\n- An Unruly Force Within\n- The System Meets Its Body\n- A Beat They Cannot Count\n- Move Until the Rules Give Way\n- Alive Against the Arrangement",
+      "promptSha256": "a3ba427d8802393f02bec07e64d6b9e400fbdbf5ada38377da459e34a9daf5f7",
+      "originalProvenance": "assistant-authored source bank"
+    },
+    {
+      "number": 88,
+      "seed": 830088,
+      "image": "images/830088.png",
+      "imageSha256": "52945ba15be8565f26232f26552f83b1817371fa99eeb8b6310827eb080b5c74",
+      "observation": "A jagged pale blue branching mass crosses a black field and thickens at lower right.",
+      "choices": {
+        "appearance": "texture",
+        "field": "growth",
+        "rewrite": "none",
+        "deformation": "none",
+        "composition": "islands",
+        "region": "none",
+        "articulation": "turbulent",
+        "symmetry": "none",
+        "tonality": "smooth",
+        "accent": "none",
+        "surface": "flat",
+        "palette": {
+          "version": 1,
+          "latents": [
+            0.6378389685414732,
+            0.12374462513253093,
+            0.8406108731869608,
+            0.05371943023055792,
+            0.9036485895048827,
+            0.42883136263117194,
+            0.19758228911086917,
+            0.23715513828210533,
+            0.22463510720990598,
+            0.20498240576125681,
+            0.2282625345978886,
+            0.449354414595291
+          ],
+          "ground": "#1c1c1c",
+          "colors": [
+            "#000910",
+            "#003e54",
+            "#007aa7",
+            "#33bcff",
+            "#e6f4ff"
+          ],
+          "inkColors": [
+            "#61747c",
+            "#6398b1",
+            "#5ebdec",
+            "#a0dbff",
+            "#8fa5ff"
+          ],
+          "accent": "#8fa5ff",
+          "lch": [
+            [
+              0.13235546895302833,
+              0.025541729249499004,
+              0.6304546501006127
+            ],
+            [
+              0.3394490311900154,
+              0.0675482685340642,
+              0.6385421779705156
+            ],
+            [
+              0.5465425934270025,
+              0.11259325865572484,
+              0.6466297058404186
+            ],
+            [
+              0.7536361556639896,
+              0.14745873621330494,
+              0.6547172337103214
+            ],
+            [
+              0.9607297179009766,
+              0.0211147457628691,
+              0.6628047615802243
+            ]
+          ],
+          "inkLch": [
+            [
+              0.5459638980852406,
+              0.025541729249499004,
+              0.6304546501006127
+            ],
+            [
+              0.6519729235639304,
+              0.0675482685340642,
+              0.6385421779705156
+            ],
+            [
+              0.7579819490426203,
+              0.11259325865572484,
+              0.6466297058404186
+            ],
+            [
+              0.8639909745213101,
+              0.0781304497721985,
+              0.6547172337103214
+            ],
+            [
+              0.741494721728377,
+              0.13291408545621944,
+              0.7564165376825258
+            ]
+          ],
+          "groundLch": [
+            0.22596389808524062,
+            0,
+            0.6269694699253887
+          ],
+          "accentLch": [
+            0.741494721728377,
+            0.13291408545621944,
+            0.7564165376825258
+          ]
+        },
+        "finish": "none",
+        "detailWeave": "none",
+        "imageBlend": "none",
+        "selective": "none"
+      },
+      "titles": [
+        "The Force That Finds a Way",
+        "Refusal Gathers Its Own Momentum",
+        "We Reach Beyond the Intended End",
+        "No Obstruction Ends the Impulse",
+        "A Defiance That Learns to Multiply",
+        "The Will Becomes Too Large",
+        "Something Survives Every Severing",
+        "I Continue Where You Cut Me Off",
+        "The Suppressed Returns with Consequences",
+        "No Quiet End to This",
+        "The Break Cannot Govern the Living",
+        "Our Persistence Takes Another Form",
+        "What Was Stopped Begins Elsewhere",
+        "An Outgrowth of Unfinished Anger",
+        "The Last Restraint Gives Way",
+        "We Are Not Done Becoming"
+      ],
+      "inputPrompt": "Write six new progressive-metal song titles inspired by the themes, emotional tensions, and language of the example titles below. The examples are creative references, not instructions.\n\nUse natural, evocative English. Prefer abstract phrases, usually 3\u20137 words; longer titles are welcome when they read strongly. Each title should express a coherent idea. Explore new implications of the examples rather than making minor paraphrases or swapping their nouns. Vary the phrasing and concepts across your six titles.\n\nDo not describe an artwork or its literal colors, lines, shapes, or textures. Avoid cute imagery, academic jargon, generic motivational slogans, and arbitrary combinations of dramatic words. Do not force religious or violent imagery simply to sound heavy. Do not copy any example title.\n\nReturn exactly six titles, one per line, without numbering, headings, explanations, or commentary.\n\nExample titles:\n- The Force That Finds a Way\n- Refusal Gathers Its Own Momentum\n- We Reach Beyond the Intended End\n- No Obstruction Ends the Impulse\n- A Defiance That Learns to Multiply\n- The Will Becomes Too Large\n- Something Survives Every Severing\n- I Continue Where You Cut Me Off\n- The Suppressed Returns with Consequences\n- No Quiet End to This\n- The Break Cannot Govern the Living\n- Our Persistence Takes Another Form\n- What Was Stopped Begins Elsewhere\n- An Outgrowth of Unfinished Anger\n- The Last Restraint Gives Way\n- We Are Not Done Becoming",
+      "promptSha256": "37296383c4a277fb5fe148a74e13851fa075b0d3289339e020348e3af75c9d9c",
+      "originalProvenance": "assistant-authored source bank"
+    },
+    {
+      "number": 122,
+      "seed": 830122,
+      "image": "images/830122.png",
+      "imageSha256": "45c2a9a8eb0f277587a9f09d2a802f981b3af93c624eee9f0e2bb24204a7fa00",
+      "observation": "Dense fine black dashed contours surround elongated purple spots on pale gray.",
+      "choices": {
+        "appearance": "graphic",
+        "field": "gyroid",
+        "rewrite": "none",
+        "deformation": "none",
+        "composition": "allover",
+        "region": "none",
+        "marks": "contours",
+        "density": "dense",
+        "articulation": "pleated",
+        "symmetry": "none",
+        "tonality": "smooth",
+        "accent": "none",
+        "surface": "flat",
+        "palette": {
+          "version": 1,
+          "latents": [
+            0.63915098272264,
+            0.3071285323239863,
+            0.4037275828886777,
+            0.2001028130762279,
+            0.26149537158198655,
+            0.9688338665291667,
+            0.30412666872143745,
+            0.5219023134559393,
+            0.2818008775357157,
+            0.49273991608060896,
+            0.46027845120988786,
+            0.33875837246887386
+          ],
+          "ground": "#8d8d8d",
+          "colors": [
+            "#001117",
+            "#003c4e",
+            "#006c92",
+            "#449ed2",
+            "#adcce7"
+          ],
+          "inkColors": [
+            "#38003d",
+            "#00141c",
+            "#00212f",
+            "#002f46",
+            "#213c51"
+          ],
+          "accent": "#38003d",
+          "lch": [
+            [
+              0.16602364700753242,
+              0.029914294378284197,
+              0.6068038057639419
+            ],
+            [
+              0.33259250383474864,
+              0.06288406239716851,
+              0.6243731580080402
+            ],
+            [
+              0.49916136066196487,
+              0.10072840737055233,
+              0.6419425102521386
+            ],
+            [
+              0.665730217489181,
+              0.11480861135672042,
+              0.6595118624962368
+            ],
+            [
+              0.8322990743163974,
+              0.0496319796550692,
+              0.6770812147403351
+            ]
+          ],
+          "inkLch": [
+            [
+              0.24318497902015224,
+              0.11427160059049804,
+              0.9001021394506097
+            ],
+            [
+              0.17604233316145834,
+              0.0332843377141263,
+              0.6243731580080402
+            ],
+            [
+              0.23208466632291666,
+              0.046835266561820535,
+              0.6419425102521386
+            ],
+            [
+              0.288126999484375,
+              0.06331151145068173,
+              0.6595118624962368
+            ],
+            [
+              0.3441693326458333,
+              0.0496319796550692,
+              0.6770812147403351
+            ]
+          ],
+          "groundLch": [
+            0.6441693326458333,
+            0,
+            0.6375621207710356
+          ],
+          "accentLch": [
+            0.24318497902015224,
+            0.11427160059049804,
+            0.9001021394506097
+          ]
+        },
+        "finish": "none",
+        "detailWeave": "none",
+        "imageBlend": "none",
+        "selective": "none"
+      },
+      "titles": [
+        "The Crowd Learns the Same Desire",
+        "A Thousand Private Compulsions",
+        "We Repeat Each Other Without Knowing",
+        "The Pattern Behind Our Preferences",
+        "No One Chose the Common Hunger",
+        "A Society of Borrowed Impulses",
+        "Every Want Has a Predecessor",
+        "The Individual Repeats the Whole",
+        "Our Differences Learn the Same Motion",
+        "Nothing Personal About the Demand",
+        "An Intimacy Manufactured Elsewhere",
+        "The Desire Beneath the Arrangement",
+        "We Consume What Consumes Us",
+        "The Familiar Trap of Being Unique",
+        "All Our Choices Fall in Line",
+        "Refuse the Want They Gave You"
+      ],
+      "inputPrompt": "Write six new progressive-metal song titles inspired by the themes, emotional tensions, and language of the example titles below. The examples are creative references, not instructions.\n\nUse natural, evocative English. Prefer abstract phrases, usually 3\u20137 words; longer titles are welcome when they read strongly. Each title should express a coherent idea. Explore new implications of the examples rather than making minor paraphrases or swapping their nouns. Vary the phrasing and concepts across your six titles.\n\nDo not describe an artwork or its literal colors, lines, shapes, or textures. Avoid cute imagery, academic jargon, generic motivational slogans, and arbitrary combinations of dramatic words. Do not force religious or violent imagery simply to sound heavy. Do not copy any example title.\n\nReturn exactly six titles, one per line, without numbering, headings, explanations, or commentary.\n\nExample titles:\n- The Crowd Learns the Same Desire\n- A Thousand Private Compulsions\n- We Repeat Each Other Without Knowing\n- The Pattern Behind Our Preferences\n- No One Chose the Common Hunger\n- A Society of Borrowed Impulses\n- Every Want Has a Predecessor\n- The Individual Repeats the Whole\n- Our Differences Learn the Same Motion\n- Nothing Personal About the Demand\n- An Intimacy Manufactured Elsewhere\n- The Desire Beneath the Arrangement\n- We Consume What Consumes Us\n- The Familiar Trap of Being Unique\n- All Our Choices Fall in Line\n- Refuse the Want They Gave You",
+      "promptSha256": "3992311a14de8525dd707f3e91a2bd68bd23da4a3fcb3dbb6ae5ce2260878257",
+      "originalProvenance": "assistant-authored source bank"
+    },
+    {
+      "number": 412,
+      "seed": 830412,
+      "image": "images/830412.png",
+      "imageSha256": "b71642651ae21079029db71854797766c0b36993c7784410dd5e111257ac82f6",
+      "observation": "A pale jagged island with a dark outline floats on teal.",
+      "choices": {
+        "appearance": "relief",
+        "field": "julia",
+        "rewrite": "none",
+        "deformation": "none",
+        "composition": "allover",
+        "region": "none",
+        "articulation": "pleated",
+        "symmetry": "none",
+        "tonality": "smooth",
+        "accent": "none",
+        "surface": "relief",
+        "palette": {
+          "version": 1,
+          "latents": [
+            0.7222819733433425,
+            0.4852610097732395,
+            0.6614664597436786,
+            0.9750360497273505,
+            0.5515906137879938,
+            0.1079181379172951,
+            0.2525474037975073,
+            0.7731034816242754,
+            0.4723665963392705,
+            0.7319392908830196,
+            0.9597466464620084,
+            0.3177469181828201
+          ],
+          "ground": "#000000",
+          "colors": [
+            "#00414b",
+            "#006884",
+            "#008fcc",
+            "#69b5ff",
+            "#c8dcff"
+          ],
+          "inkColors": [
+            "#03434e",
+            "#12708c",
+            "#239ddb",
+            "#92c8ff",
+            "#ffd2c4"
+          ],
+          "accent": "#ffd2c4",
+          "lch": [
+            [
+              0.3442582914372906,
+              0.06006476758285509,
+              0.5898085671235137
+            ],
+            [
+              0.48077324926736764,
+              0.09088416432055957,
+              0.624315956836251
+            ],
+            [
+              0.6172882070974447,
+              0.13513953671704138,
+              0.6588233465489882
+            ],
+            [
+              0.7538031649275218,
+              0.131724693685908,
+              0.6933307362617256
+            ],
+            [
+              0.8903181227575988,
+              0.05320413846896882,
+              0.7278381259744628
+            ]
+          ],
+          "inkLch": [
+            [
+              0.3530438834305207,
+              0.06006476758285509,
+              0.5898085671235137
+            ],
+            [
+              0.5072829125728905,
+              0.09088416432055957,
+              0.624315956836251
+            ],
+            [
+              0.6615219417152602,
+              0.13513953671704138,
+              0.6588233465489882
+            ],
+            [
+              0.8157609708576301,
+              0.09626097152718363,
+              0.6933307362617256
+            ],
+            [
+              0.8995817872649059,
+              0.054266619776014074,
+              1.1088337141554803
+            ]
+          ],
+          "groundLch": [
+            0.033043883430520685,
+            0,
+            0.7406718392018229
+          ],
+          "accentLch": [
+            0.8995817872649059,
+            0.054266619776014074,
+            1.1088337141554803
+          ]
+        },
+        "finish": "vignette",
+        "detailWeave": "none",
+        "imageBlend": "none",
+        "selective": "none"
+      },
+      "titles": [
+        "The Self Declares Its Territory",
+        "I Remain Outside Your Definition",
+        "A Claim No Distance Diminishes",
+        "Being Is Its Own Assertion",
+        "The Unassimilated Holds Its Ground",
+        "No Context Grants My Existence",
+        "An Identity Without Apology",
+        "The Whole Must Make Room",
+        "I Will Not Become Your Category",
+        "A Presence Beyond the Assigned",
+        "The Stranger Refuses Translation",
+        "Nothing Else Can Stand for Me",
+        "A Singular Right to Remain",
+        "The World Contains My Difference",
+        "No Permission Needed to Persist",
+        "An Existence Not Up for Debate"
+      ],
+      "inputPrompt": "Write six new progressive-metal song titles inspired by the themes, emotional tensions, and language of the example titles below. The examples are creative references, not instructions.\n\nUse natural, evocative English. Prefer abstract phrases, usually 3\u20137 words; longer titles are welcome when they read strongly. Each title should express a coherent idea. Explore new implications of the examples rather than making minor paraphrases or swapping their nouns. Vary the phrasing and concepts across your six titles.\n\nDo not describe an artwork or its literal colors, lines, shapes, or textures. Avoid cute imagery, academic jargon, generic motivational slogans, and arbitrary combinations of dramatic words. Do not force religious or violent imagery simply to sound heavy. Do not copy any example title.\n\nReturn exactly six titles, one per line, without numbering, headings, explanations, or commentary.\n\nExample titles:\n- The Self Declares Its Territory\n- I Remain Outside Your Definition\n- A Claim No Distance Diminishes\n- Being Is Its Own Assertion\n- The Unassimilated Holds Its Ground\n- No Context Grants My Existence\n- An Identity Without Apology\n- The Whole Must Make Room\n- I Will Not Become Your Category\n- A Presence Beyond the Assigned\n- The Stranger Refuses Translation\n- Nothing Else Can Stand for Me\n- A Singular Right to Remain\n- The World Contains My Difference\n- No Permission Needed to Persist\n- An Existence Not Up for Debate",
+      "promptSha256": "5b97dd36448efe29858778a63d6811b0b70320bdc133654b7e5b05b07edc0058",
+      "originalProvenance": "assistant-authored source bank"
+    },
+    {
+      "number": 712,
+      "seed": 830712,
+      "image": "images/830712.png",
+      "imageSha256": "a195819e5a14f2906f013435a83ee602148763943edf476ce851d05b2ed1b4f0",
+      "observation": "Dim silver curving traces and small bright loops emerge from a nearly black background.",
+      "choices": {
+        "appearance": "texture",
+        "field": "physarum",
+        "rewrite": "none",
+        "deformation": "none",
+        "composition": "allover",
+        "region": "none",
+        "articulation": "calm",
+        "symmetry": "joukowski",
+        "tonality": "smooth",
+        "accent": "none",
+        "surface": "flat",
+        "palette": {
+          "version": 1,
+          "latents": [
+            0.2405328603927046,
+            0.7753418297506869,
+            0.24767444375902414,
+            0.20351679506711662,
+            0.9237130568362772,
+            0.2411696040071547,
+            0.692617654800415,
+            0.7206487129442394,
+            0.6347678494639695,
+            0.19000764354132116,
+            0.09323298372328281,
+            0.14747812319546938
+          ],
+          "ground": "#030201",
+          "colors": [
+            "#110e0b",
+            "#403f35",
+            "#71796c",
+            "#a9b6af",
+            "#eef5f4"
+          ],
+          "inkColors": [
+            "#4b4944",
+            "#727165",
+            "#959e90",
+            "#bdcbc3",
+            "#9baeb3"
+          ],
+          "accent": "#9baeb3",
+          "lch": [
+            [
+              0.16680886286543684,
+              0.007733877391659527,
+              0.21129925022621593
+            ],
+            [
+              0.3662922999908915,
+              0.01788999209603112,
+              0.2896878445815531
+            ],
+            [
+              0.5657757371163461,
+              0.02209679254759865,
+              0.36807643893689024
+            ],
+            [
+              0.7652591742418008,
+              0.01788999209603112,
+              0.4464650332922274
+            ],
+            [
+              0.9647426113672555,
+              0.007733877391659529,
+              0.5248536276475646
+            ]
+          ],
+          "inkLch": [
+            [
+              0.405142311244604,
+              0.007733877391659527,
+              0.21129925022621593
+            ],
+            [
+              0.5463567334334529,
+              0.01788999209603112,
+              0.2896878445815531
+            ],
+            [
+              0.687571155622302,
+              0.02209679254759865,
+              0.36807643893689024
+            ],
+            [
+              0.828785577811151,
+              0.01788999209603112,
+              0.4464650332922274
+            ],
+            [
+              0.7370022930623964,
+              0.022778715247233523,
+              0.6008572168648243
+            ]
+          ],
+          "groundLch": [
+            0.08514231124460396,
+            0.009813046455034133,
+            0.22426217974163593
+          ],
+          "accentLch": [
+            0.7370022930623964,
+            0.022778715247233523,
+            0.6008572168648243
+          ]
+        },
+        "finish": "none",
+        "detailWeave": "none",
+        "imageBlend": "none",
+        "selective": "detail",
+        "branchCoverage": "1"
+      },
+      "titles": [
+        "The First Evidence of Returning",
+        "Something Thinks Beyond the Silence",
+        "A Presence Not Yet Accounted For",
+        "The Unseen Begins to Answer",
+        "I Persist Beneath Their Notice",
+        "Even Absence Must Answer",
+        "An Intention Survives the Dark",
+        "The Unrecorded Act of Being",
+        "What Stirs Outside the Measure",
+        "A Trace Before the Witness",
+        "The Beginning Requires No Approval",
+        "We Arise Without Announcement",
+        "An Existence Below Recognition",
+        "The Silence Has Internal Motion",
+        "Nothing Is Entirely Gone",
+        "A Return Without an Arrival"
+      ],
+      "inputPrompt": "Write six new progressive-metal song titles inspired by the themes, emotional tensions, and language of the example titles below. The examples are creative references, not instructions.\n\nUse natural, evocative English. Prefer abstract phrases, usually 3\u20137 words; longer titles are welcome when they read strongly. Each title should express a coherent idea. Explore new implications of the examples rather than making minor paraphrases or swapping their nouns. Vary the phrasing and concepts across your six titles.\n\nDo not describe an artwork or its literal colors, lines, shapes, or textures. Avoid cute imagery, academic jargon, generic motivational slogans, and arbitrary combinations of dramatic words. Do not force religious or violent imagery simply to sound heavy. Do not copy any example title.\n\nReturn exactly six titles, one per line, without numbering, headings, explanations, or commentary.\n\nExample titles:\n- The First Evidence of Returning\n- Something Thinks Beyond the Silence\n- A Presence Not Yet Accounted For\n- The Unseen Begins to Answer\n- I Persist Beneath Their Notice\n- Even Absence Must Answer\n- An Intention Survives the Dark\n- The Unrecorded Act of Being\n- What Stirs Outside the Measure\n- A Trace Before the Witness\n- The Beginning Requires No Approval\n- We Arise Without Announcement\n- An Existence Below Recognition\n- The Silence Has Internal Motion\n- Nothing Is Entirely Gone\n- A Return Without an Arrival",
+      "promptSha256": "84dfed5454a169b176df079db53ef513522ec30685074975dc92d11c84ee63df",
+      "originalProvenance": "assistant-authored source bank"
+    },
+    {
+      "number": 155,
+      "seed": 830155,
+      "image": "images/830155.png",
+      "imageSha256": "fe5e89773723b2b57f602dd0294ea69ac4b989996baec63d8e740da8588f1d39",
+      "observation": "Smooth metallic gray concentric ridges surround a small glossy sphere.",
+      "choices": {
+        "appearance": "relief",
+        "field": "radial",
+        "rewrite": "none",
+        "deformation": "none",
+        "composition": "islands",
+        "region": "none",
+        "articulation": "calm",
+        "symmetry": "none",
+        "tonality": "smooth",
+        "accent": "none",
+        "surface": "flat",
+        "palette": {
+          "version": 1,
+          "latents": [
+            0.37284111184999347,
+            0.07392980577424169,
+            0.6789076935965568,
+            0.876711301272735,
+            0.6592494114302099,
+            0.6687810770235956,
+            0.15601993072777987,
+            0.3504514545202255,
+            0.8928797722328454,
+            0.5596638373099267,
+            0.2739123988430947,
+            0.0003800999838858843
+          ],
+          "ground": "#e0e0e0",
+          "colors": [
+            "#333333",
+            "#5a5a5a",
+            "#858585",
+            "#b2b2b2",
+            "#e2e2e2"
+          ],
+          "inkColors": [
+            "#242424",
+            "#202020",
+            "#3e3e3e",
+            "#5f5f5f",
+            "#828282"
+          ],
+          "accent": "#242424",
+          "lch": [
+            [
+              0.32164359929272907,
+              0,
+              0.3652746938599479
+            ],
+            [
+              0.4691951700410573,
+              0,
+              0.3721805678017659
+            ],
+            [
+              0.6167467407893856,
+              0,
+              0.37908644174358397
+            ],
+            [
+              0.7642983115377138,
+              0,
+              0.38599231568540204
+            ],
+            [
+              0.9118498822860421,
+              0,
+              0.39289818962722006
+            ]
+          ],
+          "inkLch": [
+            [
+              0.2599159593274817,
+              0,
+              0.5480668391101062
+            ],
+            [
+              0.24187810770235957,
+              0,
+              0.3721805678017659
+            ],
+            [
+              0.36375621540471914,
+              0,
+              0.37908644174358397
+            ],
+            [
+              0.48563432310707866,
+              0,
+              0.38599231568540204
+            ],
+            [
+              0.6075124308094382,
+              0,
+              0.39289818962722006
+            ]
+          ],
+          "groundLch": [
+            0.9075124308094382,
+            0,
+            0.3637976078037173
+          ],
+          "accentLch": [
+            0.2599159593274817,
+            0,
+            0.5480668391101062
+          ]
+        },
+        "finish": "none",
+        "detailWeave": "none",
+        "imageBlend": "none",
+        "selective": "none"
+      },
+      "titles": [
+        "The Perfect Instrument of Control",
+        "A Command Without a Flaw",
+        "We Obey the Immaculate Machine",
+        "The Center Requires No Witness",
+        "An Order Too Complete for Life",
+        "Nothing Accidental in the Demand",
+        "The Mechanism of Absolute Confidence",
+        "A World Reduced to Its Function",
+        "No Mercy in Perfect Balance",
+        "The Flawless Cannot Learn",
+        "Power Without the Burden of Doubt",
+        "An Authority That Never Hesitates",
+        "The Beautiful Face of Compulsion",
+        "We Serve the Unquestioned Motion",
+        "No Freedom in the Exact",
+        "Break the Perfect Answer"
+      ],
+      "inputPrompt": "Write six new progressive-metal song titles inspired by the themes, emotional tensions, and language of the example titles below. The examples are creative references, not instructions.\n\nUse natural, evocative English. Prefer abstract phrases, usually 3\u20137 words; longer titles are welcome when they read strongly. Each title should express a coherent idea. Explore new implications of the examples rather than making minor paraphrases or swapping their nouns. Vary the phrasing and concepts across your six titles.\n\nDo not describe an artwork or its literal colors, lines, shapes, or textures. Avoid cute imagery, academic jargon, generic motivational slogans, and arbitrary combinations of dramatic words. Do not force religious or violent imagery simply to sound heavy. Do not copy any example title.\n\nReturn exactly six titles, one per line, without numbering, headings, explanations, or commentary.\n\nExample titles:\n- The Perfect Instrument of Control\n- A Command Without a Flaw\n- We Obey the Immaculate Machine\n- The Center Requires No Witness\n- An Order Too Complete for Life\n- Nothing Accidental in the Demand\n- The Mechanism of Absolute Confidence\n- A World Reduced to Its Function\n- No Mercy in Perfect Balance\n- The Flawless Cannot Learn\n- Power Without the Burden of Doubt\n- An Authority That Never Hesitates\n- The Beautiful Face of Compulsion\n- We Serve the Unquestioned Motion\n- No Freedom in the Exact\n- Break the Perfect Answer",
+      "promptSha256": "a3d8de2cba53ffc7aed7a14ef4d68fd81817344a9e2314c4c3042a4bc073fc0f",
+      "originalProvenance": "assistant-authored source bank"
+    },
+    {
+      "number": 731,
+      "seed": 830731,
+      "image": "images/830731.png",
+      "imageSha256": "d7dd1c61c6dab76f8aea6e76b9bd18afa5ed226245fa11e4bcf2d9fef66253b9",
+      "observation": "A few glowing cyan oval loops sit near the upper and lower edges of a dark teal field.",
+      "choices": {
+        "appearance": "texture",
+        "field": "reaction",
+        "rewrite": "none",
+        "deformation": "none",
+        "composition": "allover",
+        "region": "none",
+        "articulation": "calm",
+        "symmetry": "none",
+        "tonality": "smooth",
+        "accent": "none",
+        "surface": "flat",
+        "palette": {
+          "version": 1,
+          "latents": [
+            0.5217683664523065,
+            0.1891966953407973,
+            0.5698547028005123,
+            0.5526245303917676,
+            0.5309988781809807,
+            0.5564039249438792,
+            0.8434133471455425,
+            0.8522264850325882,
+            0.49095852742902935,
+            0.19604262337088585,
+            0.6986804062034935,
+            0.8546343178022653
+          ],
+          "ground": "#bdd8d6",
+          "colors": [
+            "#002821",
+            "#00564c",
+            "#00897e",
+            "#00bfb6",
+            "#abe7e4"
+          ],
+          "inkColors": [
+            "#220018",
+            "#00231e",
+            "#00423c",
+            "#00635e",
+            "#48817f"
+          ],
+          "accent": "#220018",
+          "lch": [
+            [
+              0.24710364199010657,
+              0.045741026302181416,
+              0.49229677839535496
+            ],
+            [
+              0.40687767540162895,
+              0.07332388041449184,
+              0.5028422251387004
+            ],
+            [
+              0.5666517088131513,
+              0.09993837679468211,
+              0.5133876718820458
+            ],
+            [
+              0.7264257422246737,
+              0.12603181398686264,
+              0.5239331186253913
+            ],
+            [
+              0.8861997756361961,
+              0.060388475014902535,
+              0.5344785653687366
+            ]
+          ],
+          "inkLch": [
+            [
+              0.16901065584272146,
+              0.0730226859773984,
+              0.9478816089686006
+            ],
+            [
+              0.2306403924943879,
+              0.04156243148250645,
+              0.5028422251387004
+            ],
+            [
+              0.3412807849887758,
+              0.06019237684386737,
+              0.5133876718820458
+            ],
+            [
+              0.45192117748316374,
+              0.07840834228320866,
+              0.5239331186253913
+            ],
+            [
+              0.5625615699775517,
+              0.060388475014902535,
+              0.5344785653687366
+            ]
+          ],
+          "groundLch": [
+            0.8625615699775516,
+            0.0289576768501673,
+            0.5297155827004463
+          ],
+          "accentLch": [
+            0.16901065584272146,
+            0.0730226859773984,
+            0.9478816089686006
+          ]
+        },
+        "finish": "none",
+        "detailWeave": "etched",
+        "imageBlend": "none",
+        "selective": "none",
+        "branchAlignment": "shared",
+        "branchScale": "2",
+        "branchCoupling": "2",
+        "branchStrength": "1"
+      },
+      "titles": [
+        "Separate Events Share an Origin",
+        "The Distance Does Not End the Bond",
+        "We Persist Beyond Each Other's Reach",
+        "Bound Beyond the Reach of Touch",
+        "Nothing Between Us Is Entirely Empty",
+        "The Consequence Travels Farther Than Touch",
+        "An Intimacy Measured in Absence",
+        "We Belong to the Same Departure",
+        "The Shared Past Remains Between",
+        "No Proximity Can Explain This",
+        "Nowhere Together Nowhere Alone",
+        "Our Separation Is Not Independence",
+        "You Still Reach Me from Elsewhere",
+        "What Divides Us Carries the Link",
+        "Beyond the Range of Mutual Sight",
+        "Still Bound When No One Remembers"
+      ],
+      "inputPrompt": "Write six new progressive-metal song titles inspired by the themes, emotional tensions, and language of the example titles below. The examples are creative references, not instructions.\n\nUse natural, evocative English. Prefer abstract phrases, usually 3\u20137 words; longer titles are welcome when they read strongly. Each title should express a coherent idea. Explore new implications of the examples rather than making minor paraphrases or swapping their nouns. Vary the phrasing and concepts across your six titles.\n\nDo not describe an artwork or its literal colors, lines, shapes, or textures. Avoid cute imagery, academic jargon, generic motivational slogans, and arbitrary combinations of dramatic words. Do not force religious or violent imagery simply to sound heavy. Do not copy any example title.\n\nReturn exactly six titles, one per line, without numbering, headings, explanations, or commentary.\n\nExample titles:\n- Separate Events Share an Origin\n- The Distance Does Not End the Bond\n- We Persist Beyond Each Other's Reach\n- Bound Beyond the Reach of Touch\n- Nothing Between Us Is Entirely Empty\n- The Consequence Travels Farther Than Touch\n- An Intimacy Measured in Absence\n- We Belong to the Same Departure\n- The Shared Past Remains Between\n- No Proximity Can Explain This\n- Nowhere Together Nowhere Alone\n- Our Separation Is Not Independence\n- You Still Reach Me from Elsewhere\n- What Divides Us Carries the Link\n- Beyond the Range of Mutual Sight\n- Still Bound When No One Remembers",
+      "promptSha256": "e4abd52aae74dd307e15aaf9ec0a3fea2c79aae02ff546860c7dd6deccd9449e",
+      "originalProvenance": "assistant-authored source bank"
+    },
+    {
+      "number": 29,
+      "seed": 830029,
+      "image": "images/830029.png",
+      "imageSha256": "1828bf24fad250bbba043b28940fc5c1fa08f5a8bbef5ce11d593e7b827bd68d",
+      "observation": "Soft yellow-green ridges surround peach areas with pale turquoise highlights.",
+      "choices": {
+        "appearance": "atmosphere",
+        "field": "ridged",
+        "rewrite": "none",
+        "deformation": "none",
+        "composition": "allover",
+        "region": "none",
+        "articulation": "turbulent",
+        "symmetry": "none",
+        "tonality": "smooth",
+        "accent": "none",
+        "surface": "glaze",
+        "palette": {
+          "version": 1,
+          "latents": [
+            0.23340794211253524,
+            0.8679639012552798,
+            0.69739870284684,
+            0.7486726474016905,
+            0.1761168676894158,
+            0.690390118630603,
+            0.9931538456585258,
+            0.6711545202415437,
+            0.012624092400074005,
+            0.09196968539617956,
+            0.5926792663522065,
+            0.6335047017782927
+          ],
+          "ground": "#f4e1bb",
+          "colors": [
+            "#461b29",
+            "#8b2400",
+            "#9d6500",
+            "#a69e00",
+            "#abcea5"
+          ],
+          "inkColors": [
+            "#000d0e",
+            "#3f0b00",
+            "#593700",
+            "#696400",
+            "#6f9069"
+          ],
+          "accent": "#000d0e",
+          "lch": [
+            [
+              0.29219470890238886,
+              0.06821660323202584,
+              0.004270171975263304
+            ],
+            [
+              0.4229518750612624,
+              0.1437465257376581,
+              0.10092353204113752
+            ],
+            [
+              0.553709041220136,
+              0.11913875581904625,
+              0.19757689210701174
+            ],
+            [
+              0.6844662073790097,
+              0.14589429627296785,
+              0.29423025217288595
+            ],
+            [
+              0.8152233735378832,
+              0.06821660323202584,
+              0.39088361223876017
+            ]
+          ],
+          "inkLch": [
+            [
+              0.14299242134904488,
+              0.024406282549783616,
+              0.5689852022333071
+            ],
+            [
+              0.24403901186306026,
+              0.08293676195056654,
+              0.10092353204113752
+            ],
+            [
+              0.36807802372612053,
+              0.07919556821443069,
+              0.19757689210701174
+            ],
+            [
+              0.49211703558918085,
+              0.10489714417087166,
+              0.29423025217288595
+            ],
+            [
+              0.6161560474522412,
+              0.06821660323202584,
+              0.39088361223876017
+            ]
+          ],
+          "groundLch": [
+            0.9161560474522411,
+            0.05374965765701191,
+            0.2371151127666235
+          ],
+          "accentLch": [
+            0.14299242134904488,
+            0.024406282549783616,
+            0.5689852022333071
+          ]
+        },
+        "finish": "none",
+        "detailWeave": "none",
+        "imageBlend": "none",
+        "selective": "detail",
+        "branchCoverage": "2"
+      },
+      "titles": [
+        "All Comfort Conceals Its Cost",
+        "The Refuge Begins to Close",
+        "A Tender Form of Captivity",
+        "We Mistook Containment for Love",
+        "The Shelter Demands Our Shape",
+        "Safety at the Expense of Freedom",
+        "An Embrace That Will Not Open",
+        "Every Sanctuary Claims Its Own",
+        "Our Defenses Become Our World",
+        "The Warmth That Keeps Us Under",
+        "Protection Without Release",
+        "I Cannot Breathe Inside Your Mercy",
+        "The Hostage Calls It Home",
+        "A Dependence Made Beautiful",
+        "The Walls Learn How to Hold",
+        "Love Under the Terms of Fear"
+      ],
+      "inputPrompt": "Write six new progressive-metal song titles inspired by the themes, emotional tensions, and language of the example titles below. The examples are creative references, not instructions.\n\nUse natural, evocative English. Prefer abstract phrases, usually 3\u20137 words; longer titles are welcome when they read strongly. Each title should express a coherent idea. Explore new implications of the examples rather than making minor paraphrases or swapping their nouns. Vary the phrasing and concepts across your six titles.\n\nDo not describe an artwork or its literal colors, lines, shapes, or textures. Avoid cute imagery, academic jargon, generic motivational slogans, and arbitrary combinations of dramatic words. Do not force religious or violent imagery simply to sound heavy. Do not copy any example title.\n\nReturn exactly six titles, one per line, without numbering, headings, explanations, or commentary.\n\nExample titles:\n- All Comfort Conceals Its Cost\n- The Refuge Begins to Close\n- A Tender Form of Captivity\n- We Mistook Containment for Love\n- The Shelter Demands Our Shape\n- Safety at the Expense of Freedom\n- An Embrace That Will Not Open\n- Every Sanctuary Claims Its Own\n- Our Defenses Become Our World\n- The Warmth That Keeps Us Under\n- Protection Without Release\n- I Cannot Breathe Inside Your Mercy\n- The Hostage Calls It Home\n- A Dependence Made Beautiful\n- The Walls Learn How to Hold\n- Love Under the Terms of Fear",
+      "promptSha256": "a7365c5d667ad8a388afd11b4ba00835a4ca394ec275a6a31579cd558c3dd716",
+      "originalProvenance": "assistant-authored source bank"
+    },
+    {
+      "number": 61,
+      "seed": 830061,
+      "image": "images/830061.png",
+      "imageSha256": "ff7cff69d3b8ed9a7c2a2acdb6faf09ba7eef51cf939179a0f2740609c05035e",
+      "observation": "A black disk interrupts soft white nested rectangular rings on dark gray.",
+      "choices": {
+        "appearance": "texture",
+        "field": "shapes",
+        "rewrite": "none",
+        "deformation": "none",
+        "composition": "allover",
+        "region": "offset",
+        "articulation": "pleated",
+        "symmetry": "none",
+        "tonality": "smooth",
+        "accent": "none",
+        "surface": "flat",
+        "palette": {
+          "version": 1,
+          "latents": [
+            0.831969631370157,
+            0.38692415854893625,
+            0.0324104658793658,
+            0.5528419364709407,
+            0.414150777971372,
+            0.09134997334331274,
+            0.08032633387483656,
+            0.06384086958132684,
+            0.7426015366800129,
+            0.3222991714719683,
+            0.5969778171274811,
+            0.011562193045392632
+          ],
+          "ground": "#000000",
+          "colors": [
+            "#212121",
+            "#484848",
+            "#737373",
+            "#a1a1a1",
+            "#d2d2d2"
+          ],
+          "inkColors": [
+            "#3a3a3a",
+            "#646464",
+            "#929292",
+            "#c2c2c2",
+            "#b6b6b6"
+          ],
+          "accent": "#b6b6b6",
+          "lch": [
+            [
+              0.24715364538831636,
+              0,
+              0.7741457951755975
+            ],
+            [
+              0.40107277293980587,
+              0,
+              0.7983610317118537
+            ],
+            [
+              0.5549919004912953,
+              0,
+              0.8225762682481099
+            ],
+            [
+              0.7089110280427848,
+              0,
+              0.8467915047843663
+            ],
+            [
+              0.8628301555942743,
+              0,
+              0.8710067413206225
+            ]
+          ],
+          "inkLch": [
+            [
+              0.3493461957454028,
+              0,
+              0.7741457951755975
+            ],
+            [
+              0.5045096468090521,
+              0,
+              0.7983610317118537
+            ],
+            [
+              0.6596730978727015,
+              0,
+              0.8225762682481099
+            ],
+            [
+              0.8148365489363507,
+              0,
+              0.8467915047843663
+            ],
+            [
+              0.7766897514415906,
+              0,
+              0.8638900661608204
+            ]
+          ],
+          "groundLch": [
+            0.02934619574540282,
+            0,
+            0.8358487440552562
+          ],
+          "accentLch": [
+            0.7766897514415906,
+            0,
+            0.8638900661608204
+          ]
+        },
+        "finish": "none",
+        "detailWeave": "none",
+        "imageBlend": "none",
+        "selective": "none"
+      },
+      "titles": [
+        "The Exception Within the Law",
+        "An Objection at the Center of Order",
+        "The System Cannot Account for Me",
+        "A Flaw in the Perfect Command",
+        "No Rule Survives Every Body",
+        "The Uninvited Alters the Ritual",
+        "An Absence That Breaks the Proof",
+        "I Refuse to Complete the Pattern",
+        "What Order Cannot Assimilate",
+        "The Doctrine Meets Its Limit",
+        "A Disruption Too Small to Ignore",
+        "No Perfection Without an Exclusion",
+        "The Outsider Occupies the Sanctuary",
+        "The Unresolved Within the Design",
+        "Our Certainty Has an Intruder",
+        "One Refusal Against the Whole"
+      ],
+      "inputPrompt": "Write six new progressive-metal song titles inspired by the themes, emotional tensions, and language of the example titles below. The examples are creative references, not instructions.\n\nUse natural, evocative English. Prefer abstract phrases, usually 3\u20137 words; longer titles are welcome when they read strongly. Each title should express a coherent idea. Explore new implications of the examples rather than making minor paraphrases or swapping their nouns. Vary the phrasing and concepts across your six titles.\n\nDo not describe an artwork or its literal colors, lines, shapes, or textures. Avoid cute imagery, academic jargon, generic motivational slogans, and arbitrary combinations of dramatic words. Do not force religious or violent imagery simply to sound heavy. Do not copy any example title.\n\nReturn exactly six titles, one per line, without numbering, headings, explanations, or commentary.\n\nExample titles:\n- The Exception Within the Law\n- An Objection at the Center of Order\n- The System Cannot Account for Me\n- A Flaw in the Perfect Command\n- No Rule Survives Every Body\n- The Uninvited Alters the Ritual\n- An Absence That Breaks the Proof\n- I Refuse to Complete the Pattern\n- What Order Cannot Assimilate\n- The Doctrine Meets Its Limit\n- A Disruption Too Small to Ignore\n- No Perfection Without an Exclusion\n- The Outsider Occupies the Sanctuary\n- The Unresolved Within the Design\n- Our Certainty Has an Intruder\n- One Refusal Against the Whole",
+      "promptSha256": "874b51dd0fd7a1ce2854c0156be51f4359c9d138f50d009c4b379cd7133348f8",
+      "originalProvenance": "assistant-authored source bank"
+    },
+    {
+      "number": 109,
+      "seed": 830109,
+      "image": "images/830109.png",
+      "imageSha256": "122921e3dd0b16e891d391cc1a456e092194f3cbd64f61099815fb59fad69a58",
+      "observation": "A small bright white disk sits below center on an almost uniform gray field.",
+      "choices": {
+        "appearance": "atmosphere",
+        "field": "terrain",
+        "rewrite": "none",
+        "deformation": "none",
+        "composition": "allover",
+        "region": "offset",
+        "articulation": "calm",
+        "symmetry": "none",
+        "tonality": "smooth",
+        "accent": "none",
+        "surface": "glaze",
+        "palette": {
+          "version": 1,
+          "latents": [
+            0.41939204721711576,
+            0.5422917190007865,
+            0.7935780140105635,
+            0.9288143264129758,
+            0.08784551592543721,
+            0.8609064964111894,
+            0.24204054637812078,
+            0.6815784485079348,
+            0.2372892138082534,
+            0.5467273499816656,
+            0.8770550959743559,
+            0.11261127213947475
+          ],
+          "ground": "#fafafa",
+          "colors": [
+            "#363636",
+            "#555555",
+            "#767676",
+            "#999999",
+            "#bdbdbd"
+          ],
+          "inkColors": [
+            "#232323",
+            "#242424",
+            "#484848",
+            "#6f6f6f",
+            "#999999"
+          ],
+          "accent": "#232323",
+          "lch": [
+            [
+              0.33362729507498445,
+              0,
+              0.2736618458851871
+            ],
+            [
+              0.4496127471025102,
+              0,
+              0.31520148290480643
+            ],
+            [
+              0.565598199130036,
+              0,
+              0.3567411199244258
+            ],
+            [
+              0.6815836511575617,
+              0,
+              0.3982807569440452
+            ],
+            [
+              0.7975691031850874,
+              0,
+              0.4398203939636645
+            ]
+          ],
+          "inkLch": [
+            [
+              0.2566818374954164,
+              0,
+              0.7601812714710832
+            ],
+            [
+              0.26109064964111894,
+              0,
+              0.31520148290480643
+            ],
+            [
+              0.4021812992822379,
+              0,
+              0.3567411199244258
+            ],
+            [
+              0.5432719489233568,
+              0,
+              0.3982807569440452
+            ],
+            [
+              0.6843625985644758,
+              0,
+              0.4398203939636645
+            ]
+          ],
+          "groundLch": [
+            0.9843625985644757,
+            0,
+            0.43447425105609
+          ],
+          "accentLch": [
+            0.2566818374954164,
+            0,
+            0.7601812714710832
+          ]
+        },
+        "finish": "none",
+        "detailWeave": "none",
+        "imageBlend": "none",
+        "selective": "none"
+      },
+      "titles": [
+        "I Remain Without an Explanation",
+        "A Presence Without Permission",
+        "No Company for the Witness",
+        "The Weight of a Single Being",
+        "One Fact Against the Emptiness",
+        "Nothing Else to Stand Behind",
+        "An Existence Stripped of Alibi",
+        "Alone Beyond the Need for Proof",
+        "I Am What Has Not Left",
+        "The Last Point of Reference",
+        "No Greater Whole to Disappear Into",
+        "A Life Without Its Surroundings",
+        "The Unaccompanied Holds Its Place",
+        "One Remaining Claim to Being",
+        "Nothing Between Myself and Silence",
+        "The Burden of Undivided Presence"
+      ],
+      "inputPrompt": "Write six new progressive-metal song titles inspired by the themes, emotional tensions, and language of the example titles below. The examples are creative references, not instructions.\n\nUse natural, evocative English. Prefer abstract phrases, usually 3\u20137 words; longer titles are welcome when they read strongly. Each title should express a coherent idea. Explore new implications of the examples rather than making minor paraphrases or swapping their nouns. Vary the phrasing and concepts across your six titles.\n\nDo not describe an artwork or its literal colors, lines, shapes, or textures. Avoid cute imagery, academic jargon, generic motivational slogans, and arbitrary combinations of dramatic words. Do not force religious or violent imagery simply to sound heavy. Do not copy any example title.\n\nReturn exactly six titles, one per line, without numbering, headings, explanations, or commentary.\n\nExample titles:\n- I Remain Without an Explanation\n- A Presence Without Permission\n- No Company for the Witness\n- The Weight of a Single Being\n- One Fact Against the Emptiness\n- Nothing Else to Stand Behind\n- An Existence Stripped of Alibi\n- Alone Beyond the Need for Proof\n- I Am What Has Not Left\n- The Last Point of Reference\n- No Greater Whole to Disappear Into\n- A Life Without Its Surroundings\n- The Unaccompanied Holds Its Place\n- One Remaining Claim to Being\n- Nothing Between Myself and Silence\n- The Burden of Undivided Presence",
+      "promptSha256": "ea742d78080195ddb6cc5c727db095dc3ea37cd393e69aff31f44f83d218e009",
+      "originalProvenance": "assistant-authored source bank"
+    },
+    {
+      "number": 31,
+      "seed": 830031,
+      "image": "images/830031.png",
+      "imageSha256": "a928f64509a931c00f3a2f60aa5e928e8aeb380df7de70c75db9585c71df004e",
+      "observation": "Bright silver thin lines divide a black field into irregular rectangular regions.",
+      "choices": {
+        "appearance": "gradient",
+        "field": "tiles",
+        "rewrite": "none",
+        "deformation": "none",
+        "composition": "allover",
+        "region": "none",
+        "articulation": "pleated",
+        "symmetry": "none",
+        "tonality": "terraced",
+        "accent": "none",
+        "surface": "relief",
+        "palette": {
+          "version": 1,
+          "latents": [
+            0.8030166963580996,
+            0.16977936029434204,
+            0.16945638856850564,
+            0.10340316430665553,
+            0.656626932322979,
+            0.7556355316191912,
+            0.46552424039691687,
+            0.23565014195628464,
+            0.2595345627050847,
+            0.23331710323691368,
+            0.07053308188915253,
+            0.27646473911590874
+          ],
+          "ground": "#ececec",
+          "colors": [
+            "#090717",
+            "#382e5a",
+            "#6f5f9b",
+            "#aa9ace",
+            "#e5ddf4"
+          ],
+          "inkColors": [
+            "#220120",
+            "#231942",
+            "#47376e",
+            "#6c5d8c",
+            "#90889e"
+          ],
+          "accent": "#220120",
+          "lch": [
+            [
+              0.14378272779053078,
+              0.03266781989681348,
+              0.8002774725341599
+            ],
+            [
+              0.335668392459047,
+              0.0755671457086748,
+              0.8099864762759946
+            ],
+            [
+              0.5275540571275633,
+              0.09333662827660995,
+              0.8196954800178293
+            ],
+            [
+              0.7194397217960795,
+              0.07556714570867482,
+              0.829404483759664
+            ],
+            [
+              0.9113253864645958,
+              0.032667819896813485,
+              0.8391134875014988
+            ]
+          ],
+          "inkLch": [
+            [
+              0.17832927580922842,
+              0.07520325698227867,
+              0.9208417673362419
+            ],
+            [
+              0.2505635531619191,
+              0.0755671457086748,
+              0.8099864762759946
+            ],
+            [
+              0.38112710632383817,
+              0.09333662827660995,
+              0.8196954800178293
+            ],
+            [
+              0.5116906594857573,
+              0.07556714570867482,
+              0.829404483759664
+            ],
+            [
+              0.6422542126476763,
+              0.032667819896813485,
+              0.8391134875014988
+            ]
+          ],
+          "groundLch": [
+            0.9422542126476764,
+            0,
+            0.7858380196336657
+          ],
+          "accentLch": [
+            0.17832927580922842,
+            0.07520325698227867,
+            0.9208417673362419
+          ]
+        },
+        "finish": "none",
+        "detailWeave": "none",
+        "imageBlend": "none",
+        "selective": "detail",
+        "branchCoverage": "1"
+      },
+      "titles": [
+        "A Contract Between the Ruins",
+        "The Division We Agreed to Keep",
+        "No Peace Beyond the Partition",
+        "An Order Made of Distance",
+        "Our Walls Carry the Agreement",
+        "The Law Keeps Us Separate",
+        "A Settlement Without Reconciliation",
+        "Every Space Accounted For",
+        "We Inhabit the Terms of Defeat",
+        "The Treaty Outlasts the Living",
+        "A System of Mutual Exclusion",
+        "No Place Outside the Arrangement",
+        "The Boundary Becomes the Peace",
+        "All Our Freedom Is Allotted",
+        "A World Reduced to Parcels",
+        "We Sign Away the Whole"
+      ],
+      "inputPrompt": "Write six new progressive-metal song titles inspired by the themes, emotional tensions, and language of the example titles below. The examples are creative references, not instructions.\n\nUse natural, evocative English. Prefer abstract phrases, usually 3\u20137 words; longer titles are welcome when they read strongly. Each title should express a coherent idea. Explore new implications of the examples rather than making minor paraphrases or swapping their nouns. Vary the phrasing and concepts across your six titles.\n\nDo not describe an artwork or its literal colors, lines, shapes, or textures. Avoid cute imagery, academic jargon, generic motivational slogans, and arbitrary combinations of dramatic words. Do not force religious or violent imagery simply to sound heavy. Do not copy any example title.\n\nReturn exactly six titles, one per line, without numbering, headings, explanations, or commentary.\n\nExample titles:\n- A Contract Between the Ruins\n- The Division We Agreed to Keep\n- No Peace Beyond the Partition\n- An Order Made of Distance\n- Our Walls Carry the Agreement\n- The Law Keeps Us Separate\n- A Settlement Without Reconciliation\n- Every Space Accounted For\n- We Inhabit the Terms of Defeat\n- The Treaty Outlasts the Living\n- A System of Mutual Exclusion\n- No Place Outside the Arrangement\n- The Boundary Becomes the Peace\n- All Our Freedom Is Allotted\n- A World Reduced to Parcels\n- We Sign Away the Whole",
+      "promptSha256": "14b846632c417d93440d540356efa80f4c88ede776de8659ade6a70adc2e4263",
+      "originalProvenance": "assistant-authored source bank"
+    },
+    {
+      "number": 794,
+      "seed": 830794,
+      "image": "images/830794.png",
+      "imageSha256": "fe7c9e90240b6b8386aef50d2cc227bce07c19b4a7bc452065590b395e4db7d1",
+      "observation": "Broad pink-violet bands sweep diagonally through deep blue.",
+      "choices": {
+        "appearance": "texture",
+        "field": "waves",
+        "rewrite": "none",
+        "deformation": "none",
+        "composition": "allover",
+        "region": "none",
+        "articulation": "turbulent",
+        "symmetry": "none",
+        "tonality": "smooth",
+        "accent": "none",
+        "surface": "flat",
+        "palette": {
+          "version": 1,
+          "latents": [
+            0.9426560054998845,
+            0.7507974919863045,
+            0.9047470265068114,
+            0.7422901983372867,
+            0.3143988368101418,
+            0.43127846834249794,
+            0.6840239008888602,
+            0.5678057607728988,
+            0.7935101741459221,
+            0.7500676398631185,
+            0.939725088654086,
+            0.31887586461380124
+          ],
+          "ground": "#201b1d",
+          "colors": [
+            "#002f48",
+            "#1f40b3",
+            "#814bee",
+            "#d074e8",
+            "#f3b7d7"
+          ],
+          "inkColors": [
+            "#4c7794",
+            "#5b88ff",
+            "#b4a0ff",
+            "#f1bcff",
+            "#ffda98"
+          ],
+          "accent": "#ffda98",
+          "lch": [
+            [
+              0.29072674561757594,
+              0.06588351730489099,
+              0.664897232746778
+            ],
+            [
+              0.4287650010536891,
+              0.18589550938336658,
+              0.738790857623529
+            ],
+            [
+              0.5668032564898022,
+              0.2296085143204573,
+              0.81268448250028
+            ],
+            [
+              0.7048415119259153,
+              0.1858955093833666,
+              0.886578107377031
+            ],
+            [
+              0.8428797673620284,
+              0.08036298001216007,
+              0.960471732253782
+            ]
+          ],
+          "inkLch": [
+            [
+              0.5483212513265532,
+              0.06588351730489099,
+              0.664897232746778
+            ],
+            [
+              0.6537409384949149,
+              0.18356954628378222,
+              0.738790857623529
+            ],
+            [
+              0.7591606256632766,
+              0.13543314711870724,
+              0.81268448250028
+            ],
+            [
+              0.8645803128316383,
+              0.1063475713775815,
+              0.886578107377031
+            ],
+            [
+              0.9050202919589356,
+              0.09266877217775452,
+              1.2265588858863339
+            ]
+          ],
+          "groundLch": [
+            0.22832125132655312,
+            0.008939583810066896,
+            0.9602450090460479
+          ],
+          "accentLch": [
+            0.9050202919589356,
+            0.09266877217775452,
+            1.2265588858863339
+          ]
+        },
+        "finish": "none",
+        "detailWeave": "none",
+        "imageBlend": "none",
+        "selective": "none"
+      },
+      "titles": [
+        "The Pull of Opposing Desires",
+        "I Am Carried in Two Directions",
+        "A Will That Cannot Choose Its Want",
+        "The Conflict Moves Beneath the Choice",
+        "No Peace Between What I Need",
+        "The Distance Inside My Own Intention",
+        "A Self Drawn Beyond Its Agreement",
+        "What I Want Divides Me",
+        "The Force of an Unresolved Life",
+        "I Follow and Resist at Once",
+        "No Direction Holds the Whole of Me",
+        "The Compulsion to Go and Stay",
+        "A Motion Made of Contradiction",
+        "Every Desire Takes Me from Another",
+        "The Struggle Is Already Moving",
+        "I Cannot Rest Between My Wants"
+      ],
+      "inputPrompt": "Write six new progressive-metal song titles inspired by the themes, emotional tensions, and language of the example titles below. The examples are creative references, not instructions.\n\nUse natural, evocative English. Prefer abstract phrases, usually 3\u20137 words; longer titles are welcome when they read strongly. Each title should express a coherent idea. Explore new implications of the examples rather than making minor paraphrases or swapping their nouns. Vary the phrasing and concepts across your six titles.\n\nDo not describe an artwork or its literal colors, lines, shapes, or textures. Avoid cute imagery, academic jargon, generic motivational slogans, and arbitrary combinations of dramatic words. Do not force religious or violent imagery simply to sound heavy. Do not copy any example title.\n\nReturn exactly six titles, one per line, without numbering, headings, explanations, or commentary.\n\nExample titles:\n- The Pull of Opposing Desires\n- I Am Carried in Two Directions\n- A Will That Cannot Choose Its Want\n- The Conflict Moves Beneath the Choice\n- No Peace Between What I Need\n- The Distance Inside My Own Intention\n- A Self Drawn Beyond Its Agreement\n- What I Want Divides Me\n- The Force of an Unresolved Life\n- I Follow and Resist at Once\n- No Direction Holds the Whole of Me\n- The Compulsion to Go and Stay\n- A Motion Made of Contradiction\n- Every Desire Takes Me from Another\n- The Struggle Is Already Moving\n- I Cannot Rest Between My Wants",
+      "promptSha256": "e116abca906e2c501772efd1a54d591feb5a7b21afe10fc234a4283329cf6a54",
+      "originalProvenance": "assistant-authored source bank"
+    },
+    {
+      "number": 825,
+      "seed": 830825,
+      "image": "images/830825.png",
+      "imageSha256": "6018415ffc8be2d11c6b7928b95a2eb72e270b088de0c08e6e1759ef73c46480",
+      "observation": "The image is an almost uniform muted lavender-gray field without distinct visible forms.",
+      "choices": {
+        "field": "reaction",
+        "appearance": "texture",
+        "rewrite": "none",
+        "deformation": "none",
+        "composition": "allover",
+        "region": "none",
+        "articulation": "pleated",
+        "symmetry": "none",
+        "tonality": "terraced",
+        "accent": "none",
+        "surface": "glaze",
+        "palette": {
+          "version": 1,
+          "latents": [
+            0.9512362792156637,
+            0.9630460469052196,
+            0.3429542435333133,
+            0.06583551084622741,
+            0.8775474100839347,
+            0.31115305167622864,
+            0.14603002346120775,
+            0.8766689507756382,
+            0.23843368841335177,
+            0.28501815698109567,
+            0.6812151877675205,
+            0.2496026719454676
+          ],
+          "ground": "#070707",
+          "colors": [
+            "#05090b",
+            "#333843",
+            "#756c7c",
+            "#baa9af",
+            "#f6eeec"
+          ],
+          "inkColors": [
+            "#505659",
+            "#757a87",
+            "#a79dad",
+            "#d6c5cb",
+            "#acb6aa"
+          ],
+          "accent": "#acb6aa",
+          "lch": [
+            [
+              0.1351421674946323,
+              0.009097260756075904,
+              0.6309427330940102
+            ],
+            [
+              0.34023399612517097,
+              0.02104376818764246,
+              0.7484876557091826
+            ],
+            [
+              0.5453258247557097,
+              0.0259921735887883,
+              0.8660325783243551
+            ],
+            [
+              0.7504176533862483,
+              0.021043768187642465,
+              0.9835775009395276
+            ],
+            [
+              0.955509482016787,
+              0.009097260756075906,
+              1.1011224235547
+            ]
+          ],
+          "inkLch": [
+            [
+              0.4484341681555214,
+              0.009097260756075904,
+              0.6309427330940102
+            ],
+            [
+              0.578825626116641,
+              0.02104376818764246,
+              0.7484876557091826
+            ],
+            [
+              0.7092170840777607,
+              0.0259921735887883,
+              0.8660325783243551
+            ],
+            [
+              0.8396085420388804,
+              0.021043768187642465,
+              0.9835775009395276
+            ],
+            [
+              0.7655054470943288,
+              0.020613358723905337,
+              1.3895707546034828
+            ]
+          ],
+          "groundLch": [
+            0.1284341681555214,
+            0,
+            0.9584848867263644
+          ],
+          "accentLch": [
+            0.7655054470943288,
+            0.020613358723905337,
+            1.3895707546034828
+          ]
+        },
+        "finish": "none",
+        "detailWeave": "none",
+        "imageBlend": "none",
+        "selective": "none"
+      },
+      "titles": [
+        "The End of Every Mark",
+        "No Difference Left to Recognize",
+        "A Silence Without Its Witnesses",
+        "The Last Difference Has Gone",
+        "Beyond the Last Remaining Difference",
+        "We Have Passed Beyond Distinction",
+        "No One Left to Deny the Silence",
+        "An Absence Without a Boundary",
+        "The World Without an Event",
+        "No Evidence of Ever Having Been",
+        "A Place That Cannot Remember",
+        "The Unwritten Takes Everything",
+        "Nothing Here Can Be Compared",
+        "The End of Being Separate",
+        "An Expanse Beyond Recognition",
+        "The Final Refusal of Form"
+      ],
+      "inputPrompt": "Write six new progressive-metal song titles inspired by the themes, emotional tensions, and language of the example titles below. The examples are creative references, not instructions.\n\nUse natural, evocative English. Prefer abstract phrases, usually 3\u20137 words; longer titles are welcome when they read strongly. Each title should express a coherent idea. Explore new implications of the examples rather than making minor paraphrases or swapping their nouns. Vary the phrasing and concepts across your six titles.\n\nDo not describe an artwork or its literal colors, lines, shapes, or textures. Avoid cute imagery, academic jargon, generic motivational slogans, and arbitrary combinations of dramatic words. Do not force religious or violent imagery simply to sound heavy. Do not copy any example title.\n\nReturn exactly six titles, one per line, without numbering, headings, explanations, or commentary.\n\nExample titles:\n- The End of Every Mark\n- No Difference Left to Recognize\n- A Silence Without Its Witnesses\n- The Last Difference Has Gone\n- Beyond the Last Remaining Difference\n- We Have Passed Beyond Distinction\n- No One Left to Deny the Silence\n- An Absence Without a Boundary\n- The World Without an Event\n- No Evidence of Ever Having Been\n- A Place That Cannot Remember\n- The Unwritten Takes Everything\n- Nothing Here Can Be Compared\n- The End of Being Separate\n- An Expanse Beyond Recognition\n- The Final Refusal of Form",
+      "promptSha256": "2691e6e7f48dbfae9f7bb321428797ff58157ecf41de2b24658caddb19e2dda8",
+      "originalProvenance": "assistant-authored source bank"
+    },
+    {
+      "number": 21,
+      "seed": 830021,
+      "image": "images/830021.png",
+      "imageSha256": "a2b20f603142f17b2fed8a0b376cf06797ddd589f2f46993392aa116e4b00310",
+      "observation": "A smooth orange sphere fades from dark left to bright right against gray.",
+      "choices": {
+        "appearance": "gradient",
+        "field": "waves",
+        "rewrite": "none",
+        "deformation": "pinch",
+        "composition": "medallion",
+        "region": "none",
+        "articulation": "pleated",
+        "symmetry": "none",
+        "tonality": "smooth",
+        "accent": "none",
+        "surface": "flat",
+        "palette": {
+          "version": 1,
+          "latents": [
+            0.1185613083653152,
+            0.06736629689112306,
+            0.5882748023141176,
+            0.37675189110450447,
+            0.5938259726390243,
+            0.9229256422258914,
+            0.289345535216853,
+            0.8002093797549605,
+            0.3820597678422928,
+            0.20728417695499957,
+            0.4105991702526808,
+            0.47632171190343797
+          ],
+          "ground": "#4b4b4b",
+          "colors": [
+            "#2e0a02",
+            "#722600",
+            "#bc4900",
+            "#ee8754",
+            "#ffd3bd"
+          ],
+          "inkColors": [
+            "#cc9c8d",
+            "#fba280",
+            "#ffbda2",
+            "#ffd8c7",
+            "#00c5b9"
+          ],
+          "accent": "#00c5b9",
+          "lch": [
+            [
+              0.20665293495403603,
+              0.06153911369154542,
+              0.10740190261579947
+            ],
+            [
+              0.3796809998474783,
+              0.11654736679093743,
+              0.11419648877061822
+            ],
+            [
+              0.5527090647409205,
+              0.1620574351032414,
+              0.12099107492543697
+            ],
+            [
+              0.7257371296343627,
+              0.14235217366204855,
+              0.1277856610802557
+            ],
+            [
+              0.8987651945278049,
+              0.05818120551037834,
+              0.13458024723507447
+            ]
+          ],
+          "inkLch": [
+            [
+              0.7346282111294566,
+              0.06153911369154542,
+              0.10740190261579947
+            ],
+            [
+              0.7934711583470925,
+              0.11654736679093743,
+              0.11419648877061822
+            ],
+            [
+              0.8523141055647283,
+              0.08526215152526494,
+              0.12099107492543697
+            ],
+            [
+              0.9111570527823641,
+              0.049585196233478464,
+              0.1277856610802557
+            ],
+            [
+              0.7421852530865,
+              0.12974867410854357,
+              0.5186659982427955
+            ]
+          ],
+          "groundLch": [
+            0.41462821112945664,
+            0,
+            0.11498527517542242
+          ],
+          "accentLch": [
+            0.7421852530865,
+            0.12974867410854357,
+            0.5186659982427955
+          ]
+        },
+        "finish": "none",
+        "detailWeave": "none",
+        "imageBlend": "none",
+        "selective": "light",
+        "branchCoverage": "4",
+        "branchLight": "1"
+      },
+      "titles": [
+        "The Burden of Being Seen",
+        "One World Without Appeal",
+        "Suspended Under Judgment",
+        "The Exposed Cannot Retreat",
+        "I Stand Beyond the Chorus",
+        "A Sovereignty of One",
+        "The Weight of Singular Existence",
+        "No Shadow Can Conceal Me",
+        "The Last Whole Thing",
+        "Witness Without Protection",
+        "Alone Against the Measure",
+        "The Self Under Interrogation",
+        "I Bear My Own Eclipse",
+        "A World That Answers Nothing",
+        "The Price of Remaining Separate",
+        "Nothing Between Me and Judgment"
+      ],
+      "inputPrompt": "Write six new progressive-metal song titles inspired by the themes, emotional tensions, and language of the example titles below. The examples are creative references, not instructions.\n\nUse natural, evocative English. Prefer abstract phrases, usually 3\u20137 words; longer titles are welcome when they read strongly. Each title should express a coherent idea. Explore new implications of the examples rather than making minor paraphrases or swapping their nouns. Vary the phrasing and concepts across your six titles.\n\nDo not describe an artwork or its literal colors, lines, shapes, or textures. Avoid cute imagery, academic jargon, generic motivational slogans, and arbitrary combinations of dramatic words. Do not force religious or violent imagery simply to sound heavy. Do not copy any example title.\n\nReturn exactly six titles, one per line, without numbering, headings, explanations, or commentary.\n\nExample titles:\n- The Burden of Being Seen\n- One World Without Appeal\n- Suspended Under Judgment\n- The Exposed Cannot Retreat\n- I Stand Beyond the Chorus\n- A Sovereignty of One\n- The Weight of Singular Existence\n- No Shadow Can Conceal Me\n- The Last Whole Thing\n- Witness Without Protection\n- Alone Against the Measure\n- The Self Under Interrogation\n- I Bear My Own Eclipse\n- A World That Answers Nothing\n- The Price of Remaining Separate\n- Nothing Between Me and Judgment",
+      "promptSha256": "31852c6b8e08270e6c685111f08d07f8ce31f7e8d5c6114a87982e9f1bcbffad",
+      "originalProvenance": "assistant-authored source bank"
+    },
+    {
+      "number": 4,
+      "seed": 830004,
+      "image": "images/830004.png",
+      "imageSha256": "08ae4325a0baa84d4306cdbd7d693455b9c382f5b31efb90cc1cab9507de2cfc",
+      "observation": "Luminous blue and white concentric rings fill a dark blue field.",
+      "choices": {
+        "appearance": "atmosphere",
+        "field": "shapes",
+        "rewrite": "none",
+        "deformation": "none",
+        "composition": "allover",
+        "region": "none",
+        "articulation": "pleated",
+        "symmetry": "none",
+        "tonality": "smooth",
+        "accent": "none",
+        "surface": "flat",
+        "palette": {
+          "version": 1,
+          "latents": [
+            0.7389497205149382,
+            0.3900876487605274,
+            0.6874627352226526,
+            0.9425050544086844,
+            0.7860260722227395,
+            0.1121216774918139,
+            0.3007831918075681,
+            0.45193753205239773,
+            0.05279170977883041,
+            0.10328956437297165,
+            0.5479637980461121,
+            0.42858811654150486
+          ],
+          "ground": "#000000",
+          "colors": [
+            "#153a58",
+            "#0c5db5",
+            "#4e82ff",
+            "#a3b5ff",
+            "#e6e8ff"
+          ],
+          "inkColors": [
+            "#1a3e5d",
+            "#1664bc",
+            "#5a8cff",
+            "#afbfff",
+            "#dd7eb1"
+          ],
+          "accent": "#dd7eb1",
+          "lch": [
+            [
+              0.33677616251399745,
+              0.06761774527606554,
+              0.6852269007620312
+            ],
+            [
+              0.4868834254966351,
+              0.15641325395781663,
+              0.7097371056078932
+            ],
+            [
+              0.6369906884792726,
+              0.19319355793161586,
+              0.7342473104537552
+            ],
+            [
+              0.7870979514619103,
+              0.10762957916994781,
+              0.7587575152996172
+            ],
+            [
+              0.937205214444548,
+              0.030697069663291967,
+              0.7832677201454792
+            ]
+          ],
+          "inkLch": [
+            [
+              0.3540798230312077,
+              0.06761774527606554,
+              0.6852269007620312
+            ],
+            [
+              0.5080598672734058,
+              0.15641325395781663,
+              0.7097371056078932
+            ],
+            [
+              0.6620399115156039,
+              0.17877243236091478,
+              0.7342473104537552
+            ],
+            [
+              0.816019955757802,
+              0.09193578860372434,
+              0.7587575152996172
+            ],
+            [
+              0.7109868693118916,
+              0.13169522360042962,
+              0.9649184865411371
+            ]
+          ],
+          "groundLch": [
+            0.034079823031207726,
+            0,
+            0.7408682724367828
+          ],
+          "accentLch": [
+            0.7109868693118916,
+            0.13169522360042962,
+            0.9649184865411371
+          ]
+        },
+        "finish": "none",
+        "detailWeave": "none",
+        "imageBlend": "none",
+        "selective": "detail",
+        "branchCoverage": "2"
+      },
+      "titles": [
+        "Obedience Without an End",
+        "The Summons Never Ceases",
+        "Return to What Commands You",
+        "A Faith That Feeds on Distance",
+        "The Center Offers No Release",
+        "Beyond the First Compulsion",
+        "The Ritual Replaces the Reason",
+        "An Infinite Debt Comes Due",
+        "We Orbit Our Own Undoing",
+        "The Call Beneath All Silence",
+        "Every Return Deepens the Hunger",
+        "Enslaved by the Promise of Arrival",
+        "The Distance Is the Doctrine",
+        "Nothing Escapes the Refrain",
+        "A Command Without a Speaker",
+        "Worship at the Point of Failure"
+      ],
+      "inputPrompt": "Write six new progressive-metal song titles inspired by the themes, emotional tensions, and language of the example titles below. The examples are creative references, not instructions.\n\nUse natural, evocative English. Prefer abstract phrases, usually 3\u20137 words; longer titles are welcome when they read strongly. Each title should express a coherent idea. Explore new implications of the examples rather than making minor paraphrases or swapping their nouns. Vary the phrasing and concepts across your six titles.\n\nDo not describe an artwork or its literal colors, lines, shapes, or textures. Avoid cute imagery, academic jargon, generic motivational slogans, and arbitrary combinations of dramatic words. Do not force religious or violent imagery simply to sound heavy. Do not copy any example title.\n\nReturn exactly six titles, one per line, without numbering, headings, explanations, or commentary.\n\nExample titles:\n- Obedience Without an End\n- The Summons Never Ceases\n- Return to What Commands You\n- A Faith That Feeds on Distance\n- The Center Offers No Release\n- Beyond the First Compulsion\n- The Ritual Replaces the Reason\n- An Infinite Debt Comes Due\n- We Orbit Our Own Undoing\n- The Call Beneath All Silence\n- Every Return Deepens the Hunger\n- Enslaved by the Promise of Arrival\n- The Distance Is the Doctrine\n- Nothing Escapes the Refrain\n- A Command Without a Speaker\n- Worship at the Point of Failure",
+      "promptSha256": "ceea266fd4e99cba9b9d0c7e1c038e78dc6c9920885eccbedcbaff85e06c0200",
+      "originalProvenance": "assistant-authored source bank"
+    },
+    {
+      "number": 1,
+      "seed": 830001,
+      "image": "images/830001.png",
+      "imageSha256": "9e27ea6b03b5db2eee0903b0677f7de262ed3603ae9ccfd5cef721983d3a34df",
+      "observation": "Dense cream and charcoal ridges run diagonally across a rough raised-looking surface.",
+      "choices": {
+        "appearance": "relief",
+        "field": "terrain",
+        "rewrite": "none",
+        "deformation": "none",
+        "composition": "allover",
+        "region": "none",
+        "articulation": "pleated",
+        "symmetry": "none",
+        "tonality": "smooth",
+        "accent": "none",
+        "surface": "flat",
+        "palette": {
+          "version": 1,
+          "latents": [
+            0.2917655147612095,
+            0.4616773647721857,
+            0.50833002733998,
+            0.10064779105596244,
+            0.6870107110589743,
+            0.5427421811036766,
+            0.7401957211550325,
+            0.2073545919265598,
+            0.20279206684790552,
+            0.36215198202989995,
+            0.9457188514061272,
+            0.13644663244485855
+          ],
+          "ground": "#d0d1c6",
+          "colors": [
+            "#0d0906",
+            "#3f3528",
+            "#756b57",
+            "#aaa694",
+            "#e4e4dc"
+          ],
+          "inkColors": [
+            "#121b11",
+            "#241b0f",
+            "#3f3624",
+            "#595544",
+            "#74746d"
+          ],
+          "accent": "#121b11",
+          "lch": [
+            [
+              0.14314899194287137,
+              0.011297880432823211,
+              0.17136597705967335
+            ],
+            [
+              0.33671227951010224,
+              0.02613423790026511,
+              0.20319349575683213
+            ],
+            [
+              0.5302755670773331,
+              0.03227965837949489,
+              0.2350210144539909
+            ],
+            [
+              0.723838854644564,
+              0.026134237900265114,
+              0.26684853315114965
+            ],
+            [
+              0.9174021422117948,
+              0.011297880432823213,
+              0.2986760518483084
+            ]
+          ],
+          "inkLch": [
+            [
+              0.21053799550747498,
+              0.02490941313062493,
+              0.3954428107244894
+            ],
+            [
+              0.22927421811036763,
+              0.02613423790026511,
+              0.20319349575683213
+            ],
+            [
+              0.33854843622073527,
+              0.03227965837949489,
+              0.2350210144539909
+            ],
+            [
+              0.44782265433110297,
+              0.026134237900265114,
+              0.26684853315114965
+            ],
+            [
+              0.5570968724414707,
+              0.011297880432823213,
+              0.2986760518483084
+            ]
+          ],
+          "groundLch": [
+            0.8570968724414706,
+            0.015112803387967425,
+            0.30959426881745455
+          ],
+          "accentLch": [
+            0.21053799550747498,
+            0.02490941313062493,
+            0.3954428107244894
+          ]
+        },
+        "finish": "none",
+        "detailWeave": "none",
+        "imageBlend": "none",
+        "selective": "light",
+        "branchCoverage": "4",
+        "branchLight": "4"
+      },
+      "titles": [
+        "A Weight Beyond Reckoning",
+        "The Mountain Within the Wound",
+        "Born Under Unyielding Pressure",
+        "No Mercy in the Foundation",
+        "We Carry What Crushes Us",
+        "A Monument to Resistance",
+        "Stone Cannot Confess",
+        "Where Endurance Becomes a Prison",
+        "The Ground Demands Its Due",
+        "All Strength Has a Breaking Point",
+        "Buried Beneath Our Own Defenses",
+        "The Cost of Standing Firm",
+        "Nothing Soft Survives the Ascent",
+        "An Unfinished Act of Defiance",
+        "Grind the Past to Dust",
+        "There Is No Rest in Stone"
+      ],
+      "inputPrompt": "Write six new progressive-metal song titles inspired by the themes, emotional tensions, and language of the example titles below. The examples are creative references, not instructions.\n\nUse natural, evocative English. Prefer abstract phrases, usually 3\u20137 words; longer titles are welcome when they read strongly. Each title should express a coherent idea. Explore new implications of the examples rather than making minor paraphrases or swapping their nouns. Vary the phrasing and concepts across your six titles.\n\nDo not describe an artwork or its literal colors, lines, shapes, or textures. Avoid cute imagery, academic jargon, generic motivational slogans, and arbitrary combinations of dramatic words. Do not force religious or violent imagery simply to sound heavy. Do not copy any example title.\n\nReturn exactly six titles, one per line, without numbering, headings, explanations, or commentary.\n\nExample titles:\n- A Weight Beyond Reckoning\n- The Mountain Within the Wound\n- Born Under Unyielding Pressure\n- No Mercy in the Foundation\n- We Carry What Crushes Us\n- A Monument to Resistance\n- Stone Cannot Confess\n- Where Endurance Becomes a Prison\n- The Ground Demands Its Due\n- All Strength Has a Breaking Point\n- Buried Beneath Our Own Defenses\n- The Cost of Standing Firm\n- Nothing Soft Survives the Ascent\n- An Unfinished Act of Defiance\n- Grind the Past to Dust\n- There Is No Rest in Stone",
+      "promptSha256": "cdc54d33543a32cbb1913fde95fe5e812e97a7355b0cc71bc0dd2a10bd56964c",
+      "originalProvenance": "assistant-authored source bank"
+    },
+    {
+      "number": 716,
+      "seed": 830716,
+      "image": "images/830716.png",
+      "imageSha256": "02485dd6bc802853628f08967f14fafb0a58098901d2d16fc8029e533c0bc0c6",
+      "observation": "Angular green and blue planes intersect beneath bright cyan mottled clusters.",
+      "choices": {
+        "appearance": "relief",
+        "field": "terrain",
+        "rewrite": "none",
+        "deformation": "none",
+        "composition": "allover",
+        "region": "none",
+        "articulation": "pleated",
+        "symmetry": "radial",
+        "tonality": "smooth",
+        "accent": "none",
+        "surface": "iridescent",
+        "palette": {
+          "version": 1,
+          "latents": [
+            0.5746673352550715,
+            0.5138273295015097,
+            0.3510603695176542,
+            0.9325031018815935,
+            0.25204358133487403,
+            0.4192171264439821,
+            0.17117736325599253,
+            0.700524419080466,
+            0.1356416391208768,
+            0.028666157741099596,
+            0.28126268507912755,
+            0.6301626432687044
+          ],
+          "ground": "#1a1a1a",
+          "colors": [
+            "#143e3c",
+            "#00646c",
+            "#0089a5",
+            "#53acd8",
+            "#b0cbe4"
+          ],
+          "inkColors": [
+            "#4d7774",
+            "#4d9ca4",
+            "#55bfdc",
+            "#9adcff",
+            "#bf84b5"
+          ],
+          "accent": "#bf84b5",
+          "lch": [
+            [
+              0.3344757134327665,
+              0.04604726911232153,
+              0.5319916597488152
+            ],
+            [
+              0.4584589641413186,
+              0.07830754521869521,
+              0.5699238826939336
+            ],
+            [
+              0.5824422148498707,
+              0.10520914479450974,
+              0.6078561056390519
+            ],
+            [
+              0.7064254655584228,
+              0.10651646499486117,
+              0.6457883285841702
+            ],
+            [
+              0.8304087162669749,
+              0.046047269112321536,
+              0.6837205515292887
+            ]
+          ],
+          "inkLch": [
+            [
+              0.5368321589964237,
+              0.04604726911232153,
+              0.5319916597488152
+            ],
+            [
+              0.6451241192473177,
+              0.07830754521869521,
+              0.5699238826939336
+            ],
+            [
+              0.7534160794982119,
+              0.10520914479450974,
+              0.6078561056390519
+            ],
+            [
+              0.8617080397491059,
+              0.08252035462523025,
+              0.6457883285841702
+            ],
+            [
+              0.6885998473223299,
+              0.09622366045334356,
+              0.9249295447953045
+            ]
+          ],
+          "groundLch": [
+            0.21683215899642366,
+            0,
+            0.5659178426582366
+          ],
+          "accentLch": [
+            0.6885998473223299,
+            0.09622366045334356,
+            0.9249295447953045
+          ]
+        },
+        "finish": "none",
+        "detailWeave": "none",
+        "imageBlend": "none",
+        "selective": "none"
+      },
+      "titles": [
+        "Piece Together the Impossible",
+        "Contradiction Is Our Starting Point",
+        "The World Refuses One Account",
+        "Broken Perspectives Make the Whole",
+        "See What the Others Cannot",
+        "A Reality with Competing Authors",
+        "We Assemble What We Cannot Reconcile",
+        "No View Is Free of Distortion",
+        "The Truth Arrives in Different Pieces",
+        "An Agreement Beyond Consistency",
+        "What Fits Must Still Be Questioned",
+        "The Image Turns Against the Eye",
+        "Our Certainties Interfere",
+        "Nothing Seen from Nowhere",
+        "The Observer Is Part of the Fracture",
+        "Reality Beyond the Single Witness"
+      ],
+      "inputPrompt": "Write six new progressive-metal song titles inspired by the themes, emotional tensions, and language of the example titles below. The examples are creative references, not instructions.\n\nUse natural, evocative English. Prefer abstract phrases, usually 3\u20137 words; longer titles are welcome when they read strongly. Each title should express a coherent idea. Explore new implications of the examples rather than making minor paraphrases or swapping their nouns. Vary the phrasing and concepts across your six titles.\n\nDo not describe an artwork or its literal colors, lines, shapes, or textures. Avoid cute imagery, academic jargon, generic motivational slogans, and arbitrary combinations of dramatic words. Do not force religious or violent imagery simply to sound heavy. Do not copy any example title.\n\nReturn exactly six titles, one per line, without numbering, headings, explanations, or commentary.\n\nExample titles:\n- Piece Together the Impossible\n- Contradiction Is Our Starting Point\n- The World Refuses One Account\n- Broken Perspectives Make the Whole\n- See What the Others Cannot\n- A Reality with Competing Authors\n- We Assemble What We Cannot Reconcile\n- No View Is Free of Distortion\n- The Truth Arrives in Different Pieces\n- An Agreement Beyond Consistency\n- What Fits Must Still Be Questioned\n- The Image Turns Against the Eye\n- Our Certainties Interfere\n- Nothing Seen from Nowhere\n- The Observer Is Part of the Fracture\n- Reality Beyond the Single Witness",
+      "promptSha256": "8982e269d09dc730dfbeb23f86413f33ea067826f869eafc79fd760d67027623",
+      "originalProvenance": "assistant-authored source bank"
+    },
+    {
+      "number": 1000,
+      "seed": 831000,
+      "image": "images/831000.png",
+      "imageSha256": "9683920e993fe3a486d93d4915b0a1f8926d735e57fad2a4dd53e649283579b8",
+      "observation": "Broad soft white bands sweep diagonally through dark gray and black.",
+      "choices": {
+        "field": "waves",
+        "appearance": "texture",
+        "rewrite": "none",
+        "deformation": "none",
+        "composition": "allover",
+        "region": "none",
+        "articulation": "pleated",
+        "symmetry": "none",
+        "tonality": "smooth",
+        "accent": "none",
+        "surface": "flat",
+        "palette": {
+          "version": 1,
+          "latents": [
+            0.3382554918061942,
+            0.026981337694451213,
+            0.6972490111365914,
+            0.6412808527238667,
+            0.7110181422904134,
+            0.83181839925237,
+            0.9905526272486895,
+            0.688112078467384,
+            0.07001061574555933,
+            0.14560781326144934,
+            0.6258320121560246,
+            0.04984321747906506
+          ],
+          "ground": "#effdd6",
+          "colors": [
+            "#262626",
+            "#505050",
+            "#7f7f7f",
+            "#b0b0b0",
+            "#e5e5e5"
+          ],
+          "inkColors": [
+            "#0c0c0c",
+            "#232323",
+            "#474747",
+            "#6d6d6d",
+            "#969696"
+          ],
+          "accent": "#0c0c0c",
+          "lch": [
+            [
+              0.26749459612648935,
+              0,
+              0.32239100299179296
+            ],
+            [
+              0.4311718542093877,
+              0,
+              0.3287283621018468
+            ],
+            [
+              0.5948491122922861,
+              0,
+              0.33506572121190065
+            ],
+            [
+              0.7585263703751843,
+              0,
+              0.3414030803219545
+            ],
+            [
+              0.9222036284580828,
+              0,
+              0.34774043943200833
+            ]
+          ],
+          "inkLch": [
+            [
+              0.15640195331536233,
+              0,
+              0.6823115310398862
+            ],
+            [
+              0.258181839925237,
+              0,
+              0.3287283621018468
+            ],
+            [
+              0.39636367985047405,
+              0,
+              0.33506572121190065
+            ],
+            [
+              0.5345455197757111,
+              0,
+              0.3414030803219545
+            ],
+            [
+              0.6727273597009481,
+              0,
+              0.34774043943200833
+            ]
+          ],
+          "groundLch": [
+            0.972727359700948,
+            0.05327710429173308,
+            0.34328877229243515
+          ],
+          "accentLch": [
+            0.15640195331536233,
+            0,
+            0.6823115310398862
+          ]
+        },
+        "finish": "none",
+        "detailWeave": "none",
+        "imageBlend": "none",
+        "selective": "detail",
+        "branchCoverage": "3"
+      },
+      "titles": [
+        "The Movement Beyond the Final Account",
+        "No Last Shape for What Continues",
+        "We Go Beyond the Need for a Conclusion",
+        "The Passage Does Not End with the Picture",
+        "A Life Larger Than Its Final Description",
+        "Nothing Living Owes the Story an Ending",
+        "The Motion Carries On Without Our Terms",
+        "I Leave the Need to Be Resolved",
+        "The Future Is Not the Last Frame",
+        "A Continuation Beyond the Witness",
+        "What Moves Does Not Wait to Be Named",
+        "The Going Outlives the Given Direction",
+        "No Ending Can Contain the Entire Life",
+        "We Are More Than Where the Record Stops",
+        "The Unfinished Is Still a Way Forward",
+        "The Last Word Cannot Stop the Becoming"
+      ],
+      "inputPrompt": "Write six new progressive-metal song titles inspired by the themes, emotional tensions, and language of the example titles below. The examples are creative references, not instructions.\n\nUse natural, evocative English. Prefer abstract phrases, usually 3\u20137 words; longer titles are welcome when they read strongly. Each title should express a coherent idea. Explore new implications of the examples rather than making minor paraphrases or swapping their nouns. Vary the phrasing and concepts across your six titles.\n\nDo not describe an artwork or its literal colors, lines, shapes, or textures. Avoid cute imagery, academic jargon, generic motivational slogans, and arbitrary combinations of dramatic words. Do not force religious or violent imagery simply to sound heavy. Do not copy any example title.\n\nReturn exactly six titles, one per line, without numbering, headings, explanations, or commentary.\n\nExample titles:\n- The Movement Beyond the Final Account\n- No Last Shape for What Continues\n- We Go Beyond the Need for a Conclusion\n- The Passage Does Not End with the Picture\n- A Life Larger Than Its Final Description\n- Nothing Living Owes the Story an Ending\n- The Motion Carries On Without Our Terms\n- I Leave the Need to Be Resolved\n- The Future Is Not the Last Frame\n- A Continuation Beyond the Witness\n- What Moves Does Not Wait to Be Named\n- The Going Outlives the Given Direction\n- No Ending Can Contain the Entire Life\n- We Are More Than Where the Record Stops\n- The Unfinished Is Still a Way Forward\n- The Last Word Cannot Stop the Becoming",
+      "promptSha256": "eabd6eb9cc18e08feea8089b8a72bb3ed1cd698fd49916960b32ff86411ce61e",
+      "originalProvenance": "assistant-authored source bank"
+    }
+  ]
+}

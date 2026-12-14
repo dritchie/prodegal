@@ -1,0 +1,11 @@
+{
+  "0.6": {
+    "id": "onnx-community/Qwen3-0.6B-ONNX",
+    "revision": "79346d370dfae34801d26993fda9ae2372900fd0"
+  },
+  "1.7": {
+    "id": "onnx-community/Qwen3-1.7B-ONNX",
+    "revision": "3231b522c6e703b2f9b3cd8ea27426a1289a02f2",
+    "localId": "local-model"
+  }
+}

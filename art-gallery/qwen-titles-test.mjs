@@ -27,10 +27,10 @@ test('title parser handles natural punctuation, numbered lists, and model wrappe
  assert.deepEqual(parseTitles('<think>unfinished'),[]);assert.deepEqual(parseTitles('Here are some titles for your lovely image.'),[]);
  assert.ok(validTitle('Échos — Part II'));assert.equal(validTitle('<script>'),false);assert.equal(chooseTitle(['Last Light','Final Comma'],['Last Light']),'Final Comma');
 });
-test('migration preserves old favorites while unsaved titles adopt Qwen; new pending favorites receive their first title',()=>{
+test('migration preserves existing names; new pending favorites receive their first title',()=>{
  const a=makeGenome(rng(1)),b=makeGenome(rng(2)),s={favorites:{[id(a)]:a},rounds:[[a,b]],votes:{},titles:{[id(a)]:{text:'Saved Name',source:'grammar',version:2},[id(b)]:{text:'Old Draft',source:'grammar',version:2}}};
- initTitles(s);assert.equal(titleFor(s,a),'Saved Name');assert.equal(titleJobs(s,[a,b]).length,1);
- resetUnsavedTitles(s,[a,b]);assert.equal(s.titles[id(a)].source,'saved');s.favorites[id(b)]=b;initTitles(s);
+ initTitles(s);assert.equal(titleFor(s,a),'Saved Name');assert.equal(titleJobs(s,[a,b]).length,0);
+ resetUnsavedTitles(s,[a,b]);assert.equal(s.titles[id(a)].text,'Saved Name');s.favorites[id(b)]=b;initTitles(s);
  assert.ok(acceptTitle(s,id(b),{text:'Final Comma',source:'qwen'}));assert.equal(s.titles[id(b)].source,'saved');assert.equal(acceptTitle(s,id(b),{text:'Changed',source:'qwen'}),false);
 });
 test('settings cancellation cannot apply stale output and retry clears unavailable state',()=>{
@@ -77,15 +77,14 @@ test('naming progress targets the active artwork and stale progress stays cleare
  n.retry();n.enqueueAutomatic({key:'c'});n.fail('GPU error');assert.equal(events.at(-1).key,'c');assert.match(events.at(-1).message,/GPU error/);n.dispose();
 });
 
-test('manual regeneration works while unrelated thumbnails render, but waits for its own pixels',async()=>{
+test('manual variants use the complete retrieved title pool without image input',async()=>{
  const {readFile}=await import('node:fs/promises'),{runInNewContext}=await import('node:vm');
- const app=await readFile(new URL('./dist/app.js?v=polymorphic-transform-1',import.meta.url),'utf8');
- const handler=app.slice(app.indexOf('function regenerateTitle('),app.indexOf('\nfunction showNamingBrief('));
- const queued=[],messages=[],manualTitles=new Set(),g={key:'ready-artwork'};
- const sandbox={busy:true,id:g=>g.key,toast:message=>messages.push(message),manualTitles,titlePrompts:{titles:'Short titles'},names:{unavailable:false,enqueue:job=>queued.push(job)}};
+ const app=await readFile(new URL('./dist/app.js',import.meta.url),'utf8');
+ const handler=app.slice(app.indexOf('async function regenerateTitle('),app.indexOf('\nfunction showNamingBrief('));
+ const queued=[],messages=[],manualTitles=new Set(),g={key:'ready-artwork'},source={seed:830001,image:'images/830001.png',titles:['The Source Remains']};
+ const sandbox={id:g=>g.key,toast:m=>messages.push(m),manualTitles,titleProposals:new Map(),state:{titleAdditions:{}},encoder:{sources:new Map([[830001,source]])},ensureArtworkTitle:async()=>({sourceSeed:830001,text:'Existing Name'}),sourceTitles:s=>s.titles,URL,location:{href:'http://localhost:5173/'},names:{unavailable:false,enqueue:job=>queued.push(job)}};
  runInNewContext(handler,sandbox);
- sandbox.regenerateTitle(g,null);assert.equal(queued.length,0);assert.match(messages.at(-1),/artwork to finish rendering/);
- sandbox.regenerateTitle(g,{toDataURL:()=> 'data:image/png;base64,ready'});
- assert.equal(queued.length,1);assert.equal(queued[0].key,g.key);assert.equal(queued[0].image,'data:image/png;base64,ready');assert.ok(manualTitles.has(g.key));
- sandbox.regenerateTitle(g,{toDataURL:()=> 'unused'});assert.equal(queued.length,1);assert.match(messages.at(-1),/already queued/);
+ await sandbox.regenerateTitle(g,null);assert.equal(queued.length,0);
+ await sandbox.regenerateTitle(g,{});assert.equal(queued.length,1);assert.equal(queued[0].image,undefined);assert.equal(queued[0].sourceTitles[0],'The Source Remains');
+ await sandbox.regenerateTitle(g,{});assert.equal(queued.length,1);
 });

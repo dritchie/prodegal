@@ -1,0 +1,30 @@
+{
+  "qwen3-1.7": {
+    "id": "onnx-community/Qwen3-1.7B-ONNX",
+    "revision": "3231b522c6e703b2f9b3cd8ea27426a1289a02f2",
+    "localId": "local-model",
+    "label": "Qwen3 1.7B",
+    "dtype": "q4f16",
+    "localRoot": "/title-text-comparison/"
+  },
+  "qwen35-4": {
+    "id": "onnx-community/Qwen3.5-4B-ONNX-OPT",
+    "revision": "bb072268d0912bdc5cf4f41c8c6f53a03fd68624",
+    "label": "Qwen3.5 4B",
+    "dtype": {
+      "embed_tokens": "q4",
+      "decoder_model_merged": "q4"
+    }
+  },
+  "qwen35-2": {
+    "id": "onnx-community/Qwen3.5-2B-ONNX-OPT",
+    "revision": "ed446636739bf426e73c5a00714fd8e010d36c21",
+    "label": "Qwen3.5 2B",
+    "dtype": {
+      "embed_tokens": "q4",
+      "decoder_model_merged": "q4"
+    },
+    "localId": "qwen35-2",
+    "localRoot": "/title-model-comparison/"
+  }
+}

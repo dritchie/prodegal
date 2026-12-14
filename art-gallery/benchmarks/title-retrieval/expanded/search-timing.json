@@ -1,0 +1,13 @@
+{
+  "bankImages": 1000,
+  "dimensions": 768,
+  "queryImages": 48,
+  "trials": 240,
+  "medianMs": 4,
+  "p95Ms": 7.600000023841858,
+  "minMs": 1.699999988079071,
+  "maxMs": 21.299999952316284,
+  "checksum": 279074887,
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "note": "Warm exact cosine scoring plus full sort. Cached vectors only. Excludes encoder/preprocessing/load/decode. Other task activity may affect timings."
+}
