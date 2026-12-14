@@ -315,6 +315,7 @@ export function fragmentLibrary(state){
   if(!item.active)continue;
   const {g}=item,source=id(g),title=state.titles?.[source]?.text||'Seed '+g.seed;
   const parts=availableParts(g);
+  const template=JSON.stringify(g,(k,v)=>['generationTrace','lineage','audit'].includes(k)?undefined:v);
   for(const {members,on} of boardUnits(item,Object.keys(roles).filter(r=>parts.some(p=>p.role===r)))){
    if(!on)continue;
    const selection=members.map(role=>parts.find(p=>p.role===role));
@@ -336,7 +337,7 @@ export function fragmentLibrary(state){
    const key=group?'fragment:group:'+fingerprint(canonical(identity)):first.key;
    if(result.has(key)){result.get(key).sources.push(source);continue;}
    const label=members.map(roleLabel).join(' + ');
-   result.set(key,{key,role:first.role,components,exact,source,sources:[source],name:title,label,
+   result.set(key,{key,template,flame:parts.some(p=>p.kind==='flame'),whole:group&&members.length===parts.length,role:first.role,components,exact,source,sources:[source],name:title,label,
     family:components.map(p=>p.family).join('+'),cost:components.reduce((n,p)=>n+p.cost,0)});
   }
  }
@@ -394,7 +395,7 @@ function compatible(p,s){
   case 'material':return !!s.texture&&s.kind!=='flame'&&canonical(materialOf(s.texture))!==p.code;
  }
 }
-function scoreKeys(unit){
+export function scoreKeys(unit){
  return unit.components.length===1?[unit.key]:[unit.key,...unit.components.map(p=>p.key)];
 }
 function distribution(role,items,run){
@@ -821,7 +822,7 @@ function record(f){
 export function composeFragments(genome,run){
  const recorded=run.choices.reuse;
  if(!recorded&&(!run.library?.length||run.prior||!run.beta))return genome;
- const trace=genome.generationTrace,used=new Set(),parents=new Set();
+ const trace=genome.generationTrace,used=new Set(run.reserved),parents=new Set();
  const decisions=[],reuse=[];
  let g=genome;
  // New traces replay in the order that actually succeeded. Pre-v4
@@ -831,7 +832,7 @@ export function composeFragments(genome,run){
   let unit=recorded?.find(part=>part.role===role);
   if(!recorded){
    if(used.has(role))continue;
-   const candidates=run.library.filter(f=>f.role===role);
+   const candidates=run.library.filter(f=>f.role===role&&(!f.whole||run.fragmentOverrides?.[role]===f.key));
    if(!candidates.length)continue;
    const s=surface(g);
    if(!s)break;
@@ -879,4 +880,78 @@ export function fragmentFeatures(features,reuse=[]){
   }
  }
  return f;
+}
+
+// Choose the receiving structure from the required ports, before drawing
+// its free field and colors. More complex multi-layer arrangements need
+// the original wiring (including shared mask and guide connections).
+export function buildAround(unit,run,compile){
+ const roles=new Set(unit.components.map(p=>p.role));
+ const kinds=new Set(unit.components.flatMap(p=>p.recipes.filter(r=>
+  p.role!=='palette'||JSON.parse(r.code).ground).map(r=>r.kind)));
+ const marks=kinds.has('line')?'hatch':kinds.has('flow')?'flow':undefined;
+ const {field='terrain',palette,surface:finish}=run.choices;
+ const carrier=compile({...run,choices:{field,palette,marks,surface:finish,velocity:'gradient'}},{keepGround:true});
+ const s=surface(carrier);
+ if(marks&&finish&&s?.layer){
+  const plain=compile({...run,choices:{field,surface:finish}},{keepGround:true});
+  Object.assign(s.layer,materialOf(plain.layers.at(-1)));
+ }
+ if(s&&canTransfer(carrier,s,unit.components)){
+  const trial=structuredClone(carrier);
+  try{
+   const result=applyUnit(trial,surface(trial),record(unit));
+   assertDistinctBlends(result);
+   validateProgram(result);
+   return result;
+  }catch{
+   // A combination can be invalid even when its individual ports fit.
+  }
+ }
+ const g=JSON.parse(unit.template),view=surface(g);
+ if(!view)return g;
+ const slot=textureSlot(view);
+ if(slot?.name==='background'){
+  // Resample the subject, retaining the distance fade and every reference
+  // to it. Feeding an arbitrary scalar into a flame envelope flattens it.
+  if(!roles.has('geometry'))replaceField(view.program,view.layout,{...view.layout,seed:run.seed});
+  const paint=slot.layer;
+  if(!roles.has('material')&&!roles.has('ink')){
+   const fresh={op:'fbm',seed:run.seed+19,frequency:2.3,basis:'perlin',octaves:4,lacunarity:2.03,persistence:.45};
+   const steps=roles.has('transform')?factor(paint.field,undefined,true).steps:[];
+   paint.field=steps.reduce((a,{useInput,...step})=>useInput?{...step,a,b:a}:{...step,a},fresh);
+  }else if(!roles.has('transform'))paint.field=factor(paint.field,undefined,true).value.layout;
+ }else{
+  // Reconnect every occurrence of the underlying field, including pen
+  // inputs. Keep the enclosing operations that implement selected chips.
+  const leaf=[...spine(view.layout)].at(-1);
+  if(!roles.has('geometry')&&leaf?.op&&leaf.op!=='constant'){
+   replaceField(view.program,leaf,s.layout);
+  }else if(!roles.has('transform'))replaceField(view.program,view.layout,factor(view.layout).value.layout);
+  if(!roles.has('material')&&view.texture&&materialOK(view.texture)){
+   for(const k of Object.keys(materialOf(view.texture)))delete view.texture[k];
+   Object.assign(view.texture,materialOf(carrier.layers.at(-1)));
+  }
+ }
+ if(!roles.has('palette')&&palette){
+  for(const layer of view.program.layers){
+   if(layer.colors)layer.colors=layer===view.paper?layer.colors.map(()=>palette.ground):
+    layer===view.layer&&view.paper?palette.inkColors??palette.colors:palette.colors;
+  }
+ }
+ // Unlit ink and paper with identical color ramps erase the strokes.
+ if(view.pattern&&view.texture&&view.texture!==view.layer&&view.texture.treatment==='applyPalette'&&
+    canonical(view.layer.colors)===canonical(view.texture.colors))view.layer.colors=strokeColors(view.texture.colors);
+ try{
+  assertDistinctBlends(g);
+  validateProgram(g);
+ }catch{
+  // A new field can coincide with a sibling in a saved mix. Keep the
+  // known-safe layout and don't learn a preference for the rejected field.
+  run.choices.keptLayout=true;
+  const original=JSON.parse(unit.template);
+  if(palette)surface(original).program.layers.forEach((l,i)=>{if(l.colors)l.colors=view.program.layers[i].colors;});
+  return original;
+ }
+ return g;
 }

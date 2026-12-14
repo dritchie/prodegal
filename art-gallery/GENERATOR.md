@@ -306,15 +306,30 @@ its Transform. A dot-density cutoff stays with Stipple.
 
 Each chip contributes one choice and one preference weight for the complete
 set of transferable operations in that category. Previously saved per-treatment
-selections are ignored. The generator checks that the recipient has the
+selections are ignored. With an active board, the first decision offers every enabled chip or linked
+group alongside a fresh composition. The board shares 22% of the initial
+probability before preferences. At the default weight of 1.5 and beta of 1,
+that becomes about 56%. There are no reserved positions. A partial selection
+specifies the required structure. The generator draws open choices such as
+field, surface, colors and deformation. Complex selections can retain supporting
+layers from the source. Compatible selections can fill other roles later.
+
+Linking every chip starts with the complete artwork. A second complete
+artwork can supply lighting through its luminance if the graphs have no
+shared nodes and fit the render budget. The prior for this step is 12%
+before feedback. A gentle coordinate change varies the framing. Saved
+traces store the constructed starting graph without nested histories, so
+removing a board item does not break replay.
+
+For later substitutions the generator checks that the recipient has the
 required layers and hybrid inputs before offering the chip. It applies the
 whole set together or discards the substitution. Earlier individual treatment
 draws remain replayable from their recorded choices.
 Old mask and material selections map to Shape and Texture. Image input remains
 available only for replaying earlier artworks.
 
-Use Group parts, select chips, then Link selected. Each linked group competes
-as one alternative at its first role in the grammar. All its ports must be
+Use Group parts, select chips, then Link selected. At substitution time a partial group
+competes as one alternative at its first role in the grammar. All its ports must be
 available. A successful substitution reserves every member, and validation
 failure discards the whole edit. Linking Shape and Transform restores the
 donor's exact nesting. Otherwise the standalone transform chain wraps the

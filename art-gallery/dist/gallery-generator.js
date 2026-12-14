@@ -1,4 +1,5 @@
-import {composeFragments,fragmentFeatures} from './gallery/fragments.js';
+import {learned,continuation,boardPlanner,startingUnits,frame} from './gallery/starts.js';
+import {composeFragments,fragmentFeatures,buildAround} from './gallery/fragments.js';
 // Grammar 7 draws one plan. All later operations edit that plan in place.
 import * as base from './guided-generation.js';
 import {materialDraw,printLayout} from './gallery/construction-study.js';
@@ -54,12 +55,13 @@ export const TERMS=[...base.TERMS,...[sourceScale,markScale,...FINISHES].flatMap
  id:a.id+':'+o.id,label:a.label+' / '+o.label,category:a.label,name:o.label,description:o.effect,penalty:1
 })))];
 export function features(c,version=7){
- const f=base.features(c,version);
+ const f=base.features(c.keptLayout?{...c,field:undefined,surface:undefined}:c,version);
  if(version===7)for(const a of [sourceScale,markScale,...FINISHES])if(c[a.id])f[a.id+':'+c[a.id]]=1;
  return c.reuse?fragmentFeatures(f,c.reuse):f;
 }
 export function nextDecision(c,version=7){
  if(version!==7)return base.nextDecision(c,version);
+ if(learned(c))return continuation(c,ABSTRACTIONS);
  const a=ABSTRACTIONS.find(a=>c[a.id]===undefined&&(!a.when||a.when(c)));
  if(!a)return null;
  // Fold the style-specific reroutes into the corresponding direct draws.
@@ -75,13 +77,22 @@ export function nextDecision(c,version=7){
  return a;
 }
 export function createPlanner(model,beta,version=7){
- return base.createPlanner(model,beta,version,version===7?{abstractions:ABSTRACTIONS,terms:TERMS,nextDecision,features}:undefined);
+ const planner=base.createPlanner(model,beta,version,version===7?{abstractions:ABSTRACTIONS,terms:TERMS,nextDecision,features}:undefined);
+ return version===7?boardPlanner({...planner,weights:model?.weights??{}},model?.library,ABSTRACTIONS):planner;
 }
 export function createRun(...args){return {...base.createRun(...args),grammarVersion:7,library:args[1]?.library};}
 export function stepRun(run,forced,planner){
- return base.stepRun(run,forced,planner??createPlanner({weights:run.weights},run.prior?0:run.beta,run.grammarVersion));
+ planner??=createPlanner({weights:run.weights,library:run.library},run.prior?0:run.beta,run.grammarVersion);
+ // Keep the original grammar's seed stream independent of board selection.
+ if(run.choices.boardStart==='fresh'){
+  const next=base.stepRun({...run,steps:run.steps.slice(1)},forced,planner);
+  return {...next,steps:[run.steps[0],...next.steps]};
+ }
+ if(!run.steps.length&&run.library?.length&&run.beta&&!run.prior)
+  return {...base.stepRun({...run,seed:run.seed^0x51ade},forced,planner),seed:run.seed};
+ return base.stepRun(run,forced,planner);
 }
-export function finishRun(run,planner=createPlanner({weights:run.weights},run.prior?0:run.beta,run.grammarVersion)){
+export function finishRun(run,planner=createPlanner({weights:run.weights,library:run.library},run.prior?0:run.beta,run.grammarVersion)){
  while(nextDecision(run.choices,run.grammarVersion))run=stepRun(run,undefined,planner);
  return run;
 }
@@ -113,8 +124,40 @@ function finishChoice(run,a,draw){
  const recorded=run.choices[a.id];
  return {...a,draw,options,selected:recorded??selected.id,forced:!!recorded&&recorded!==selected.id};
 }
+function compileStart(run){
+ const c={...run.choices};
+ let g,anchors;
+ if(c.startProgram){
+  g=JSON.parse(c.startProgram);
+  anchors=c.reuse.filter(p=>p.role==='start'||p.role==='partner');
+ }else{
+  const units=startingUnits(run),[first,partner]=units;
+  g=first.whole?JSON.parse(first.template):buildAround(first,{...run,choices:c},base.compileRun);
+  delete g.generationTrace;
+  delete g.lineage;
+  g=frame(g,run,partner);
+  anchors=units.map(({key,source,name,label,components},i)=>({
+   version:5,role:i?'partner':'start',key,source,name,label,
+   parts:components.map(({role,key,semantics})=>({role,key,semantics}))
+  }));
+  if(!nextDecision(c))c.startProgram=JSON.stringify(g);
+ }
+ const {seed,steps,prior,beta,weights,modelGalleries}=run;
+ g.lineage={kind:'preference-guided',parents:[],change:'Mixing Board starting point'};
+ g.generationTrace={version:1,grammarVersion:7,seed,steps,prior,beta,weights,modelGalleries,choices:c,features:base.features(c,7)};
+ if(c.startProgram&&!c.boardStart.startsWith('whole/')){
+  const reuse=c.reuse?.slice(anchors.length);
+  g=composeFragments(g,{...run,choices:{...c,reuse},reserved:anchors.flatMap(a=>a.parts.map(p=>p.role))});
+  c.reuse=[...anchors,...(c.reuse??[])];
+ }else c.reuse=anchors;
+ g.generationTrace.fragmentSteps??=[];
+ g.generationTrace.features=features(c);
+ g.lineage.parents=[...new Set(c.reuse.map(a=>a.source))];
+ return g;
+}
 export function compileRun(run){
  if(run.grammarVersion!==7)return base.compileRun(run);
+ if(learned(run.choices))return compileStart(run);
  const c={...run.choices},seed=run.seed;
  const g=base.compileRun(run,{keepGround:true});
  rescale(g,c);

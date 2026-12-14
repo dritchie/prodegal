@@ -16,6 +16,18 @@ const error=e=>{$('#error').textContent=e.message??String(e);$('#error').hidden=
 worker.onmessage=({data})=>{if(data.job!==job)return;if(data.progress){$('#preview-status').textContent=data.progress;return;}if(data.error){$('#preview-status').textContent=`Preview failed: ${data.error}`;return;}const canvas=$('#preview');canvas.width=canvas.height=data.size;canvas.getContext('2d').putImageData(new ImageData(data.pixels,data.size,data.size),0,0);$('#preview-status').textContent='Actual renderer · 320 × 320 · prefix defaults shown until choices are made';};
 worker.onerror=e=>{$('#preview-status').textContent=`Preview unavailable: ${e.message}`;};
 function preview(){const message=worker.onmessage,failure=worker.onerror;worker.terminate();worker=new Worker(new URL('../render-worker.js',import.meta.url),{type:'module'});worker.onmessage=message;worker.onerror=failure;worker.postMessage({job:++job,g:compileRun(run),size:320,renderer:'auto'});$('#preview-status').textContent='Rendering current graph…';}
+// A saved graph replays without its board. If the source disappears,
+ // return to the first decision before allowing a new construction.
+function checkSource(){
+ const {boardStart,partner,startProgram}=run.choices;
+ if(startProgram||!boardStart||boardStart==='fresh')return;
+ const has=key=>gallery.library?.some(f=>f.key===key);
+ if(!has(boardStart.split('/')[1])||partner&&partner!=='fresh'&&!has(partner)){
+  previous=null;
+  run=createRun(run.seed,effectiveModel(gallery,overrides),guidedSettings);
+  error(new Error('A selected Mixing Board part is no longer active. Choose a new starting point.'));
+ }
+}
 function applyWeights(){run={...run,library:run.replaying?undefined:gallery.library,weights:{...effectiveModel(gallery,overrides).weights},modelGalleries:gallery.galleries,beta:guidedSettings.beta};}
 const weightTable=createWeightTable({
  onEdit:next=>{overrides=next;applyWeights();renderRun(false);},
@@ -29,6 +41,7 @@ function renderWeights(){
 }
 function renderModelStatus(){const count=Object.keys(overrides).length;$('#override-count').textContent=count?`${count} temporary override${count===1?'':'s'}`:'Live';$('#mode').textContent=run.prior?'Authored prior':count?'Temporary lab weights':'Gallery weights';$('#model-stats').textContent=`${gallery.completedGalleries??0} completed collections · ${gallery.galleries??0} informative · ${gallery.pairs??0} pairwise comparisons. Preference strength β = ${run.prior?0:run.beta}. Shared state is read-only here.`;}
 function renderRun(renderPreview=true){
+ checkSource();
  const decision=createPlanner(effectiveModel(gallery,overrides),run.prior?0:run.beta,run.grammarVersion).distribution(run.choices),baseline=createPlanner(gallery,run.prior?0:run.beta,run.grammarVersion).distribution(run.choices);
  $('#run-status').textContent=decision?`Step ${run.steps.length+1} · ${decision.label}`:`Complete · ${run.steps.length} choices. Change weights and restart this seed to compare full constructions.`;
  $('#step').disabled=$('#finish').disabled=!decision;$('#back').disabled=!run.steps.length;
@@ -85,5 +98,5 @@ $('#gallery-trace').onchange=e=>{if(e.target.value==='')return;const t=artworks[
 if(typeof BroadcastChannel==='function'){const channel=new BroadcastChannel('prodegal-learning');channel.onmessage=refresh;}
 window.addEventListener('focus',refresh);
 $('#abstractions').innerHTML=FINISHES.map(a=>`<details class="category abstraction"><summary>${esc(a.label)} · compatible layouts only</summary><p>${esc(a.intent)}</p><ul>${a.options.map(o=>`<li><strong>${esc(o.label)}</strong> · ${(100*o.prior).toFixed(0)}%<br>${esc(o.effect)}</li>`).join('')}</ul></details>`).join('')+ABSTRACTIONS.filter(a=>!['guide','branchDisplacement'].includes(a.id)).map(a=>`<details class="category abstraction"><summary>${esc(a.label)} <span class="category-count">${a.kind==='continuous'?'Continuous space':a.options.length+' choices'}</span></summary><p>${esc(a.intent)}${a.when?' Offered only in compatible constructions.':''}</p>${a.kind==='continuous'?'<p>Background, main colors and accent are generated continuously. Preferences describe color properties, not named palettes.</p><button data-abstraction="palette">Try</button>':''}<ul>${a.options.map(o=>`<li><strong>${esc(o.label)}</strong> · cost ${o.cost??0} · prior ${(o.prior*100).toFixed(0)}%<button data-abstraction="${a.id}" data-option="${o.id}">Try</button><br>${esc(o.effect)}</li>`).join('')}</ul></details>`).join('');
-$('#abstractions').querySelectorAll('button').forEach(b=>b.onclick=()=>{run=createRun(Number($('#seed').value)||42,effectiveModel(gallery,overrides),guidedSettings);const target=b.dataset.abstraction;while(nextDecision(run.choices,run.grammarVersion)?.id!==target){const a=nextDecision(run.choices,run.grammarVersion);if(!a)break;let selected=a.options[0]?.id;if(a.id==='appearance'&&target==='deformation')selected='graphic';if(a.id==='appearance'&&['marks','guide','density','velocity','markScale'].includes(target))selected='graphic';if(a.id==='marks'&&['guide','density','velocity','markScale'].includes(target))selected='flow';if(a.id==='detailWeave'&&target.startsWith('branch'))selected='etched';if(a.id==='imageBlend'&&target==='branchMix')selected='multiscale';if(a.id==='selective'&&['branchCoverage','branchLight'].includes(target))selected='light';run=stepRun(run,selected);}previous=run;run=stepRun(run,b.dataset.option);$('#prior').checked=false;renderRun();$('.run').scrollIntoView({behavior:'smooth'});});
+$('#abstractions').querySelectorAll('button').forEach(b=>b.onclick=()=>{run=createRun(Number($('#seed').value)||42,effectiveModel(gallery,overrides),guidedSettings);if(run.library?.length&&run.beta)run=stepRun(run,'fresh');const target=b.dataset.abstraction;while(nextDecision(run.choices,run.grammarVersion)?.id!==target){const a=nextDecision(run.choices,run.grammarVersion);if(!a)break;let selected=a.options[0]?.id;if(a.id==='appearance'&&target==='deformation')selected='graphic';if(a.id==='appearance'&&['marks','guide','density','velocity','markScale'].includes(target))selected='graphic';if(a.id==='marks'&&['guide','density','velocity','markScale'].includes(target))selected='flow';if(a.id==='detailWeave'&&target.startsWith('branch'))selected='etched';if(a.id==='imageBlend'&&target==='branchMix')selected='multiscale';if(a.id==='selective'&&['branchCoverage','branchLight'].includes(target))selected='light';run=stepRun(run,selected);}previous=run;run=stepRun(run,b.dataset.option);$('#prior').checked=false;renderRun();$('.run').scrollIntoView({behavior:'smooth'});});
 renderWeights();renderRun();await refresh();

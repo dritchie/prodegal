@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {compileRun,createRun,finishRun,guidedBatch,seededRandom,features} from './dist/gallery-generator.js';
+import {createPlanner,stepRun,compileRun,createRun,finishRun,guidedBatch,seededRandom,features} from './dist/gallery-generator.js';
 import {aspects,fragmentLibrary} from './dist/gallery/fragments.js';
 import {completeGallery,reviseCompletedVotes,sessionModel,reviseVote} from './dist/guided-preferences.js';
 import {id,validateProgram} from './dist/hybrid-genome.js';
@@ -14,7 +14,7 @@ const [crack,knot,loop,tile,cloud,texture]=[1955961175,250701917,783030306,42597
 const stateFor=(...likes)=>({mixingBoard:likes.map(g=>({g,active:true,enabled:aspects(g).map(a=>a.role)})),votes:Object.fromEntries(likes.map(g=>[id(g),{g,vote:1}])),favorites:{},rounds:[likes],generation:1});
 function bind(target,parts){
  const model=sessionModel(stateFor(...Object.values(parts)));
- const run=finishRun(createRun(target.seed,model));
+ const run=finishRun(stepRun(createRun(target.seed,model),'fresh'));
  run.fragmentOverrides=Object.fromEntries(model.library.map(f=>[f.role,'fresh']));
  for(const [role,donor] of Object.entries(parts)){
   run.fragmentOverrides[role]=model.library.find(f=>f.role===role&&f.sources.includes(id(donor))).key;
@@ -26,7 +26,7 @@ function bind(target,parts){
  return g;
 }
 function forceUnits(target,state){
- const model=sessionModel(state),run=finishRun(createRun(target.seed,model));
+ const model=sessionModel(state),run=finishRun(stepRun(createRun(target.seed,model),'fresh'));
  run.fragmentOverrides=Object.fromEntries(model.library.map(f=>[f.role,f.key]));
  const g=compileRun(run);
  validateProgram(g);
@@ -328,7 +328,7 @@ test('1935511907 links its flame and background mapping without copying the back
  const saved=unpackState(JSON.parse(JSON.stringify(packState(state))));
  assert.equal(fragmentLibrary(saved)[0].key,model.library[0].key);
  const batch=guidedBatch(model,seededRandom(120),120);
- const matches=batch.filter(g=>g.generationTrace.choices.reuse.length);
+ const matches=batch.filter(g=>g.generationTrace.choices.boardStart==='fresh'&&g.generationTrace.choices.reuse.length);
  assert.ok(matches.length>0);
  for(const g of matches){
   assert.deepEqual(g.layers[0].field.a,donor.layers[0].field.a);
@@ -445,4 +445,72 @@ test('an independent fill transfers without replacing the silhouette',()=>{
  const shape=bind(target,{geometry:source});
  assert.deepEqual(shape.layers[1].field,target.layers[1].field);
  assert.deepEqual(shape.layers[1].mask,source.layers[1].mask);
+});
+
+test('all chip subsets can start a graph, with feedback and independent replay',()=>{
+ const donor=draw(2797032523),roles=aspects(donor).map(a=>a.role);
+ for(let mask=1;mask<2**roles.length;mask++){
+  const enabled=roles.filter((r,i)=>mask&(1<<i));
+  const state=linked(donor,enabled);
+  const model=sessionModel(state),[unit]=model.library;
+  const planner=createPlanner(model,1),first=planner.distribution({});
+  assert.equal(first.id,'boardStart');
+  const option=first.options[1];
+  assert.ok(option.probability>0);
+  const weights={...model.weights,[unit.key]:-5};
+  assert.ok(createPlanner({...model,weights},1).distribution({}).options[1].probability<option.probability);
+  const g=compileRun(finishRun(stepRun(createRun(513+mask,model),option.id,planner),planner));
+  validateProgram(g);
+  assertDistinctBlends(g);
+  const t=g.generationTrace;
+  assert.equal(t.choices.reuse[0].key,unit.key);
+  assert.deepEqual(t.choices.reuse[0].parts.map(p=>p.role),enabled);
+  for(const p of unit.components)assert.equal(t.features[p.key],1);
+  assert.deepEqual(compileRun(JSON.parse(JSON.stringify(t))).layers,g.layers);
+  assert.ok(!t.choices.startProgram.includes('generationTrace'));
+ }
+});
+
+test('two complete groups preserve the sources and can light one with the other',()=>{
+ const [a,b]=[3108915041,1935511907].map(draw);
+ const state=stateFor(a,b);
+ for(const item of state.mixingBoard)item.groups=[item.enabled];
+ state.votes={};
+ const model=sessionModel(state),planner=createPlanner(model,1);
+ const first=planner.distribution({});
+ assert.equal(first.options.length,3);
+ const chosen=stepRun(createRun(120,model),first.options[1].id,planner);
+ const solo=compileRun(finishRun(stepRun(chosen,'fresh',planner),planner));
+ assert.deepEqual(solo.layers,a.layers);
+ assert.equal(solo.renderSeed,a.seed);
+ const paired=compileRun(finishRun(stepRun(chosen,model.library[1].key,planner),planner));
+ assert.deepEqual(paired.lineage.parents,[id(a),id(b)]);
+ const {nodes,root}=paired.graph;
+ assert.equal(nodes[root].method,'shade');
+ assert.deepEqual(nodes[nodes[root].b].genome.layers,a.layers);
+ assert.deepEqual(nodes[nodes[root].a].genome.layers,b.layers);
+ assert.deepEqual(compileRun(paired.generationTrace),paired);
+ state.rounds.push([paired]);
+ state.mixingBoard=[];
+ const saved=unpackState(JSON.parse(JSON.stringify(packState(state)))).rounds.at(-1)[0];
+ assert.deepEqual(renderHybrid(compileRun(saved.generationTrace),48),renderHybrid(saved,48));
+ const batch=guidedBatch(model,seededRandom(120),60);
+ assert.ok(batch.filter(g=>g.lineage.parents.length).length>=15);
+ assert.ok(batch.some(g=>!g.lineage.parents.length));
+ assert.ok(batch.some(g=>g.lineage.parents.length===2));
+});
+
+test('a starting choice can still combine with a different chip and learn from a vote',()=>{
+ const state=stateFor(cloud,texture);
+ state.mixingBoard[0].enabled=['geometry'];
+ state.mixingBoard[1].enabled=['palette'];
+ const model=sessionModel(state),planner=createPlanner(model,1);
+ const [shape,color]=model.library;
+ const run=finishRun(stepRun(createRun(13,model),planner.distribution({}).options[1].id,planner),planner);
+ run.fragmentOverrides={palette:color.key};
+ const g=compileRun(run);
+ assert.deepEqual(g.lineage.parents,[id(cloud),id(texture)]);
+ assert.deepEqual(compileRun(g.generationTrace),g);
+ state.votes[id(g)]={g,vote:-1};
+ assert.ok(completeGallery(state,[g,draw(221)]).weights[shape.key]<model.weights[shape.key]);
 });
