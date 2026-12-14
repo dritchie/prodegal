@@ -45,7 +45,7 @@ let current=state.rounds.length-1,view='explore',historyFilter='all',busy=false,
 const displayName=g=>titleFor(state,g);
 const board=mixingBoard({session:()=>state,title:displayName,render,inspect:openArt,
  save:()=>{reviseCompletedVotes(state);save();}});
-const displayIngredients=g=>g.generationTrace?[...(g.generationTrace.choices.reuse??[]).map(p=>p.role+' from '+p.name),...ABSTRACTIONS.flatMap(a=>a.kind==='continuous'&&typeof g.generationTrace.choices[a.id]==='object'?['Continuous palette']:a.options.filter(o=>o.id===g.generationTrace.choices[a.id]).map(o=>a.parameter?`${a.label}: ${o.label}`:o.label))]:ingredients(g);
+const displayIngredients=g=>g.generationTrace?[...(g.generationTrace.choices.reuse??[]).map(p=>(p.label??p.role)+' from '+p.name),...ABSTRACTIONS.flatMap(a=>a.kind==='continuous'&&typeof g.generationTrace.choices[a.id]==='object'?['Continuous palette']:a.options.filter(o=>o.id===g.generationTrace.choices[a.id]).map(o=>a.parameter?`${a.label}: ${o.label}`:o.label))]:ingredients(g);
 let titlePrompts;try{titlePrompts=loadTitlePrompts(localStorage)}catch{titlePrompts={...DEFAULT_TITLE_PROMPTS}}
 let renderer='auto';try{if(localStorage.getItem('prodegal-renderer-v1')==='cpu')renderer='cpu';}catch{}
 let namingMode='all';try{namingMode=loadNamingMode(localStorage)}catch{}

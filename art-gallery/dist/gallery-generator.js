@@ -151,6 +151,7 @@ export function compileRun(run){
  return composeFragments(compactBlackGround(genome),run);
 }
 export function guidedBatch(model=base.emptyModel(),random=Math.random,count=12,{beta=1}={}){
+ if(beta===0)model=base.emptyModel();
  const planner=createPlanner(model,beta);
  return Array.from({length:count},()=>compileRun(finishRun(createRun(Math.floor(random()*4294967296),model,{beta}),planner)));
 }

@@ -700,7 +700,10 @@ export function applyMotif(g,c,key,variant){
   const wet=f=>({op:'advect',a:f,flow,steps:9,stepSize:.65});
   if(variant==='distance'){
    const vapor=sourceNode('flame',seed);
-   g.layers=[plate(vapor,[a,b,d,e,m]),plate(field,[m,b,m,d,e],.83,silhouette)];
+   // Draw order is inverted here: the veil paints the background over
+   // a luminous subject. These hints travel with the layers on save.
+   g.layers=[{...plate(vapor,[a,b,d,e,m]),visualRole:'subject'},
+    {...plate(field,[m,b,m,d,e],.83,silhouette),visualRole:'background'}];
   }else if(variant==='bloom'){
    const wash=sourceNode('deposition',seed,field);
    g.layers=[plate(wet(normalize(wash)),[a,b,m,e,d]),plate(plane,[b,b,d,d,e],.32)];

@@ -33,7 +33,13 @@ if(l.treatment==='iridescent'){const dx=(sample(f,ctx.n,sx+ctx.n/192,sy)-sample(
 // by alpha exactly once, producing premultiplied output color plus coverage.
 if(l.treatment==='applyPalette'&&l.alpha!==undefined){const input=typeof l.alpha==='number'?null:field(l.alpha,ctx);for(let y=0;y<n;y++)for(let x=0;x<n;x++)alpha[y*n+x]*=clamp(input?sampleClamped(input,ctx.n,x/n*ctx.n,y/n*ctx.n):l.alpha);}
 let staged=null;if(l.pipeline?.length){const h=new Float32Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++)h[y*n+x]=sampleClamped(f,ctx.n,x/n*ctx.n,y/n*ctx.n);staged=applyImagePipeline({n,color:layer,height:h,coverage:alpha},l.pipeline,g.renderSeed??g.seed,ctx);layer.set(staged.color);alpha.set(staged.coverage);}
-if(channels?.height){const hf=transformScalar(staged?.height??f,staged?n:ctx.n,l.symmetry);for(let i=0;i<len;i++)channels.height[i]+=hf[i]*l.opacity;totalHeight+=l.opacity;}
+if(channels?.height){const hf=transformScalar(staged?.height??f,staged?n:ctx.n,l.symmetry);// Preview fields may be wider than the displayed image.
+ const width=staged?n:ctx.n;
+ for(let i=0;i<len;i++){
+  const height=width===n?hf[i]:sampleClamped(hf,width,(i%n)*width/n,Math.floor(i/n)*width/n);
+  channels.height[i]+=height*l.opacity;
+ }
+ totalHeight+=l.opacity;}
 const transformed=transformImage(layer,alpha,n,l.symmetry,(image,step)=>recolor(image,palettes[(l.palette+(step.paletteOffset??1))%palettes.length])),maskFinal=l.symmetry&&mask?transformScalar(mask,ctx.n,l.symmetry):mask;
 for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x;const m=maskFinal?.length?(.12+.88*sampleClamped(maskFinal,ctx.n,x/n*ctx.n,y/n*ctx.n)):1;const a=transformed.alpha[i]*l.opacity*m*compositionMask(g.composition,x/n,y/n);if(channels)channels.coverage[i]=1-(1-channels.coverage[i])*(1-a);for(let c=0;c<3;c++){const k=i*3+c;rgb[k]=rgb[k]*(1-a)+mix(rgb[k],transformed.rgb[k],li===1?'normal':l.blend)*a}}if(options.nativeResolution){ctx.cache.clear();ctx.artworks?.clear();}}
 if(channels?.height){for(let i=0;i<len;i++)channels.height[i]/=totalHeight||1;if(g.symmetry)channels.height=transformScalar(channels.height,n,g.symmetry);}

@@ -79,8 +79,19 @@
 .mix-item summary{cursor:pointer;color:var(--accent);padding:4px 0}
 .mix-item label{display:flex;gap:8px;align-items:center;cursor:pointer}
 .mix-item input{accent-color:var(--accent);width:16px;height:16px;margin:0}
-.mix-parts label{padding:7px 0}
-.mix-parts span{font-size:18px;width:20px;text-align:center;color:var(--accent)}
+.mix-parts,.mix-actions,.mix-unit,.mix-chip,.mix-unlink{display:flex;align-items:center;gap:6px}
+.mix-parts{flex-wrap:wrap;margin-top:8px;gap:8px}
+.mix-unit{gap:0;max-width:100%;border:1px solid #56605c;border-radius:14px;overflow:hidden}
+.mix-unit:has([aria-pressed=true]){background:#303d28;color:var(--accent);border-color:#9abb71}
+.mix-unit:focus-within{outline:2px solid white;outline-offset:2px}
+.mix-chip{flex-wrap:wrap;padding:7px 10px;justify-content:center;font-size:14px}
+.mix-chip[aria-pressed=false]{color:#b7bfbd}
+.mix-chip:hover,.mix-unlink:hover{background:#ffffff12}
+.mix-unlink{padding:9px;border-left:1px solid #697764;align-self:stretch}
+.mix-actions{width:100%;justify-content:flex-end}
+.mix-actions button{font-size:14px;padding:6px 2px;color:var(--accent)}
+.mix-actions button:disabled{color:#969f99}
+.mix-parts small{width:100%;font-size:14px}
 @media(min-width:1100px){
  body:has(#mixing-board:not([hidden])) :is(main,header){margin-right:326px}
  body:has(#mixing-board:not([hidden])) .gallery{grid-template-columns:repeat(3,minmax(0,1fr))}

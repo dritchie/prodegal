@@ -295,31 +295,77 @@ continues to test compatibility without depending on the discovery grammar.
 
 ## Mixing Board
 
-Every slot uses the same grammar. Once the layout is known, compatible
-decisions can keep the current construction or bind an enabled part from an active board design.
-These decisions use the same beta and pairwise model as the other local
-finishes. They require no renderer, or candidate pool.
-Beta zero and authored-prior mode bypass the personal library.
+The board examines visible layers, both inputs of hybrid graphs and final
+effects. It offers five chips. Shape carries the form and its coverage mask.
+Transform carries coordinate changes. Color carries palettes, grounds, tone
+curves and color effects. Lines carries drawing settings. Texture includes
+lighting, pigment, surface detail, Stipple, finishing effects and two-input
+material recipes. The latter require a recipient with two inputs. A contour
+that initializes growth stays with Shape. A displacement driver stays with
+its Transform. A dot-density cutoff stays with Stipple.
 
-`dist/gallery/fragments.js` extracts closed expressions from surviving
-graph ports and single-input templates from transforms, line patterns and
-materials. An exact mask keeps its field. A line treatment keeps the line
-settings and binds the recipient's field. The palette includes a matching
-solid paper ground when available. Compatible whole programs can provide
-shading or fine detail using the existing hybrid graph format.
+Each chip contributes one choice and one preference weight for the complete
+set of transferable operations in that category. Previously saved per-treatment
+selections are ignored. The generator checks that the recipient has the
+required layers and hybrid inputs before offering the chip. It applies the
+whole set together or discards the substitution. Earlier individual treatment
+draws remain replayable from their recorded choices.
+Old mask and material selections map to Shape and Texture. Image input remains
+available only for replaying earlier artworks.
 
-Adding a design enables all available aspects. Active sources stay on the
-board across collections and fresh starts until deactivated or removed.
-An exact content key merges duplicates after filtering. Each role divides
-its prior mass among structural families, then members, discounting expanded
-node cost. A whole image includes all its details, and a mask includes its
-underlying geometry. The controls select reusable pieces, not exclusions
-within a piece.
+Use Group parts, select chips, then Link selected. Each linked group competes
+as one alternative at its first role in the grammar. All its ports must be
+available. A successful substitution reserves every member, and validation
+failure discards the whole edit. Linking Shape and Transform restores the
+donor's exact nesting. Otherwise the standalone transform chain wraps the
+recipient layout. Factorization follows recognized operations on the main
+path, so transformations internal to auxiliary fields can remain in Shape.
+In layered work, shared field references update together to keep strokes,
+silhouettes and feathering masks aligned. Beta zero bypasses the board.
 
-Voting never adds a source. Only reuse on generated designs gives direct
-evidence about the part weight, with fourfold regularization. Generated
-designs retain their selected payloads and can replay after source removal.
-The same part can remain available through another active design.
+Adding a design gives each enabled choice a starting weight of 1.5.
+Displaying variants alone never reduces that weight. A Like on the source adds 0.8 and a Dislike subtracts
+0.8. A linked choice assigns half to the interaction and divides the rest
+among its members. These are the centers of the regularization penalties.
+Manual overrides still take precedence. Hatching and contour lines can be
+drawn on a suitable plain surface using contrasting ink from its ramp.
 
-Search for Learned in Settings → Generation. The lab lists the active parts,
-exposes conditional choices and can inspect recorded draws.
+A linked draw contributes one feature per component plus an interaction
+feature for that specific group to the usual pairwise logistic fit. Its
+logit uses their sum. A comparison contributes only once. Shared components
+cancel in differences. The prior penalty multipliers are 4 per component
+and 2 for the interaction. With an isolated pair that always occurs together,
+this assigns half the combined weight to the interaction and one quarter
+to each part. That split expresses a prior assumption. Independent reuse
+provides evidence to distinguish the effects. Historical terms remain in
+the fit after unlinking, but only active terms are exposed to generation
+and Settings. Votes and bookmarks never add board entries.
+
+### Checking Mixing Board reachability
+
+Run `node fragment-audit.mjs` from `art-gallery`. It enumerates every
+nonempty subset of chips on 600 seeded designs. For each subset it tries
+other recipient seeds until one produces a changed, valid, replayable
+graph. The test forces the sampling decision while keeping compatibility
+and graph validation active. It measures reachability, not how frequently
+a group will appear or whether its visual effect is strong.
+
+Contour modulation follows the field it modifies. Outlines shared between
+a distance field and a mask update together. An embedded artwork keeps its
+own layers and hybrid inputs. New traces replay substitutions in draw order.
+
+### Backgrounds and fills
+
+The atmospheric generator marks the flame as the subject and the overlaid
+pigment as the background using layer-level `visualRole` hints. These hints
+do not affect rendering. For untagged programs the board recognizes a flame
+feathered by its own distance field and an independent threshold-masked
+background. Texture carries the background field and its coverage mask.
+Shape moves the flame through the existing feathering envelope.
+
+An independent fill painted through a shared silhouette is also Texture.
+In this case Shape owns the silhouette mask. The board only transfers these
+fields to matching two-layer constructions. Color still owns the palettes.
+Texture alone keeps the recipient's separable coordinate mappings. Link
+Texture and Transform to restore the donor field and mapping together.
+Ambiguous compositions retain the existing node-based interpretation.
