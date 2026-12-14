@@ -1,3 +1,4 @@
+import {composeFragments,fragmentFeatures} from './gallery/fragments.js';
 // Grammar 7 draws one plan. All later operations edit that plan in place.
 import * as base from './guided-generation.js';
 import {materialDraw,printLayout} from './gallery/construction-study.js';
@@ -55,7 +56,7 @@ export const TERMS=[...base.TERMS,...[sourceScale,markScale,...FINISHES].flatMap
 export function features(c,version=7){
  const f=base.features(c,version);
  if(version===7)for(const a of [sourceScale,markScale,...FINISHES])if(c[a.id])f[a.id+':'+c[a.id]]=1;
- return f;
+ return c.reuse?fragmentFeatures(f,c.reuse):f;
 }
 export function nextDecision(c,version=7){
  if(version!==7)return base.nextDecision(c,version);
@@ -76,7 +77,7 @@ export function nextDecision(c,version=7){
 export function createPlanner(model,beta,version=7){
  return base.createPlanner(model,beta,version,version===7?{abstractions:ABSTRACTIONS,terms:TERMS,nextDecision,features}:undefined);
 }
-export function createRun(...args){return {...base.createRun(...args),grammarVersion:7};}
+export function createRun(...args){return {...base.createRun(...args),grammarVersion:7,library:args[1]?.library};}
 export function stepRun(run,forced,planner){
  return base.stepRun(run,forced,planner??createPlanner({weights:run.weights},run.prior?0:run.beta,run.grammarVersion));
 }
@@ -147,7 +148,7 @@ export function compileRun(run){
  Object.assign(trace,{grammarVersion:7,choices:c,features:features(c),edits:sample.edits});
  genome.lineage.change='Direct gallery grammar v7';
  assertDistinctBlends(genome);
- return compactBlackGround(genome);
+ return composeFragments(compactBlackGround(genome),run);
 }
 export function guidedBatch(model=base.emptyModel(),random=Math.random,count=12,{beta=1}={}){
  const planner=createPlanner(model,beta);

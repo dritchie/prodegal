@@ -60,3 +60,38 @@
 .weight-pages button,#restore-weights{border:1px solid #58615b;border-radius:6px;padding:7px 10px}
 #preference-model summary{cursor:pointer;font-size:14px}
 @media(max-width:560px){#weight-table{font-size:12px}#weight-table td,#weight-table th button{padding:6px 4px}#weight-table td input[type=number]{width:80px}#weight-table td:last-child{width:110px}#preference-model .weight-controls{grid-template-columns:minmax(0,1fr) 100px;gap:8px}}
+
+/* Mixing Board */
+#board-toggle,.mix-add{color:var(--accent);font-size:14px}
+#board-count{margin-left:4px;background:#323a2b;padding:2px 7px;border-radius:12px}
+.mix-add{padding:9px 8px;margin-top:10px}
+#mixing-board{position:fixed;right:0;top:0;bottom:110px;background:#1c2021;border-left:1px solid var(--line);width:min(326px,100%);padding:0 18px 30px;overflow:auto;z-index:4}
+.mix-head{display:flex;align-items:center;justify-content:space-between;background:#1c2021;position:sticky;top:0;z-index:1}
+.mix-head h2{font:700 21px Manrope,sans-serif}
+.mix-head button,.mix-remove{font-size:24px;color:#bdc4c0}
+#mix-note,#mix-list{color:#b5bcb9;font-size:14px;line-height:1.5;margin-top:0}
+.mix-item{display:grid;grid-template-columns:70px 1fr 28px;gap:10px 12px;align-items:center;padding:18px 0;border-top:1px solid #3a4140;color:#eee}
+.mix-item strong{display:block;overflow-wrap:anywhere;margin-bottom:6px}
+.mix-preview{padding:0;background:#101213;aspect-ratio:1;border-radius:6px;overflow:hidden;font-size:12px}
+.mix-preview canvas{width:100%;display:block}
+.mix-item:has(input:not(:checked)[aria-label]) .mix-preview{opacity:.42}
+.mix-item details{grid-column:1/-1}
+.mix-item summary{cursor:pointer;color:var(--accent);padding:4px 0}
+.mix-item label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.mix-item input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+.mix-parts label{padding:7px 0}
+.mix-parts span{font-size:18px;width:20px;text-align:center;color:var(--accent)}
+@media(min-width:1100px){
+ body:has(#mixing-board:not([hidden])) :is(main,header){margin-right:326px}
+ body:has(#mixing-board:not([hidden])) .gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body:has(#mixing-board:not([hidden])) .toolbar{flex-wrap:wrap}
+ body:has(#mixing-board:not([hidden])) .brand-sub{display:none}
+}
+@media(max-width:1099px){
+ #mixing-board{bottom:0;box-shadow:-8px 0 32px #0008}
+}
+@media(max-width:700px){
+ header{height:auto;flex-wrap:wrap;padding-block:15px;gap:12px}
+ .header-actions{flex-wrap:wrap}
+ .mix-add{padding-inline:0;font-size:13px}
+}

@@ -292,3 +292,34 @@ error wording (`composability-test`), GPU initialization diagnostics
 (`hybrid-modularity-test`). Those renderer/viewer behaviors were left alone.
 The legacy shading hash test now uses frozen old-generator recipes, so it
 continues to test compatibility without depending on the discovery grammar.
+
+## Mixing Board
+
+Every slot uses the same grammar. Once the layout is known, compatible
+decisions can keep the current construction or bind an enabled part from an active board design.
+These decisions use the same beta and pairwise model as the other local
+finishes. They require no renderer, or candidate pool.
+Beta zero and authored-prior mode bypass the personal library.
+
+`dist/gallery/fragments.js` extracts closed expressions from surviving
+graph ports and single-input templates from transforms, line patterns and
+materials. An exact mask keeps its field. A line treatment keeps the line
+settings and binds the recipient's field. The palette includes a matching
+solid paper ground when available. Compatible whole programs can provide
+shading or fine detail using the existing hybrid graph format.
+
+Adding a design enables all available aspects. Active sources stay on the
+board across collections and fresh starts until deactivated or removed.
+An exact content key merges duplicates after filtering. Each role divides
+its prior mass among structural families, then members, discounting expanded
+node cost. A whole image includes all its details, and a mask includes its
+underlying geometry. The controls select reusable pieces, not exclusions
+within a piece.
+
+Voting never adds a source. Only reuse on generated designs gives direct
+evidence about the part weight, with fourfold regularization. Generated
+designs retain their selected payloads and can replay after source removal.
+The same part can remain available through another active design.
+
+Search for Learned in Settings → Generation. The lab lists the active parts,
+exposes conditional choices and can inspect recorded draws.

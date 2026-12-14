@@ -17,7 +17,7 @@ function weightColor(value){const amount=Math.abs(value)/(1+Math.abs(value)),end
 
 export function createWeightTable({settings=false,onEdit,onError,onStatus}){
  let gallery,overrides;
- const available=settings?termRows.filter(t=>t.active):termRows;
+ let available;
  const weightView={query:'',limit:10,page:0,sort:'weight',direction:-1};
 function renderWeights(){
  const rows=available.map(t=>({...t,weight:overrides[t.id]??gallery.weights[t.id]??0})).filter(t=>[t.name,t.category,t.description].some(v=>v.toLocaleLowerCase().includes(weightView.query)));
@@ -53,13 +53,17 @@ function renderWeights(){
  onStatus(overrides);
 }
 $('#weight-search').oninput=e=>{weightView.query=e.target.value.trim().toLocaleLowerCase();weightView.page=0;renderWeights();};
-$('#weight-limit').max=available.length;
+
 $('#weight-limit').oninput=e=>{const n=Number(e.target.value);if(Number.isInteger(n)&&n>=1&&n<=available.length){weightView.limit=n;weightView.page=0;renderWeights();}};
 $('#weight-limit').onchange=e=>{e.target.value=weightView.limit;};
 $('#weight-table').querySelectorAll('[data-sort]').forEach(button=>button.onclick=()=>{const key=button.dataset.sort;weightView.direction=weightView.sort===key?-weightView.direction:key==='weight'?-1:1;weightView.sort=key;weightView.page=0;renderWeights();});
 $('#weight-prev').onclick=()=>{weightView.page--;renderWeights();};$('#weight-next').onclick=()=>{weightView.page++;renderWeights();};
  return {show(model,values){
   gallery=model;
+  available=[...(model.fragmentTerms??[]),...(settings?termRows.filter(t=>t.active):termRows)];
+  $('#weight-limit').max=available.length;
+  weightView.limit=Math.min(available.length,weightView.limit);
+  $('#weight-limit').value=weightView.limit;
   overrides={...values};
   renderWeights();
  }};
