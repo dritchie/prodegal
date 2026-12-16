@@ -384,3 +384,20 @@ fields to matching two-layer constructions. Color still owns the palettes.
 Texture alone keeps the recipient's separable coordinate mappings. Link
 Texture and Transform to restore the donor field and mapping together.
 Ambiguous compositions retain the existing node-based interpretation.
+
+### Field interactions
+
+New fresh runs can add one field interaction after fragment substitution.
+Eligible single-layer relief and iridescent surfaces keep their original
+finish with prior probability 0.70. Structure-guided drawing, a relational
+mask and coupled simulation each receive 0.10 before preference weighting.
+Drawing transports pigment along distance contours. Relational masks use
+absolute field difference. Coupled reaction–diffusion takes its initial
+conditions and feed from separate fields. The donor operation is absent
+from the substrate, including its nested drivers. The two drawing channels
+share one stroke operation, and the chemical mask reads the same simulation
+as the pigment. Saved runs without this decision retain their old behavior.
+
+Run `npm run test:guided` for coverage and `node scripts/interaction-review.mjs`
+with ImageMagick installed to rebuild the matched previews and programs at
+http://localhost:5173/interaction-review/.

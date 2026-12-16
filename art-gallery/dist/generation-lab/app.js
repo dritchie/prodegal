@@ -50,7 +50,7 @@ function renderRun(renderPreview=true){
  $('#palette-inspector').innerHTML=paletteView(run.steps.find(s=>s.continuous));
  const graph=compileRun(run),model=buildGraph(graph);
  const trace=graph.generationTrace;
- const finishes=[trace?.material,trace?.wash].filter(Boolean);
+ const finishes=[trace?.material,trace?.wash,trace?.interaction].filter(Boolean);
  const history=[...run.steps,...finishes,...(trace?.fragmentSteps??[])];
  $('#history').innerHTML=history.length?history.map((s,i)=>s.continuous?`<details><summary>${i+1}. Continuous palette · ${s.diagnostics.method}</summary>${paletteView(s)}</details>`:`<details><summary>${i+1}. ${esc(s.label)}: ${esc(s.options.find(o=>o.id===s.selected)?.label??s.selected)} ${s.forced?'(forced)':''}</summary><p>Random draw: ${s.draw.toFixed(6)}</p><table><thead><tr><th>Choice</th><th>Prior</th><th>Recorded probability</th></tr></thead><tbody>${s.options.map(o=>`<tr><td>${esc(o.label)}${o.id===s.selected?' · selected':''}</td><td>${(o.prior*100).toFixed(1)}%</td><td>${(o.probability*100).toFixed(3)}%</td></tr>`).join('')}</tbody></table></details>`).join(''):'<p>No choices yet.</p>';
  if(finishes.length){

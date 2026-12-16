@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field interactions · ProDeGal</title>
+<style>
+*{box-sizing:border-box}body{background:#141618;color:#f6f0e5;font:16px/1.5 system-ui;margin:4vw auto;padding:0 4vw;max-width:1340px}
+a,summary{color:#f5bc81}nav{display:flex;gap:2em;flex-wrap:wrap}h1,h2{font:normal clamp(32px,5vw,65px)/1.1 Georgia;margin:.7em 0 .3em}h2{font-size:34px}
+p{color:#c0c4c5;max-width:74ch;margin:.5em 0 1.3em}article{border-top:1px solid #41474c;padding:24px 0}
+.row{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:18px}img{display:block;width:100%}small,figcaption{display:block;color:#c0c4c5;font:13px monospace;margin:10px 0}
+figure{margin:0}h3{margin:5px 0}summary{cursor:pointer;padding:12px 0}section{margin:56px 0}
+.canvas{overflow:auto;background:#1c2125;border-radius:8px}svg{display:block}button{background:#303a40;border:none;border-radius:5px;color:white;padding:7px 12px;cursor:pointer}
+@media(max-width:780px){.row{grid-template-columns:1fr 1fr;gap:10px}.notes{grid-column:1/-1}}
+</style>
+<nav><a href="../">Gallery</a><a href="../generation-lab/">Generation lab</a><a href="../graph-editor/">Graph editor</a></nav>
+<h1>Field interactions</h1>
+<p>Nine draws from the random generator. Each pair keeps the seed, palette, composition and lighting fixed. The left image skips the final interaction. The right image shows the sampled graph at 320 px using the CPU renderer.</p>
+<p>In 500 seeded draws, 100 surfaces qualified and 28 received an interaction. These examples were selected to show both clear effects and limitations. Expand a graph to inspect the wiring or download its JSON for the graph editor.</p>
+<main></main>
+<script type="module" src="review.js"></script></html>

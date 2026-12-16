@@ -10,7 +10,9 @@ import {assertDistinctBlends} from './dist/guided-blends.js';
 import {buildGraph} from './dist/graph-editor/graph.js';
 
 const draw=seed=>compileRun(finishRun(createRun(seed)));
-const [crack,knot,loop,tile,cloud,texture]=[1955961175,250701917,783030306,4259710916,606443883,1429333653].map(draw);
+const [crack,knot,loop,tile,cloud]=[1955961175,250701917,783030306,4259710916,606443883].map(draw);
+// This fixture exercises independent palette and material transfers from a single layer.
+const texture=compileRun({...finishRun(createRun(1429333653)),fieldInteractions:false});
 const stateFor=(...likes)=>({mixingBoard:likes.map(g=>({g,active:true,enabled:aspects(g).map(a=>a.role)})),votes:Object.fromEntries(likes.map(g=>[id(g),{g,vote:1}])),favorites:{},rounds:[likes],generation:1});
 function bind(target,parts){
  const model=sessionModel(stateFor(...Object.values(parts)));

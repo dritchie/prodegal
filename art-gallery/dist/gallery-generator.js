@@ -1,3 +1,5 @@
+import {interaction,interactionPlan,applyInteraction} from './gallery/interactions.js';
+import {seededRandom} from './guided-generation.js';
 import {learned,continuation,boardPlanner,startingUnits,frame} from './gallery/starts.js';
 import {composeFragments,fragmentFeatures,buildAround} from './gallery/fragments.js';
 // Grammar 7 draws one plan. All later operations edit that plan in place.
@@ -49,7 +51,7 @@ const material={id:'printMaterial',label:'Print material',intent:'Use the contin
  {id:'bristle',label:'Bristle',prior:rates.bristle,effect:'Guide short pigment strokes along the print.'},
  {id:'flat',label:'Flat print',prior:1-Object.values(rates).reduce((a,b)=>a+b),effect:'Keep the unlit print.'}
 ]};
-export const FINISHES=[wash,material];
+export const FINISHES=[wash,material,interaction];
 export const INGREDIENTS=[...base.ABSTRACTIONS,sourceScale,markScale,...FINISHES];
 export const TERMS=[...base.TERMS,...[sourceScale,markScale,...FINISHES].flatMap(a=>a.options.map(o=>({
  id:a.id+':'+o.id,label:a.label+' / '+o.label,category:a.label,name:o.label,description:o.effect,penalty:1
@@ -80,7 +82,7 @@ export function createPlanner(model,beta,version=7){
  const planner=base.createPlanner(model,beta,version,version===7?{abstractions:ABSTRACTIONS,terms:TERMS,nextDecision,features}:undefined);
  return version===7?boardPlanner({...planner,weights:model?.weights??{}},model?.library,ABSTRACTIONS):planner;
 }
-export function createRun(...args){return {...base.createRun(...args),grammarVersion:7,library:args[1]?.library};}
+export function createRun(...args){return {...base.createRun(...args),grammarVersion:7,fieldInteractions:true,library:args[1]?.library};}
 export function stepRun(run,forced,planner){
  planner??=createPlanner({weights:run.weights,library:run.library},run.prior?0:run.beta,run.grammarVersion);
  // Keep the original grammar's seed stream independent of board selection.
@@ -191,7 +193,17 @@ export function compileRun(run){
  Object.assign(trace,{grammarVersion:7,choices:c,features:features(c),edits:sample.edits});
  genome.lineage.change='Direct gallery grammar v7';
  assertDistinctBlends(genome);
- return composeFragments(compactBlackGround(genome),run);
+ const result=composeFragments(compactBlackGround(genome),run);
+ // Old traces have neither the new-run flag nor a recorded interaction.
+ if((run.fieldInteractions||c.interaction)&&interactionPlan(result,seed)){
+  const t=result.generationTrace;
+  t.interaction=finishChoice(run,interaction,seededRandom(seed^0x3de52171)());
+  t.choices.interaction=t.interaction.selected;
+  applyInteraction(result,t.interaction.selected,seed);
+  t.features=features(t.choices);
+  assertDistinctBlends(result);
+ }
+ return result;
 }
 export function guidedBatch(model=base.emptyModel(),random=Math.random,count=12,{beta=1}={}){
  if(beta===0)model=base.emptyModel();

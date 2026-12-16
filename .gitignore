@@ -9,6 +9,10 @@
 /art-gallery/dist/generator-search/batches/
 /art-gallery/dist/generator-search/batches.js
 
+# Generated interaction report previews and replay graphs.
+/art-gallery/dist/interaction-review/*.webp
+/art-gallery/dist/interaction-review/*.json
+
 # Local Python caches.
 __pycache__/
 *.py[cod]
