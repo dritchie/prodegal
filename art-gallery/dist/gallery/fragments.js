@@ -1,3 +1,5 @@
+import {junction,finePattern} from './board-structure.js';
+import {combineStructures} from './hybridize.js';
 import {decodePrograms} from '../program-format.js';
 import {scanBoardGraph,spatialOps,opName,isStipple,applyStages,stageTarget,outputOf,flowPort,detailPort,applyCombination} from './board-graph.js';
 // A fragment is a closed expression, or a template whose one open port
@@ -171,8 +173,27 @@ function textureSlot(s){
     !canonical(paint.field).includes(canonical(paint.mask)))
   return {name:'fill',layer:paint};
 }
+function fineModulation(layout){
+ const node=[...spine(layout)].find(n=>n.op==='multiply'&&junction(n));
+ return node&&finePattern(node.b.a)?node:null;
+}
+// A terraced surface contains several equal copies of its input. Install
+// the new texture before terracing and update its masks and pens together.
+function underTone(layout){
+ return layout.op==='mix'&&layout.b?.op==='terrace'&&canonical(layout.a)===canonical(layout.b.a)
+  ?layout.a:layout;
+}
 function extract(g){
- const s=surface(g),parts=[],slot=textureSlot(s);
+ let s=surface(g);
+ const detail=s&&fineModulation(s.layout);
+ if(detail){
+  // Factor a detached copy only. A linked Shape + Transform must not
+  // smuggle the same modulation back through the exact-layout shortcut.
+  g=structuredClone(g);
+  replaceField(substrate(g),detail,detail.a);
+  s=surface(g);
+ }
+ const parts=[],slot=textureSlot(s);
  let texturePlace;
 
  const {layer,kind,layoutKind,pattern,trace,paper}=s??{};
@@ -226,6 +247,7 @@ function extract(g){
   add('material',materialOf(s.texture),'surface');
  }
  }
+ if(detail)add('material',detail.b,'modulation',{title:'Fine surface pattern'});
  scanBoardGraph(g,{materialOf,
   layout(program,l,place){
    if(l.field?.op==='constant'||texturePlace&&place.startsWith(texturePlace+' guide'))return;
@@ -305,9 +327,24 @@ export function availableParts(g){
  }catch{return [];}
 }
 export function aspects(g){
- return availableParts(g).map(({role,choice})=>({
+ const parts=availableParts(g);
+ if(!parts.length)return [];
+ const joint=[...spine(surface(g)?.layout)].find(junction);
+ if(!joint)return parts.map(({role,choice})=>({
   role,label:roleLabel(role),help:roles[role][2]+' Includes '+choice+'.'
  }));
+ const fine=parts.some(p=>p.recipes.some(r=>r.kind==='modulation'));
+ const help={
+  geometry:joint.op==='advect'?'Keep the main forms before they bend. Link with Transform to keep the bends.':
+   fine?'Keep the main forms. Link with Texture to keep the fine pattern too.':
+   'Keep the forms together with the broad bands and boundaries that define them.',
+  transform:'Keep the way the forms bend, flow or repeat.',
+  palette:'Keep the colors and their progression from dark to light.',
+  ink:'Keep the spacing and character of the drawn marks.',
+  material:fine?'Keep the fine pattern and surface finish on a new form.':
+   'Keep the surface finish and lighting.'
+ };
+ return parts.map(({role})=>({role,label:roleLabel(role),help:help[role]}));
 }
 export function fragmentLibrary(state){
  const result=new Map();
@@ -647,6 +684,9 @@ function destinations(g,s,parts,modern=true,editing=false){
     case 'combine':
      if(!compatible(p,view))return null;
      break;
+    case 'modulation':
+     if(!view.layout?.op||view.layout.op==='constant'||view.kind==='flame')return null;
+     break;
     case 'detail':
      if(!layer||layer.field.op==='constant')return null;
      break;
@@ -769,6 +809,15 @@ function applyUnit(g,s,unit){
     continue;
    }
    case 'surface':bind(target,{...view,layer},p);continue;
+   case 'modulation':{
+    const layout=surface(program,true).layout;
+    const prior=fineModulation(layout);
+    const a=prior?.a??underTone(layout);
+    // Retain the entire remap, never a generic mix with its raw source.
+    const next=combineStructures(a,value.a,'modulate');
+    replaceField(program,prior??a,{...next,b:value});
+    continue;
+   }
    case 'detail':{
     const port=detailPort({layer});
     if(port&&!details.has(layer))port.b=value;
@@ -910,6 +959,11 @@ export function buildAround(unit,run,compile){
  }
  const g=JSON.parse(unit.template),view=surface(g);
  if(!view)return g;
+ const pattern=fineModulation(view.layout);
+ if(pattern&&!roles.has('material')){
+  replaceField(view.program,pattern,pattern.a);
+  Object.assign(view,surface(g));
+ }
  const slot=textureSlot(view);
  if(slot?.name==='background'){
   // Resample the subject, retaining the distance fade and every reference

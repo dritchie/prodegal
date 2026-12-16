@@ -52,6 +52,17 @@ export function boardPlanner(planner,library=[],abstractions){
   if(!learned(c))return planner.distribution(c);
   let a=continuation(c,abstractions);
   if(!a)return null;
+  if(a.id==='field'){
+   // Avoid proposing a new form made from the same source as its texture.
+   const start=library.find(f=>f.key===keyOf(c));
+   const pattern=start?.components.flatMap(p=>p.recipes).find(r=>r.kind==='modulation');
+   if(pattern){
+    const source=JSON.parse(pattern.code).a.a.op;
+    const options=a.options.filter(o=>({terrain:'fbm',radial:'shapes'}[o.id]??o.id)!==source);
+    const total=options.reduce((s,o)=>s+o.prior,0);
+    a={...a,options:options.map(o=>({...o,prior:o.prior/total}))};
+   }
+  }
   if(a.id==='partner'){
    const first=library.find(f=>f.key===keyOf(c));
    a=alternatives(a.id,a.label,first?library.filter(f=>canPair(first,f)):[],.12);

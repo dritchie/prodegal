@@ -1,3 +1,4 @@
+import {hybridize,eligible,secondStructure,combineStructures} from './gallery/hybridize.js';
 import {interaction,interactionPlan,applyInteraction} from './gallery/interactions.js';
 import {seededRandom} from './guided-generation.js';
 import {learned,continuation,boardPlanner,startingUnits,frame} from './gallery/starts.js';
@@ -51,7 +52,7 @@ const material={id:'printMaterial',label:'Print material',intent:'Use the contin
  {id:'bristle',label:'Bristle',prior:rates.bristle,effect:'Guide short pigment strokes along the print.'},
  {id:'flat',label:'Flat print',prior:1-Object.values(rates).reduce((a,b)=>a+b),effect:'Keep the unlit print.'}
 ]};
-export const FINISHES=[wash,material,interaction];
+export const FINISHES=[wash,material,interaction,hybridize];
 export const INGREDIENTS=[...base.ABSTRACTIONS,sourceScale,markScale,...FINISHES];
 export const TERMS=[...base.TERMS,...[sourceScale,markScale,...FINISHES].flatMap(a=>a.options.map(o=>({
  id:a.id+':'+o.id,label:a.label+' / '+o.label,category:a.label,name:o.label,description:o.effect,penalty:1
@@ -82,7 +83,7 @@ export function createPlanner(model,beta,version=7){
  const planner=base.createPlanner(model,beta,version,version===7?{abstractions:ABSTRACTIONS,terms:TERMS,nextDecision,features}:undefined);
  return version===7?boardPlanner({...planner,weights:model?.weights??{}},model?.library,ABSTRACTIONS):planner;
 }
-export function createRun(...args){return {...base.createRun(...args),grammarVersion:7,fieldInteractions:true,library:args[1]?.library};}
+export function createRun(...args){return {...base.createRun(...args),grammarVersion:7,fieldInteractions:true,hybridize:true,library:args[1]?.library};}
 export function stepRun(run,forced,planner){
  planner??=createPlanner({weights:run.weights,library:run.library},run.prior?0:run.beta,run.grammarVersion);
  // Keep the original grammar's seed stream independent of board selection.
@@ -109,6 +110,10 @@ function rescale(g,c){
    for(const k of ['frequency','planeFrequency','radialFrequency','carrierFrequency','cellFrequency','bandFrequency'])if(Number.isFinite(n[k]))n[k]*=scale;
   }
   if(['contourBands','hatching'].includes(n.op)&&n.lineFrequency)n.lineFrequency*=mark;
+  if(c.hybridize&&c.hybridize!=='none'&&['contourBands','hatching'].includes(n.op)){
+   // Hybrid fields already have more crossings per band.
+   n.lineFrequency=Math.min(8,n.lineFrequency*.52);
+  }
   if(n.op==='traceFlow'){n.strokeCount=Math.round(Math.min(4000,n.strokeCount*mark));n.strokeRadius/=Math.sqrt(mark);}
   if(n.op==='stipplePattern'){n.dotCount=Math.round(Math.min(40000,n.dotCount*mark));n.radiusMin/=Math.sqrt(mark);n.radiusRange/=Math.sqrt(mark);}
   for(const [k,v] of Object.entries(n))if(k!=='generationTrace'&&k!=='lineage')visit(v);
@@ -161,7 +166,17 @@ export function compileRun(run){
  if(run.grammarVersion!==7)return base.compileRun(run);
  if(learned(run.choices))return compileStart(run);
  const c={...run.choices},seed=run.seed;
- const g=base.compileRun(run,{keepGround:true});
+ // Fork the seed stream so existing material and palette draws stay fixed.
+ const fresh=run.hybridize&&!run.library?.length&&!c.reuse&&!nextDecision(c);
+ let decision;
+ function combine(a){
+  const b=secondStructure(a,(seed^0x73ac14bf)>>>0,seededRandom(seed^0x727bd195));
+  decision=finishChoice(run,hybridize,seededRandom(seed^0x6fa37c81)());
+  c.hybridize=decision.selected;
+  return c.hybridize==='none'?a:combineStructures(a,b,c.hybridize);
+ }
+ const g=base.compileRun(run,{keepGround:true,combine:(fresh||c.hybridize)&&eligible(c)?combine:undefined});
+ if(decision)g.generationTrace.hybridize=decision;
  rescale(g,c);
  if(nextDecision(c)){
   Object.assign(g.generationTrace,{grammarVersion:7,features:features(c)});
@@ -170,6 +185,14 @@ export function compileRun(run){
  // Isolate shared branches before modifying masks or materials.
  const genome=JSON.parse(JSON.stringify(g));
  if(['hatch','contours'].includes(c.marks)&&(Math.imul(seed,0x9e3779b1)>>>0)/4294967296<.8)strengthen(genome);
+ // Source-specific motifs may replace the field. Preserve the complete
+ // two-input graph and use the sampled marks, material and finish directly.
+ if(decision&&c.hybridize!=='none'){
+  Object.assign(genome.generationTrace,{grammarVersion:7,choices:c,features:features(c),edits:{}});
+  genome.lineage.change='Hybridized structures';
+  assertDistinctBlends(genome);
+  return compactBlackGround(genome);
+ }
  let sample=finish({genome,choices:c,seed,edits:{}},recipe.finish,seed);
  sample=refineDetail(sample,recipe.detail);
  const trace=genome.generationTrace;

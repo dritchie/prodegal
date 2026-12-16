@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What each chip keeps · ProDeGal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1020px;padding:36px 5vw 90px;background:#141718;color:#faf5ea;font:16px/1.55 system-ui}
+nav,header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+a{color:#95dcc7;text-underline-offset:4px}
+h1,h2{font:normal clamp(36px,6vw,66px)/1.1 Georgia;margin:.75em 0 .3em}
+h2{font-size:32px}h3{margin:0;font-size:19px}
+p{max-width:74ch;color:#c1cbcb;margin:.7em 0 1.3em}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+figure{margin:0}img{display:block;width:100%;aspect-ratio:1}
+figcaption,small{display:block;font:13px/1.5 monospace;margin:8px 0;color:#bdd2cc}
+article{border-top:1px solid #3c4344;padding:18px 0 24px}
+@media(max-width:540px){.row{grid-template-columns:repeat(2,1fr)}figure:last-child{grid-column:1/-1}h3{font-size:16px}}
+</style>
+<nav><a href="../">Gallery</a><a href="../hybridize-review/">Hybridize examples</a></nav>
+<h1>What each chip keeps</h1>
+<p>Read from left to right. The first artwork supplies the selected chip. The second shows the design before the transfer. The third shows the result. Each transfer was selected explicitly on the Mixing Board for this comparison, with 288 px CPU previews.</p>
+<main></main>
+<script type="module">
+const groups={0:'Color, shape and movement',3:'Broad bands and surface lighting',5:'When rings define the shape',7:'Fine grain and linked chips'};
+const notes=[
+ 'The gold surface becomes turquoise. The bright ridges stay bright and the shadows stay dark.',
+ 'The broken bands and facets travel together. The blue palette gives the new forms a flatter appearance.',
+ 'The circular bands bend around the same currents as the green terraces. They retain their own center.',
+ 'The sweeping curves replace the angular tiles. Their broad changes in shading travel with the curves.',
+ 'The tiles keep their arrangement and gain sharp highlights. No new cellular pattern is added.',
+ 'The rings and their center travel together. The separate distortion and lighting stay behind.',
+ 'Lighting changes how the surface catches the light. The rings stay out of this transfer.',
+ 'Stripping away the distortion and grain reveals regular rings.',
+ 'Only the fine, irregular shading travels with Texture. The large contours belong to the receiving artwork.',
+ 'Linking all three restores the rippling outlines and surface variation together. Color is still independent.'
+];
+const examples=await (await fetch('examples.json')).json();
+const figure=(key,label)=>`<figure><img alt="${label}" src="${key}.webp"><figcaption>${label}</figcaption></figure>`;
+for(const [i,{seed,target,name,label}] of examples.entries()){
+ const main=document.querySelector('main');
+ if(groups[i])main.insertAdjacentHTML('beforeend','<h2>'+groups[i]+'</h2>');
+ main.insertAdjacentHTML('beforeend',`<article><header><h3>${label}</h3><a download href="${name}.json">Result JSON</a></header>
+ <p>${notes[i]}</p><div class="row">${figure(seed,'Source · '+seed)}${figure(target,'Before · '+target)}${figure(name,'After transfer')}</div></article>`);
+}
+</script></html>

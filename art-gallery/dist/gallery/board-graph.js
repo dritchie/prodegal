@@ -1,3 +1,4 @@
+import {junction} from './board-structure.js';
 // Walk the executable graph. The UI's node list hides channel reads and
 // the saved object can also contain disconnected edits and old traces.
 import {ACTIVE_HYBRID_METHODS,hybridMethodLabel} from '../hybrid-methods.js';
@@ -64,6 +65,9 @@ export function scanBoardGraph(g,{offer,layout,materialOf}){
  const visited=new WeakSet();
  function expression(n,use,place,port){
   if(!n?.op)return;
+  // The main path is already factored by Shape and Transform. A
+  // nested inversion, mapping or noise source is not a separate finish.
+  if(junction(n))return;
   if(n.artwork)artwork(n.artwork,place+' guide');
   if(n.op==='stipplePattern'&&use!=='driver')offer('material',stippleSettings(n),'dots','Stipple',place);
   if(lines.has(n.op)&&use!=='structure'&&use!=='driver'){

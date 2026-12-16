@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hybridize · ProDeGal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:32px 5vw 90px;max-width:1480px;background:#141718;color:#faf5ea;font:16px/1.55 system-ui}
+nav,.tools,header{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+nav{border-bottom:1px solid #3a4142;padding-bottom:22px;font-size:14px}
+a,summary,button{color:#95dcc7;cursor:pointer;text-underline-offset:4px}
+h1,h2{font:normal clamp(44px,7vw,90px)/1.1 Georgia;margin:.58em 0 .2em}
+h2{font-size:clamp(30px,4vw,46px)}h3{margin:0;font-size:21px}
+p{max-width:78ch;margin:.6em 0 1.35em;color:#c1cbcb}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+figure{margin:0}img{display:block;width:100%;aspect-ratio:1}
+figcaption,small{display:block;font:13px/1.5 monospace;color:#b9c4c4;margin:8px 0}
+article{border-top:1px solid #394143;padding:26px 0 38px}
+section{margin-top:60px}.hero{margin:26px 0}
+.controls{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:baseline}
+button{border:1px solid #42504d;background:#192121;border-radius:30px;padding:8px 14px;font:inherit}
+button[aria-pressed=true]{background:#95dcc7;color:#10221c}
+.canvas{overflow:auto;background:#1c2125}svg{display:block}summary{padding:10px 0}
+details button{margin-bottom:12px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr);gap:8px}body{font-size:15px}.tools{gap:8px}header{gap:4px}}
+</style>
+<nav><a href="../">Gallery</a><a href="../generation-lab/">Generation Lab</a><a href="../graph-editor/">Graph editor</a><a href="../interaction-review/">Earlier field interactions</a></nav>
+<h1>Hybridize</h1>
+<p>Two structures share one finish. A gyroid supplies diagonal ridges and a second field supplies concentric rings. Follow the ridges across the four images to see what changes when only the interaction varies.</p>
+<div class="grid hero" id="hero"></div>
+<p>Cross-advection pulls the ridges around a center. Difference cuts through them where the heights match. Modulation softens the highlights in rings while the original diagonal rhythm stays intact.</p>
+<div class="tools" id="modes"></div>
+<div id="inspect"></div>
+<small>Seed 2321441243 · Difference was sampled. The other two modes were forced for comparison.</small>
+<h2>From an empty Mixing Board</h2>
+<p>Of 500 draws with default weights, 272 qualified and 85 hybridized. The twelve examples below were selected from those 85. A and B show the raw fields in gray before shared symmetry. The last two images use identical marks, palette, lighting and effects. Only the junction with B changes.</p>
+<p>All previews use the CPU renderer at 320 px. Expand a diagram to trace both inputs, or open the downloaded JSON in the graph editor.</p>
+<main></main>
+<script type="module" src="review.js"></script></html>

@@ -83,7 +83,7 @@ const mul=(a,b)=>({op:'multiply',a,b});
 const inverse=a=>({op:'invert',a});
 const sharpen=(a,level=.5,sharpness=25)=>({op:'threshold',a,amount:level,sharpness});
 const solid=color=>Array(5).fill(color);
-export function compileRun(run,{keepGround=false}={}){
+export function compileRun(run,{keepGround=false,combine}={}){
  if(run.grammarVersion===1)return legacy.compileRun(run);if(run.grammarVersion===2)return v2.compileRun(run);if(run.grammarVersion===3)return v3.compileRun(run);if(run.grammarVersion===4)return v4.compileRun(run);if(run.grammarVersion===5)return v5.compileRun(run);
  const c=run.choices,appearance=c.appearance??'graphic',seed=run.seed,r=seededRandom(seed),rr=seededRandom(seed^0x6273),mr=seededRandom(seed^0x9281);
  const noise=(frequency,offset=0,octaves=3)=>({op:'fbm',seed:seed+offset,frequency,basis:'perlin',octaves,lacunarity:2.03,persistence:.45});
@@ -103,6 +103,7 @@ export function compileRun(run,{keepGround=false}={}){
  if(appearance==='gradient'||appearance==='atmosphere'){
   function broaden(n){if(!n||typeof n!=='object')return;if(n.frequency)n.frequency*=.55;for(const v of Object.values(n))broaden(v);}broaden(field);
  }
+ if(combine)field=combine(field);
  const structure=field,companion=branchActive(c)?companionField(structure,c,seed+401):null;
  if(companion)field=weaveField(field,companion,c);
  const region=c.region&&c.region!=='none'?{op:'shapes',shape:'circle',profile:'soft',seed:seed+1,x:c.region==='offset'?.32:.5,y:c.region==='offset'?.61:.5,radius:.09+rr()*.06,softness:.003}:null;

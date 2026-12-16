@@ -401,3 +401,34 @@ as the pigment. Saved runs without this decision retain their old behavior.
 Run `npm run test:guided` for coverage and `node scripts/interaction-review.mjs`
 with ImageMagick installed to rebuild the matched previews and programs at
 http://localhost:5173/interaction-review/.
+
+### Hybridize
+
+A fresh draw with an empty Mixing Board can build two structures before
+marks, symmetry and material. The second has its own seed, source and edit.
+The inputs must have disjoint operation sets, even inside readers and masks.
+Existing branch passes, embedded image rewrites and later field interactions
+are kept separate. Hybrid draws skip source-specific motifs that could
+replace the combined structure. The initial probabilities on eligible draws
+are 70% single, 10% cross-advection, 10% absolute difference and 10% amplitude
+modulation. Feedback adjusts this decision. Earlier traces skip it.
+
+Run `node scripts/hybridize-review.mjs` from art-gallery with ImageMagick to
+regenerate the local images and JSON at http://localhost:5173/hybridize-review/.
+The single-input control bypasses only the junction, preserving all downstream
+choices. The header holds both inputs fixed and varies the junction.
+
+### Mixing Board ownership for combined structures
+
+The board reads the executable fields even when the generation trace is
+missing. Shape retains boundaries made by differences and broad or organized
+patterns, including concentric rings. Transform carries advection together
+with its guide. Internal inversions and secondary deformations remain local
+to those structures. For noise modulation only, a cached 48 px CPU sample
+compares neighboring variation to overall contrast. A ratio above 0.64
+assigns the intact amplitude change to Texture. This is a scale heuristic,
+so the split can be ambiguous at the boundary or after strong distortion.
+Link Shape, Transform and Texture to carry them together.
+
+Run `node scripts/board-review.mjs` with ImageMagick to rebuild the ten
+controlled transfers at http://localhost:5173/board-review/.
