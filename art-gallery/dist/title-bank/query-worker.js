@@ -1,8 +1,8 @@
+import {loadIndex} from './index-data.js';
 import {unit,rankEmbedding,features,rankFeatures} from '../title-retrieval/features.js';
 let bank,api,processor,model;
 self.onmessage=async({data})=>{try{
- if(!bank){const response=await fetch('bank-vectors.json');if(!response.ok)throw Error('The image index is not ready.');bank=await response.json();}
- if(data.method!=='features'&&!bank.rows[0].embedding){const response=await fetch(bank.embeddingFile);if(!response.ok)throw Error('Embedding data unavailable.');const buffer=await response.arrayBuffer();if(buffer.byteLength!==bank.rows.length*bank.dimension*4)throw Error('Embedding index size mismatch.');const view=new DataView(buffer),values=new Float32Array(buffer.byteLength/4);for(let i=0;i<values.length;i++)values[i]=view.getFloat32(i*4,true);for(const r of bank.rows)r.embedding=values.subarray(r.embeddingOffset,r.embeddingOffset+bank.dimension);}
+ if(!bank)bank=await loadIndex(false,true);
  let ranking,queryMs;
  if(data.method==='features'){
   const bitmap=await createImageBitmap(await(await fetch(data.image)).blob()),c=new OffscreenCanvas(64,64),ctx=c.getContext('2d',{willReadFrequently:true}),t=performance.now();ctx.drawImage(bitmap,0,0,64,64);bitmap.close();ranking=rankFeatures(features(ctx.getImageData(0,0,64,64).data,64,64),bank.rows);queryMs=performance.now()-t;

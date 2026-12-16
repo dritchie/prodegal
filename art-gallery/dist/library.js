@@ -1,4 +1,4 @@
-import {addVariants} from './embedding-names.js?v=2';
+import {addVariants} from './embedding-names.js?v=4k';
 import {packState,unpackState} from './exploration.js?v=embedding-names-2';
 import {validTitle,validBrief} from './title-pipeline.js?v=embedding-names-2';
 import {id,isProgram,validateProgram} from './hybrid-genome.js?v=warp-distance-1';
