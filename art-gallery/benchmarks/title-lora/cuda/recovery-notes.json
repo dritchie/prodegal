@@ -1,0 +1,14 @@
+{
+  "original_run": "full-lora-v1",
+  "resumed_run": "full-lora-v2",
+  "saved_step": 300,
+  "saved_epoch": 0.75,
+  "validation_loss": 2.521373136830225,
+  "original_gpu_power_limit_w": 350,
+  "retry_gpu_power_limit_w": 200,
+  "stop_temperature_c": 80,
+  "unexpected_reboot_local": "2026-12-14 22:01 EST",
+  "cause": "undetermined; no orderly shutdown or GPU/OOM cause recorded in available previous-boot logs",
+  "user_confirmed_not_manual_reboot": true,
+  "checkpoint_integrity": "all 372 adapter tensors and optimizer tensor values finite; recovery reproduced validation loss exactly"
+}

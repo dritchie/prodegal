@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Prodegal · Expanded corpus</title>
+<style>body{background:#121316;color:#eee;margin:3% auto;width:92%;max-width:1150px;font:16px/1.55 system-ui}header{position:sticky;top:0;background:#121316;padding:12px 0}button,input{background:#222429;border:1px solid #54555a;border-radius:6px;padding:10px;color:white;font:inherit}input{width:40%}section{display:flex;gap:30px;align-items:center;border-top:1px solid #43454b;padding:24px 0}img{width:24%}article{flex:1}strong{color:#e4b27f}ul{list-style:none;columns:2;padding:0;font:18px/1.55 Georgia}li{break-inside:avoid}@media(max-width:760px){section{display:block}ul{columns:1}img{width:65%}}</style>
+<h1>Artwork and title corpus</h1>
+<header><input type=search placeholder="Artwork number or title"> <button id=back>←</button> <button id=next>→</button> <span></span></header><main></main>
+<script type=module>
+const rows=await (await fetch('review.json')).json(),$=s=>document.querySelector(s)
+let page=0
+function draw(){
+const q=$('input').value.toLowerCase().trim(),set=rows.filter(r=>!q||String(r.number)===q||r.titles.some(t=>t.toLowerCase().includes(q)))
+$('span').textContent=set.length+' artworks · Page '+(page+1)+' / '+Math.max(1,Math.ceil(set.length/20))
+$('#back').disabled=!page
+$('#next').disabled=(page+1)*20>=set.length
+$('main').replaceChildren(...set.slice(page*20,page*20+20).map(r=>{
+const s=document.createElement('section')
+s.innerHTML='<img loading=lazy><article><strong></strong><ul></ul></article>'
+s.querySelector('img').src=r.image
+s.querySelector('img').alt='Artwork '+r.number
+s.querySelector('strong').textContent=r.number+' · '+(r.number>1000?'New':'Original')
+s.querySelector('ul').replaceChildren(...r.titles.map(t=>Object.assign(document.createElement('li'),{textContent:t})))
+return s}))
+scrollTo(0,0)
+}
+$('input').oninput=()=>{page=0;draw()}
+$('#back').onclick=()=>{page--;draw()}
+$('#next').onclick=()=>{page++;draw()}
+draw()
+</script>

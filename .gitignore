@@ -21,3 +21,25 @@ __pycache__/
 /art-gallery/benchmarks/title-retrieval/expanded/duplicates.json
 /art-gallery/dist/title-bank/programs/
 /art-gallery/dist/title-bank/titles.csv
+
+# Local title experiment reports and benchmark measurements.
+/art-gallery/dist/title-4k-long/
+/art-gallery/dist/title-4k-results/
+/art-gallery/dist/title-dpo-results/
+/art-gallery/dist/title-lora/
+/art-gallery/dist/title-lora-cuda/
+/art-gallery/dist/title-lora-expanded/index.html
+/art-gallery/dist/title-lora-expanded/results.json
+/art-gallery/dist/title-lora-expanded/training-titles.json
+/art-gallery/dist/title-lora-size-comparison/
+/art-gallery/dist/title-theme-results/
+/art-gallery/dist/title-themes/
+/art-gallery/dist/title-small-speed/*results.json
+
+# Rebuilt from authored title sets, annotations and the original split.
+/art-gallery/benchmarks/title-lora/audit.json
+/art-gallery/benchmarks/title-lora/dataset-stats.json
+/art-gallery/benchmarks/title-lora/corpus4k/split.json
+/art-gallery/benchmarks/title-lora/expanded/audit.json
+/art-gallery/benchmarks/title-lora/expanded/additions.json
+/art-gallery/benchmarks/title-lora/themes/themes.json

@@ -110,3 +110,5 @@
 body.booting>header,body.booting>main,body.booting>.generation-bar{display:none}#startup{min-height:90vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:32px;text-align:center}#startup[hidden]{display:none}#startup progress{width:min(420px,80vw);height:12px;accent-color:var(--accent,#b5d19a)}#startup p{max-width:620px}#startup button{margin:8px}
 
 .title-proposal{display:inline-flex;align-items:center;gap:.5rem;max-width:100%;color:#eeeeeb}.title-candidate{min-width:0;overflow-wrap:anywhere;font-style:italic}.title-proposal button{flex:none;min-width:36px;min-height:36px;padding:.3rem .6rem;font-size:1.1rem}.title-proposal button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+.art-name.title-pending,#art-title.title-pending{font-family:system-ui,sans-serif;font-style:italic;font-weight:400;color:var(--muted)}

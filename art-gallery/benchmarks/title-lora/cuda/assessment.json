@@ -1,0 +1,19 @@
+{
+  "summary": "The full run is the strongest of these three in my reading: it more consistently preserves the original sets\u2019 themes and plain, abstract phrasing, with fewer broken constructions than the pilot. Strong examples include 704, 762, 816, and 923. This is a qualitative judgment from 24 artworks, not a blind preference study. The gain is uneven: 286 partly reverses its theme, 685 becomes vague, and 616 includes an awkward phrase. All 72 full-run outputs are single titles with no explanatory addenda or token-limit truncations, but one exactly matches another artwork\u2019s title in the bank. Fine-tuning therefore does not guarantee novelty. I recommend reviewing these examples, then measuring the selected model on the laptop before deciding on gallery integration. The gallery has not changed.",
+  "notes": {
+    "606": "Both adapters recover the refusal/recurrence theme better than the base. \u201cWe Leave the Same Promise\u201d is less precise than the originals.",
+    "225": "The full run improves on the pilot\u2019s muddled constructions, though \u201cA Freedom Made by the Inside\u201d remains awkward.",
+    "454": "The full run preserves excess, containment, and expanding identity; \u201cThe Uncontained Becomes Everything\u201d is a particularly direct match.",
+    "704": "A strong full-run set: the conflict between perfection and living reality remains clear, with varied formulations.",
+    "762": "The full run captures gradual estrangement without the base model\u2019s generic shadows and steps.",
+    "286": "A failure case despite the lower aggregate loss: \u201cThe Order Cannot Command the Shape\u201d contradicts the original theme of control that adapts. The pilot\u2019s \u201cThe Discipline Learns Our Shape\u201d is a better fit.",
+    "616": "\u201cA Nurture of Entrapment\u201d is strained English. The other candidates retain dependence/captivity, but the pilot also supplies good alternatives here.",
+    "816": "The full run preserves the loss of purpose through repetition. The pilot\u2019s \u201cThe Routine Learns to Mean Something\u201d moves in the opposite direction.",
+    "54": "\u201cThe Body Knows Before the Mind\u201d is an exact match elsewhere in the 16,000-title bank, though it is not one of this image\u2019s 16 examples. A novelty check would still be needed.",
+    "184": "The base adds an explanation and the pilot leaves a sentence unfinished. The full run produces complete titles while keeping the theme of shared but distinct inner burdens.",
+    "360": "The pilot\u2019s \u201cHardwear\u201d is a malformed word choice. The full run is cleaner, although \u201cNothing Survives as One\u201d is less specific to accumulated pressure.",
+    "685": "A weaker full-run set: \u201cThe Surface Bears the Question\u201d is vague, and \u201cAn Intact Will to Endure\u201d loses the originals\u2019 emphasis on the cost of hardening.",
+    "923": "The full run captures collective presence without explanatory text. The base copies a source title and adds commentary to its other two candidates.",
+    "648": "\u201cWe Carry Each Other's Unfinished Things\u201d keeps the theme of an unresolved relationship in a fresh, readable form."
+  }
+}

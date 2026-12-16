@@ -1,0 +1,28 @@
+{
+  "qwen35-0.8": {
+    "id": "onnx-community/Qwen3.5-0.8B-ONNX-OPT",
+    "revision": "9a4c21d8f724176b0a7edaaed36303044451886e",
+    "label": "Qwen3.5 0.8B",
+    "dtype": {
+      "embed_tokens": "q4",
+      "decoder_model_merged": "q4"
+    },
+    "base": false
+  },
+  "smollm2-360": {
+    "id": "onnx-community/SmolLM2-360M-ONNX",
+    "revision": "539c1088be2dcd673c39059d25a6bc4aec625504",
+    "label": "SmolLM2 360M (q4f16: invalid outputs)",
+    "dtype": "q4f16",
+    "base": true
+  },
+  "smollm2-360-q4": {
+    "id": "onnx-community/SmolLM2-360M-ONNX",
+    "revision": "539c1088be2dcd673c39059d25a6bc4aec625504",
+    "label": "SmolLM2 360M (base, q4)",
+    "dtype": "q4",
+    "base": true,
+    "localId": "local-smol-q4",
+    "localRoot": "/title-small-speed/"
+  }
+}

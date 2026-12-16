@@ -10,7 +10,9 @@ import {graphImage,replaceArtwork} from './graph-integration.js';
 import {encodePrograms,coverageModes} from './program-format.js';
 import {spatialLabel} from './spatial-transforms.js?v=warp-distance-1';
 import {createStorage,loadSession,storageMessage} from './storage.js?v=warp-distance-1';
-import {EmbeddingNames,RUNTIME_KEY,sourceTitles,addVariants,pickSourceTitle} from './embedding-names.js?v=2';
+import {AutomaticTitles} from './automatic-titles.js';
+import {parseTitles} from './title-pipeline.js';
+import {titleKey,EmbeddingNames,RUNTIME_KEY,sourceTitles,addVariants,pickSourceTitle} from './embedding-names.js?v=2';
 import {NameService} from './name-service.js?v=text-titles-1';
 import {initTitles,titleFor,acceptTitle,pruneTitles} from './title-state.js?v=embedding-names-2';
 import {exportLibrary,importLibrary} from './library.js?v=embedding-names-2';
@@ -42,11 +44,20 @@ if(!state)state={rounds:[newGuidedBatch()],votes:{},favorites:{},generation:1};
 learningState(state);const renderedIds=new Set();
 state.descriptors??={};initCollections(state);initTitles(state);let selectedFolder="all";
 let current=state.rounds.length-1,view='explore',historyFilter='all',busy=false,generationPending=false,selected=null,detailToken=0,galleryToken=0;
-const displayName=g=>titleFor(state,g);
+const pendingTitle='Generating title…';
+function setTitleText(element,text){
+ element.textContent=text;
+ element.classList.toggle('title-pending',text===pendingTitle);
+}
+function displayName(g){
+ const text=titleFor(state,g);
+ return state.titles[id(g)].source==='pending'?pendingTitle:text;
+}
 const board=mixingBoard({session:()=>state,title:displayName,render,inspect:openArt,
  save:()=>{reviseCompletedVotes(state);save();}});
 const displayIngredients=g=>g.generationTrace?[...(g.generationTrace.choices.reuse??[]).map(p=>(p.label??p.role)+' from '+p.name),...ABSTRACTIONS.flatMap(a=>a.kind==='continuous'&&typeof g.generationTrace.choices[a.id]==='object'?['Continuous palette']:a.options.filter(o=>o.id===g.generationTrace.choices[a.id]).map(o=>a.parameter?`${a.label}: ${o.label}`:o.label))]:ingredients(g);
 let encoderRuntime='webgpu';try{if(localStorage.getItem(RUNTIME_KEY)==='cpu')encoderRuntime='cpu';}catch{}
+const automaticTitles=new AutomaticTitles();
 const encoder=new EmbeddingNames(showEncoderProgress);
 let renderer='auto';try{if(localStorage.getItem('prodegal-renderer-v1')==='cpu')renderer='cpu';}catch{}
 
@@ -77,12 +88,12 @@ async function resolveTitleProposal(key,accepted){
  if(!acceptTitle(state,key,{...record,variants:[record.text]},true))return;
  proposal.saving=true;refreshNamingStatuses();addVariants(state.titleAdditions,record.sourceSeed,[record.text]);
  board.rename(key,record.text);for(const card of document.querySelectorAll('.card'))if(card.dataset.artId===key)refreshTitle(card,record.text,key);
- if(selected&&id(selected)===key)$('#art-title').textContent=record.text;
+ if(selected&&id(selected)===key)setTitleText($('#art-title'),record.text);
  if(briefArtwork&&id(briefArtwork)===key)showNamingBrief(briefArtwork);
  const saved=await save();titleProposals.delete(key);refreshNamingStatuses();if(saved)toast('Title accepted and added to the source’s title pool.');
 }
 function refreshTitle(card,title,key){
- card.querySelector('.art-name').textContent=title;
+ setTitleText(card.querySelector('.art-name'),title);
  for(const [selector,prefix] of [['.art-button','Inspect'],['.like','Like'],['.pass','Don’t like'],['.favorite',state.favorites[key]?'Remove from favorites:':'Favorite'],['.folder-picker select','Collection for']])card.querySelector(selector)?.setAttribute('aria-label',`${prefix} ${title}`);
  card.querySelector('canvas')?.setAttribute('aria-label',title);
 }
@@ -125,24 +136,64 @@ await Promise.all(items.map(async g=>{const ok=await renderCard(g,token);if(toke
 }));if(token!==galleryToken)return;await renderFolderPreviews?.();if(token!==galleryToken)return;save();busy=false;$('#gallery').setAttribute('aria-busy','false');update();if(!errors)refreshEmpty()}
 
 async function renderCard(g,token,priority=false){const title=displayName(g),card=document.createElement('article');card.className='card';card.dataset.artId=id(g);card.dataset.vote=view==='saved'?0:state.votes[id(g)]?.vote??0;card.innerHTML='<button class="art-button"><span class="render-placeholder">Computing fields…</span><span class="expand" aria-hidden="true">⤢</span></button><div class="card-bottom"><div><div class="art-name"></div><div class="art-family"></div></div><div class="votes"><button class="pass">× Don’t like</button><button class="like">♡ Like</button></div></div><div class="ingredients"></div>';if(view==='saved')card.querySelector('.votes').replaceChildren();if(view==='history'){const badge=document.createElement('span');badge.className='history-vote';badge.textContent=state.votes[id(g)].vote===1?'Liked':'Disliked';card.querySelector('.art-family').after(badge)}const bookmark=document.createElement('button');bookmark.className='favorite';const isSaved=!!state.favorites[id(g)];bookmark.textContent=view==='saved'?'Remove from favorites':isSaved?'★ Favorited':'☆ Favorite';bookmark.setAttribute('aria-label',`${isSaved?'Remove from favorites:':'Favorite'} ${title}`);if(view!=='saved')bookmark.setAttribute('aria-pressed',String(isSaved));bookmark.onclick=()=>favorite(g,card);card.append(bookmark);board.attach(card,g);const naming=document.createElement('div');naming.className='naming-actions';const regenerate=document.createElement('button');regenerate.textContent='Generate New Title';regenerate.disabled=true;regenerate.onclick=()=>regenerateTitle(g,card.querySelector('canvas'));const brief=document.createElement('button');brief.textContent='Naming brief';brief.onclick=()=>openNamingBrief(g);naming.append(regenerate,brief);card.append(naming);const namingStatus=document.createElement('div');namingStatus.className='name-status';namingStatus.setAttribute('role','status');namingStatus.setAttribute('aria-live','polite');card.append(namingStatus);renderNamingStatus(namingStatus,id(g));if(view==='saved')addCollectionPicker(card,g);
-const art=card.querySelector('.art-button');art.setAttribute('aria-label',`Inspect ${title}`);art.disabled=true;card.querySelector('.art-name').textContent=title;card.querySelector('.art-family').textContent=g.version===3?`${METHODS[g.graph.nodes[g.graph.root].method]}${g.graph.nodes[g.graph.root].stack.length?' + layered interaction':''}`:g.version===2?`${g.layers.length} layers · ${g.lineage.kind}`:`Legacy · ${families[g.family]}`;card.querySelector('.ingredients').textContent=isProgram(g)?displayIngredients(g).slice(0,4).join(' × '):'Original gallery artwork';for(const [selector,v]of[['.like',1],['.pass',-1]]){const button=card.querySelector(selector);if(!button)continue;button.setAttribute('aria-label',`${v===1?'Like':'Don’t like'} ${title}`);button.setAttribute('aria-pressed',String(Number(card.dataset.vote)===v));button.onclick=()=>vote(g,v,card)}art.onclick=()=>openArt(g);$('#gallery').append(card);
-try{const canvas=await render(g,420,message=>{if(token!==galleryToken)return;const placeholder=card.querySelector('.render-placeholder');if(placeholder)placeholder.textContent=message},false,priority);if(token!==galleryToken)return;await ensureArtworkTitle(g,canvas);if(token!==galleryToken)return;card.dataset.artId=id(g);refreshTitle(card,displayName(g),id(g));card.querySelector('.art-family').textContent=g.version===2?`${g.layers.length} layers · ${g.lineage.kind}`:card.querySelector('.art-family').textContent;card.querySelector('.ingredients').textContent=isProgram(g)?displayIngredients(g).slice(0,4).join(' × '):'Original gallery artwork';canvas.setAttribute('role','img');canvas.setAttribute('aria-label',displayName(g));card.querySelector('.render-placeholder').replaceWith(canvas);art.disabled=false;regenerate.disabled=false;renderedIds.add(id(g))}catch(error){if(token!==galleryToken)return;card.querySelector('.render-placeholder').textContent=`Render failed: ${error.message}`;return false}
+const art=card.querySelector('.art-button');art.setAttribute('aria-label',`Inspect ${title}`);art.disabled=true;setTitleText(card.querySelector('.art-name'),title);card.querySelector('.art-family').textContent=g.version===3?`${METHODS[g.graph.nodes[g.graph.root].method]}${g.graph.nodes[g.graph.root].stack.length?' + layered interaction':''}`:g.version===2?`${g.layers.length} layers · ${g.lineage.kind}`:`Legacy · ${families[g.family]}`;card.querySelector('.ingredients').textContent=isProgram(g)?displayIngredients(g).slice(0,4).join(' × '):'Original gallery artwork';for(const [selector,v]of[['.like',1],['.pass',-1]]){const button=card.querySelector(selector);if(!button)continue;button.setAttribute('aria-label',`${v===1?'Like':'Don’t like'} ${title}`);button.setAttribute('aria-pressed',String(Number(card.dataset.vote)===v));button.onclick=()=>vote(g,v,card)}art.onclick=()=>openArt(g);$('#gallery').append(card);
+try{const canvas=await render(g,420,message=>{if(token!==galleryToken)return;const placeholder=card.querySelector('.render-placeholder');if(placeholder)placeholder.textContent=message},false,priority);if(token!==galleryToken)return;card.dataset.artId=id(g);refreshTitle(card,displayName(g),id(g));card.querySelector('.art-family').textContent=g.version===2?`${g.layers.length} layers · ${g.lineage.kind}`:card.querySelector('.art-family').textContent;card.querySelector('.ingredients').textContent=isProgram(g)?displayIngredients(g).slice(0,4).join(' × '):'Original gallery artwork';canvas.setAttribute('role','img');canvas.setAttribute('aria-label',displayName(g));card.querySelector('.render-placeholder').replaceWith(canvas);art.disabled=false;renderedIds.add(id(g));
+ const key=id(g);
+ regenerate.disabled=state.titles[key].source==='pending';
+ if(regenerate.disabled)void finishCardTitle(g,canvas,card,regenerate,token);
+}catch(error){if(token!==galleryToken)return;card.querySelector('.render-placeholder').textContent=`Render failed: ${error.message}`;return false}
 return true;}
 
 function historyMatches(f){return !!f&&(historyFilter==='all'||f.vote===(historyFilter==='liked'?1:-1));}
 $('#history-filter').onchange=e=>{historyFilter=e.target.value;cancelRendering();showGallery();};
 function visibleItems(){return view==='saved'?collectionItems(state,selectedFolder):view==='history'?Object.values(state.votes).map((f,i)=>({...f,order:f.reviewedAt??i})).filter(historyMatches).sort((a,b)=>b.order-a.order).map(f=>f.g):state.rounds[current];}
+async function finishCardTitle(g,canvas,card,regenerate,token){
+ const key=id(g);
+ try{
+  await ensureArtworkTitle(g,canvas);
+ }catch(error){
+  if(token!==galleryToken)return;
+  console.warn('Title matching failed',error);
+  setTitleText(card.querySelector('.art-name'),titleFor(state,g));
+  regenerate.disabled=false;
+  if(selected&&id(selected)===key)setTitleText($('#art-title'),titleFor(state,g));
+  return;
+ }
+ if(token!==galleryToken||!card.isConnected)return;
+ const title=displayName(g);
+ refreshTitle(card,title,key);
+ regenerate.disabled=false;
+ board.rename(key,title);
+ if(selected&&id(selected)===key){
+  setTitleText($('#art-title'),title);
+  $('#regenerate-title').disabled=false;
+ }
+ if(briefArtwork&&id(briefArtwork)===key)showNamingBrief(g);
+ await save();
+}
 async function ensureArtworkTitle(g,canvas,matchOnly=false){
+ const token=galleryToken;
  const key=id(g);titleFor(state,g);const previous=state.titles[key];
  if(previous.source!=='pending'&&(!matchOnly||encoder.sources.has(previous.sourceSeed)))return previous;
  const match=await encoder.match(canvas),source=encoder.sources.get(match.seed);
  if(!source)throw Error('Matched title source is missing.');
  // Preserve named favorites and manual titles; attach a source only when requested.
- const current=state.titles[key];
- if(current.source==='pending'){
+ const isCurrent=()=>token===galleryToken&&state.titles[key]===previous;
+ if(!isCurrent())return previous;
+ if(previous.source==='pending'){
+  let raw;
+  try{
+   raw=await automaticTitles.write(source.titles,encoderRuntime,isCurrent,()=>{});
+  }catch(error){
+   console.warn('Automatic naming failed',error);
+   toast('Title model unavailable. Using matched titles until reload.');
+  }
+  if(!isCurrent()||previous.source!=='pending')return state.titles[key];
   const recent=Object.values(state.titles).filter(r=>r.source!=='pending').map(r=>r.text);
-  state.titles[key]={text:pickSourceTitle(source,state.titleAdditions,g.seed,recent),source:'embedding',version:3,sourceSeed:source.seed,score:match.score,runtime:encoderRuntime};
- }else current.sourceSeed=source.seed;
+  const [text]=parseTitles(raw||'');
+  const generated=text&&![...recent,...sourceTitles(source,state.titleAdditions)].some(t=>titleKey(t)===titleKey(text));
+  state.titles[key]={text:generated?text:pickSourceTitle(source,state.titleAdditions,g.seed,recent),source:generated?'qwen':'embedding',version:3,sourceSeed:source.seed,score:match.score,runtime:encoderRuntime};
+ }else previous.sourceSeed=source.seed;
  return state.titles[key];
 }
 function showEncoderProgress({message,value}){
@@ -153,8 +204,8 @@ async function startGallery(runtime=encoderRuntime){
  document.body.classList.add('booting');$('#startup').hidden=false;$('#startup-retry').hidden=true;$('#startup-cpu').hidden=true;
  try{
   encoderRuntime=runtime;await encoder.init(runtime);try{localStorage.setItem(RUNTIME_KEY,runtime);}catch{}
-  showEncoderProgress({message:'Rendering and naming your artworks…'});
-  await showGallery();document.body.classList.remove('booting');$('#startup').hidden=true;
+  document.body.classList.remove('booting');$('#startup').hidden=true;
+  await showGallery();
  }catch(error){showEncoderProgress({message:`Could not prepare image naming. ${error.message}`});$('#startup-progress').hidden=true;$('#startup-retry').hidden=false;$('#startup-cpu').textContent=encoderRuntime==='cpu'?'Use GPU instead':'Use CPU instead';$('#startup-cpu').hidden=false;}
 }
 $('#startup-retry').onclick=()=>{$('#startup-progress').hidden=false;startGallery();};
@@ -295,7 +346,7 @@ function openGraphEditor(g,trigger){
  }
  window.addEventListener('message',receive);dialog.showModal();
 }
-async function openArt(g){selected=g;renderNamingStatus($('#detail-name-status'),id(g));const token=++detailToken;$('#art-title').textContent=displayName(g);$('#art-info').textContent=`Seed ${g.seed} · ${g.version===3?'Hybrid program graph':g.version===2?'Evolving field program':'Legacy artwork'}`;$('#large-art').textContent='Rendering a larger frozen image…';$('#download').disabled=true;programView(g);if(!$('#detail').open)$('#detail').showModal();try{const canvas=await render(g,900,message=>{if(token===detailToken)$('#large-art').textContent=message},true);if(token!==detailToken)return;$('#large-art').replaceChildren(canvas);$('#download').disabled=false}catch(e){if(token===detailToken)$('#large-art').textContent=e.message}}
+async function openArt(g){selected=g;$('#regenerate-title').disabled=state.titles[id(g)]?.source==='pending';renderNamingStatus($('#detail-name-status'),id(g));const token=++detailToken;setTitleText($('#art-title'),displayName(g));$('#art-info').textContent=`Seed ${g.seed} · ${g.version===3?'Hybrid program graph':g.version===2?'Evolving field program':'Legacy artwork'}`;$('#large-art').textContent='Rendering a larger frozen image…';$('#download').disabled=true;programView(g);if(!$('#detail').open)$('#detail').showModal();try{const canvas=await render(g,900,message=>{if(token===detailToken)$('#large-art').textContent=message},true);if(token!==detailToken)return;$('#large-art').replaceChildren(canvas);$('#download').disabled=false}catch(e){if(token===detailToken)$('#large-art').textContent=e.message}}
 function downloadBlob(blob,filename){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 $('#download').onclick=async()=>{const g=selected;$('#download').disabled=true;$('#download').textContent='Rendering PNG…';try{const c=await render(g,1600,message=>{$('#download').textContent=message},true),blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));if(!blob)throw new Error('PNG encoding failed');downloadBlob(blob,`prodegal-${g.seed}.png`);toast('1600 × 1600 PNG downloaded.')}catch(e){toast(e.message)}finally{$('#download').disabled=false;$('#download').textContent='Download PNG'}};
 $('#recipe').onclick=()=>downloadBlob(new Blob([JSON.stringify({format:'prodegal-program',version:selected.version??1,title:displayName(selected),genome:encodePrograms(selected)},null,2)],{type:'application/json'}),`prodegal-${selected.seed}.json`);

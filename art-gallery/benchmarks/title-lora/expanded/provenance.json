@@ -1,0 +1,19 @@
+{
+  "authorship": "direct assistant authorship by explicitly authorized agents from original16-title sets",
+  "qwen_training_data": false,
+  "excluded_artifacts": "work/excluded-qwen-drafts; never read by authors or training preparation",
+  "added_titles": 1800,
+  "training_artworks": 800,
+  "validation_artworks": 100,
+  "test_artworks_augmented": 0,
+  "source_files": {
+    "author-output-1.json": "189fd66b58fb9bd6606554d6034df2d31b27ad920e3dda4ebd0c105579f84516",
+    "author-output-2-extra-a.json": "2cd6d0040851041ddc00f6f8c1842efe513520ef62f430e9e08cd42b0c0494e4",
+    "author-output-2-extra-b.json": "db1c55a33ad92892ca9094712b4790dcad13036084e2990bd7683c068248fc59",
+    "author-output-2-extra-c.json": "2b4b8d64bc62abf9e7b22742a530bccc4ad481def0316877bb95454ec19a6a22",
+    "author-output-2.json": "614ea93a4832aac34ad8618217d9577641ed31590482a27a904a5e97660668de",
+    "author-output-3.json": "5176c4d8c86f6c9de28c40a87c1ee3a5e403c0da894926368836fb15158545da"
+  },
+  "combined_sha256": "6e73c71a7b6553582c9b0a4dd961ff868cadaeca22fc72117a89312cc71c8328",
+  "review": "authors read each original16 and self-reviewed; primary spot-checked; automated audit covers every addition"
+}

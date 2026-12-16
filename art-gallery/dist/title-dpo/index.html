@@ -1,0 +1,58 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Title preferences · Prodegal</title>
+<style>
+*{box-sizing:border-box}body{background:#101114;color:#eee;margin:3vh auto;padding:0 4%;max-width:1200px;font:16px/1.5 system-ui}header,footer,.choices,section{display:flex;gap:14px;align-items:center}header,footer{justify-content:space-between}small,label,p{color:#bbb}progress{width:100%;accent-color:#d9ac7d}button,input{background:#202127;color:inherit;border:1px solid #47484f;padding:12px 16px;border-radius:8px;font:inherit;cursor:pointer}button:hover,button[aria-pressed=true]{border-color:#efbf90;background:#382c24}button:disabled{opacity:.4}section{margin:18px 0;gap:30px}img{width:34%;aspect-ratio:1;object-fit:contain}article{flex:1}ul{columns:2;padding:0;list-style:none;font:16px/1.7 Georgia;color:#d4d3d0}li{break-inside:avoid}h1{font:normal 26px Georgia}.choices{align-items:stretch;margin:12px 0}.choices button{flex:1}.titles button{font:23px/1.35 Georgia;min-height:98px}input{width:100%;margin:8px 0 16px;cursor:text}strong{color:#efbf90} @media(max-width:760px){section{display:block}img{width:50%}ul{columns:1}.titles{flex-direction:column}.titles button{min-height:60px}header,footer{flex-wrap:wrap}}
+</style>
+<header><h1>Title preferences</h1><span id=count></span><button id=save>Export feedback</button></header>
+<progress max=48 value=0></progress>
+<section><img alt="Reference artwork"><article><small id=info></small><ul></ul></article></section>
+<strong>Which title would you keep alongside the original 16?</strong>
+<div class="choices titles"><button></button><button></button></div>
+<div class=choices><button>Both work</button><button>Neither works</button></div>
+<label>Optional note<input placeholder="What made the difference?"></label>
+<footer><button id=prev>← Back</button><small id=status></small><button id=next>Next →</button></footer>
+<p>Choices save in this browser. Use 1–4 to choose and ← → to move. Export your feedback when finished.</p>
+<script type=module>
+const rows=await (await fetch('pairs.json')).json(), key='prodegal-dpo-v1'
+const $=s=>document.querySelector(s), buttons=[...document.querySelectorAll('.choices button')]
+let answers=JSON.parse(localStorage.getItem(key)||'{}'), i=0
+const missing=()=>rows.findIndex(r=>!answers[r.number]?.choice)
+i=Math.max(0,missing())
+function update(){
+ localStorage.setItem(key,JSON.stringify(answers))
+ const n=rows.filter(r=>answers[r.number]?.choice).length
+ $('progress').value=n
+ $('#count').textContent=n+' / '+rows.length+' rated'
+ $('#status').textContent=n===rows.length?'Complete · Export feedback above': 'Pair '+(i+1)+' of '+rows.length+' · Saved locally'
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',answers[rows[i].number]?.choice===['A','B','both','neither'][j]))
+ $('#next').disabled=i===rows.length-1&&missing()<0
+ $('#next').textContent=i===rows.length-1?'First unrated':'Next →'
+}
+function draw(){
+ const r=rows[i]
+ $('img').src='../title-bank/'+r.image
+ $('#info').textContent='ARTWORK '+r.number+'   /   ORIGINAL TITLES'
+ $('ul').replaceChildren(...r.originals.map(t=>Object.assign(document.createElement('li'),{textContent:t})))
+ buttons[0].textContent='A · '+r.A
+ buttons[1].textContent='B · '+r.B
+ $('input').value=answers[r.number]?.note||''
+ $('#prev').disabled=!i
+ update()
+}
+function record(field,value){(answers[rows[i].number]??={})[field]=value;update()}
+buttons.forEach((b,j)=>b.onclick=()=>record('choice',['A','B','both','neither'][j]))
+$('input').oninput=e=>record('note',e.target.value)
+$('#prev').onclick=()=>{i--;draw()}
+$('#next').onclick=()=>{i=i===rows.length-1?missing():i+1;draw()}
+document.onkeydown=e=>{
+ if(e.target===$('input')||e.metaKey||e.ctrlKey||e.altKey)return
+ if(['1','2','3','4'].includes(e.key))buttons[e.key-1].click()
+ if(e.key==='ArrowRight')$('#next').click()
+ if(e.key==='ArrowLeft')$('#prev').click()
+}
+$('#save').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({version:key,ratings:rows.map(({number,A,B})=>({number,A,B,...answers[number]}))},null,2)],{type:'application/json'}))
+ a.download=key+'-feedback.json';a.click()
+}
+draw()
+</script>

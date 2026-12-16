@@ -1,0 +1,29 @@
+{
+  "summary": "My reading: the fine-tuned 0.8B model is the best fit for the bank\u2019s plain, abstract voice, and is generally preferable to stock 2B for this task. Stock 4B is a real competitor: it often produces more fluent and evocative titles, and handles some themes better, but brings back more generic poetic imagery. I would not call 0.8B an unqualified quality winner over 4B. The fine-tuned model still produces strained phrases and occasional thematic reversals. Its much lower held-out loss shows stronger fit to this title distribution, not automatically better art. All 216 outputs are included. These are subjective observations from 24 previously inspected test artworks, not a blind preference test; the shared prompt was also the fine-tuning prompt, rather than separately optimized for 2B or 4B. On this GPU, the fine-tuned model takes about 16% less time than 2B and 42% less than 4B per median title. That is a useful but modest absolute saving; laptop/WebGPU timings remain unmeasured. I recommend keeping 0.8B as the candidate for fast automatic naming, with 4B still worth retaining as an alternative for manual generation.",
+  "notes": {
+    "606": "4B\u2019s \u201cThe Self That Outgrew the Pattern\u201d is fluent and precise. Fine-tuned 0.8B also keeps the theme, while 2B\u2019s \u201cUnrepeating\u201d / \u201cUnkeepable\u201d wording is forced.",
+    "225": "4B\u2019s \u201cThe Contained Forgets the Keeper\u201d is a stronger construction than 0.8B\u2019s \u201cA Freedom Made by the Inside.\u201d 2B drifts toward generic architecture and vessels.",
+    "454": "Both 0.8B and 4B retain the overflowing-self theme; 0.8B stays closer to the originals\u2019 abstract vocabulary, while 4B introduces pulse and soul.",
+    "725": "A close comparison between 0.8B and 4B. Both retain admission as a repeated demand. 2B\u2019s mirrors lose that specific relationship.",
+    "465": "All three fit the quiet-surrender theme. 4B\u2019s second and third titles differ by only \u201cthe Self\u201d versus \u201cMyself,\u201d so fluency does not ensure variety.",
+    "514": "2B copies an original exactly and produces another near-copy. 0.8B\u2019s \u201cA Body Made of Small Demands\u201d is a strong fresh formulation; 4B is also coherent.",
+    "981": "4B clearly conveys memory being remade in the present. 0.8B has the theme but \u201cThe Event Before Does Not Stay There\u201d is awkward. 2B\u2019s echoes/conversation drift away.",
+    "704": "0.8B most consistently preserves perfection as an inhuman constraint. 4B\u2019s \u201cA Logic That Erases the Self\u201d also works; its other two are less specific.",
+    "762": "Both 0.8B and 4B capture gradual estrangement. 4B\u2019s \u201cLast Goodbyes\u201d introduces a definite farewell where the originals emphasize its absence.",
+    "286": "A clear 4B advantage: \u201cThe Constraint Evolves to Hold\u201d preserves adaptive control. 0.8B\u2019s \u201cThe Order Cannot Command the Shape\u201d reverses it; 2B mostly loses it.",
+    "774": "4B\u2019s \u201cThe Pull Precedes the Consent\u201d is especially precise. 0.8B also stays close to hidden impulse; two of 2B\u2019s candidates fall back to echo/silence.",
+    "616": "4B\u2019s \u201cThe Security We Built Is Our Cage\u201d is stronger than the strained 0.8B phrase \u201cA Nurture of Entrapment.\u201d 2B gives two relevant candidates and one generic shadow.",
+    "520": "0.8B keeps possession, burden, and an unmet need together. 4B\u2019s ledger/exchange imagery is readable, but the lost \u201cglory\u201d is a shift in theme.",
+    "857": "4B\u2019s \u201cThe Map Consists Only of What We Are Told\u201d is a strong formulation. 0.8B\u2019s account/barrier language is also relevant. 2B\u2019s final title reverses exclusion into inclusion.",
+    "608": "0.8B stays with repeated damage, though \u201cNo Return Without the Buried\u201d is opaque. 4B\u2019s second title fits well; its last falls back to generic silence. 2B loses the main theme.",
+    "816": "0.8B\u2019s \u201cThe Process Erases the Purpose\u201d and \u201cThe Pattern Replaces the Feeling\u201d preserve the originals\u2019 psychological focus. 4B\u2019s first title is a strong metaphor; its second is less precise.",
+    "54": "0.8B best retains conditioning and unconscious habit, but \u201cThe Body Knows Before the Mind\u201d is copied from elsewhere in the title bank. 4B shifts all three candidates toward signal/noise.",
+    "184": "0.8B preserves connection without erasing difference. 4B is fluent but repeats quiet/shared language; 2B\u2019s bureaucracy is a thematic detour.",
+    "360": "No clear winner across all three samples: 4B captures repeated load more explicitly, but becomes physical; 0.8B keeps an abstract voice, with some loss of specificity.",
+    "685": "4B is stronger here: \u201cThe Surface Remembers the Blow\u201d captures the history of hardening. 0.8B becomes vague; 2B\u2019s heart/flame/breath imagery loses the theme.",
+    "525": "0.8B\u2019s hunger/want vocabulary stays closer to the original emotional mechanism. 4B\u2019s \u201cThe Truth Evades by Approaching\u201d is striking, but changes desire into a pursuit of truth.",
+    "830": "0.8B retains a damaged shared history. 4B\u2019s fluent silences are broader, and \u201cThe Gap We Walk Through Together\u201d suggests a togetherness the original set has lost.",
+    "923": "Both 0.8B and 4B preserve collective presence. 2B copies one original exactly. 4B\u2019s first two candidates repeat a common sentence structure.",
+    "648": "0.8B\u2019s \u201cWe Carry Each Other's Unfinished Things\u201d is the strongest match in my reading. 4B is smoother than 2B, but its silence/space language is less specific."
+  }
+}
