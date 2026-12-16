@@ -12,6 +12,10 @@
 # Generated interaction report previews and replay graphs.
 /art-gallery/dist/interaction-review/*.webp
 /art-gallery/dist/interaction-review/*.json
+/art-gallery/dist/hybridize-review/*.webp
+/art-gallery/dist/hybridize-review/*.json
+/art-gallery/dist/board-review/*.webp
+/art-gallery/dist/board-review/*.json
 
 # Local Python caches.
 __pycache__/
