@@ -10,7 +10,7 @@ import {graphImage,replaceArtwork} from './graph-integration.js';
 import {encodePrograms,coverageModes} from './program-format.js';
 import {spatialLabel} from './spatial-transforms.js?v=warp-distance-1';
 import {createStorage,loadSession,storageMessage} from './storage.js?v=warp-distance-1';
-import {AutomaticTitles} from './automatic-titles.js';
+import {AutomaticTitles} from './automatic-titles.js?v=preload1';
 import {parseTitles} from './title-pipeline.js';
 import {titleKey,EmbeddingNames,RUNTIME_KEY,sourceTitles,addVariants,pickSourceTitle} from './embedding-names.js?v=4k';
 import {NameService} from './name-service.js?v=text-titles-1';
@@ -58,7 +58,7 @@ const board=mixingBoard({session:()=>state,title:displayName,render,inspect:open
 const displayIngredients=g=>g.generationTrace?[...(g.generationTrace.choices.reuse??[]).map(p=>(p.label??p.role)+' from '+p.name),...ABSTRACTIONS.flatMap(a=>a.kind==='continuous'&&typeof g.generationTrace.choices[a.id]==='object'?['Continuous palette']:a.options.filter(o=>o.id===g.generationTrace.choices[a.id]).map(o=>a.parameter?`${a.label}: ${o.label}`:o.label))]:ingredients(g);
 let encoderRuntime='webgpu';try{if(localStorage.getItem(RUNTIME_KEY)==='cpu')encoderRuntime='cpu';}catch{}
 const automaticTitles=new AutomaticTitles();
-const encoder=new EmbeddingNames(showEncoderProgress);
+const encoder=new EmbeddingNames(showStartupProgress);
 let renderer='auto';try{if(localStorage.getItem('prodegal-renderer-v1')==='cpu')renderer='cpu';}catch{}
 
 const manualTitles=new Set();let briefArtwork=null;
@@ -94,7 +94,7 @@ async function resolveTitleProposal(key,accepted){
 }
 function refreshTitle(card,title,key){
  setTitleText(card.querySelector('.art-name'),title);
- for(const [selector,prefix] of [['.art-button','Inspect'],['.like','Like'],['.pass','Don’t like'],['.favorite',state.favorites[key]?'Remove from favorites:':'Favorite'],['.folder-picker select','Collection for']])card.querySelector(selector)?.setAttribute('aria-label',`${prefix} ${title}`);
+ for(const [selector,prefix] of [['.art-button',card.querySelector('.art-button[aria-pressed]')?'Select':'Inspect'],['.like','Like'],['.pass','Don’t like'],['.favorite',state.favorites[key]?'Remove from favorites:':'Favorite'],['.folder-picker select','Collection for']])card.querySelector(selector)?.setAttribute('aria-label',`${prefix} ${title}`);
  card.querySelector('canvas')?.setAttribute('aria-label',title);
 }
 function toast(message){$('#toast').textContent=message;$('#toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').style.display='none',5000)}
@@ -131,12 +131,16 @@ function update(){$('#history-filters').hidden=view!=='history';$('#history-filt
 function refreshEmpty(){const count=$('#gallery').children.length;$('#empty').hidden=count>0;if(!busy)$('#render-status').textContent=count?`${count} static ${view==='saved'?'favorites':view==='history'?'reviewed designs':'programs'} · ready to explore`:''}
 function vote(g,value,card){toggleVote(state,g,value);reviseVote(state,id(g));save();card.dataset.vote=state.votes[id(g)]?.vote??0;card.querySelector('.like').setAttribute('aria-pressed',card.dataset.vote==='1');card.querySelector('.pass').setAttribute('aria-pressed',card.dataset.vote==='-1');const badge=card.querySelector('.history-vote');if(badge)badge.textContent=card.dataset.vote==='1'?'Liked':'Disliked';if(view==='history'&&!historyMatches(state.votes[id(g)])){cancelRendering();showGallery();return;}update();refreshEmpty()}
 function favorite(g,card){toggleFavorite(state,g);if(state.favorites[id(g)]){displayName(g);if(state.titles[id(g)].source!=='pending')state.titles[id(g)].source='saved';}save();const saved=!!state.favorites[id(g)],button=card.querySelector('.favorite');if(view==='saved'&&!saved){cancelRendering();showGallery();return;}else{button.textContent=saved?'★ Favorited':'☆ Favorite';button.setAttribute('aria-pressed',String(saved));button.setAttribute('aria-label',`${saved?'Remove from favorites:':'Favorite'} ${displayName(g)}`)}update();refreshEmpty()}
-async function showGallery(){if(busy)return;board.refresh();const token=++galleryToken;busy=true;update();$('#gallery').replaceChildren();const items=visibleItems();$('#empty').textContent=view==='history'?(historyFilter==='all'?'No feedback yet in this session. Like or dislike designs in Explore.':`No ${historyFilter} artworks in this session. Choose All to see your other feedback.`):(view==='saved'&&selectedFolder!=='all'?'No favorites in this collection. Move designs here using their collection selector in All favorites.':'No favorites yet. Click Favorite on a design you want to keep.');$('#empty').hidden=items.length>0;$('#gallery').setAttribute('aria-busy','true');const renderFolderPreviews=view==='saved'?renderCollections(token):null;let done=0,errors=0;$('#render-status').textContent=items.length?'Computing frozen simulations and hybrid programs…':'';
+async function showGallery(){if(busy)return;board.refresh();const token=++galleryToken;busy=true;update();$('#gallery').replaceChildren();$('#favorite-actions').hidden=true;const items=visibleItems();$('#empty').textContent=view==='history'?(historyFilter==='all'?'No feedback yet in this session. Like or dislike designs in Explore.':`No ${historyFilter} artworks in this session. Choose All to see your other feedback.`):(view==='saved'&&selectedFolder!=='all'?'No favorites in this collection. Move designs here using their collection selector in All favorites.':'No favorites yet. Click Favorite on a design you want to keep.');$('#empty').hidden=items.length>0;$('#gallery').setAttribute('aria-busy','true');const renderFolderPreviews=view==='saved'?renderCollections(token):null;let done=0,errors=0;$('#render-status').textContent=items.length?'Computing frozen simulations and hybrid programs…':'';
 await Promise.all(items.map(async g=>{const ok=await renderCard(g,token);if(token!==galleryToken)return;if(ok===false)errors++;done++;$('#render-status').textContent=done<items.length?`Rendering ${done} / ${items.length} · simulations stop at a frozen frame`:errors?`${errors} image(s) could not render. Reload to retry.`:`${items.length} static ${view==='saved'?'favorites':'programs'} · ready to explore`;
 }));if(token!==galleryToken)return;await renderFolderPreviews?.();if(token!==galleryToken)return;save();busy=false;$('#gallery').setAttribute('aria-busy','false');update();if(!errors)refreshEmpty()}
 
 async function renderCard(g,token,priority=false){const title=displayName(g),card=document.createElement('article');card.className='card';card.dataset.artId=id(g);card.dataset.vote=view==='saved'?0:state.votes[id(g)]?.vote??0;card.innerHTML='<button class="art-button"><span class="render-placeholder">Computing fields…</span><span class="expand" aria-hidden="true">⤢</span></button><div class="card-bottom"><div><div class="art-name"></div><div class="art-family"></div></div><div class="votes"><button class="pass">× Don’t like</button><button class="like">♡ Like</button></div></div><div class="ingredients"></div>';if(view==='saved')card.querySelector('.votes').replaceChildren();if(view==='history'){const badge=document.createElement('span');badge.className='history-vote';badge.textContent=state.votes[id(g)].vote===1?'Liked':'Disliked';card.querySelector('.art-family').after(badge)}const bookmark=document.createElement('button');bookmark.className='favorite';const isSaved=!!state.favorites[id(g)];bookmark.textContent=view==='saved'?'Remove from favorites':isSaved?'★ Favorited':'☆ Favorite';bookmark.setAttribute('aria-label',`${isSaved?'Remove from favorites:':'Favorite'} ${title}`);if(view!=='saved')bookmark.setAttribute('aria-pressed',String(isSaved));bookmark.onclick=()=>favorite(g,card);card.append(bookmark);board.attach(card,g);const naming=document.createElement('div');naming.className='naming-actions';const regenerate=document.createElement('button');regenerate.textContent='Generate New Title';regenerate.disabled=true;regenerate.onclick=()=>regenerateTitle(g,card.querySelector('canvas'));const brief=document.createElement('button');brief.textContent='Naming brief';brief.onclick=()=>openNamingBrief(g);naming.append(regenerate,brief);card.append(naming);const namingStatus=document.createElement('div');namingStatus.className='name-status';namingStatus.setAttribute('role','status');namingStatus.setAttribute('aria-live','polite');card.append(namingStatus);renderNamingStatus(namingStatus,id(g));if(view==='saved')addCollectionPicker(card,g);
-const art=card.querySelector('.art-button');art.setAttribute('aria-label',`Inspect ${title}`);art.disabled=true;setTitleText(card.querySelector('.art-name'),title);card.querySelector('.art-family').textContent=g.version===3?`${METHODS[g.graph.nodes[g.graph.root].method]}${g.graph.nodes[g.graph.root].stack.length?' + layered interaction':''}`:g.version===2?`${g.layers.length} layers · ${g.lineage.kind}`:`Legacy · ${families[g.family]}`;card.querySelector('.ingredients').textContent=isProgram(g)?displayIngredients(g).slice(0,4).join(' × '):'Original gallery artwork';for(const [selector,v]of[['.like',1],['.pass',-1]]){const button=card.querySelector(selector);if(!button)continue;button.setAttribute('aria-label',`${v===1?'Like':'Don’t like'} ${title}`);button.setAttribute('aria-pressed',String(Number(card.dataset.vote)===v));button.onclick=()=>vote(g,v,card)}art.onclick=()=>openArt(g);$('#gallery').append(card);
+const art=card.querySelector('.art-button');art.setAttribute('aria-label',`Inspect ${title}`);art.disabled=true;setTitleText(card.querySelector('.art-name'),title);card.querySelector('.art-family').textContent=g.version===3?`${METHODS[g.graph.nodes[g.graph.root].method]}${g.graph.nodes[g.graph.root].stack.length?' + layered interaction':''}`:g.version===2?`${g.layers.length} layers · ${g.lineage.kind}`:`Legacy · ${families[g.family]}`;card.querySelector('.ingredients').textContent=isProgram(g)?displayIngredients(g).slice(0,4).join(' × '):'Original gallery artwork';for(const [selector,v]of[['.like',1],['.pass',-1]]){const button=card.querySelector(selector);if(!button)continue;button.setAttribute('aria-label',`${v===1?'Like':'Don’t like'} ${title}`);button.setAttribute('aria-pressed',String(Number(card.dataset.vote)===v));button.onclick=()=>vote(g,v,card)}art.onclick=()=>{
+ if(!art.hasAttribute('aria-pressed'))return openArt(g);
+ art.setAttribute('aria-pressed',String(art.getAttribute('aria-pressed')!=='true'));
+ updateSelection();
+};$('#gallery').append(card);
 try{const canvas=await render(g,420,message=>{if(token!==galleryToken)return;const placeholder=card.querySelector('.render-placeholder');if(placeholder)placeholder.textContent=message},false,priority);if(token!==galleryToken)return;card.dataset.artId=id(g);refreshTitle(card,displayName(g),id(g));card.querySelector('.art-family').textContent=g.version===2?`${g.layers.length} layers · ${g.lineage.kind}`:card.querySelector('.art-family').textContent;card.querySelector('.ingredients').textContent=isProgram(g)?displayIngredients(g).slice(0,4).join(' × '):'Original gallery artwork';canvas.setAttribute('role','img');canvas.setAttribute('aria-label',displayName(g));card.querySelector('.render-placeholder').replaceWith(canvas);art.disabled=false;renderedIds.add(id(g));
  const key=id(g);
  regenerate.disabled=state.titles[key].source==='pending';
@@ -196,17 +200,19 @@ async function ensureArtworkTitle(g,canvas,matchOnly=false){
  }else previous.sourceSeed=source.seed;
  return state.titles[key];
 }
-function showEncoderProgress({message,value}){
+function showStartupProgress({message,value}){
  $('#startup-message').textContent=message;
  const progress=$('#startup-progress');if(Number.isFinite(value))progress.value=Math.max(0,Math.min(1,value));else progress.removeAttribute('value');
 }
 async function startGallery(runtime=encoderRuntime){
  document.body.classList.add('booting');$('#startup').hidden=false;$('#startup-retry').hidden=true;$('#startup-cpu').hidden=true;
  try{
-  encoderRuntime=runtime;await encoder.init(runtime);try{localStorage.setItem(RUNTIME_KEY,runtime);}catch{}
+  encoderRuntime=runtime;await encoder.init(runtime);
+  await automaticTitles.init(runtime,(message,value)=>showStartupProgress({message,value}));
+  try{localStorage.setItem(RUNTIME_KEY,runtime);}catch{}
   document.body.classList.remove('booting');$('#startup').hidden=true;
   await showGallery();
- }catch(error){showEncoderProgress({message:`Could not prepare image naming. ${error.message}`});$('#startup-progress').hidden=true;$('#startup-retry').hidden=false;$('#startup-cpu').textContent=encoderRuntime==='cpu'?'Use GPU instead':'Use CPU instead';$('#startup-cpu').hidden=false;}
+ }catch(error){showStartupProgress({message:`Could not prepare image naming. ${error.message}`});$('#startup-progress').hidden=true;$('#startup-retry').hidden=false;$('#startup-cpu').textContent=encoderRuntime==='cpu'?'Use GPU instead':'Use CPU instead';$('#startup-cpu').hidden=false;}
 }
 $('#startup-retry').onclick=()=>{$('#startup-progress').hidden=false;startGallery();};
 $('#startup-cpu').onclick=()=>{$('#startup-progress').hidden=false;startGallery(encoderRuntime==='cpu'?'webgpu':'cpu');};
@@ -287,13 +293,70 @@ $('#regenerate-title').onclick=()=>regenerateTitle(selected,$('#large-art canvas
 $('#view-naming-brief').onclick=()=>openNamingBrief(selected);
 
 function openFolder(folder){cancelRendering();selectedFolder=folder;view='saved';showGallery()}
+function addFolderOptions(select){
+ select.add(new Option('Unfiled',''));for(const [key,folder] of Object.entries(state.collections))select.add(new Option(folder.name,key));
+}
+const selectedFavorites=()=>document.querySelectorAll('#gallery .art-button[aria-pressed=true]');
+function setSelectionMode(enabled){
+ $('#favorite-actions').hidden=!enabled;
+ $('#select-artworks').hidden=enabled;
+ for(const art of document.querySelectorAll('#gallery .art-button')){
+  if(enabled)art.setAttribute('aria-pressed','false');
+  else art.removeAttribute('aria-pressed');
+  art.setAttribute('aria-label',(enabled?'Select ':'Inspect ')+art.closest('.card').querySelector('.art-name').textContent);
+ }
+ updateSelection();
+ if(enabled)$('#select-all-favorites').focus({preventScroll:true});
+ else $('#select-artworks').focus({preventScroll:true});
+}
+$('#select-artworks').onclick=()=>setSelectionMode(true);
+$('#cancel-selection').onclick=()=>setSelectionMode(false);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('#favorite-actions').hidden&&!document.querySelector('dialog[open]')&&$('#mixing-board').hidden)setSelectionMode(false);
+});
+function updateSelection(){
+ const count=selectedFavorites().length;
+ $('#select-all-favorites').disabled=!document.querySelector('#gallery .art-button[aria-pressed=false]');
+ $('#clear-selection').disabled=!count;
+ $('#selection-count').textContent=count+' selected';
+ if(!count)$('#move-target').selectedIndex=0;
+ $('#move-selected').disabled=!count||!$('#move-target').selectedIndex;
+}
+$('#move-target').onchange=updateSelection;
+function selectFavorites(selected){
+ for(const art of document.querySelectorAll('#gallery .art-button[aria-pressed]')){
+  art.setAttribute('aria-pressed',String(selected));
+ }
+ updateSelection();
+}
+$('#select-all-favorites').onclick=()=>selectFavorites(true);
+$('#clear-selection').onclick=()=>selectFavorites(false);
+$('#move-selected').onclick=()=>{
+ const artworks=selectedFavorites(),target=$('#move-target');
+ if(!artworks.length||!target.selectedIndex)return;
+ let folder=target.value;
+ if(target.selectedIndex===1){
+  const name=prompt('New collection name')?.trim();
+  if(!name)return;
+  folder=crypto.randomUUID();
+  state.collections[folder]={name:name.slice(0,80)};
+ }
+ for(const art of artworks)moveFavorite(state,art.closest('.card').dataset.artId,folder);
+ save();
+ openFolder(folder);
+};
 function addCollectionPicker(card,g){
  const label=document.createElement('label');label.className='folder-picker';label.textContent='Collection';
  const select=document.createElement('select');select.setAttribute('aria-label',`Collection for ${displayName(g)}`);
- select.add(new Option('Unfiled',''));for(const [key,folder] of Object.entries(state.collections))select.add(new Option(folder.name,key));
+ addFolderOptions(select);
  select.value=state.favoriteFolders[id(g)]??'';select.onchange=()=>{moveFavorite(state,id(g),select.value);save();openFolder(selectedFolder)};label.append(select);card.append(label);
 }
 function renderCollections(token){
+ $('#select-artworks').hidden=!collectionItems(state,selectedFolder).length;
+ const target=$('#move-target');
+ target.replaceChildren(new Option('Move to…','placeholder'),new Option('New collection…','new'));
+ addFolderOptions(target);
+ updateSelection();
  const list=$('#folder-list');list.replaceChildren();const entries=[['all',{name:'All favorites'}],['',{name:'Unfiled'}],...Object.entries(state.collections)];
  $('#folder-title').textContent=entries.find(([key])=>key===selectedFolder)?.[1].name??'All favorites';
  $('#rename-collection').hidden=$('#delete-collection').hidden=!state.collections[selectedFolder];

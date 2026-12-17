@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grammar corpus · endymion</title>
+<style>
+:root{color-scheme:dark;background:#151619;color:#f1f1ed;font:16px/1.5 system-ui}
+body{max-width:960px;margin:auto;padding:4vw}a{color:#ebc890}nav{display:flex;flex-wrap:wrap;gap:20px}
+h1,h2{font:normal 2rem Georgia}h1{font-size:clamp(2.1rem,5vw,4rem);margin-bottom:0}
+h2{margin:1.6em 0 .4em}p{color:#c5c6cb;max-width:78ch}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:10px 6px;text-align:right;border-bottom:1px solid #343638}
+td:first-child,th:first-child{text-align:left}th{font-size:.89rem;color:#c5c6cb}
+pre{background:#202125;padding:16px;border-radius:8px;overflow:auto;font-size:14px}summary{cursor:pointer;color:#ebc890}code{color:#ebc890;overflow-wrap:anywhere}progress{accent-color:#ebc890;width:100%}
+@media(min-width:740px){section{display:grid;grid-template-columns:1fr 1fr;gap:45px}}
+</style>
+<nav><a href="/">Main gallery</a><a href="../type-only/">Reviewed grammar</a><a href="summary.json">Audit JSON</a></nav>
+<h1>Graph corpus · endymion</h1>
+<div id="report">Loading audit…</div>
+<script type="module">
+const report=document.querySelector('#report');
+const fmt=x=>x.toLocaleString('en-US');
+try{
+ const r=await fetch('./summary.json').then(res=>res.json());
+ const c=await fetch('./audit.json').then(res=>res.json());
+ const example=await fetch('./example.txt').then(res=>res.text());
+ const share=(obj,k)=>(100*obj.fits[k]/obj.tokenSample).toFixed(1)+'%';
+ const size=x=>(x/1e9).toFixed(2)+' GB';
+ report.innerHTML=`
+ <p>${fmt(c.rows)} lossless programs · ${size(c.bytes)} compressed · ${size(c.chars)} of instruction text</p>
+ <p><code>/home/dritchie/prodegal/data/compact-v2/</code></p>
+ <h2>Training sequence lengths</h2>
+ <p>The compact language uses ${(100*(1-c.meanTokens/r.meanTokens)).toFixed(1)}% fewer tokens on average. Both formats were measured on the same ${fmt(c.tokenSample)} training examples using Qwen3.5-0.8B without prompts or special tokens.</p>
+ <table><tr><th>Measure</th><th>Original JSON</th><th>Compact v2</th></tr>
+ ${[['Mean tokens',r.meanTokens,c.meanTokens],...['50','90','95','99','100'].map(k=>[k==='100'?'Sample maximum':'P'+k+' tokens',r.tokenPercentiles[k],c.tokenPercentiles[k]]),...Object.keys(c.fits).map(k=>['Fit in '+fmt(+k),share(r,k),share(c,k)])].map(([label,x,y])=>`<tr><td>${label}</td><td>${fmt(x)}</td><td>${fmt(y)}</td></tr>`).join('')}
+ </table>
+ <p>One pass over the compact training split would use about ${(c.meanTokens*c.counts.train/1e9).toFixed(2)} billion program tokens. The estimate excludes prompts and separators.</p>
+ <h2>One program, two channel reads</h2>
+ <p>In <a href="../type-only/#282">review draw 282</a>, lines 2 and 3 read the value and coverage of a single stipple pattern. Both point back to <code>@1</code>.</p>
+ <pre id="example"></pre>
+ <p><a href="../type-only/282.json">Original graph</a> · <a href="example.txt">Instruction text</a> · <a href="schema.json">Argument order and constants</a> · <a href="audit.json">Compact audit</a></p>
+ <p>Each program decoded to exactly the original JSON bytes. Identical expressions share one instruction even when sampled independently. The compact corpus preserves IDs, seeds and splits. The original files remain at <code>/home/dritchie/prodegal/data/type-only-v1/</code>.</p>
+ <h2>Split by graph structure</h2>
+ <table><tr><th>Split</th><th>Programs</th><th>Structure keys</th><th>Share</th></tr>
+ ${['train','validation','test'].map(k=>`<tr><td>${k}</td><td>${fmt(r.counts[k])}</td><td>${fmt(r.structuresBySplit[k])}</td><td>${(100*r.counts[k]/r.unique).toFixed(2)}%</td></tr>`).join('')}</table>
+ <p>Parameter variants with the same structure key stay together. Keys describe operations and ordered inputs. They ignore seeds and numeric controls. Visually similar images may still occur in different splits.</p>
+ <p>${fmt(r.shared)} graphs reused an expression during sampling. ${fmt(r.hybrid)} have hybrid roots. No aesthetic filtering was applied.</p>
+ <h2>Checks</h2>
+ <p>Every saved program passed the gallery validator. The audit checked file and program hashes, record IDs, split assignment and structure overlap. The remote sampler reproduced the 300 review draws.</p>
+ <p>${r.renders.ids.length-r.renders.failures.length} of ${r.renders.ids.length} sampled training programs returned a ${r.renders.size} × ${r.renders.size} image. This sample tests execution only. The full corpus contains graphs without images.</p>
+ <p>Generation retries included ${Object.entries(r.rejections).map(([k,v])=>fmt(v)+' for '+k).join(', ')}.</p>`;
+ document.querySelector('#example').textContent=example;
+}catch(error){report.textContent='Audit unavailable. '+error.message}
+</script>
+</html>

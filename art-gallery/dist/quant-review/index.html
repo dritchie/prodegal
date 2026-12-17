@@ -1,0 +1,101 @@
+<!doctype html><html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parameter precision · Matched renders</title>
+<style>
+:root{background:#151619;color:#efeee9;font:15px/1.48 system-ui;font-variant-numeric:tabular-nums;color-scheme:dark;--gold:#eac790}
+body{margin:0 auto;max-width:1280px;padding:32px 3vw}
+a,summary{color:var(--gold);cursor:pointer}
+nav,form,footer{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+h1,h2{font:normal clamp(30px,4vw,50px) Georgia;margin:24px 0 10px}h2{font-size:28px}
+p,small,details{color:#bec0c6}p{max-width:850px}details{margin:16px 0}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid #33353a}
+th:first-child,td:first-child{text-align:left}th{font-size:13px;color:#bdbec3}th:last-child,td:last-child{color:var(--gold)}
+.scroll{overflow:auto}
+button,select,input{padding:7px;background:#28292e;border:1px solid #494a50;border-radius:5px;color:inherit;font:inherit;max-width:100%}
+input{width:80px}button{cursor:pointer;padding:7px 14px}button:hover{border-color:var(--gold)}button:disabled{opacity:.35;cursor:default}
+header{position:sticky;top:0;background:#151619f7;padding:8px 0;z-index:1}
+.labels,.stats{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;gap:0}
+.labels{margin-top:10px}.labels b{color:var(--gold);font-weight:500}
+article{margin:8px 0 26px}article a{text-decoration:none}article img{display:block;width:100%;aspect-ratio:5;cursor:zoom-in;margin:6px 0}
+.stats{font-size:13px;color:#b9bac0}.stats span{padding:0 4px}
+dialog{max-width:94vw;max-height:93vh;background:#151619;color:inherit;border:1px solid #666}
+dialog::backdrop{background:#000c}canvas{width:min(88vw,120vh,1000px);height:auto;display:block;margin:12px 0}
+@media(max-width:740px){:root{font-size:13px}.stats{font-size:10px}form{gap:6px}form label{font-size:0}form select,form input{font-size:12px}button{padding:5px 8px}}
+</style>
+<nav><a href="/">Main gallery</a><a href="../type-only-dataset/">Lossless corpus</a><a href="../type-only/">Grammar samples</a></nav>
+<h1>How much precision survives?</h1>
+<p id="status">Loading matched samples…</p>
+<p><strong>Adaptive precision</strong> kept the closest typical match at 1,406 tokens per program, a 60.8% reduction. The 1,000-level variant cost 131 fewer tokens on average and had two fewer large RGB errors. Both can change individual compositions.</p>
+<div class="scroll"><table id="results"></table></div>
+<details><summary>Read the measurements and sampling rules</summary>
+<p>Each row uses the same graph and original random seeds. The five renders run at 192 × 192 on the CPU. The sample takes every 19th training example, 100 per shard, from the first ten shards. Failed sets are excluded from paired metrics and listed separately. No aesthetic selection was applied.</p>
+<p>All variants use bounded linear or logarithmic scales. Integer counts, enums and format constants stay exact. Out-of-range values are preserved. Seed slots refer to a separate replay list. Adaptive uses 65,536 levels for selected simulation and fractal controls, 1,000 for log scales and selected position, frequency or threshold controls, and 256 elsewhere.</p>
+<p>Token rows use the same 5,000 Qwen3.5-0.8B training examples as the lossless corpus audit. Counts exclude prompts, special tokens and seed metadata. Fit is measured at 4,096 tokens.</p>
+<p>SSIM compares luminance in nonoverlapping 8 × 8 windows. RGB error is mean absolute channel error on a 0–1 scale. Large error means over 0.10. A new flat image has luminance standard deviation below 0.01 when the original was at least 0.05.</p>
+<p>Cosine similarity and mean pairwise distance use ArtCLIP visual features with the linear aesthetic score direction removed. Distance is 1 minus cosine similarity. The score is the gallery's ArtCLIP prediction. A score increase can accompany a lost silhouette or broken rhythm. Inspect the images before drawing conclusions. Metrics use raw renders while previews use quality 95 WebP.</p>
+</details>
+<p>Inspect <a href="?draw=302">302 · lost negative space</a>, <a href="?draw=112">112 · curve placement</a>, <a href="?draw=169">169 · pattern collapse</a> and <a href="?draw=655">655 · new contours</a>. Scores are a diagnostic for future reward drift. They play no role in selecting training examples.</p>
+<h2>Matched samples</h2>
+<header><form>
+<label>Compare <select id="target"><option value="1">64</option><option value="2">256</option><option value="3">1,000</option><option value="4" selected>Adaptive</option></select></label>
+<label>Order <select id="order"><option value="sample">Sample order</option><option value="cos">Largest embedding change</option><option value="ssim">Lowest SSIM</option><option value="mae">Largest RGB error</option><option value="flat">New flat images</option><option value="gain">Score up, similarity down</option><option value="recover">Adaptive gains over 1,000</option><option value="reverse">1,000 gains over adaptive</option></select></label>
+<label>Draw <input id="draw" type="number" min="1" max="1000" placeholder="1–1000"></label>
+<button>Show</button><button type="button" id="reset">Reset</button><small id="count"></small>
+</form><div class="labels"></div></header>
+<main></main><footer><button id="prev">Previous</button><span></span><button id="next">Next</button></footer>
+<dialog><nav><button id="close">Close</button><strong id="which"></strong><select id="variant"></select></nav><canvas width="384" height="192"></canvas><div id="caption"></div></dialog>
+<script type="module">
+const $=s=>document.querySelector(s),names=['Original','64','256','1,000','Adaptive'];
+const get=name=>fetch(name+'.json').then(r=>r.json());
+const [{rows,matched,summary},tokens]=await Promise.all([get('review'),get('tokens')]);
+const show=x=>x.toLocaleString('en-US'),pct=x=>(100*x).toFixed(1)+'%';
+$('#status').textContent=show(rows.length)+' matched sets · '+(rows.length-matched)+' with errors · Original seeds held fixed. Click a strip to enlarge a pair.';
+const measures=[
+ ['Mean tokens',i=>show(tokens[i].mean)],['95th percentile tokens',i=>show(tokens[i].p95)],['Fit in 4,096 tokens',i=>pct(tokens[i].fits[2]/5000)],
+ ['Median SSIM',i=>summary[i].ssim.toFixed(3)],['10th percentile SSIM',i=>summary[i].ssim10.toFixed(3)],
+ ['Mean RGB error',i=>summary[i].mae.toFixed(4)],['Large RGB errors',i=>summary[i].large],['New flat images',i=>summary[i].newFlat],
+ ['Median cosine similarity',i=>summary[i].cos.toFixed(4)],['Mean pairwise distance',i=>summary[i].distance.toFixed(4)],
+ ['Mean ArtCLIP',i=>summary[i].score.toFixed(2)],['Mean absolute score change',i=>summary[i].absDelta.toFixed(2)]];
+$('#results').innerHTML='<tr><th>Measure</th>'+names.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+measures.map(([label,fn])=>'<tr><td>'+label+'</td>'+names.map((_,i)=>'<td>'+fn(i)+'</td>').join('')+'</tr>').join('');
+let page=0,list=[],active;
+const dialog=$('dialog'),v=$('#variant');
+names.slice(1).forEach((s,i)=>v.add(new Option(s,i+1)));
+function pair(){
+ const i=+v.value,r=active.row,ctx=$('canvas').getContext('2d');
+ for(const [x,j] of [0,i].entries())ctx.drawImage(active.img,j*192,0,192,192,x*192,0,192,192);
+ $('#which').textContent='Draw '+(r.i+1)+' · Original vs.';
+ $('#caption').textContent='SSIM '+r.ssim[i].toFixed(3)+' · Cosine '+r.cos[i].toFixed(3)+' · ArtCLIP '+r.score[0].toFixed(1)+' → '+r.score[i].toFixed(1);
+}
+v.onchange=pair;$('#close').onclick=()=>dialog.close();
+function filter(){
+ page=0;
+ const t=+$('#target').value,s=$('#order').value,d=+$('#draw').value;
+ const key=r=>({sample:r.i,cos:r.cos[t],ssim:r.ssim[t],mae:-r.mae[t],flat:r.contrast[t],gain:r.cos[t],recover:r.ssim[3]-r.ssim[4],reverse:r.ssim[4]-r.ssim[3]})[s];
+ list=rows.filter(r=>d?r.i===d-1:s==='sample'||(!r.errors.length&&(s!=='flat'||r.contrast[0]>=.05&&r.contrast[t]<.01)&&(s!=='gain'||r.score[t]>r.score[0])));
+ list.sort((a,b)=>key(a)-key(b));render();
+}
+function render(){
+ const t=+$('#target').value;
+ $('.labels').innerHTML=names.map((x,i)=>i===t?'<b>'+x+'</b>':'<span>'+x+'</span>').join('');
+ $('main').replaceChildren();
+ for(const r of list.slice(page*20,page*20+20)){
+  const a=document.createElement('article');
+  a.innerHTML='<a href="?draw='+(r.i+1)+'">Draw '+(r.i+1)+'</a> <small> · Corpus ID '+r.id+'</small><img loading="lazy" alt="Matched draw '+(r.i+1)+'" src="'+r.i+'.webp"><div class="stats">'+names.map((_,i)=>'<span>'+(i?'SSIM '+r.ssim[i].toFixed(3)+' · ':'')+'RGB Δ '+r.mae[i].toFixed(3)+'</span>').join('')+'</div>';
+  if(r.errors.length)a.append('Render error · '+JSON.stringify(r.errors));
+  const img=a.querySelector('img');
+  img.onclick=()=>{active={row:r,img};v.value=t;pair();dialog.showModal()};
+  $('main').append(a);
+ }
+ $('#count').textContent=list.length+' results';$('footer span').textContent=list.length?'Page '+(page+1)+' of '+Math.ceil(list.length/20):'No matches';
+ $('#prev').disabled=page===0;$('#next').disabled=(page+1)*20>=list.length;
+}
+function move(n){page+=n;render();$('header').scrollIntoView()}
+$('#prev').onclick=()=>move(-1);$('#next').onclick=()=>move(1);
+$('form').onsubmit=e=>{e.preventDefault();filter()};
+$('#target').onchange=$('#order').onchange=filter;
+$('#reset').onclick=()=>{ $('form').reset();history.replaceState(null,'',location.pathname);filter() };
+const query=new URLSearchParams(location.search);
+for(const id of ['target','order','draw'])if(query.has(id))$('#'+id).value=query.get(id);
+filter();
+</script></html>

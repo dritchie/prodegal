@@ -101,6 +101,11 @@ export function mixingBoard({session,save,title,render,inspect}){
   if(show)refresh();
  }
  toggle.onclick=()=>open(panel.hidden);
+ $('#board-clear').onclick=()=>{
+  items().length=0;
+  changed();
+  refresh();
+ };
  $('#board-close').onclick=()=>{open(false);toggle.focus();};
  panel.onkeydown=e=>{if(e.key==='Escape')$('#board-close').click();};
  function mark(button,added){
@@ -108,6 +113,7 @@ export function mixingBoard({session,save,title,render,inspect}){
   button.title=added?'Show on Mixing Board':'Add to Mixing Board';
  }
  function update(){
+ $('#board-clear').disabled=!items().length;
   const active=items().filter(item=>item.active).length;
   $('#board-count').textContent=active;
   toggle.title=active+' active of '+items().length+' designs';

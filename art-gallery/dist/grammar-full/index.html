@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Full grammar · 300 random draws</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#151619;color:#f1f1ed;font:15px/1.5 system-ui;padding:3vw}
+h1{font:normal clamp(30px,4vw,52px) Georgia;margin:14px 0}p,details,small{color:#bfc0c4}details{max-width:760px}
+a,summary{color:#ebc890;cursor:pointer}nav,header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#151619;padding:16px 0}nav{position:sticky;top:0;z-index:1}
+select,button{font:inherit;color:inherit;background:#28292e;border:1px solid #45464b;border-radius:6px;padding:6px 12px;cursor:pointer}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:20px 14px}
+main a{color:inherit;text-decoration:none}img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
+main a:hover img,button:hover{outline:2px solid #ebc890}small{float:right}footer{padding-top:6px;font-variant-numeric:tabular-nums}
+dialog{border:none;background:#151619;color:inherit;width:100vw;height:100dvh;max-width:none;max-height:none;padding:0 2vw}
+dialog[open]{display:flex;flex-direction:column}body:has(dialog[open]){overflow:hidden}
+section{display:grid;grid-template-columns:min(32vw,480px) 1fr;align-items:center;gap:16px;flex:1;min-height:0;padding-bottom:2vh}
+iframe{height:100%;width:100%;border:0;background:#222}#info{margin-right:auto}
+@media(max-width:800px){section{grid-template-columns:1fr;grid-template-rows:30vh 1fr}section img{height:30vh}header{font-size:12px}}
+</style>
+<a href="/">← Main gallery</a> &nbsp; · &nbsp; <a href="../typed-grammar/">First sample</a>
+<h1>Full grammar · 300 draws</h1>
+<p>All active nodes &nbsp; / &nbsp; 480 × 480 &nbsp; / &nbsp; No aesthetic filtering</p>
+<details><summary>How the graphs were sampled</summary>
+<p>Each scalar input draws from all remaining source kinds and compatible operators until the depth limit. The limit varies from 1 to 5. Velocity inputs use their own productions. Source kinds are sampled without replacement across each draw, including masks and embedded artworks. Draws that run out of sources restart with a new seed.</p>
+<p>Draws use one to four layers or a hybrid of two single-layer programs. Each image pipeline draws up to four stages. The grammar uses the gallery’s parameter samplers. There is no aesthetic selection or balancing by node.</p>
+<p>Filter counts show how many programs contain each operation, including implicit channel readers. The editor groups some of these into ports. Graph size counts visible editor nodes. Open a draw to inspect its graph or download JSON.</p></details>
+<nav><select id="op" aria-label="Operation"><option value="">All operations</option></select>
+<select id="size" aria-label="Graph size"><option value="">All sizes</option><option value="0">Under 20 nodes</option><option value="1">20–39 nodes</option><option value="2">40+ nodes</option></select>
+<select id="kind" aria-label="Program type"><option value="">All programs</option><option value="0">Layered</option><option value="1">Hybrid</option></select><span id="count"></span></nav>
+<main></main>
+<dialog><header><button id="close">Close</button><span id="info"></span><a id="json" download>JSON ↓</a><button id="prev">← Previous</button><button id="next">Next →</button></header>
+<section><img alt="Selected render"><iframe title="Interactive graph"></iframe></section></dialog>
+<script type="module">
+const $=s=>document.querySelector(s),dialog=$('dialog'),frame=$('iframe');
+const rows=await fetch('index.json').then(r=>r.json());
+let shown,current;
+const label=r=>'#'+String(r.id).padStart(3,'0');
+const stats=r=>r.nodes+' nodes · '+(r.hybrid?'Hybrid':'Layered');
+for(const op of [...new Set(rows.flatMap(r=>r.ops))].sort()){
+ if(['shade','multiscale'].includes(op))continue;
+ const count=rows.filter(r=>r.ops.includes(op)).length;
+ $('#op').add(new Option(op+' ('+count+')',op));
+}
+const initial=new URLSearchParams(location.search).get('op');
+if(initial)$('#op').value=initial;
+function grid(){
+ const op=$('#op').value,size=$('#size').value,kind=$('#kind').value;
+ shown=rows.filter(r=>(!op||r.ops.includes(op))&&(!size||Math.min(2,Math.floor(r.nodes/20))===Number(size))&&(!kind||Number(r.hybrid)===Number(kind)));
+ $('#count').textContent=shown.length+' of '+rows.length;
+ $('main').innerHTML=shown.map(r=>`<a href="#${r.id}"><img loading="lazy" src="${r.id}.webp" alt="Draw ${r.id}"><footer>${label(r)}<small>${stats(r)}</small></footer></a>`).join('');
+}
+$('nav').onchange=grid;
+function openDraw(){
+ current=rows[Number(location.hash.slice(1))-1];
+ if(!current){dialog.close();frame.src='about:blank';return}
+ if(!dialog.open)dialog.showModal();
+ $('#info').textContent=label(current)+' · '+stats(current)+' · seed '+current.seed;
+ $('section img').src=current.id+'.webp';
+ $('#json').href=current.id+'.json';
+ frame.src='../graph-editor/?gallery&draw='+current.id;
+}
+function move(offset){
+ const list=shown.includes(current)?shown:rows;
+ const row=list[(list.indexOf(current)+offset+list.length)%list.length];
+ history.replaceState(null,'','#'+row.id);openDraw();
+}
+function closeDraw(){history.replaceState(null,'',location.pathname+location.search);openDraw()}
+$('#prev').onclick=()=>move(-1);
+$('#next').onclick=()=>move(1);
+$('#close').onclick=closeDraw;
+dialog.oncancel=closeDraw;
+document.onkeydown=e=>{
+ if(!dialog.open)return;
+ if(e.key==='ArrowLeft')move(-1);
+ if(e.key==='ArrowRight')move(1);
+};
+window.onmessage=async e=>{
+ if(e.source!==frame.contentWindow||e.origin!==location.origin||e.data?.channel!=='prodegal-editor'||!current)return;
+ if(e.data.type==='exit')closeDraw();
+ if(e.data.type==='ready'){
+  const row=current,program=await fetch(row.id+'.json').then(r=>r.json());
+  if(row===current)frame.contentWindow.postMessage({channel:'prodegal-gallery',type:'load',program},location.origin);
+ }
+ if(e.data.type==='save'){
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(e.data.program)],{type:'application/json'}));
+  link.download='edited-'+current.id+'.json';link.click();closeDraw();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ }
+};
+window.onhashchange=openDraw;
+grid();openDraw();
+</script></html>

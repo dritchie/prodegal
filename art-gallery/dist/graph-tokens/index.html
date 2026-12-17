@@ -1,0 +1,87 @@
+<!doctype html><html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph tokenizer · Corpus audit</title>
+<style>
+:root{background:#151619;color:#efeee9;font:15px/1.48 system-ui;font-variant-numeric:tabular-nums;color-scheme:dark}
+body{max-width:1110px;margin:0 auto;padding:3vw}a,summary{color:#ebc890;cursor:pointer}nav,.controls,.legend{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+h1,h2{font:normal clamp(30px,4vw,50px) Georgia;margin:24px 0 10px}h2{font-size:28px}
+p{color:#c6c7ce;max-width:830px}b{color:#fff}select,button{font:inherit;color:inherit;background:#212328;border:1px solid #42444b;border-radius:5px;padding:6px 9px;cursor:pointer}
+section{display:grid;grid-template-columns:228px minmax(0,1fr);gap:20px;margin-top:16px}
+img{width:100%;aspect-ratio:1;display:block;margin-bottom:8px}main{max-height:520px;overflow:auto;padding:4px 12px;background:#1c1e22}
+.row{display:flex;align-items:center;gap:9px;padding:5px 0;border-bottom:1px solid #303237}
+.row:last-child{border:none}
+.row small{width:30px;text-align:right;color:#9b9da8;flex:none}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font:13px/1.5 ui-monospace,monospace}
+.chips span,.legend span{background:#363945;border-radius:4px;padding:2px 6px}
+.chips span:hover{outline:1px solid white}
+span.op{background:#594329;color:#ffe0a9}span.ref{background:#224c4c;color:#a4f0e1}span.seed{background:#4a365a;color:#ecd1ff}
+.legend{margin-top:10px;font-size:12px;gap:5px}
+table{width:100%;border-collapse:collapse}td,th{text-align:right;padding:7px 8px;border-bottom:1px solid #383a40}td:first-child,th:first-child{text-align:left}
+th{color:#bdbfc8;font-size:13px}tr:last-child td{color:#edcd99}
+.scroll,pre{overflow:auto}pre{max-height:300px;background:#1c1e22;padding:14px}
+code{overflow-wrap:anywhere}summary{margin:12px 0}
+@media(max-width:700px){section{grid-template-columns:1fr}aside{display:flex;align-items:center;gap:14px}img{width:112px}.row small{width:20px}.chips{font-size:12px}}
+</style>
+<nav><a href="/">Main gallery</a><a href="../quant-review/">Quantization</a><a href="../type-only-dataset/">Compact language</a><a href="vocab.json">Vocabulary</a><a href="audit.json">Audit JSON</a></nav>
+<h1>One token per operation</h1>
+<p id="intro"></p>
+<h2>Inside a sequence</h2>
+<div class="controls"><label>Review draw <select id="draw"></select></label>
+<select id="mode" aria-label="Reference addressing"><option value="relative">Relative references</option><option value="absolute">Absolute references</option></select>
+<label><input id="numeric" type="checkbox"> Show token IDs</label><b id="total"></b></div>
+<section><aside><div><img alt="Original reviewed artwork"><a id="open">Inspect original graph ↗</a></div>
+<div><p id="note"></p><div class="legend"><span class="op">Operation</span><span class="ref">Reference</span><span class="seed">Seed slot</span><span>Other</span></div></div></aside><main></main></section>
+<details><summary>Show the quantized program</summary><pre></pre></details>
+<p>Each chip represents one token. Line numbers and line breaks are for display only. Operation signatures specify the arguments. A value like 19,346 uses two tokens, high 19 and remainder 346. Seed slots refer to external replay values. The thumbnail is the original full-precision review draw.</p>
+<h2>Same 5,000 training graphs</h2>
+<div class="scroll"><table id="matched"></table></div>
+<p>Qwen counts exclude special tokens. Graph counts include the start and end tokens. The sample takes every 200th training row in each shard.</p>
+<h2>Full corpus</h2>
+<div class="scroll"><table id="full"></table></div>
+<p id="detail"></p>
+<h2>Which reference is easier to predict?</h2><p id="predict"></p>
+<p>For each operation and argument slot, the baseline counts references in the training split. It predicts the most frequent valid index and measures the average bits needed to encode validation references with additive smoothing. Lower bits indicate a more predictable sequence under this baseline. A transformer may learn additional context.</p>
+<p><code>/home/dritchie/prodegal/data/tokens-v1/</code></p>
+<script type="module">
+const $=s=>document.querySelector(s),get=s=>fetch(s+'.json').then(r=>r.json());
+const [audit,vocab,examples,original,compact,precision]=await Promise.all(['audit','vocab','examples','../type-only-dataset/summary','../type-only-dataset/audit','../quant-review/tokens'].map(get));
+const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:1}),pct=n=>(100*n).toFixed(1)+'%';
+const m=audit.matched,all=audit.all;
+$('#intro').innerHTML=`<b>${fmt(audit.activeOps)} operation signatures · ${fmt(audit.size)} token IDs · ${fmt(all.rows)} verified graphs.</b> The graph tokenizer uses ${pct(1-m.mean/precision[4].mean)} fewer tokens than Qwen on the same adaptive programs. All sequences decoded to exactly the original quantized program text.`;
+const d=$('#draw'),mode=$('#mode');
+for(const x of examples)d.add(new Option('#'+x.i,x.i));d.value='282';
+function render(){
+ const x=examples.find(x=>x.i===+d.value),abs=mode.value==='absolute';
+ $('img').src='../type-only/'+x.i+'.webp';$('#open').href='../type-only/#'+x.i;
+ $('pre').textContent=x.code;
+ $('#note').textContent=abs?'Line 0 is the first instruction. Each line token names an earlier instruction directly.':'Back 1 means the previous instruction. Back 2 means two instructions earlier.';
+ const main=$('main');main.replaceChildren();let n=0;
+ x.groups.forEach((ids,i)=>{
+  const row=document.createElement('div');row.className='row';
+  row.innerHTML='<small>'+(i>0&&i<x.groups.length-1?i-1:'')+'</small><div class="chips"></div>';
+  for(const relative of ids){
+   const id=abs?x.absolute[n]:relative;n++;
+   const el=document.createElement('span'),name=vocab.names[id],ref=name.startsWith('back:');
+   const label=ref?(abs?'line '+(id-1277):'back '+(id-1276)):name.replace(/^(op|num|enum|literal):/,'').replace(':',' ');
+   el.className=ref?'ref':name.startsWith('op:')?'op':name.startsWith('seed:')?'seed':'';
+   el.textContent=$('#numeric').checked?id:label;el.title='ID '+id+' · '+label;
+   row.lastChild.append(el);
+  }
+  main.append(row);
+ });
+ $('#total').textContent=n+' tokens';main.scrollTop=0;
+}
+d.onchange=mode.onchange=$('#numeric').onchange=render;render();
+function table(sel,head,rows){
+ $(sel).innerHTML=[head,...rows].map((r,i)=>{const k=i?'td':'th';return '<tr>'+r.map(v=>'<'+k+'>'+v+'</'+k+'>').join('')+'</tr>'}).join('');
+}
+const q=precision[4];
+table('#matched',['Representation','Mean','Median','P95','Maximum'],[
+ ...[original,compact].map((r,i)=>[i?'Lossless language · Qwen':'JSON · Qwen',fmt(r.meanTokens),...[50,95,100].map(k=>fmt(r.tokenPercentiles[k]))]),
+ ['Adaptive · Qwen',fmt(q.mean),fmt(q.p50),fmt(q.p95),fmt(q.max)],
+ ['Adaptive · Graph tokens',fmt(m.mean),fmt(m.p50),fmt(m.p95),fmt(m.max)]]);
+table('#full',['Split','Graphs','Tokens','Median','P95','Over 2,048'],Object.entries({...audit.splits,all}).map(([k,a])=>[k,fmt(a.rows),fmt(a.tokens),fmt(a.p50),fmt(a.p95),fmt(a.rows-a.fits[2048])]));
+$('#detail').textContent=`The longest sequence is ${fmt(all.max)} tokens. A 2,560-token window fits every graph. Including offsets and IDs, the binary files take ${fmt(audit.bytes/1e6)} MB. Both addressing conventions used exactly ${fmt(all.tokens)} tokens.`;
+const {relative:r,absolute:a}=audit.referencePrediction;
+$('#predict').innerHTML=`Among ${fmt(audit.validationRefs)} validation references, a simple predictor got <b>${pct(r.accuracy)} correct with relative references</b> and ${pct(a.accuracy)} with absolute ones. It used ${r.bits.toFixed(2)} and ${a.bits.toFixed(2)} bits per reference respectively. Across all splits, ${pct(audit.adjacent/audit.refs)} point to the immediately preceding instruction.`;
+</script></html>

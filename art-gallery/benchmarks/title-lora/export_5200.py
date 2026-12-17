@@ -1,22 +1,36 @@
-"""Build dist/models/title-5200 from a local adapter and official base safetensors.
+"""Build a gallery title model from a local adapter and official base safetensors.
 
 Requires numpy and onnx. Run with the paths to the step-5200 adapter from
 runs/corpus4k-long/checkpoint-005200/adapter_model.safetensors and the single
 Qwen/Qwen3.5-0.8B weight shard (2fc06364715b967f1860aea9cf38778875588b17).
+For step 3600 use runs/corpus4k-v1/checkpoint-003600/adapter_model.safetensors
+and --step 3600. Pass --template dist/models/title-5200 to reuse frozen weights.
 The adapter uses rank 16 and alpha 32. Only decoder projections are replaced.
 """
 from pathlib import Path
-import sys, urllib.request, json, numpy as np, onnx
-lora,base=sys.argv[1:]
-dest=Path(__file__).resolve().parents[2]/'dist/models/title-5200'
-(dest/'onnx').mkdir(exist_ok=True,parents=True)
-url='https://huggingface.co/onnx-community/Qwen3.5-0.8B-ONNX-OPT/resolve/9a4c21d8f724176b0a7edaaed36303044451886e/'
-for file in ('config.json','generation_config.json','tokenizer.json','tokenizer_config.json','chat_template.jinja','processor_config.json','preprocessor_config.json'):
- urllib.request.urlretrieve(url+file,dest/file)
-for layer in ('embed_tokens','decoder_model_merged'):
- for suffix in ('.onnx','.onnx_data'):
-  file='onnx/'+layer+'_q4'+suffix
+import argparse, shutil, hashlib, urllib.request, json, numpy as np, onnx
+parser=argparse.ArgumentParser()
+parser.add_argument('lora',type=Path)
+parser.add_argument('base',type=Path)
+parser.add_argument('--step',choices=['3600','5200'],default='5200')
+parser.add_argument('--template',type=Path)
+args=parser.parse_args()
+lora,base=args.lora,args.base
+if args.step=='3600' and hashlib.sha256(lora.read_bytes()).hexdigest()!='68bd0b57562001517f51856620c6a2f1e0541334348a66cf704f4532e76f38ea':
+ raise ValueError('Expected corpus4k-v1 checkpoint 3600')
+dest=Path(__file__).resolve().parents[2]/f'dist/models/title-{args.step}'
+if args.template:
+ # All adapted projections are recomputed below from the original base shard.
+ shutil.copytree(args.template,dest)
+else:
+ (dest/'onnx').mkdir(exist_ok=True,parents=True)
+ url='https://huggingface.co/onnx-community/Qwen3.5-0.8B-ONNX-OPT/resolve/9a4c21d8f724176b0a7edaaed36303044451886e/'
+ for file in ('config.json','generation_config.json','tokenizer.json','tokenizer_config.json','chat_template.jinja','processor_config.json','preprocessor_config.json'):
   urllib.request.urlretrieve(url+file,dest/file)
+ for layer in ('embed_tokens','decoder_model_merged'):
+  for suffix in ('.onnx','.onnx_data'):
+   file='onnx/'+layer+'_q4'+suffix
+   urllib.request.urlretrieve(url+file,dest/file)
 def read(p):
  f=open(p,'rb')
  h=json.loads(f.read(int.from_bytes(f.read(8),'little')))

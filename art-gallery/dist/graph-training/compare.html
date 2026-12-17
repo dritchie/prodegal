@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Length and composition</title>
+<style>
+:root{color-scheme:dark;background:#151619;color:#f1f1ed;font:15px/1.55 system-ui;font-variant-numeric:tabular-nums}
+body{max-width:1080px;margin:auto;padding:3vw}
+a,summary{color:#ebc890;cursor:pointer}nav,.legend{display:flex;gap:20px;flex-wrap:wrap}
+h1,h2{font:normal clamp(2rem,4vw,3.2rem) Georgia;margin:26px 0 10px}
+h2{font-size:1.8rem}p,small,dt{color:#bcbec5}p{max-width:800px}
+dl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}dd{margin:0;font-size:1.7rem}
+progress{accent-color:#ebc890;width:100%;height:11px}
+svg{width:100%;background:#1c1e22}svg text{font:14px system-ui;fill:#bdc0c4}.legend{font-size:14px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #393b42;text-align:right;padding:7px 8px}td:first-child,th:first-child{text-align:left}
+code{overflow-wrap:anywhere}.scroll{overflow:auto}#gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}img{display:block;width:100%;aspect-ratio:1}#gallery a{text-decoration:none;color:#ccc}button,select{font:inherit;color:inherit;background:#26272b;border:1px solid #565960;border-radius:4px;padding:5px 10px}
+@media(max-width:700px){dl{grid-template-columns:1fr 1fr}svg{min-width:640px}}
+#gallery{max-height:76vh;overflow:auto}#gallery button{padding:0 0 6px;cursor:pointer}#gallery img{margin-bottom:6px}
+dialog{width:94vw;max-width:none;background:#151619;border:none}dialog section{display:grid;grid-template-columns:min(30vw,50vh) 1fr;height:78vh;gap:14px;margin-top:10px}dialog iframe{width:100%;height:100%;border:none}dialog::backdrop{background:#000c}
+@media(max-width:700px){dialog section{grid-template-columns:1fr;grid-template-rows:20vh 1fr}dialog img{width:auto;height:100%}}
+
+.rows{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.rows a{text-decoration:none;color:#ccc;font-size:13px}label{margin-right:12px;display:inline-block}h3{margin-bottom:8px}
+@media(max-width:730px){.rows{grid-template-columns:repeat(3,1fr)}}
+</style><nav><a href="./">Training</a><a href="e8/">Epoch eight</a><a href="e9/">Epoch nine</a><a href="/">Gallery</a></nav>
+<h1>Length and composition</h1>
+<p>At temperature 0.85 the median successful program shrank from 318 to 154 tokens. The share with a single art or hybrid instruction rose from 41% to 63%.to 63%.to 64%. One instruction can still wrap a complex pattern.</p>
+<p>Short programs often make a single motif easy to read. Longer ones can build texture at several scales or bury the main shape in noise. Neither length guarantees a strong composition.</p>
+<label>Temperature <select id="temp"><option>0.85</option><option>1</option></select></label>
+<label>Program length <select id="size"><option>All lengths</option><option>Under 128</option><option>128–255</option><option>256–511</option><option>512 and above</option></select></label>
+<button id="again">Next sample</button>
+<p>Random samples without replacement within each row. Images in the same column are independent. Select a thumbnail for the original image or its caption for the program.</p>
+<div id="pairs"></div>
+<script type="module">
+const source=await Promise.all([8,9].map(i=>fetch('e'+i+'/review.json').then(r=>r.json())));
+const $=s=>document.querySelector(s);
+let page=0;
+function refresh(){
+ const [lo,hi]=[[0,Infinity],[0,128],[128,256],[256,512],[512,Infinity]][$('#size').selectedIndex];
+ $('#pairs').innerHTML=source.map((a,i)=>{
+ const g=a.filter(r=>r.temp===Number($('#temp').value)&&r.stage==='rendered'&&r.length>=lo&&r.length<hi);
+ let seed=148+page;
+ for(let j=g.length-1;j>0;j--){
+  seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+  const k=Math.floor(seed/4294967296*(j+1));[g[j],g[k]]=[g[k],g[j]];
+ }
+ return '<h3>Epoch '+(8+i)+' · '+g.length+' renders</h3><div class="rows">'+g.slice(0,12).map(r=>{
+ const url='e'+(8+i)+'/'+r.id;
+ return '<div><a href="'+url+'.webp"><img alt="Draw '+(r.index+1)+'" src="'+url+'.webp"></a><a href="'+url+'.txt">#'+(r.index+1)+' · '+r.length+' tokens</a></div>';
+ }).join('')+'</div>';
+ }).join('');
+}
+$('#again').onclick=()=>{page++;refresh()};
+$('#temp').onchange=$('#size').onchange=()=>{page=0;refresh()};
+refresh();
+</script></html>

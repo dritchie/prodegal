@@ -68,7 +68,7 @@
 #mixing-board{position:fixed;right:0;top:0;bottom:110px;background:#1c2021;border-left:1px solid var(--line);width:min(326px,100%);padding:0 18px 30px;overflow:auto;z-index:4}
 .mix-head{display:flex;align-items:center;justify-content:space-between;background:#1c2021;position:sticky;top:0;z-index:1}
 .mix-head h2{font:700 21px Manrope,sans-serif}
-.mix-head button,.mix-remove{font-size:24px;color:#bdc4c0}
+#board-clear{margin-left:auto;margin-right:14px;font-size:13px}#board-clear:disabled{opacity:.45;cursor:default}#board-close,.mix-remove{font-size:24px;color:#bdc4c0}
 #mix-note,#mix-list{color:#b5bcb9;font-size:14px;line-height:1.5;margin-top:0}
 .mix-item{display:grid;grid-template-columns:70px 1fr 28px;gap:10px 12px;align-items:center;padding:18px 0;border-top:1px solid #3a4140;color:#eee}
 .mix-item strong{display:block;overflow-wrap:anywhere;margin-bottom:6px}
@@ -112,3 +112,15 @@ body.booting>header,body.booting>main,body.booting>.generation-bar{display:none}
 .title-proposal{display:inline-flex;align-items:center;gap:.5rem;max-width:100%;color:#eeeeeb}.title-candidate{min-width:0;overflow-wrap:anywhere;font-style:italic}.title-proposal button{flex:none;min-width:36px;min-height:36px;padding:.3rem .6rem;font-size:1.1rem}.title-proposal button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 
 .art-name.title-pending,#art-title.title-pending{font-family:system-ui,sans-serif;font-style:italic;font-weight:400;color:var(--muted)}
+
+#folder-heading #select-artworks{color:var(--accent)}
+.art-button[aria-pressed] .expand{display:none}
+.art-button[aria-pressed]:hover canvas{transform:none}
+.art-button[aria-pressed]::after{content:"";position:absolute;top:12px;right:12px;width:26px;height:26px;display:grid;place-items:center;border:2px solid white;background:#15171999;border-radius:50%;box-shadow:0 1px 4px #0006}
+.art-button[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:3px}
+.art-button[aria-pressed=true]::after{content:"✓";background:var(--accent);color:#1a2115;border-color:var(--accent);font-size:19px;font-weight:bold}
+#favorite-actions:not([hidden]){position:sticky;top:8px;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#202426;border:1px solid #596249;border-radius:8px;padding:12px;font-size:14px}
+#selection-count{color:var(--accent);margin-right:auto}
+#favorite-actions select,#favorite-actions button{font:inherit;color:inherit;background:#202426;border:1px solid #596249;border-radius:6px;padding:9px;max-width:100%}
+#favorite-actions #move-selected:enabled{background:var(--accent);color:#1a2115}
+#favorite-actions button:disabled{opacity:.55}

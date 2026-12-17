@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Graph transformer · Pretraining</title>
+<style>
+:root{color-scheme:dark;background:#151619;color:#f1f1ed;font:15px/1.55 system-ui;font-variant-numeric:tabular-nums}
+body{max-width:1080px;margin:auto;padding:3vw}
+a,summary{color:#ebc890;cursor:pointer}nav,.legend{display:flex;gap:20px;flex-wrap:wrap}
+h1,h2{font:normal clamp(2rem,4vw,3.2rem) Georgia;margin:26px 0 10px}
+h2{font-size:1.8rem}p,small,dt{color:#bcbec5}p{max-width:800px}
+dl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}dd{margin:0;font-size:1.7rem}
+progress{accent-color:#ebc890;width:100%;height:11px}
+svg{width:100%;background:#1c1e22}svg text{font:14px system-ui;fill:#bdc0c4}.legend{font-size:14px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #393b42;text-align:right;padding:7px 8px}td:first-child,th:first-child{text-align:left}
+code{overflow-wrap:anywhere}.scroll{overflow:auto}#gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}img{display:block;width:100%;aspect-ratio:1}#gallery a{text-decoration:none;color:#ccc}button,select{font:inherit;color:inherit;background:#26272b;border:1px solid #565960;border-radius:4px;padding:5px 10px}
+@media(max-width:700px){dl{grid-template-columns:1fr 1fr}svg{min-width:640px}}
+#gallery{max-height:76vh;overflow:auto}#gallery button{padding:0 0 6px;cursor:pointer}#gallery img{margin-bottom:6px}
+dialog{width:94vw;max-width:none;background:#151619;border:none}dialog section{display:grid;grid-template-columns:min(30vw,50vh) 1fr;height:78vh;gap:14px;margin-top:10px}dialog iframe{width:100%;height:100%;border:none}dialog::backdrop{background:#000c}
+@media(max-width:700px){dialog section{grid-template-columns:1fr;grid-template-rows:20vh 1fr}dialog img{width:auto;height:100%}}
+</style><script type="module" src="samples.js"></script>
+<nav><a href="/">Main gallery</a><a href="../graph-tokens/">Tokenizer</a><a href="../type-only/">Random grammar</a><a href="progress.json">Run metrics</a></nav>
+<h1>Graph transformer · Pretraining</h1>
+<p>14,955,264 parameters · 8 layers · 6 attention heads · 384 dimensions · 2,560 tokens</p>
+<p><a href="compare.html">Compare epochs eight and nine by program length →</a></p><p><a href="e10/">Epoch ten · 1,186 renders</a> · Lowest full validation loss. Training stopped after two more epochs without a new low. The learning rate stayed at 0.000005 from epoch ten onward.</p><p><a href="decoding.html">Epoch ten · Compare constrained and unconstrained decoding →</a></p><section id="more"></section><script src="continue.js" type="module"></script>
+<nav><a href="e9/">Epoch nine · 1,179 images</a><a href="e8/">Epoch eight · 1,052 images</a><a href="e5/">Epoch five · 853 images</a></nav>
+<p>At T = 0.85, successful draws averaged 383 tokens in epoch eight and 257 in epoch nine. Compare their first six successful draws below, in sampling order. The two rows contain different programs.</p><a style="display:flex" href="e8/"><img style="width:16.66%" alt="Epoch 8 draw 85-0000" src="e8/85-0000.webp"><img style="width:16.66%" alt="Epoch 8 draw 85-0001" src="e8/85-0001.webp"><img style="width:16.66%" alt="Epoch 8 draw 85-0002" src="e8/85-0002.webp"><img style="width:16.66%" alt="Epoch 8 draw 85-0003" src="e8/85-0003.webp"><img style="width:16.66%" alt="Epoch 8 draw 85-0004" src="e8/85-0004.webp"><img style="width:16.66%" alt="Epoch 8 draw 85-0005" src="e8/85-0005.webp"></a><a style="display:flex" href="e9/"><img style="width:16.66%" alt="Epoch 9 draw 85-0000" src="e9/85-0000.webp"><img style="width:16.66%" alt="Epoch 9 draw 85-0001" src="e9/85-0001.webp"><img style="width:16.66%" alt="Epoch 9 draw 85-0002" src="e9/85-0002.webp"><img style="width:16.66%" alt="Epoch 9 draw 85-0003" src="e9/85-0003.webp"><img style="width:16.66%" alt="Epoch 9 draw 85-0004" src="e9/85-0004.webp"><img style="width:16.66%" alt="Epoch 9 draw 85-0005" src="e9/85-0005.webp"></a>
+<section id="lengths"></section><script type="module" src="lengths.js"></script><h2>First epoch</h2><div id="top">Checking endymion…</div>
+<section id="samples" hidden><h2>Generated graphs</h2><p>Lowering temperature increased the render rate, with a shift toward shorter programs. At T = 1 the average draw contained 364 tokens, but successful draws averaged 187. At T = 0.85 those averages were 273 and 170. The training mean was 410.</p>
+<p>Look for fine branching lines and large color fields alongside nearly black frames and noisy textures. The most frequent engine error was an invalid contour background (184 draws). This construction requires the background to match the foreground palette and obey specific mask and layer rules.</p><div id="generation"></div><div id="gallery"></div></section>
+<h2>Next-token loss</h2>
+<div class="legend"><span style="color:#85d6c0">Training · recent batches</span><span style="color:#ebc890">Validation · fixed 768 graphs</span></div>
+<div class="scroll"><svg viewBox="0 0 980 305" id="chart" role="img" aria-label="Loss in nats per token by step"></svg></div>
+<p>Lower is better. Training batches group similar lengths, so individual readings can fluctuate. The checkpoint with the lowest loss on the validation sample is evaluated on the complete validation and test splits.</p>
+<div id="eval"></div>
+<details><summary>Validation history</summary><table id="history"></table></details>
+<h2>Run details</h2>
+<p>Trained from scratch on the adaptive graph corpus. Each graph starts with BOS, ends with EOS and has its own causal attention context. Padding is ignored in the loss. Gradient norm is clipped at 1. AdamW warms up over 500 steps, then follows a cosine schedule from 0.0008 to 0.00008.</p>
+<p><code>/home/dritchie/prodegal/runs/graph15-v1/</code></p>
+<script type="module">
+const $=s=>document.querySelector(s),fmt=n=>n.toLocaleString('en-US'),loss=n=>n.toFixed(4);
+function show({events,status,temp,peak,power,timestamp}){
+ const last=events.at(-1),first=events[0],training=events.filter(e=>e.train!==undefined),val=events.filter(e=>e.validation!==undefined),best=val.reduce((a,b)=>a.validation<b.validation?a:b);
+ const state=status?(status.exit_code===0&&last.complete?'Complete':'Stopped'):'Training snapshot';
+ const share=last.tokens/first.train_targets;
+ $('#top').innerHTML='<dl>'+[['Status',state],['Epoch', (100*share).toFixed(1)+'%'],['Step',fmt(last.step)+' / '+fmt(first.steps)],['Best probe loss',loss(best.validation)]].map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl><progress max="1" value="'+share+'"></progress><p>'+fmt(last.tokens)+' prediction targets · GPU peak '+peak+' °C · '+power+' W cap · '+new Date(timestamp*1000).toLocaleString()+'</p>';
+ const W=896,H=236,limit=Math.max(last.step,100),X=i=>58+W*i/limit,Y=y=>20+H*(1-y/8);
+ let chart='';
+ for(let i=0;i<=8;i+=2)chart+='<path stroke="#393b42" d="M58 '+Y(i)+'h896"/><text x="27" y="'+(Y(i)+5)+'">'+i+'</text>';
+ for(let i=0;i<=4;i++)chart+='<text text-anchor="middle" x="'+X(limit*i/4)+'" y="285">'+fmt(Math.round(limit*i/4))+'</text>';
+ for(const [series,k,c] of [[training,'train','#85d6c0'],[val,'validation','#ebc890']]){
+  chart+='<polyline stroke="'+c+'" fill="none" stroke-width="2" points="'+series.map(r=>X(r.step)+','+Y(r[k])).join(' ')+'"/>';
+  if(series===val)for(const r of series)chart+='<circle cx="'+X(r.step)+'" cy="'+Y(r[k])+'" r="3" fill="'+c+'"><title>Step '+fmt(r.step)+' · '+loss(r[k])+'</title></circle>';
+ }
+ $('#chart').innerHTML=chart;
+ $('#history').innerHTML='<tr><th>Step</th><th>Targets</th><th>Probe loss</th></tr>'+val.slice().reverse().map(r=>'<tr><td>'+fmt(r.step)+'</td><td>'+fmt(r.tokens)+'</td><td>'+loss(r.validation)+'</td></tr>').join('');
+ if(last.complete)$('#eval').innerHTML='<p>Selected step <b>'+fmt(last.best_step)+'</b> · Full validation <b>'+loss(last.full_validation)+'</b> · Test <b>'+loss(last.test)+'</b> nats per token.</p>';
+}
+async function refresh(){
+ try{const d=await fetch('progress.json',{cache:'no-store'}).then(r=>r.json());show(d);if(!d.status)setTimeout(refresh,30000)}
+ catch(e){$('#top').textContent='Metrics unavailable. Retrying in 30 seconds.';setTimeout(refresh,30000)}
+}
+refresh();
+</script></html>

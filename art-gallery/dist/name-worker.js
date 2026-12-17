@@ -1,8 +1,9 @@
 import {ArtworkPriority} from './artwork-priority.js?v=warp-distance-1';
 import {generateVariant} from './title-pipeline.js?v=text-titles-1';
 let model,tokenizer,api,currentJob=null;const cancelled=new Set();const priority=new ArtworkPriority();const waitForArtwork=check=>priority.wait(check);
-const automatic=new URL(self.location.href).searchParams.has('automatic');
-const MODEL=automatic?'title-5200':'onnx-community/Qwen3.5-4B-ONNX-OPT',REVISION=automatic?'main':'bb072268d0912bdc5cf4f41c8c6f53a03fd68624';
+const checkpoint=new URL(self.location.href).searchParams.get('automatic');
+const automatic=Boolean(checkpoint);
+const MODEL=automatic?'title-'+checkpoint:'onnx-community/Qwen3.5-4B-ONNX-OPT',REVISION=automatic?'main':'bb072268d0912bdc5cf4f41c8c6f53a03fd68624';
 self.onmessage=async({data})=>{
  if(data.action==='pause'){priority.setPaused(data.paused);return;}
  if(data.action==='cancel'){if(currentJob===data.job)cancelled.add(data.job);priority.wake();return;}
@@ -16,16 +17,25 @@ self.onmessage=async({data})=>{
    if(!navigator.gpu)throw new Error('WebGPU is unavailable. Use a browser with WebGPU support.');
    const adapter=await navigator.gpu.requestAdapter();if(!adapter?.features.has('shader-f16'))throw new Error('This GPU does not support the required WebGPU features.');
    }
-   send({progress:automatic?'Loading title model…':'Loading Qwen locally (language weights on first use)…'});
+   send({progress:automatic?'Loading title model weights…':'Loading Qwen locally (language weights on first use)…'});
    api=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js');api.env.allowLocalModels=automatic;
    if(automatic){
     api.env.allowRemoteModels=false;
     api.env.localModelPath=new URL('./models/',self.location.href).pathname;
    }
    tokenizer=await api.AutoTokenizer.from_pretrained(MODEL,{revision:REVISION});
-   model=await api.AutoModelForCausalLM.from_pretrained(MODEL,{revision:REVISION,device,dtype:{embed_tokens:'q4',decoder_model_merged:'q4'},progress_callback:p=>{if(p.status==='progress'&&!cancelled.has(data.job))send({progress:automatic&&p.progress>=100?'Preparing title model…':`Loading Qwen: ${p.file?.split('/').at(-1)} · ${Math.round(p.progress??0)}%`});}});
+   model=await api.AutoModelForCausalLM.from_pretrained(MODEL,{revision:REVISION,device,dtype:{embed_tokens:'q4',decoder_model_merged:'q4'},progress_callback:p=>{
+    if(p.status!=='progress'||cancelled.has(data.job))return;
+    const file=p.file?.split('/').at(-1);
+    if(automatic){
+     if(!file?.endsWith('.onnx_data'))return;
+     const part=file.startsWith('embed')?'token embeddings':'decoder';
+     send({progress:`Loading title model weights… ${part} ${Math.round(p.progress??0)}%`,value:p.progress/100});
+    }else send({progress:`Loading Qwen: ${file} · ${Math.round(p.progress??0)}%`});
+   }});
   }
   check();
+  if(automatic&&data.action==='init'){send({result:true});return;}
   const generate=async(prompt,{maxTokens})=>{
    await waitForArtwork(check);
    const text=tokenizer.apply_chat_template([{role:'user',content:prompt}],{tokenize:false,add_generation_prompt:true,enable_thinking:false});

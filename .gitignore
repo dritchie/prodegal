@@ -9,13 +9,48 @@
 /art-gallery/dist/generator-search/batches/
 /art-gallery/dist/generator-search/batches.js
 
-# Generated interaction report previews and replay graphs.
-/art-gallery/dist/interaction-review/*.webp
-/art-gallery/dist/interaction-review/*.json
-/art-gallery/dist/hybridize-review/*.webp
-/art-gallery/dist/hybridize-review/*.json
-/art-gallery/dist/board-review/*.webp
-/art-gallery/dist/board-review/*.json
+# Local experiment data. Keep authored HTML, scripts and styles visible.
+# Existing versioned reference sets stay intact.
+/art-gallery/dist/*-review/**/*.webp
+/art-gallery/dist/*-review/**/*.png
+/art-gallery/dist/*-review/**/*.json
+/art-gallery/dist/*-training/**/*.txt
+/art-gallery/dist/*-training/**/*.webp
+/art-gallery/dist/*-training/**/*.png
+/art-gallery/dist/*-training/**/*.json
+/art-gallery/dist/*-dataset/**/*.json
+/art-gallery/dist/*-dataset/**/*.txt
+/art-gallery/dist/*-dataset/**/*.webp
+/art-gallery/dist/*-grammar/**/*.json
+/art-gallery/dist/*-grammar/**/*.webp
+/art-gallery/dist/*-tokens/**/*.json
+/art-gallery/dist/grammar-full/**/*.json
+/art-gallery/dist/grammar-full/**/*.webp
+/art-gallery/dist/type-only/**/*.json
+/art-gallery/dist/type-only/**/*.webp
+
+# Renderer reports are generated in full by benchmark scripts.
+/art-gallery/dist/renderer-audit/
+/art-gallery/dist/renderer-dag/
+/art-gallery/dist/renderer-profile/
+/art-gallery/dist/*-results/
+/art-gallery/dist/*-benchmark/**/*results.json
+/art-gallery/dist/*-comparison/**/*results.json
+
+# Local training runs and development tools.
+/art-gallery/benchmarks/**/checkpoints/
+/art-gallery/benchmarks/**/runs/
+/art-gallery/benchmarks/**/*.pt
+/art-gallery/benchmarks/**/*.pth
+/art-gallery/benchmarks/**/*.safetensors
+/art-gallery/benchmarks/**/*.ckpt
+/art-gallery/benchmarks/**/*.log
+.DS_Store
+node_modules/
+.venv/
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
 
 # Local Python caches.
 __pycache__/

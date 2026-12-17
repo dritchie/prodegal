@@ -19,11 +19,14 @@ const roles={
 const legacyOrder=['geometry','transform','ink','mask','material','palette','image'];
 export const roleLabel=role=>roles[role]?.[0]??role;
 export function boardUnits(item,available){
- const enabled=new Set(item.enabled.map(r=>({mask:'geometry'}[r]??r)));
+ // Old boards stored a standalone pigment field under Shape.
+ const pigment=!available.includes('geometry')&&available.includes('material')&&item.g&&pigmentField(surface(item.g));
+ const current=r=>pigment&&r==='geometry'?'material':r==='mask'?'geometry':r;
+ const enabled=new Set(item.enabled.map(current));
  const remaining=new Set(available);
  const units=[];
  for(const group of item.groups??[]){
-  const members=available.filter(r=>remaining.has(r)&&group.includes(r));
+  const members=available.filter(r=>remaining.has(r)&&group.map(current).includes(r));
   if(members.length<2)continue;
   for(const r of members)remaining.delete(r);
   units.push(members);
@@ -183,6 +186,16 @@ function underTone(layout){
  return layout.op==='mix'&&layout.b?.op==='terrace'&&canonical(layout.a)===canonical(layout.b.a)
   ?layout.a:layout;
 }
+// A noise-driven deposition painted directly is the texture itself.
+// Keep structural uses (masks, contours and composite layouts) intact.
+function pigmentField(s){
+ if(s?.kind!=='tone'||s.layer.treatment!=='applyPalette')return;
+ if(![...spine(s.layout)].some(n=>n.op==='deposition'))return;
+ const {value,steps}=factor(s.layout,undefined,true);
+ const field=value.layout;
+ if(field.op==='deposition'&&['fbm','ridged'].includes(field.driver?.op))
+  return {field,steps};
+}
 function extract(g){
  let s=surface(g);
  const detail=s&&fineModulation(s.layout);
@@ -193,7 +206,7 @@ function extract(g){
   replaceField(substrate(g),detail,detail.a);
   s=surface(g);
  }
- const parts=[],slot=textureSlot(s);
+ const parts=[],slot=textureSlot(s),pigment=pigmentField(s);
  let texturePlace;
 
  const {layer,kind,layoutKind,pattern,trace,paper}=s??{};
@@ -216,7 +229,11 @@ function extract(g){
  // field is the shape. Plain coverage masks travel with the shape itself.
  if(s){
  const mask=kind==='masked'&&!trace&&!isStipple(layer)?layer.mask:undefined;
- for(const layout of spine(s.layout)){
+ if(pigment&&add('material',{slot:'pigment',layout:pigment.field},'paintField',
+    {title:opName(pigment.field.driver.op)+' + Deposition'})){
+  if(pigment.steps.length)add('transform',{slot:'pigment',steps:pigment.steps},'paintMapping',
+   {exact:canonical({layout:s.layout}),title:pigment.steps.map(n=>opName(n.op)).join(' + ')});
+ }else for(const layout of spine(s.layout)){
   if(layout.op==='constant')continue;
   const {value,steps}=factor(layout,mask);
   if(kind==='tone')value.layout=withoutTone(value.layout);
@@ -290,6 +307,11 @@ function extract(g){
     else match.place||=place;
     return;
    }
+   if(type==='spatial'&&pigment&&parts.some(p=>p.kind==='paintMapping')&&
+      pigment.steps.some(({useInput,...step})=>{
+       const {b,...rest}=value[0];
+       return canonical(step)===canonical(useInput?rest:value[0]);
+      }))return;
    if(type==='spatial'&&parts.some(p=>p.role===role&&p.paired&&
     JSON.parse(p.code).some(step=>canonical(step)===canonical(value[0]))))return;
    add(role,value,type,{title,place,port});
@@ -637,7 +659,8 @@ function destinations(g,s,parts,modern=true,editing=false){
    const program=view.program;
    const layer=path[0]==='layer'?program.layers[Number(path[1])-1]:view.layer;
    if(p.kind==='paintField'||p.kind==='paintMapping'){
-    const slot=textureSlot(view);
+    const slot=value.slot==='pigment'&&view.kind==='tone'
+     ?{name:'pigment',layer:view.layer}:textureSlot(view);
     if(slot?.name!==value.slot)return null;
     extras.push({p,value,layer:slot.layer});
     continue;
@@ -885,7 +908,13 @@ export function composeFragments(genome,run){
    if(!candidates.length)continue;
    const s=surface(g);
    if(!s)break;
-   const items=candidates.filter(f=>f.components.every(p=>!used.has(p.role))&&canTransfer(g,s,f.components));
+   // A standalone paint source occupies the same field as a chosen Shape.
+   const items=candidates.filter(f=>{
+    if(f.components.some(p=>used.has(p.role)))return false;
+    if(used.has('geometry')&&f.components.some(p=>p.recipes.some(r=>
+     r.kind==='paintField'&&JSON.parse(r.code).slot==='pigment')))return false;
+    return canTransfer(g,s,f.components);
+   });
    if(!items.length)continue;
    const decision=distribution(role,items,run);
    decisions.push(decision);
@@ -965,7 +994,10 @@ export function buildAround(unit,run,compile){
   Object.assign(view,surface(g));
  }
  const slot=textureSlot(view);
- if(slot?.name==='background'){
+ const pigment=pigmentField(view);
+ if(kinds.has('paintField')&&pigment){
+  if(!roles.has('transform'))view.layer.field=pigment.field;
+ }else if(slot?.name==='background'){
   // Resample the subject, retaining the distance fade and every reference
   // to it. Feeding an arbitrary scalar into a flame envelope flattens it.
   if(!roles.has('geometry'))replaceField(view.program,view.layout,{...view.layout,seed:run.seed});

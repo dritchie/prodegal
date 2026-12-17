@@ -1,5 +1,7 @@
 # Project workflow
 
+- Keep generated previews, replay files, measurements, datasets, caches and checkpoints out of Git. For each new report or experiment, add scoped ignore rules with the generator and verify with `git status --short --untracked-files=all` and `git check-ignore`. Preserve authored viewers, working inputs, reference sets and runtime dependencies.
+
 - Serve completed changes locally and provide localhost links for all work, including the main gallery and review reports. Do not deploy to the Private Site unless the user explicitly requests deployment. This supersedes the previous standing deployment authorization (December 14, 2026).
 - If deployment is explicitly requested, follow the Sites skill and preserve the Site's existing audience and identity in `art-gallery/.openai/hosting.json`. Publish from a separate temporary checkout outside this repository, copying the reviewed `art-gallery/` source there. Never initialize a nested Git repository in `art-gallery/`.
 - Leave this repository's working changes uncommitted for SourceTree review unless the user requests a commit.
@@ -10,6 +12,7 @@
 - For visual changes, inspect representative outputs and failure cases, using matched before/after examples where possible. Consider composition, hierarchy, balance, contrast, color harmony, rhythm, negative space, coherence across scales and variety across the set. Look for artifacts, including ghosting and detail that obscures structure. Explain material tradeoffs and flag disagreements with the metrics before recommending adoption.
 - For generator searches, exclude edits that blend or subtract a warped copy of a field or mask with its unwarped original, including in recombinations of cached results.
 - Do not build abstractions that blend parallel results of the same operation with different settings, including through channel readers or masks. Enforce this at construction and test combinations of abstractions. Single operations and serial transformations remain allowed.
+- Learned graphs may share branch inputs. Do not apply the generator-search branch restrictions to learned graph decoding or evaluation.
 
 ## Generator search retention
 

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createPlanner,stepRun,compileRun,createRun,finishRun,guidedBatch,seededRandom,features} from './dist/gallery-generator.js';
-import {aspects,fragmentLibrary} from './dist/gallery/fragments.js';
+import {aspects,fragmentLibrary,availableParts} from './dist/gallery/fragments.js';
 import {completeGallery,reviseCompletedVotes,sessionModel,reviseVote} from './dist/guided-preferences.js';
 import {id,validateProgram} from './dist/hybrid-genome.js';
 import {packState,unpackState} from './dist/exploration.js';
@@ -189,7 +189,7 @@ test('shared silhouette and flame substitutions preserve recipient envelopes',()
 });
 test('fixed audit set offers non-color choices, respects filters and validates combinations',()=>{
  const batch=guidedBatch(undefined,seededRandom(120),240);
- for(const g of batch)assert.ok(aspects(g).some(a=>a.role==='geometry'),g.seed);
+ for(const g of batch)assert.ok(availableParts(g).some(a=>a.role==='geometry'||a.recipes.some(r=>r.kind==='paintField'&&JSON.parse(r.code).slot==='pigment')),g.seed);
  const state=stateFor(...[1039158876,2832457957,4259935540,2324362872,2764272165].map(draw));
  state.mixingBoard[0].enabled=['palette'];
  const library=fragmentLibrary(state);
@@ -516,4 +516,23 @@ test('a starting choice can still combine with a different chip and learn from a
  assert.deepEqual(compileRun(g.generationTrace),g);
  state.votes[id(g)]={g,vote:-1};
  assert.ok(completeGallery(state,[g,draw(221)]).weights[shape.key]<model.weights[shape.key]);
+});
+
+test('noise-driven pigment is Texture and its self-warp follows the selected field',()=>{
+ const donor=draw(1602102990);
+ donor.layers=donor.layers.slice(0,1);
+ donor.effects=[];
+ const layer=donor.layers[0],f=layer.field;
+ layer.field={op:'warp',a:f,b:f,amount:.72,displacementScale:.18,offsetX:.13,offsetY:-.09};
+ const chips=aspects(donor);
+ assert.deepEqual(chips.map(c=>c.label),['Transform','Color','Texture']);
+ assert.match(chips.at(-1).help,/Fractal Noise \+ Deposition/);
+ const old=linked(donor,['geometry']);
+ assert.equal(fragmentLibrary(old)[0].role,'material');
+ const plain=forceUnits(tile,old);
+ assert.deepEqual(plain.layers[0].field.a.a,f);
+ const mapped=forceUnits(tile,linked(donor,['transform']));
+ assert.deepEqual(mapped.layers[0].field,{...layer.field,a:tile.layers[0].field,b:tile.layers[0].field});
+ const both=forceUnits(tile,linked(donor,['geometry','transform']));
+ assert.deepEqual(both.layers[0].field,layer.field);
 });
