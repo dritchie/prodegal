@@ -2,6 +2,7 @@ import math
 
 import torch
 
+import fused
 from kernels import f, grid, random_grid, random_values, resize, sample
 
 
@@ -174,27 +175,31 @@ def marks(s, a, n, random, velocity):
     # Integrate every path in parallel, then restore stroke/step/substep
     # order before applying the gallery's last-writer rule.
     x, y = random.strokes(s["strokeCount"])
-    x, y = x * n, y * n
-    start = sample(a, x / n * len(a), y / n * len(a))
-    live = torch.ones_like(x, dtype=torch.bool)
     speed = 1.9 * n / 420 * s["speedScale"]
     influence = s.get("fieldInfluence", 0) if s.get("treatment") == "filaments" else 0
-    paths = []
-    for _ in range(s["steps"]):
-        if callable(velocity):
-            vx, vy = velocity(x / n, y / n)
-        else:
-            vx, vy = (sample(t, x / n * len(t), y / n * len(t)) for t in velocity)
-        if influence:
-            angle = sample(a, x / n * len(a), y / n * len(a)) * 6.283
-            vx, vy = vx + angle.cos() * influence, vy + angle.sin() * influence
-        xx, yy = x + vx * speed, y + vy * speed
-        paths.append(torch.stack([x, y, xx - x, yy - y, start, live], -1))
-        live = live & (xx >= 0) & (xx < n) & (yy >= 0) & (yy < n)
-        x, y = torch.where(live, xx, 0.0), torch.where(live, yy, 0.0)
-    if not paths:
-        return a.new_zeros((n, n)), a.new_zeros((n, n))
-    x, y, dx, dy, z, live = torch.stack(paths, 1).reshape(-1, 6).unbind(-1)
+    if fused.enabled(a) and not callable(velocity) and len(x) and s["steps"] > 0:
+        packed = fused.paths(x, y, a, velocity, n, s["steps"], speed, influence)
+    else:
+        x, y = x * n, y * n
+        start = sample(a, x / n * len(a), y / n * len(a))
+        live = torch.ones_like(x, dtype=torch.bool)
+        paths = []
+        for _ in range(s["steps"]):
+            if callable(velocity):
+                vx, vy = velocity(x / n, y / n)
+            else:
+                vx, vy = (sample(t, x / n * len(t), y / n * len(t)) for t in velocity)
+            if influence:
+                angle = sample(a, x / n * len(a), y / n * len(a)) * 6.283
+                vx, vy = vx + angle.cos() * influence, vy + angle.sin() * influence
+            xx, yy = x + vx * speed, y + vy * speed
+            paths.append(torch.stack([x, y, xx - x, yy - y, start, live], -1))
+            live = live & (xx >= 0) & (xx < n) & (yy >= 0) & (yy < n)
+            x, y = torch.where(live, xx, 0.0), torch.where(live, yy, 0.0)
+        if not paths:
+            return a.new_zeros((n, n)), a.new_zeros((n, n))
+        packed = torch.stack(paths, 1)
+    x, y, dx, dy, z, live = packed.reshape(-1, 6).unbind(-1)
     parts = (torch.hypot(dx, dy) * 420 / n).ceil().long().clamp_min(1)
     radius = max(0.65, s["strokeRadius"]) * n / 420
     # Beyond a canvas diagonal, even a trajectory leaving a corner cannot

@@ -1,0 +1,2588 @@
+{
+ "capture": {
+  "groups": [
+   [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+   ],
+   [
+    5,
+    37,
+    11,
+    10,
+    25,
+    29,
+    28,
+    34,
+    32,
+    26,
+    8,
+    7,
+    6,
+    19,
+    38,
+    15,
+    27,
+    23,
+    12,
+    2,
+    20,
+    14,
+    17,
+    9,
+    21,
+    31,
+    24,
+    39,
+    22,
+    36,
+    18,
+    35
+   ],
+   [
+    11,
+    21,
+    39,
+    24,
+    23,
+    13,
+    16,
+    2,
+    3,
+    28,
+    12,
+    34,
+    5,
+    17,
+    6,
+    32,
+    26,
+    30,
+    22,
+    20,
+    9,
+    33,
+    37,
+    4,
+    14,
+    10,
+    27,
+    7,
+    19,
+    31,
+    38,
+    29
+   ],
+   [
+    22,
+    3,
+    26,
+    11,
+    32,
+    19,
+    13,
+    9,
+    6,
+    33,
+    1,
+    0,
+    37,
+    10,
+    17,
+    5,
+    28,
+    39,
+    34,
+    30,
+    23,
+    16,
+    35,
+    31,
+    36,
+    24,
+    29,
+    18,
+    27,
+    15,
+    38,
+    25
+   ],
+   [
+    36,
+    32,
+    27,
+    13,
+    25,
+    18,
+    33,
+    19,
+    17,
+    35,
+    37,
+    5,
+    1,
+    4,
+    3,
+    38,
+    24,
+    23,
+    39,
+    28,
+    30,
+    14,
+    21,
+    10,
+    34,
+    16,
+    20,
+    7,
+    8,
+    6,
+    22,
+    9
+   ],
+   [
+    16,
+    38,
+    11,
+    3,
+    25,
+    4,
+    10,
+    12,
+    26,
+    28,
+    37,
+    31,
+    33,
+    15,
+    17,
+    36,
+    8,
+    9,
+    22,
+    2,
+    7,
+    24,
+    18,
+    14,
+    6,
+    32,
+    20,
+    29,
+    5,
+    0,
+    13,
+    23
+   ]
+  ],
+  "names": [
+   "85-0254",
+   "100-0218",
+   "100-0047",
+   "85-0426",
+   "100-0567",
+   "100-0514",
+   "100-0473",
+   "100-0282",
+   "85-0421",
+   "100-0198",
+   "85-0319",
+   "85-0425",
+   "85-0100",
+   "100-0169",
+   "85-0171",
+   "100-0872",
+   "100-0060",
+   "100-0058",
+   "100-0177",
+   "100-0454",
+   "100-0489",
+   "85-0028",
+   "85-0193",
+   "100-0051",
+   "85-0126",
+   "100-0416",
+   "85-0384",
+   "85-0274",
+   "85-0357",
+   "100-0862",
+   "100-0461",
+   "100-0941",
+   "100-0053",
+   "100-0100",
+   "100-0107",
+   "100-0579",
+   "100-0716",
+   "100-0911",
+   "85-0112",
+   "85-0386"
+  ],
+  "trials": [
+   {
+    "phase": "warmup",
+    "mode": "",
+    "group": 0,
+    "ms": 1054.8230829881504,
+    "counts": {}
+   },
+   {
+    "phase": "capture",
+    "mode": "noise gabor fluid",
+    "group": 0,
+    "ms": 1016.2340459937695,
+    "counts": {
+     "fluid build": 9,
+     "gabor build": 3,
+     "noise build": 22,
+     "gabor hit": 6,
+     "noise hit": 2
+    }
+   },
+   {
+    "phase": "verify",
+    "mode": "noise gabor fluid",
+    "group": 1,
+    "ms": 538.6763619899284,
+    "counts": {
+     "fluid miss": 7,
+     "noise hit": 18,
+     "gabor hit": 6
+    }
+   },
+   {
+    "phase": "frozen",
+    "mode": "",
+    "group": 1,
+    "ms": 550.4817420151085,
+    "counts": {}
+   },
+   {
+    "phase": "frozen",
+    "mode": "noise gabor fluid",
+    "group": 1,
+    "ms": 472.65871200943366,
+    "counts": {
+     "fluid miss": 7,
+     "noise hit": 18,
+     "gabor hit": 6
+    }
+   },
+   {
+    "phase": "frozen",
+    "mode": "noise gabor fluid",
+    "group": 2,
+    "ms": 700.191570998868,
+    "counts": {
+     "fluid miss": 5,
+     "fluid hit": 4,
+     "gabor hit": 7,
+     "noise hit": 20
+    }
+   },
+   {
+    "phase": "frozen",
+    "mode": "",
+    "group": 2,
+    "ms": 781.388622999657,
+    "counts": {}
+   },
+   {
+    "phase": "frozen",
+    "mode": "",
+    "group": 3,
+    "ms": 660.5582159827463,
+    "counts": {}
+   },
+   {
+    "phase": "frozen",
+    "mode": "noise gabor fluid",
+    "group": 3,
+    "ms": 628.3745800028555,
+    "counts": {
+     "fluid miss": 8,
+     "gabor hit": 8,
+     "noise hit": 17,
+     "noise miss": 1
+    }
+   },
+   {
+    "phase": "frozen",
+    "mode": "noise gabor fluid",
+    "group": 4,
+    "ms": 630.713837017538,
+    "counts": {
+     "fluid miss": 7,
+     "fluid hit": 1,
+     "gabor hit": 5,
+     "noise hit": 15,
+     "noise miss": 2
+    }
+   },
+   {
+    "phase": "frozen",
+    "mode": "",
+    "group": 4,
+    "ms": 657.7299150230829,
+    "counts": {}
+   },
+   {
+    "phase": "frozen",
+    "mode": "",
+    "group": 5,
+    "ms": 732.1156969992444,
+    "counts": {}
+   },
+   {
+    "phase": "frozen",
+    "mode": "noise gabor fluid",
+    "group": 5,
+    "ms": 684.6603190060705,
+    "counts": {
+     "fluid miss": 8,
+     "gabor hit": 7,
+     "noise hit": 21
+    }
+   },
+   {
+    "phase": "populate",
+    "mode": "noise gabor fluid",
+    "group": 1,
+    "ms": 507.0235900057014,
+    "counts": {
+     "fluid build": 7,
+     "noise hit": 18,
+     "gabor hit": 6
+    }
+   },
+   {
+    "phase": "populate",
+    "mode": "noise gabor fluid",
+    "group": 2,
+    "ms": 711.2725419865455,
+    "counts": {
+     "fluid build": 5,
+     "fluid hit": 4,
+     "gabor hit": 7,
+     "noise hit": 20
+    }
+   },
+   {
+    "phase": "populate",
+    "mode": "noise gabor fluid",
+    "group": 3,
+    "ms": 632.028360007098,
+    "counts": {
+     "fluid hit": 5,
+     "fluid build": 2,
+     "fluid miss": 1,
+     "gabor hit": 8,
+     "noise hit": 17,
+     "noise miss": 1
+    }
+   },
+   {
+    "phase": "populate",
+    "mode": "noise gabor fluid",
+    "group": 4,
+    "ms": 604.185389005579,
+    "counts": {
+     "fluid miss": 2,
+     "fluid hit": 6,
+     "gabor hit": 5,
+     "noise hit": 15,
+     "noise miss": 2
+    }
+   },
+   {
+    "phase": "populate",
+    "mode": "noise gabor fluid",
+    "group": 5,
+    "ms": 679.3868730019312,
+    "counts": {
+     "fluid hit": 8,
+     "gabor hit": 7,
+     "noise hit": 21
+    }
+   },
+   {
+    "phase": "steady",
+    "mode": "",
+    "group": 0,
+    "ms": 866.8174499762245,
+    "counts": {}
+   },
+   {
+    "phase": "steady",
+    "mode": "noise",
+    "group": 0,
+    "ms": 859.7232589963824,
+    "counts": {
+     "noise hit": 24
+    }
+   },
+   {
+    "phase": "steady",
+    "mode": "gabor",
+    "group": 0,
+    "ms": 844.2557110101916,
+    "counts": {
+     "gabor hit": 9
+    }
+   },
+   {
+    "phase": "steady",
+    "mode": "fluid",
+    "group": 0,
+    "ms": 875.1221069833264,
+    "counts": {
+     "fluid hit": 9
+    }
+   },
+   {
+    "phase": "steady",
+    "mode": "noise gabor fluid",
+    "group": 0,
+    "ms": 789.01660698466,
+    "counts": {
+     "fluid hit": 9,
+     "gabor hit": 9,
+     "noise hit": 24
+    }
+   },
+   {
+    "phase": "steady",
+    "mode": "noise",
+    "group": 1,
+    "ms": 527.8336649935227,
+    "counts": {
+     "noise hit": 18
+    }
+   },
+   {
+    "phase": "steady",
+    "mode": "gabor",
+    "group": 1,
+    "ms": 508.70802500867285,
+    "counts": {
+     "gabor hit": 6
+    }
+   },
+   {
+    "phase": "steady",
+    "mode": "fluid",
+    "group": 1,
+    "ms": 525.1889399951324,
+    "counts": {
+     "fluid hit": 7
+    }
+   },
+   {
+    "phase": "steady",
+    "mode": "noise gabor fluid",
+    "group": 1,
+    "ms": 474.77002401137725,
+    "counts": {
+     "fluid hit": 7,
+     "noise hit": 18,
+     "gabor hit": 6
+    }
+   },
+   {
+    "phase": "steady",
+    "mode": "",
+    "group": 1,
+    "ms": 528.4172719984781,
+    "counts": {}
+   },
+   {
+    "phase": "steady",
+    "mode": "gabor",
+    "group": 2,
+    "ms": 760.0908759923186,
+    "counts": {
+     "gabor hit": 7
+    }
+   },
+   {
+    "phase": "steady",
+    "mode": "fluid",
+    "group": 2,
+    "ms": 752.7340389788151,
+    "counts": {
+     "fluid hit": 9
+    }
+   },
+   {
+    "phase": "steady",
+    "mode": "noise gabor fluid",
+    "group": 2,
+    "ms": 718.8900000182912,
+    "counts": {
+     "fluid hit": 9,
+     "gabor hit": 7,
+     "noise hit": 20
+    }
+   },
+   {
+    "phase": "steady",
+    "mode": "",
+    "group": 2,
+    "ms": 750.560893007787,
+    "counts": {}
+   },
+   {
+    "phase": "steady",
+    "mode": "noise",
+    "group": 2,
+    "ms": 729.6739979938138,
+    "counts": {
+     "noise hit": 20
+    }
+   },
+   {
+    "phase": "steady",
+    "mode": "fluid",
+    "group": 3,
+    "ms": 670.0491300143767,
+    "counts": {
+     "fluid hit": 7,
+     "fluid miss": 1
+    }
+   },
+   {
+    "phase": "steady",
+    "mode": "noise gabor fluid",
+    "group": 3,
+    "ms": 641.924118011957,
+    "counts": {
+     "fluid hit": 7,
+     "fluid miss": 1,
+     "gabor hit": 8,
+     "noise hit": 17,
+     "noise miss": 1
+    }
+   },
+   {
+    "phase": "steady",
+    "mode": "",
+    "group": 3,
+    "ms": 663.300700020045,
+    "counts": {}
+   },
+   {
+    "phase": "steady",
+    "mode": "noise",
+    "group": 3,
+    "ms": 659.9810660118237,
+    "counts": {
+     "noise hit": 17,
+     "noise miss": 1
+    }
+   },
+   {
+    "phase": "steady",
+    "mode": "gabor",
+    "group": 3,
+    "ms": 657.9914409958292,
+    "counts": {
+     "gabor hit": 8
+    }
+   },
+   {
+    "phase": "steady",
+    "mode": "noise gabor fluid",
+    "group": 4,
+    "ms": 608.3211939840112,
+    "counts": {
+     "fluid miss": 2,
+     "fluid hit": 6,
+     "gabor hit": 5,
+     "noise hit": 15,
+     "noise miss": 2
+    }
+   },
+   {
+    "phase": "steady",
+    "mode": "",
+    "group": 4,
+    "ms": 643.6571780068334,
+    "counts": {}
+   },
+   {
+    "phase": "steady",
+    "mode": "noise",
+    "group": 4,
+    "ms": 622.6574479951523,
+    "counts": {
+     "noise hit": 15,
+     "noise miss": 2
+    }
+   },
+   {
+    "phase": "steady",
+    "mode": "gabor",
+    "group": 4,
+    "ms": 660.9369890065864,
+    "counts": {
+     "gabor hit": 5
+    }
+   },
+   {
+    "phase": "steady",
+    "mode": "fluid",
+    "group": 4,
+    "ms": 659.6927680075169,
+    "counts": {
+     "fluid miss": 2,
+     "fluid hit": 6
+    }
+   },
+   {
+    "phase": "steady",
+    "mode": "",
+    "group": 5,
+    "ms": 717.7587700134609,
+    "counts": {}
+   },
+   {
+    "phase": "steady",
+    "mode": "noise",
+    "group": 5,
+    "ms": 720.0922399933916,
+    "counts": {
+     "noise hit": 21
+    }
+   },
+   {
+    "phase": "steady",
+    "mode": "gabor",
+    "group": 5,
+    "ms": 711.9521609856747,
+    "counts": {
+     "gabor hit": 7
+    }
+   },
+   {
+    "phase": "steady",
+    "mode": "fluid",
+    "group": 5,
+    "ms": 714.6994349895976,
+    "counts": {
+     "fluid hit": 8
+    }
+   },
+   {
+    "phase": "steady",
+    "mode": "noise gabor fluid",
+    "group": 5,
+    "ms": 673.9988259796519,
+    "counts": {
+     "fluid hit": 8,
+     "gabor hit": 7,
+     "noise hit": 21
+    }
+   }
+  ],
+  "first_keys": 34,
+  "first_bytes": 68232192,
+  "keys": 48,
+  "bytes": 112040960,
+  "setup": [
+   [
+    "('fluid', 23, (((16, 96, 96), torch.float64), ((16, 96, 96), torch.float64), ((16, 96, 96), torch.float64), ((16, 1, 1), torch.float64), ((16, 1, 1), torch.float64)))",
+    40.92167300404981
+   ],
+   [
+    "('fluid', 1, (((15, 96, 96), torch.float64), ((15, 96, 96), torch.float64), ((15, 96, 96), torch.float64), ((15, 1, 1), torch.float64), ((15, 1, 1), torch.float64)))",
+    2.051728020887822
+   ],
+   [
+    "('fluid', 1, (((12, 96, 96), torch.float64), ((12, 96, 96), torch.float64), ((12, 96, 96), torch.float64), ((12, 1, 1), torch.float64), ((12, 1, 1), torch.float64)))",
+    1.7867939895950258
+   ],
+   [
+    "('fluid', 4, (((8, 96, 96), torch.float64), ((8, 96, 96), torch.float64), ((8, 96, 96), torch.float64), ((8, 1, 1), torch.float64), ((8, 1, 1), torch.float64)))",
+    4.546514013782144
+   ],
+   [
+    "('fluid', 7, (((6, 96, 96), torch.float64), ((6, 96, 96), torch.float64), ((6, 96, 96), torch.float64), ((6, 1, 1), torch.float64), ((6, 1, 1), torch.float64)))",
+    7.2140950069297105
+   ],
+   [
+    "('fluid', 5, (((5, 96, 96), torch.float64), ((5, 96, 96), torch.float64), ((5, 96, 96), torch.float64), ((5, 1, 1), torch.float64), ((5, 1, 1), torch.float64)))",
+    4.85289198695682
+   ],
+   [
+    "('fluid', 2, (((4, 96, 96), torch.float64), ((4, 96, 96), torch.float64), ((4, 96, 96), torch.float64), ((4, 1, 1), torch.float64), ((4, 1, 1), torch.float64)))",
+    2.005730988457799
+   ],
+   [
+    "('fluid', 5, (((3, 96, 96), torch.float64), ((3, 96, 96), torch.float64), ((3, 96, 96), torch.float64), ((3, 1, 1), torch.float64), ((3, 1, 1), torch.float64)))",
+    4.259831999661401
+   ],
+   [
+    "('gabor', (), (((96, 96), torch.float64), ((96, 96), torch.float64), ((96, 96), torch.float64), ((96, 96), torch.float64), ((96, 96), torch.float64), ((7,), torch.float64)))",
+    11.388073995476589
+   ],
+   [
+    "('gabor', (), (((96, 96), torch.float64), ((96, 96), torch.float64), ((96, 96), torch.float64), ((192, 192), torch.float64), ((192, 192), torch.float64), ((7,), torch.float64)))",
+    16.450472001452
+   ],
+   [
+    "('noise', ('value', 7), (((2, 96, 96), torch.float64), ((2, 96, 96), torch.float64), ((2, 1, 1), torch.int64), ((2, 1, 1), torch.float64), ((2, 1, 1), torch.float64)))",
+    12.596401997143403
+   ],
+   [
+    "('noise', ('value', 7), (((2, 420, 420), torch.float64), ((2, 420, 420), torch.float64), ((2, 1, 1), torch.int64), ((2, 1, 1), torch.float64), ((2, 1, 1), torch.float64)))",
+    13.686890015378594
+   ],
+   [
+    "('noise', ('perlin', 7), (((2, 192, 192), torch.float64), ((2, 192, 192), torch.float64), ((2, 1, 1), torch.int64), ((2, 1, 1), torch.float64), ((2, 1, 1), torch.float64)))",
+    18.33138000802137
+   ],
+   [
+    "('noise', ('value', 4), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    7.350283995037898
+   ],
+   [
+    "('fluid', 47, (((1, 96, 96), torch.float64), ((1, 96, 96), torch.float64), ((1, 96, 96), torch.float64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    37.68750201561488
+   ],
+   [
+    "('noise', ('perlin', 2), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    5.083777999971062
+   ],
+   [
+    "('noise', ('value', 1), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    1.5739680093247443
+   ],
+   [
+    "('noise', ('value', 3), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    4.238890018314123
+   ],
+   [
+    "('noise', ('perlin', 5), (((1, 96, 96), torch.float64), ((1, 96, 96), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    12.2830779873766
+   ],
+   [
+    "('noise', ('perlin', 6), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    45.58453199570067
+   ],
+   [
+    "('noise', ('perlin', 1), (((1, 96, 96), torch.float64), ((1, 96, 96), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    2.5141880032606423
+   ],
+   [
+    "('noise', ('value', 3), (((1, 96, 96), torch.float64), ((1, 96, 96), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    3.727614996023476
+   ],
+   [
+    "('noise', ('perlin', 1), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    2.485757024260238
+   ],
+   [
+    "('noise', ('perlin', 1), (((1, 420, 420), torch.float64), ((1, 420, 420), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    3.1247810111381114
+   ],
+   [
+    "('noise', ('value', 2), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    2.7832989871967584
+   ],
+   [
+    "('noise', ('perlin', 2), (((1, 96, 96), torch.float64), ((1, 96, 96), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    4.701089987065643
+   ],
+   [
+    "('noise', ('perlin', 2), (((1, 420, 420), torch.float64), ((1, 420, 420), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    5.33480299054645
+   ],
+   [
+    "('noise', ('value', 5), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    6.778757000574842
+   ],
+   [
+    "('noise', ('value', 7), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    9.226975991623476
+   ],
+   [
+    "('noise', ('perlin', 4), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    9.346326987724751
+   ],
+   [
+    "('noise', ('value', 5), (((1, 96, 96), torch.float64), ((1, 96, 96), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    6.39991500065662
+   ],
+   [
+    "('noise', ('value', 7), (((1, 96, 96), torch.float64), ((1, 96, 96), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    9.013762988615781
+   ],
+   [
+    "('noise', ('value', 6), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    7.51008398947306
+   ],
+   [
+    "('gabor', (), (((96, 96), torch.float64), ((96, 96), torch.float64), ((96, 96), torch.float64), ((420, 420), torch.float64), ((420, 420), torch.float64), ((7,), torch.float64)))",
+    15.142810007091612
+   ],
+   [
+    "('fluid', 24, (((10, 96, 96), torch.float64), ((10, 96, 96), torch.float64), ((10, 96, 96), torch.float64), ((10, 1, 1), torch.float64), ((10, 1, 1), torch.float64)))",
+    31.00363799603656
+   ],
+   [
+    "('fluid', 1, (((9, 96, 96), torch.float64), ((9, 96, 96), torch.float64), ((9, 96, 96), torch.float64), ((9, 1, 1), torch.float64), ((9, 1, 1), torch.float64)))",
+    1.5412580105476081
+   ],
+   [
+    "('fluid', 4, (((6, 96, 96), torch.float64), ((6, 96, 96), torch.float64), ((6, 96, 96), torch.float64), ((6, 1, 1), torch.float64), ((6, 1, 1), torch.float64)))",
+    3.904279990820214
+   ],
+   [
+    "('fluid', 7, (((5, 96, 96), torch.float64), ((5, 96, 96), torch.float64), ((5, 96, 96), torch.float64), ((5, 1, 1), torch.float64), ((5, 1, 1), torch.float64)))",
+    7.166438997955993
+   ],
+   [
+    "('fluid', 5, (((4, 96, 96), torch.float64), ((4, 96, 96), torch.float64), ((4, 96, 96), torch.float64), ((4, 1, 1), torch.float64), ((4, 1, 1), torch.float64)))",
+    4.205083998385817
+   ],
+   [
+    "('fluid', 2, (((3, 96, 96), torch.float64), ((3, 96, 96), torch.float64), ((3, 96, 96), torch.float64), ((3, 1, 1), torch.float64), ((3, 1, 1), torch.float64)))",
+    2.199573995312676
+   ],
+   [
+    "('fluid', 5, (((2, 96, 96), torch.float64), ((2, 96, 96), torch.float64), ((2, 96, 96), torch.float64), ((2, 1, 1), torch.float64), ((2, 1, 1), torch.float64)))",
+    3.4334709926042706
+   ],
+   [
+    "('fluid', 23, (((14, 96, 96), torch.float64), ((14, 96, 96), torch.float64), ((14, 96, 96), torch.float64), ((14, 1, 1), torch.float64), ((14, 1, 1), torch.float64)))",
+    37.86575997946784
+   ],
+   [
+    "('fluid', 1, (((13, 96, 96), torch.float64), ((13, 96, 96), torch.float64), ((13, 96, 96), torch.float64), ((13, 1, 1), torch.float64), ((13, 1, 1), torch.float64)))",
+    1.9315519894007593
+   ],
+   [
+    "('fluid', 1, (((11, 96, 96), torch.float64), ((11, 96, 96), torch.float64), ((11, 96, 96), torch.float64), ((11, 1, 1), torch.float64), ((11, 1, 1), torch.float64)))",
+    1.8792369810398668
+   ],
+   [
+    "('fluid', 4, (((3, 96, 96), torch.float64), ((3, 96, 96), torch.float64), ((3, 96, 96), torch.float64), ((3, 1, 1), torch.float64), ((3, 1, 1), torch.float64)))",
+    3.1764940067660064
+   ],
+   [
+    "('fluid', 1, (((2, 96, 96), torch.float64), ((2, 96, 96), torch.float64), ((2, 96, 96), torch.float64), ((2, 1, 1), torch.float64), ((2, 1, 1), torch.float64)))",
+    0.7841379847377539
+   ],
+   [
+    "('fluid', 1, (((10, 96, 96), torch.float64), ((10, 96, 96), torch.float64), ((10, 96, 96), torch.float64), ((10, 1, 1), torch.float64), ((10, 1, 1), torch.float64)))",
+    1.8478469864930958
+   ],
+   [
+    "('fluid', 4, (((7, 96, 96), torch.float64), ((7, 96, 96), torch.float64), ((7, 96, 96), torch.float64), ((7, 1, 1), torch.float64), ((7, 1, 1), torch.float64)))",
+    4.977402015356347
+   ]
+  ]
+ },
+ "fresh": {
+  "groups": [
+   [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+   ],
+   [
+    7,
+    17,
+    13,
+    6,
+    12,
+    26,
+    29,
+    8,
+    19,
+    31,
+    10,
+    18,
+    25,
+    3,
+    20,
+    14,
+    0,
+    9,
+    28,
+    30,
+    11,
+    24,
+    5,
+    15,
+    27,
+    4,
+    21,
+    22,
+    23,
+    2,
+    1,
+    16
+   ],
+   [
+    11,
+    18,
+    8,
+    7,
+    32,
+    9,
+    15,
+    1,
+    27,
+    0,
+    14,
+    22,
+    13,
+    35,
+    24,
+    6,
+    16,
+    39,
+    10,
+    20,
+    31,
+    23,
+    33,
+    29,
+    25,
+    38,
+    26,
+    2,
+    21,
+    36,
+    28,
+    12
+   ],
+   [
+    14,
+    29,
+    17,
+    30,
+    24,
+    3,
+    16,
+    0,
+    15,
+    11,
+    20,
+    27,
+    10,
+    19,
+    5,
+    12,
+    6,
+    7,
+    22,
+    23,
+    26,
+    4,
+    18,
+    28,
+    31,
+    21,
+    8,
+    9,
+    2,
+    13,
+    1,
+    25
+   ],
+   [
+    37,
+    38,
+    26,
+    35,
+    19,
+    15,
+    4,
+    18,
+    39,
+    24,
+    28,
+    11,
+    29,
+    12,
+    22,
+    7,
+    36,
+    31,
+    23,
+    16,
+    32,
+    13,
+    25,
+    21,
+    30,
+    27,
+    2,
+    1,
+    0,
+    6,
+    34,
+    9
+   ],
+   [
+    27,
+    28,
+    16,
+    18,
+    14,
+    13,
+    9,
+    30,
+    7,
+    17,
+    31,
+    26,
+    29,
+    19,
+    5,
+    24,
+    10,
+    8,
+    25,
+    20,
+    3,
+    23,
+    1,
+    2,
+    11,
+    6,
+    0,
+    21,
+    22,
+    4,
+    12,
+    15
+   ],
+   [
+    0,
+    24,
+    2,
+    25,
+    31,
+    9,
+    11,
+    10,
+    19,
+    8,
+    17,
+    6,
+    14,
+    5,
+    18,
+    28,
+    15,
+    12,
+    16,
+    4,
+    35,
+    37,
+    39,
+    32,
+    21,
+    36,
+    22,
+    34,
+    1,
+    3,
+    26,
+    30
+   ],
+   [
+    3,
+    21,
+    27,
+    7,
+    10,
+    14,
+    22,
+    13,
+    19,
+    1,
+    18,
+    4,
+    8,
+    12,
+    15,
+    2,
+    23,
+    17,
+    28,
+    26,
+    9,
+    16,
+    29,
+    6,
+    31,
+    24,
+    11,
+    5,
+    0,
+    25,
+    30,
+    20
+   ],
+   [
+    24,
+    6,
+    20,
+    32,
+    30,
+    2,
+    33,
+    34,
+    15,
+    39,
+    38,
+    13,
+    37,
+    21,
+    1,
+    10,
+    8,
+    27,
+    3,
+    16,
+    29,
+    12,
+    35,
+    7,
+    31,
+    0,
+    18,
+    9,
+    4,
+    11,
+    26,
+    17
+   ],
+   [
+    0,
+    28,
+    14,
+    21,
+    11,
+    23,
+    24,
+    30,
+    27,
+    3,
+    4,
+    5,
+    6,
+    22,
+    20,
+    15,
+    9,
+    26,
+    17,
+    18,
+    10,
+    16,
+    29,
+    19,
+    7,
+    12,
+    1,
+    13,
+    31,
+    25,
+    8,
+    2
+   ],
+   [
+    36,
+    20,
+    7,
+    18,
+    30,
+    8,
+    25,
+    27,
+    6,
+    17,
+    31,
+    38,
+    12,
+    14,
+    33,
+    39,
+    37,
+    15,
+    1,
+    10,
+    34,
+    24,
+    0,
+    32,
+    3,
+    5,
+    26,
+    35,
+    16,
+    2,
+    19,
+    21
+   ]
+  ],
+  "trials": [
+   {
+    "group": 1,
+    "changed": 22,
+    "eager_ms": 828.2423689961433,
+    "replay_ms": 778.579768986674,
+    "counts": {
+     "gabor hit": 9,
+     "noise hit": 24
+    }
+   },
+   {
+    "group": 2,
+    "changed": 19,
+    "eager_ms": 785.2419950067997,
+    "replay_ms": 759.3172630004119,
+    "counts": {
+     "gabor hit": 9,
+     "noise hit": 21,
+     "noise miss": 2
+    }
+   },
+   {
+    "group": 3,
+    "changed": 22,
+    "eager_ms": 838.5372440097854,
+    "replay_ms": 820.2920850017108,
+    "counts": {
+     "gabor hit": 9,
+     "noise hit": 24
+    }
+   },
+   {
+    "group": 4,
+    "changed": 16,
+    "eager_ms": 771.4216329914052,
+    "replay_ms": 745.9494209906552,
+    "counts": {
+     "gabor hit": 8,
+     "noise hit": 18,
+     "noise miss": 2
+    }
+   },
+   {
+    "group": 5,
+    "changed": 22,
+    "eager_ms": 827.7326380193699,
+    "replay_ms": 808.3784049958922,
+    "counts": {
+     "gabor hit": 9,
+     "noise hit": 24
+    }
+   },
+   {
+    "group": 6,
+    "changed": 18,
+    "eager_ms": 721.6853190038819,
+    "replay_ms": 671.7756110010669,
+    "counts": {
+     "gabor hit": 8,
+     "noise hit": 20,
+     "noise miss": 1
+    }
+   },
+   {
+    "group": 7,
+    "changed": 22,
+    "eager_ms": 844.480358005967,
+    "replay_ms": 785.5389409814961,
+    "counts": {
+     "gabor hit": 9,
+     "noise hit": 24
+    }
+   },
+   {
+    "group": 8,
+    "changed": 19,
+    "eager_ms": 769.078208017163,
+    "replay_ms": 718.4697549964767,
+    "counts": {
+     "gabor hit": 9,
+     "noise hit": 21
+    }
+   },
+   {
+    "group": 9,
+    "changed": 22,
+    "eager_ms": 824.0150880010333,
+    "replay_ms": 786.652195994975,
+    "counts": {
+     "gabor hit": 9,
+     "noise hit": 24
+    }
+   },
+   {
+    "group": 10,
+    "changed": 17,
+    "eager_ms": 617.9258319898508,
+    "replay_ms": 546.0912160051521,
+    "counts": {
+     "gabor hit": 9,
+     "noise hit": 17,
+     "noise miss": 1
+    }
+   }
+  ],
+  "capture_ms": 974.9835100083146,
+  "counts": {
+   "gabor build": 3,
+   "noise build": 22,
+   "gabor hit": 6,
+   "noise hit": 2
+  },
+  "extra_reserved": 404750336,
+  "free_drop": 555745280,
+  "setup": [
+   [
+    "('gabor', (), (((96, 96), torch.float64), ((96, 96), torch.float64), ((96, 96), torch.float64), ((96, 96), torch.float64), ((96, 96), torch.float64), ((7,), torch.float64)))",
+    11.152803985169157
+   ],
+   [
+    "('gabor', (), (((96, 96), torch.float64), ((96, 96), torch.float64), ((96, 96), torch.float64), ((192, 192), torch.float64), ((192, 192), torch.float64), ((7,), torch.float64)))",
+    14.531360007822514
+   ],
+   [
+    "('noise', ('value', 7), (((2, 96, 96), torch.float64), ((2, 96, 96), torch.float64), ((2, 1, 1), torch.int64), ((2, 1, 1), torch.float64), ((2, 1, 1), torch.float64)))",
+    9.07574500888586
+   ],
+   [
+    "('noise', ('value', 7), (((2, 420, 420), torch.float64), ((2, 420, 420), torch.float64), ((2, 1, 1), torch.int64), ((2, 1, 1), torch.float64), ((2, 1, 1), torch.float64)))",
+    13.723094016313553
+   ],
+   [
+    "('noise', ('perlin', 7), (((2, 192, 192), torch.float64), ((2, 192, 192), torch.float64), ((2, 1, 1), torch.int64), ((2, 1, 1), torch.float64), ((2, 1, 1), torch.float64)))",
+    24.48953199200332
+   ],
+   [
+    "('noise', ('value', 4), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    7.032380992313847
+   ],
+   [
+    "('noise', ('perlin', 2), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    7.296389987459406
+   ],
+   [
+    "('noise', ('value', 1), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    2.0810650021303445
+   ],
+   [
+    "('noise', ('value', 3), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    5.2976639999542385
+   ],
+   [
+    "('noise', ('perlin', 5), (((1, 96, 96), torch.float64), ((1, 96, 96), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    16.849752981215715
+   ],
+   [
+    "('noise', ('perlin', 6), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    45.585904008476064
+   ],
+   [
+    "('noise', ('perlin', 1), (((1, 96, 96), torch.float64), ((1, 96, 96), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    2.430287975585088
+   ],
+   [
+    "('noise', ('value', 3), (((1, 96, 96), torch.float64), ((1, 96, 96), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    3.905871999450028
+   ],
+   [
+    "('noise', ('perlin', 1), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    2.4848599859979004
+   ],
+   [
+    "('noise', ('perlin', 1), (((1, 420, 420), torch.float64), ((1, 420, 420), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    2.8251209878362715
+   ],
+   [
+    "('noise', ('value', 2), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    2.7632249984890223
+   ],
+   [
+    "('noise', ('perlin', 2), (((1, 96, 96), torch.float64), ((1, 96, 96), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    4.970916983438656
+   ],
+   [
+    "('noise', ('perlin', 2), (((1, 420, 420), torch.float64), ((1, 420, 420), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    5.217421014094725
+   ],
+   [
+    "('noise', ('value', 5), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    6.5506350074429065
+   ],
+   [
+    "('noise', ('value', 7), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    9.177375992294401
+   ],
+   [
+    "('noise', ('perlin', 4), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    9.631900989916176
+   ],
+   [
+    "('noise', ('value', 5), (((1, 96, 96), torch.float64), ((1, 96, 96), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    6.1048280040267855
+   ],
+   [
+    "('noise', ('value', 7), (((1, 96, 96), torch.float64), ((1, 96, 96), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    8.903656009351835
+   ],
+   [
+    "('noise', ('value', 6), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    7.804221007972956
+   ],
+   [
+    "('gabor', (), (((96, 96), torch.float64), ((96, 96), torch.float64), ((96, 96), torch.float64), ((420, 420), torch.float64), ((420, 420), torch.float64), ((7,), torch.float64)))",
+    14.708842994878069
+   ]
+  ]
+ },
+ "small": {
+  "groups": [
+   [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+   ],
+   [
+    7,
+    17,
+    13,
+    6,
+    12,
+    26,
+    29,
+    8,
+    19,
+    31,
+    10,
+    18,
+    25,
+    3,
+    20,
+    14,
+    0,
+    9,
+    28,
+    30,
+    11,
+    24,
+    5,
+    15,
+    27,
+    4,
+    21,
+    22,
+    23,
+    2,
+    1,
+    16
+   ],
+   [
+    11,
+    18,
+    8,
+    7,
+    32,
+    9,
+    15,
+    1,
+    27,
+    0,
+    14,
+    22,
+    13,
+    35,
+    24,
+    6,
+    16,
+    39,
+    10,
+    20,
+    31,
+    23,
+    33,
+    29,
+    25,
+    38,
+    26,
+    2,
+    21,
+    36,
+    28,
+    12
+   ],
+   [
+    14,
+    29,
+    17,
+    30,
+    24,
+    3,
+    16,
+    0,
+    15,
+    11,
+    20,
+    27,
+    10,
+    19,
+    5,
+    12,
+    6,
+    7,
+    22,
+    23,
+    26,
+    4,
+    18,
+    28,
+    31,
+    21,
+    8,
+    9,
+    2,
+    13,
+    1,
+    25
+   ],
+   [
+    37,
+    38,
+    26,
+    35,
+    19,
+    15,
+    4,
+    18,
+    39,
+    24,
+    28,
+    11,
+    29,
+    12,
+    22,
+    7,
+    36,
+    31,
+    23,
+    16,
+    32,
+    13,
+    25,
+    21,
+    30,
+    27,
+    2,
+    1,
+    0,
+    6,
+    34,
+    9
+   ],
+   [
+    27,
+    28,
+    16,
+    18,
+    14,
+    13,
+    9,
+    30,
+    7,
+    17,
+    31,
+    26,
+    29,
+    19,
+    5,
+    24,
+    10,
+    8,
+    25,
+    20,
+    3,
+    23,
+    1,
+    2,
+    11,
+    6,
+    0,
+    21,
+    22,
+    4,
+    12,
+    15
+   ],
+   [
+    0,
+    24,
+    2,
+    25,
+    31,
+    9,
+    11,
+    10,
+    19,
+    8,
+    17,
+    6,
+    14,
+    5,
+    18,
+    28,
+    15,
+    12,
+    16,
+    4,
+    35,
+    37,
+    39,
+    32,
+    21,
+    36,
+    22,
+    34,
+    1,
+    3,
+    26,
+    30
+   ],
+   [
+    3,
+    21,
+    27,
+    7,
+    10,
+    14,
+    22,
+    13,
+    19,
+    1,
+    18,
+    4,
+    8,
+    12,
+    15,
+    2,
+    23,
+    17,
+    28,
+    26,
+    9,
+    16,
+    29,
+    6,
+    31,
+    24,
+    11,
+    5,
+    0,
+    25,
+    30,
+    20
+   ],
+   [
+    24,
+    6,
+    20,
+    32,
+    30,
+    2,
+    33,
+    34,
+    15,
+    39,
+    38,
+    13,
+    37,
+    21,
+    1,
+    10,
+    8,
+    27,
+    3,
+    16,
+    29,
+    12,
+    35,
+    7,
+    31,
+    0,
+    18,
+    9,
+    4,
+    11,
+    26,
+    17
+   ],
+   [
+    0,
+    28,
+    14,
+    21,
+    11,
+    23,
+    24,
+    30,
+    27,
+    3,
+    4,
+    5,
+    6,
+    22,
+    20,
+    15,
+    9,
+    26,
+    17,
+    18,
+    10,
+    16,
+    29,
+    19,
+    7,
+    12,
+    1,
+    13,
+    31,
+    25,
+    8,
+    2
+   ],
+   [
+    36,
+    20,
+    7,
+    18,
+    30,
+    8,
+    25,
+    27,
+    6,
+    17,
+    31,
+    38,
+    12,
+    14,
+    33,
+    39,
+    37,
+    15,
+    1,
+    10,
+    34,
+    24,
+    0,
+    32,
+    3,
+    5,
+    26,
+    35,
+    16,
+    2,
+    19,
+    21
+   ]
+  ],
+  "trials": [
+   {
+    "group": 1,
+    "changed": 22,
+    "eager_ms": 838.9489469991531,
+    "replay_ms": 767.0469800068531,
+    "counts": {
+     "gabor hit": 9,
+     "noise miss": 4,
+     "noise hit": 20
+    }
+   },
+   {
+    "group": 2,
+    "changed": 19,
+    "eager_ms": 815.0142360245809,
+    "replay_ms": 780.1219609973487,
+    "counts": {
+     "gabor hit": 9,
+     "noise hit": 19,
+     "noise miss": 4
+    }
+   },
+   {
+    "group": 3,
+    "changed": 22,
+    "eager_ms": 835.8174090099055,
+    "replay_ms": 766.7513909982517,
+    "counts": {
+     "gabor hit": 9,
+     "noise miss": 4,
+     "noise hit": 20
+    }
+   },
+   {
+    "group": 4,
+    "changed": 16,
+    "eager_ms": 812.0077259954996,
+    "replay_ms": 715.7112719723955,
+    "counts": {
+     "gabor hit": 8,
+     "noise hit": 17,
+     "noise miss": 3
+    }
+   },
+   {
+    "group": 5,
+    "changed": 22,
+    "eager_ms": 844.1685980069451,
+    "replay_ms": 818.3509579976089,
+    "counts": {
+     "gabor hit": 9,
+     "noise miss": 4,
+     "noise hit": 20
+    }
+   },
+   {
+    "group": 6,
+    "changed": 18,
+    "eager_ms": 684.4155800063163,
+    "replay_ms": 638.9436770114116,
+    "counts": {
+     "gabor hit": 8,
+     "noise miss": 4,
+     "noise hit": 17
+    }
+   },
+   {
+    "group": 7,
+    "changed": 22,
+    "eager_ms": 832.117883983301,
+    "replay_ms": 791.6696550091729,
+    "counts": {
+     "gabor hit": 9,
+     "noise hit": 20,
+     "noise miss": 4
+    }
+   },
+   {
+    "group": 8,
+    "changed": 19,
+    "eager_ms": 748.0316680157557,
+    "replay_ms": 706.0741829918697,
+    "counts": {
+     "gabor hit": 9,
+     "noise hit": 18,
+     "noise miss": 3
+    }
+   },
+   {
+    "group": 9,
+    "changed": 22,
+    "eager_ms": 870.4052919929381,
+    "replay_ms": 796.2809280143119,
+    "counts": {
+     "gabor hit": 9,
+     "noise hit": 20,
+     "noise miss": 4
+    }
+   },
+   {
+    "group": 10,
+    "changed": 17,
+    "eager_ms": 592.0467709947843,
+    "replay_ms": 577.9215199872851,
+    "counts": {
+     "gabor hit": 9,
+     "noise hit": 14,
+     "noise miss": 4
+    }
+   }
+  ],
+  "capture_ms": 902.3960380000062,
+  "counts": {
+   "gabor build": 3,
+   "noise build": 18,
+   "noise miss": 4,
+   "gabor hit": 6,
+   "noise hit": 2
+  },
+  "extra_reserved": 209715200,
+  "free_drop": 335544320,
+  "setup": [
+   [
+    "('gabor', (), (((96, 96), torch.float64), ((96, 96), torch.float64), ((96, 96), torch.float64), ((96, 96), torch.float64), ((96, 96), torch.float64), ((7,), torch.float64)))",
+    11.33489899802953
+   ],
+   [
+    "('gabor', (), (((96, 96), torch.float64), ((96, 96), torch.float64), ((96, 96), torch.float64), ((192, 192), torch.float64), ((192, 192), torch.float64), ((7,), torch.float64)))",
+    12.780503981048241
+   ],
+   [
+    "('noise', ('value', 7), (((2, 96, 96), torch.float64), ((2, 96, 96), torch.float64), ((2, 1, 1), torch.int64), ((2, 1, 1), torch.float64), ((2, 1, 1), torch.float64)))",
+    9.26347600761801
+   ],
+   [
+    "('noise', ('value', 4), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    5.61258100788109
+   ],
+   [
+    "('noise', ('perlin', 2), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    5.138266977155581
+   ],
+   [
+    "('noise', ('value', 1), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    1.5561650216113776
+   ],
+   [
+    "('noise', ('value', 3), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    3.9342289965134114
+   ],
+   [
+    "('noise', ('perlin', 5), (((1, 96, 96), torch.float64), ((1, 96, 96), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    12.42108500446193
+   ],
+   [
+    "('noise', ('perlin', 6), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    15.089634980540723
+   ],
+   [
+    "('noise', ('perlin', 1), (((1, 96, 96), torch.float64), ((1, 96, 96), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    2.4654039880260825
+   ],
+   [
+    "('noise', ('value', 3), (((1, 96, 96), torch.float64), ((1, 96, 96), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    4.053965007187799
+   ],
+   [
+    "('noise', ('perlin', 1), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    2.7207220264244825
+   ],
+   [
+    "('noise', ('value', 2), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    3.066823002882302
+   ],
+   [
+    "('noise', ('perlin', 2), (((1, 96, 96), torch.float64), ((1, 96, 96), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    5.0673400110099465
+   ],
+   [
+    "('noise', ('value', 5), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    7.132066006306559
+   ],
+   [
+    "('noise', ('value', 7), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    9.802999993553385
+   ],
+   [
+    "('noise', ('perlin', 4), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    9.913393994793296
+   ],
+   [
+    "('noise', ('value', 5), (((1, 96, 96), torch.float64), ((1, 96, 96), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    36.18511601234786
+   ],
+   [
+    "('noise', ('value', 7), (((1, 96, 96), torch.float64), ((1, 96, 96), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    8.520959003362805
+   ],
+   [
+    "('noise', ('value', 6), (((1, 192, 192), torch.float64), ((1, 192, 192), torch.float64), ((1, 1, 1), torch.int64), ((1, 1, 1), torch.float64), ((1, 1, 1), torch.float64)))",
+    7.768342009512708
+   ],
+   [
+    "('gabor', (), (((96, 96), torch.float64), ((96, 96), torch.float64), ((96, 96), torch.float64), ((420, 420), torch.float64), ((420, 420), torch.float64), ((7,), torch.float64)))",
+    15.063262020703405
+   ]
+  ]
+ },
+ "gabor": {
+  "groups": [
+   [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+   ],
+   [
+    7,
+    17,
+    13,
+    6,
+    12,
+    26,
+    29,
+    8,
+    19,
+    31,
+    10,
+    18,
+    25,
+    3,
+    20,
+    14,
+    0,
+    9,
+    28,
+    30,
+    11,
+    24,
+    5,
+    15,
+    27,
+    4,
+    21,
+    22,
+    23,
+    2,
+    1,
+    16
+   ],
+   [
+    11,
+    18,
+    8,
+    7,
+    32,
+    9,
+    15,
+    1,
+    27,
+    0,
+    14,
+    22,
+    13,
+    35,
+    24,
+    6,
+    16,
+    39,
+    10,
+    20,
+    31,
+    23,
+    33,
+    29,
+    25,
+    38,
+    26,
+    2,
+    21,
+    36,
+    28,
+    12
+   ],
+   [
+    14,
+    29,
+    17,
+    30,
+    24,
+    3,
+    16,
+    0,
+    15,
+    11,
+    20,
+    27,
+    10,
+    19,
+    5,
+    12,
+    6,
+    7,
+    22,
+    23,
+    26,
+    4,
+    18,
+    28,
+    31,
+    21,
+    8,
+    9,
+    2,
+    13,
+    1,
+    25
+   ],
+   [
+    37,
+    38,
+    26,
+    35,
+    19,
+    15,
+    4,
+    18,
+    39,
+    24,
+    28,
+    11,
+    29,
+    12,
+    22,
+    7,
+    36,
+    31,
+    23,
+    16,
+    32,
+    13,
+    25,
+    21,
+    30,
+    27,
+    2,
+    1,
+    0,
+    6,
+    34,
+    9
+   ],
+   [
+    27,
+    28,
+    16,
+    18,
+    14,
+    13,
+    9,
+    30,
+    7,
+    17,
+    31,
+    26,
+    29,
+    19,
+    5,
+    24,
+    10,
+    8,
+    25,
+    20,
+    3,
+    23,
+    1,
+    2,
+    11,
+    6,
+    0,
+    21,
+    22,
+    4,
+    12,
+    15
+   ],
+   [
+    0,
+    24,
+    2,
+    25,
+    31,
+    9,
+    11,
+    10,
+    19,
+    8,
+    17,
+    6,
+    14,
+    5,
+    18,
+    28,
+    15,
+    12,
+    16,
+    4,
+    35,
+    37,
+    39,
+    32,
+    21,
+    36,
+    22,
+    34,
+    1,
+    3,
+    26,
+    30
+   ],
+   [
+    3,
+    21,
+    27,
+    7,
+    10,
+    14,
+    22,
+    13,
+    19,
+    1,
+    18,
+    4,
+    8,
+    12,
+    15,
+    2,
+    23,
+    17,
+    28,
+    26,
+    9,
+    16,
+    29,
+    6,
+    31,
+    24,
+    11,
+    5,
+    0,
+    25,
+    30,
+    20
+   ],
+   [
+    24,
+    6,
+    20,
+    32,
+    30,
+    2,
+    33,
+    34,
+    15,
+    39,
+    38,
+    13,
+    37,
+    21,
+    1,
+    10,
+    8,
+    27,
+    3,
+    16,
+    29,
+    12,
+    35,
+    7,
+    31,
+    0,
+    18,
+    9,
+    4,
+    11,
+    26,
+    17
+   ],
+   [
+    0,
+    28,
+    14,
+    21,
+    11,
+    23,
+    24,
+    30,
+    27,
+    3,
+    4,
+    5,
+    6,
+    22,
+    20,
+    15,
+    9,
+    26,
+    17,
+    18,
+    10,
+    16,
+    29,
+    19,
+    7,
+    12,
+    1,
+    13,
+    31,
+    25,
+    8,
+    2
+   ],
+   [
+    36,
+    20,
+    7,
+    18,
+    30,
+    8,
+    25,
+    27,
+    6,
+    17,
+    31,
+    38,
+    12,
+    14,
+    33,
+    39,
+    37,
+    15,
+    1,
+    10,
+    34,
+    24,
+    0,
+    32,
+    3,
+    5,
+    26,
+    35,
+    16,
+    2,
+    19,
+    21
+   ]
+  ],
+  "trials": [
+   {
+    "group": 1,
+    "changed": 22,
+    "eager_ms": 855.6816079944838,
+    "replay_ms": 794.5278369879816,
+    "counts": {
+     "gabor hit": 9
+    }
+   },
+   {
+    "group": 2,
+    "changed": 19,
+    "eager_ms": 843.9496270148084,
+    "replay_ms": 766.5760990057606,
+    "counts": {
+     "gabor hit": 9
+    }
+   },
+   {
+    "group": 3,
+    "changed": 22,
+    "eager_ms": 844.1917999880388,
+    "replay_ms": 802.0360760274343,
+    "counts": {
+     "gabor hit": 9
+    }
+   },
+   {
+    "group": 4,
+    "changed": 16,
+    "eager_ms": 787.1839159925003,
+    "replay_ms": 810.2546260051895,
+    "counts": {
+     "gabor hit": 8
+    }
+   },
+   {
+    "group": 5,
+    "changed": 22,
+    "eager_ms": 835.4812280158512,
+    "replay_ms": 829.0313379839063,
+    "counts": {
+     "gabor hit": 9
+    }
+   },
+   {
+    "group": 6,
+    "changed": 18,
+    "eager_ms": 676.037898985669,
+    "replay_ms": 661.1916999972891,
+    "counts": {
+     "gabor hit": 8
+    }
+   },
+   {
+    "group": 7,
+    "changed": 22,
+    "eager_ms": 852.413352986332,
+    "replay_ms": 821.509806002723,
+    "counts": {
+     "gabor hit": 9
+    }
+   },
+   {
+    "group": 8,
+    "changed": 19,
+    "eager_ms": 760.7285889971536,
+    "replay_ms": 763.2549229892902,
+    "counts": {
+     "gabor hit": 9
+    }
+   },
+   {
+    "group": 9,
+    "changed": 22,
+    "eager_ms": 855.7537310116459,
+    "replay_ms": 800.8518379938323,
+    "counts": {
+     "gabor hit": 9
+    }
+   },
+   {
+    "group": 10,
+    "changed": 17,
+    "eager_ms": 613.087407022249,
+    "replay_ms": 566.3683799793944,
+    "counts": {
+     "gabor hit": 9
+    }
+   }
+  ],
+  "capture_ms": 839.6945369895548,
+  "counts": {
+   "gabor build": 3,
+   "gabor hit": 6
+  },
+  "extra_reserved": 102760448,
+  "free_drop": 132120576,
+  "setup": [
+   [
+    "('gabor', (), (((96, 96), torch.float64), ((96, 96), torch.float64), ((96, 96), torch.float64), ((96, 96), torch.float64), ((96, 96), torch.float64), ((7,), torch.float64)))",
+    11.177400010637939
+   ],
+   [
+    "('gabor', (), (((96, 96), torch.float64), ((96, 96), torch.float64), ((96, 96), torch.float64), ((192, 192), torch.float64), ((192, 192), torch.float64), ((7,), torch.float64)))",
+    16.143682994879782
+   ],
+   [
+    "('gabor', (), (((96, 96), torch.float64), ((96, 96), torch.float64), ((96, 96), torch.float64), ((420, 420), torch.float64), ((420, 420), torch.float64), ((7,), torch.float64)))",
+    14.374988008057699
+   ]
+  ]
+ }
+}

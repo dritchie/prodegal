@@ -4,6 +4,8 @@ import math
 
 import torch
 
+import fused
+
 
 def splats(x, y, radius, n, extent):
     """Return stroke IDs, destination pixels and distances within the footprint."""
@@ -34,6 +36,9 @@ def paint_marks(x, y, z, radius, n, opacity, maximum):
         order = pixels.argsort(stable=True)
         pixels = pixels[order]
         ids, alpha = ids[order], alpha[order]
+        if fused.enabled(z):
+            fused.composite(pixels, ids, alpha, z, value, coverage)
+            continue
         dest, counts = torch.unique_consecutive(pixels, return_counts=True)
         ends = counts.cumsum(0)
         value[dest] = z[ids[ends - 1]]

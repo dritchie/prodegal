@@ -4,6 +4,8 @@ import math
 
 import torch
 
+import fused
+
 
 def f(x):
     return x.float().double()
@@ -90,6 +92,10 @@ def random_values(seed, count, device):
 
 
 def fbm(x, y, seed, s):
+    if (isinstance(seed, int) and fused.noise_enabled(x.device)
+            and x.dtype == y.dtype == torch.float64 and x.shape == y.shape
+            and not (x.requires_grad or y.requires_grad)):
+        return fused.noise_field(x, y, seed, s)
     perlin = s.get("basis") == "perlin"
     total, weight = 0, 0.5
     for k in range(max(1, min(12, round(s.get("octaves", 5))))):

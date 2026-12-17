@@ -1,5 +1,6 @@
 import {createInterface} from 'node:readline';
-import {decodePrograms} from '../../../dist/program-format.js';
+import {legacyPlan,maskInputs} from '../../../dist/image-graph.js';
+import {renderPrograms as decodePrograms} from '../../../dist/program-format.js';
 import {fluidSettings} from '../../../dist/fluid-format.js';
 import {reactionRates} from '../../../dist/reaction-format.js';
 import {operationSettings,deformationSettings,hybridSettings,structuralSettings} from '../../../dist/operation-settings.js';
@@ -20,6 +21,11 @@ function prepare(program){
  const g=decodePrograms(program);
  function visit(n){
   if(!n || typeof n!=='object')return;
+  if(n.version===2&&(n.images||n.layers)){
+   n.images??=legacyPlan(n);
+   delete n.layers;
+   for(const op of n.images)if(op.kind==='composite')Object.assign(op,maskInputs(op));
+  }
   for(const child of Object.values(n))visit(child);
   if(n.op || n.treatment)Object.assign(n,operationSettings(n),generatorSettings(n));
   if(n.op==='fluid')Object.assign(n,fluidSettings(n));

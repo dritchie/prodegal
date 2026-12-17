@@ -1,0 +1,23 @@
+<!doctype html><meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1"><title>Contours and field sampling</title>
+<style>
+body{max-width:810px;margin:5vw auto;padding:0 20px;background:#faf9f5;color:#172e31;font:17px/1.55 system-ui}
+h1,h2{line-height:1.1;letter-spacing:-.035em;margin:1.4em 0 .5em}h1{font-size:clamp(30px,5vw,50px)}
+a,small{color:#006963}a{margin-right:18px}
+table{width:100%;font-size:15px;font-variant-numeric:tabular-nums;border-collapse:collapse}
+th,td{text-align:right;padding:9px 4px;border-bottom:1px solid #cad4cf}td:first-child,th:first-child{text-align:left}
+</style><nav><a href="/">Gallery</a><a href="/renderer-trees/">Previous profile</a><a href="results.json">Measurements</a></nav>
+<h1>Contours and field sampling</h1>
+<small>ENDYMION · RTX 3090 · 32 MIXED PROGRAMS · 4 WORKERS</small>
+<p><strong>1.22× throughput</strong> with all three changes enabled. Median batch time fell 18.0%.</p>
+<table><tr><th>Enabled changes</th><th>Median s</th><th>Range s</th><th>Images/s</th></tr><tr><td>Previous renderer</td><td>1.090</td><td>1.087 – 1.129</td><td>29.36</td></tr><tr><td>Native contours</td><td>0.972</td><td>0.945 – 1.005</td><td>32.91</td></tr><tr><td>Bundle and gradients</td><td>1.063</td><td>1.037 – 1.080</td><td>30.11</td></tr><tr><td>Advection</td><td>1.049</td><td>1.036 – 1.085</td><td>30.49</td></tr><tr><td>All three</td><td>0.894</td><td>0.860 – 0.913</td><td>35.80</td></tr></table>
+<p>Five warm runs per configuration in rotating order, with the same prepared plans, worker pool and 16-lane executor.
+Timing ends at CUDA synchronization and excludes decoding and reward scoring.</p>
+<p>Native contour extraction preserves open path and loop order. CUDA kernels sample artwork bundles, compute field gradients and integrate advection trajectories.
+Nsight Systems recorded 107,310 kernel launches in the previous profile and 90,213 in this one.</p>
+<h2>Remaining costs</h2>
+<table><tr><th>Replayed work</th><th>Median saved, ms</th><th>Range, ms</th></tr><tr><td>filaments</td><td>62</td><td>57 to 100</td></tr><tr><td>fluid</td><td>102</td><td>67 to 132</td></tr><tr><td>fluid + reaction + deposition</td><td>96</td><td>66 to 164</td></tr><tr><td>growth + flame + physarum</td><td>172</td><td>154 to 188</td></tr><tr><td>filaments + fluid + reaction + deposition</td><td>182</td><td>145 to 187</td></tr></table>
+<p>Replaying the same intermediate outputs measures the potential benefit of skipping work. Savings are paired differences across three rounds. They overlap and include scheduling effects. Ranges crossing zero are inconclusive.</p>
+<h2>Pixel checks</h2>
+<p>All 25 timed renders matched the saved JavaScript reference. Eight additional controls matched too.
+Intermediate tests compared ordered paths on 85 grids, six bundles and gradient pairs, and 18 advection cases.</p>

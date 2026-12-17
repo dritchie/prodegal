@@ -1,0 +1,65 @@
+<!doctype html><meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1"><title>Renderer bottlenecks</title>
+<style>
+body{max-width:900px;margin:5vw auto;padding:0 20px;background:#faf9f5;color:#172e31;font:17px/1.55 system-ui}
+h1,h2{line-height:1.1;letter-spacing:-.035em;margin:1.4em 0 .5em} h1{font-size:clamp(32px,5vw,54px)}
+a,small{color:#006963}a{margin-right:18px}div{overflow:auto}
+table{width:100%;font-size:15px;font-variant-numeric:tabular-nums;border-collapse:collapse}
+th,td{text-align:right;padding:9px;border-bottom:1px solid #cad4cf;white-space:nowrap}
+td:first-child,th:first-child{text-align:left}meter{width:80px}strong{color:#006963}
+</style>
+<nav><a href="/">Gallery</a><a href="/renderer-growth/">Native growth</a><a href="results.json">Raw results</a></nav>
+<h1>Where the batch spends time</h1>
+<small>ENDYMION · RTX 3090 · 200 W LIMIT · 32 MIXED PROGRAMS</small>
+<p><strong>5.600 seconds per batch · 5.71 images/s</strong> in the uninstrumented control.
+Three warm runs, four worker processes, up to four threads per growth job and 16 lanes per tensor dispatch.
+Timing covers prepared plans through synchronized CUDA output. It excludes decoding and reward scoring.</p>
+<p>The previous native-growth control took 6.70 s. No renderer code changed between measurements.
+The source of this run-to-run variation is unresolved. Use the paired measurements below for prioritization.</p>
+<h2>Start with filament paths</h2>
+<p>Filaments generated 30% of kernel launches. Skipping the whole treatment saved 0.52–1.76 s across three rounds.
+First isolate path integration from rasterization, then test a fused CUDA loop for sampled velocity fields.
+Keep stroke order and check subpixel coverage against the JavaScript reference. Next test fluid pressure projection and deposition sampling.
+Recheck worker overlap after each change.</p>
+<h2>How much could each change save?</h2>
+<p>We replayed saved intermediate values from this batch and measured the whole render again.
+Savings include changes in scheduling and overlap. They are optimistic estimates and cannot be added.
+Savings are medians of differences and percentages paired within each round. The instrumented baseline had a median of 4.836 s. Small differences within run variation are inconclusive.</p>
+<div><table><tr><th>Replayed work</th><th>Median s</th><th>Range s</th><th>Saved s</th><th>Share saved</th></tr><tr><td>growth + flame + physarum + fluid + reaction + deposition</td><td>2.804</td>
+<td>2.774 – 2.807</td><td>+2.049</td>
+<td><meter max="4.83556957001565" value="2.04925612299121"></meter> 42.5%</td></tr><tr><td>fluid + reaction + deposition</td><td>3.365</td>
+<td>3.339 – 4.212</td><td>+1.470</td>
+<td><meter max="4.83556957001565" value="1.470481248019496"></meter> 30.4%</td></tr><tr><td>deposition</td><td>4.220</td>
+<td>4.197 – 4.976</td><td>+0.604</td>
+<td><meter max="4.83556957001565" value="0.6035826459992677"></meter> 12.5%</td></tr><tr><td>fluid</td><td>4.331</td>
+<td>4.134 – 4.553</td><td>+0.689</td>
+<td><meter max="4.83556957001565" value="0.6894505549862515"></meter> 14.3%</td></tr><tr><td>growth + flame + physarum</td><td>4.490</td>
+<td>4.489 – 4.494</td><td>+0.347</td>
+<td><meter max="4.83556957001565" value="0.3470544870069716"></meter> 7.2%</td></tr><tr><td>reaction</td><td>4.537</td>
+<td>4.490 – 5.291</td><td>+0.299</td>
+<td><meter max="4.83556957001565" value="0.29883798002265394"></meter> 6.2%</td></tr><tr><td>flame</td><td>4.682</td>
+<td>4.680 – 5.000</td><td>+0.153</td>
+<td><meter max="4.83556957001565" value="0.1533162209962029"></meter> 3.2%</td></tr><tr><td>growth</td><td>4.708</td>
+<td>4.700 – 5.261</td><td>+0.136</td>
+<td><meter max="4.83556957001565" value="0.13600470300298184"></meter> 2.7%</td></tr><tr><td>physarum</td><td>4.708</td>
+<td>4.708 – 5.146</td><td>+0.127</td>
+<td><meter max="4.83556957001565" value="0.12706966898986138"></meter> 2.6%</td></tr><tr><td>Full render</td><td>4.836</td>
+<td>4.823 – 5.406</td><td>+0.000</td>
+<td><meter max="4.83556957001565" value="0"></meter> 0.0%</td></tr><tr><td>Full render · follow-up</td><td>5.424</td>
+<td>4.809 – 5.607</td><td>+0.000</td>
+<td><meter max="4.83556957001565" value="0"></meter> 0.0%</td></tr><tr><td>filaments</td><td>3.707</td>
+<td>3.663 – 5.089</td><td>+1.102</td>
+<td><meter max="4.83556957001565" value="1.1024588969885372"></meter> 22.9%</td></tr><tr><td>filaments + fluid + reaction + deposition</td><td>3.307</td>
+<td>3.286 – 4.139</td><td>+1.502</td>
+<td><meter max="4.83556957001565" value="1.502469661005307"></meter> 31.2%</td></tr></table></div>
+<p>Worker replay skips queueing, worker computation and result transport. Input preparation and final rendering still run.
+Solver replay skips the entire batched solver call. The final three rows use a separate follow-up baseline. Filament replay advances the shared random stream and supplies saved stroke masks. All 39 outputs matched the normal warm render byte for byte.
+Against JavaScript, 31 of 32 matched exactly. The existing difference in 85-0193 covers eight pixels with a maximum channel error of 2/255.</p>
+<h2>CUDA launch activity</h2>
+<p>Nsight Systems recorded 704,040 kernels. At least one kernel was running for 1.689 s
+of the 8.309 s traced batch (20.3%). Profiling adds overhead.
+Gaps include transfers, host work and waits. This measures time with kernels in flight, not GPU occupancy.</p>
+<div><table><tr><th>Dispatch at launch</th><th>Kernels</th><th>Kernel ms</th><th>Mean µs</th></tr><tr><td>filaments</td><td>210,877</td><td>483.9</td><td>2.29</td></tr><tr><td>fluid</td><td>150,938</td><td>359.4</td><td>2.38</td></tr><tr><td>deposition</td><td>104,275</td><td>257.5</td><td>2.47</td></tr><tr><td>reaction</td><td>86,905</td><td>185.1</td><td>2.13</td></tr><tr><td>stage:deform</td><td>59,819</td><td>148.8</td><td>2.49</td></tr><tr><td>transform</td><td>12,320</td><td>32.6</td><td>2.64</td></tr><tr><td>bundle</td><td>10,359</td><td>28.3</td><td>2.73</td></tr><tr><td>advect</td><td>8,240</td><td>21.3</td><td>2.58</td></tr><tr><td>gabor</td><td>8,448</td><td>20.1</td><td>2.38</td></tr><tr><td>hybrid:relief</td><td>7,605</td><td>18.1</td><td>2.38</td></tr><tr><td>fbm</td><td>6,637</td><td>16.1</td><td>2.42</td></tr><tr><td>ridged</td><td>5,762</td><td>12.2</td><td>2.12</td></tr></table></div>
+<p>Top twelve dispatches by total kernel duration. CUDA runtime correlation IDs connect launches to kernels.
+Dispatch ranges extend to the next dispatch and can include asynchronous worker finalization.
+The raw data includes worker timelines as [operation, program index, submission, start, finish, receipt] in seconds from batch start.</p>

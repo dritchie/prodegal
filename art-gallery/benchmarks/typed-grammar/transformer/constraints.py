@@ -5,6 +5,10 @@ from pathlib import Path
 import numpy as np
 
 N=2048
+# Internal output type only. The model emits the same fluidChannel opcode
+# for both types, followed by a single channel enum token.
+VELOCITY_CHANNEL='fluidChannel:velocity'
+
 def mask(ids):
     a=np.zeros(N,dtype=bool)
     a[list(ids)]=True
@@ -39,13 +43,18 @@ def port(p):
 def setup(vocab,path='runs/graph15-v1/ports.json'):
     global ops,profiles,enums,requirements
     ops={k:i for i,(k,_) in enumerate(vocab['ops'])}
+    ops[VELOCITY_CHANNEL]=len(ops)
     enums={s:i+1917 for i,s in enumerate(vocab['enums'])}
     profiles=json.loads(Path(path).read_text())['profile']
     requirements=[]
     for k,keys in vocab['ops']:
         ps=profiles[k]
         assert [p['key'] for p in ps]==keys
-        for p in ps:port(p)
+        for p in ps:
+            if 'fluidChannel' in p['ref']:
+                if p['key']=='flow' or (k.startswith('velocity_') and p['key'] in ('a','b')):
+                    p['ref'][VELOCITY_CHANNEL]=p['ref'].pop('fluidChannel')
+            port(p)
         requirements.append(tuple(p['types'] for p in ps if p['ref'] and 0 not in p.get('sizes',())))
     available.cache_clear()
 
@@ -95,13 +104,16 @@ def grammar(vocab,structured=False):
     palettes={}
     while True:
         choices=available(seen)
-        if types and types[-1] in ('art','hybrid') and len(pending)==1:
+        # The last artwork defines the result. Unused instructions are
+        # eliminated after EOS, before materializing the executable graph.
+        if types and types[-1] in ('art','hybrid'):
             choices=choices.copy()
             choices[2]=True
         t=yield choices
         if t==2:
             while True:yield interval(2,2)
         op=vocab['ops'][t-32][0]
+        output=op
         index=len(types)
         groups=art_groups(types,pending) if structured and op=='art' else {}
         for p in profiles[op]:
@@ -127,16 +139,20 @@ def grammar(vocab,structured=False):
                     if tok==1789+seeds:seeds+=1
                 elif 'trie' in p:
                     trie=p['trie']
-                    while trie:trie=trie[(yield mask(trie))]
+                    while trie:
+                        tok=yield mask(trie)
+                        if op=='fluidChannel' and key=='channel' and tok==enums['velocity']:
+                            output=VELOCITY_CHANNEL
+                        trie=trie[tok]
                 elif structured and op=='applyPalette' and key in ('palette','light'):
                     palettes[key]=yield p['digits']
                 elif structured and op=='applyPalette2' and key in palettes:
                     # The background must repeat the contour palette and light.
                     yield interval(palettes[key],palettes[key])
                 else:yield from number(p)
-        types.append(op)
+        types.append(output)
         pending.add(index)
-        seen|=1<<ops[op]
+        seen|=1<<ops[output]
         if len(types)>512 and types[-513] not in types[-512:]:
             seen &= ~(1<<ops[types[-513]])
 

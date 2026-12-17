@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1"><title>Renderer worker pools</title>
+<style>
+body{max-width:810px;margin:5vw auto;padding:0 20px;background:#faf9f5;color:#172e31;font:17px/1.55 system-ui}
+h1,h2{line-height:1.1;letter-spacing:-.035em;margin:1.4em 0 .5em}h1{font-size:clamp(30px,5vw,50px)}
+a,small{color:#006963}a{margin-right:18px}
+table{width:100%;font-size:15px;font-variant-numeric:tabular-nums;border-collapse:collapse}
+th,td{text-align:right;padding:9px 4px;border-bottom:1px solid #cad4cf}td:first-child,th:first-child{text-align:left}
+</style><nav><a href="/">Gallery</a><a href="/renderer-fields/">Previous profile</a><a href="results.json">Measurements</a></nav>
+<h1>Threads shorten the first batch</h1>
+<small>ENDYMION · RTX 3090 · 32 MIXED PROGRAMS · 16 LANES</small>
+<p>With native growth, flame and Physarum, automatic selection now uses threads when workers are requested.
+This saves roughly 0.6 seconds on the first batch. Keep the pool open for training.</p>
+<h2>Four workers · ten rounds</h2>
+<table><tr><th>Workers</th><th>First s</th><th>Warm s</th><th>Warm range s</th><th>Images/s</th></tr><tr><td>4 threads</td><td>0.859</td><td>0.863</td><td>0.842 – 0.902</td><td>37.10</td></tr><tr><td>4 processes</td><td>1.497</td><td>0.864</td><td>0.849 – 0.887</td><td>37.02</td></tr></table>
+<p>Warm times overlapped. The median paired saving was 4.0 ms. Threads won 7 of ten rounds.
+The initial sweep showed a larger gain that did not repeat.</p>
+<h2>Initial sweep · five rounds</h2>
+<table><tr><th>Workers</th><th>First s</th><th>Warm s</th><th>Warm range s</th><th>Images/s</th></tr><tr><td>4 processes</td><td>1.497</td><td>0.880</td><td>0.846 – 0.885</td><td>36.34</td></tr><tr><td>4 threads</td><td>0.889</td><td>0.828</td><td>0.827 – 0.857</td><td>38.63</td></tr><tr><td>2 threads</td><td>0.819</td><td>0.826</td><td>0.824 – 0.854</td><td>38.72</td></tr><tr><td>6 threads</td><td>0.830</td><td>0.852</td><td>0.827 – 0.856</td><td>37.56</td></tr><tr><td>8 threads</td><td>0.867</td><td>0.840</td><td>0.831 – 0.869</td><td>38.08</td></tr></table>
+<p>The first column of timings includes pool construction and one synchronized render after warming CUDA and imports. Warm columns show median and range with the same pools reused in rotating order. The repeat reversed the initial startup order. Growth could use four internal threads per job. Both runs exclude decoding, training and reward scoring.</p>
+<h2>Correctness</h2>
+<p>Every timed output matched the saved JavaScript pixels. Automatic selection also passed all 32 mixed programs and eight control images.</p>

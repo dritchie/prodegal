@@ -101,19 +101,38 @@ def execute(op, nodes, args, device, N=192):
     raise NotImplementedError(op)
 
 
+def _initialize_process():
+    # Only spawned workers may change process-wide PyTorch settings.
+    torch.set_num_threads(1)
+
+
 class Renderer:
-    def __init__(self, device="cpu", microbatch=16, *, cpu_workers=0, trace=None):
+    def __init__(
+        self, device="cpu", microbatch=16, *, cpu_workers=0, cpu_backend="auto", trace=None
+    ):
+        if cpu_backend not in ("auto", "thread", "process"):
+            raise ValueError("cpu_backend must be 'auto', 'thread' or 'process'")
         if microbatch < 1:
             raise ValueError("positive microbatch required")
         self.device, self.microbatch = device, microbatch
         self.trace = trace
         self.pool = None
-        if cpu_workers:
+        if cpu_workers and cpu_backend == "auto":
+            from structures import native_workers_enabled
+
+            cpu_backend = "thread" if native_workers_enabled() else "process"
+        if cpu_workers and cpu_backend == "thread":
+            from concurrent.futures import ThreadPoolExecutor
+
+            self.pool = ThreadPoolExecutor(cpu_workers, thread_name_prefix="renderer")
+        elif cpu_workers:
             import multiprocessing
             from concurrent.futures import ProcessPoolExecutor
 
             self.pool = ProcessPoolExecutor(
-                cpu_workers, mp_context=multiprocessing.get_context("spawn")
+                cpu_workers,
+                mp_context=multiprocessing.get_context("spawn"),
+                initializer=_initialize_process,
             )
         self.worker = None
 
@@ -163,16 +182,58 @@ class Renderer:
     @torch.inference_mode()
     def render_prepared(self, graphs):
         """Render canonical plans without starting Node or reading reference pixels."""
-        from compiler import Compiler
-        from dag import DAG
+        return self._pixels(self._compile(graphs, incremental=False).finish())
 
-        if not len(graphs):
-            return torch.empty((0, 3, N, N), dtype=torch.uint8, device=self.device)
+    def _compile(self, graphs, offset=0, *, incremental=True):
+        from compiler import Compiler
+        from dag import DAG, Execution
+
         # Limit the width of a tensor kernel, not the number of graphs that
         # can expose ready work. No artificial barrier between CPU producers.
         dag = DAG(self)
         roots = []
         for index, g in enumerate(graphs):
-            dag.owner = index
+            dag.owner = offset + index
             roots.append(Compiler(dag).pixels(g))
-        return torch.stack(dag.execute(roots)).permute(0, 3, 1, 2).contiguous()
+        return Execution(dag, roots, incremental)
+
+    def _pixels(self, images):
+        if not images:
+            return torch.empty((0, 3, N, N), dtype=torch.uint8, device=self.device)
+        return torch.stack(images).permute(0, 3, 1, 2).contiguous()
+
+    def render_batches(self, batches):
+        """Render independent prepared batches in order on one device stream.
+
+        During CPU waits, pull at most one more batch from the caller. Inputs
+        must be ready without waiting for feedback from the previous result.
+        """
+        source = iter(batches)
+        offset = 0
+
+        def read():
+            nonlocal offset
+            # Run caller code outside the renderer's inference context.
+            graphs = next(source, None)
+            if graphs is None:
+                return None
+            with torch.inference_mode():
+                execution = self._compile(graphs, offset)
+            offset += len(graphs)
+            return execution
+
+        current = read()
+        while current is not None:
+            with torch.inference_mode():
+                images = current.finish(pause_on_wait=True)
+            following = read() if images is None else None
+            with torch.inference_mode():
+                if images is None:
+                    images = current.finish(following)
+                result = self._pixels(images)
+            current = following
+            del images
+            yield result
+            del result
+            if current is None:
+                current = read()

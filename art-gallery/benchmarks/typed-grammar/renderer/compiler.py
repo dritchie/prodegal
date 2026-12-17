@@ -57,7 +57,7 @@ class Dependencies:
             self.flow(s)
 
     def warps(self, s, n):
-        for w in s.get("warps", [])[:3]:
+        for w in s.get("warps", []):
             if w.get("amount", 0.5) <= 0:
                 continue
             if w["type"] in ("displace", "curl"):
@@ -348,7 +348,7 @@ class Compiler:
 
         return visit(g["graph"]["root"])
 
-    def layer(self, l, size, seed, stream, previous, first):
+    def paint_node(self, l, size, seed, stream, previous):
         a = self.field(l["field"], size)
         op = l["treatment"]
         aux = None
@@ -373,56 +373,74 @@ class Compiler:
             a,
             aux,
             kernel=ops.shade,
-            key=(size, first and op == "contours"),
+            key=(size, l.get("firstContour", False) and op == "contours"),
             spec=l,
         )
         layer = self.pipeline(layer, l.get("pipeline", []), size, seed)
-        mask = self.field(l.get("mask", 1), size)
         if l.get("symmetry"):
             layer = self.add(
                 "layer:symmetry",
                 lambda b: {k: spatial.resample(z, l["symmetry"]) for k, z in b.items()},
                 layer,
             )
-            mask = self.add("mask:symmetry", lambda z: spatial.resample(z, l["symmetry"]), mask)
-        return layer, mask, previous
+        return layer, previous
 
     def base(self, g, n, bundle):
         size = max(n, 192)
         seed = g.get("renderSeed", g["seed"])
         stream = paint.MarkStream(seed, self.device)
-        previous = state = composition = None
-        if g.get("composition"):
-            c = g["composition"]
-            shape = {"diagonal": "band", "clusters": "spots"}.get(c["mode"], "circle")
-
-            def compose():
-                x, y = grid(size, self.device)
-                return source(
-                    dict(c, op="shapes", shape=shape, profile="soft", invert=c["mode"] == "void"),
-                    x / size,
-                    y / size,
-                    None,
+        previous = None
+        # Each image edge references an earlier task. The scheduler owns
+        # lifetimes, including images used by multiple composites.
+        tasks, weights, premul = [], [], []
+        for node in g["images"]:
+            kind = node["kind"]
+            if kind == "paint":
+                task, previous = self.paint_node(node, size, seed, stream, previous)
+                total = 1
+            elif kind == "solid":
+                def solid(rgb=node["color"]):
+                    z = torch.zeros((size, size), device=self.device, dtype=torch.float64)
+                    return dict(color=z.new_tensor(rgb).expand(size, size, 3),
+                                coverage=torch.ones_like(z), height=z)
+                task = self.add("solid", solid)
+                total = 0
+            elif kind == "composite":
+                a, b = node["background"], node["foreground"]
+                mode = node["blend"]
+                mask = self.field(node["mask"], size)
+                if node.get("maskSymmetry"):
+                    mask = self.add("mask:symmetry", lambda z, s=node["maskSymmetry"]:
+                                    spatial.resample(z, s), mask)
+                composition = None
+                if node.get("composition"):
+                    def compose(c=node["composition"]):
+                        shape = {"diagonal": "band", "clusters": "spots"}.get(c["mode"], "circle")
+                        x, y = grid(size, self.device)
+                        return source(dict(c, op="shapes", shape=shape, profile="soft",
+                                           invert=c["mode"] == "void"), x / size, y / size, None)
+                    composition = self.add("composition", compose)
+                total = (weights[a] if a >= 0 else 0) + weights[b] * node["opacity"]
+                task = self.add(
+                    "blend:" + mode, None, tasks[a] if a >= 0 else None, tasks[b],
+                    mask, composition, kernel=ops.composite,
+                    key=(size, mode, a < 0, a >= 0 and premul[a], premul[b],
+                         bool(node.get("legacyMask"))), spec=node,
                 )
+                task = self.pipeline(task, node.get("pipeline", []), size, seed)
+                if node.get("symmetry"):
+                    task = self.add("composite:symmetry", lambda x, s=node["symmetry"]:
+                                    {k: spatial.resample(v, s) for k, v in x.items()}, task)
+            else:
+                raise ValueError(f"Unknown image operation {kind}")
+            tasks.append(task)
+            weights.append(total)
+            premul.append(kind == "composite")
 
-            composition = self.add("composition", compose)
-        total = 0
-        for i, l in enumerate(g["layers"]):
-            layer, mask, previous = self.layer(l, size, seed, stream, previous, i == 0)
-            total += l.get("opacity", 1)
-            mode = l["blend"] if i else "normal"
-            state = self.add(
-                "blend:" + mode,
-                None,
-                state,
-                layer,
-                mask,
-                composition,
-                kernel=ops.composite,
-                key=(size, mode, i == 0),
-                spec=l,
-            )
-        state = self.add("height", lambda b: dict(b, height=f(b["height"] / (total or 1))), state)
+        def finish_image(b):
+            color = b["color"] if premul[-1] else f(b["color"] * b["coverage"][..., None])
+            return dict(b, color=color, height=f(b["height"] / (total or 1)))
+        state = self.add("height", finish_image, tasks[-1])
         for s in g.get("effects", []):
             if s["op"] in ("bloom", "soften", "grain", "vignette", "directional"):
                 state = self.stage(state, s, size, seed, False)
@@ -444,7 +462,9 @@ class Compiler:
             )
         if bundle:
             deps = Dependencies(self)
-            for l in g["layers"]:
+            for l in g["images"]:
+                if l["kind"] != "paint":
+                    continue
                 flow = first_flow(l["field"]) or (
                     l.get("flow") if l["treatment"] == "filaments" else None
                 )

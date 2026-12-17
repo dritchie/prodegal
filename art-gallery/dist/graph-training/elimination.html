@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Epoch 10 · Dead-code elimination</title>
+<style>
+body{background:#18191b;color:#f5f2ec;font:16px/1.55 system-ui;max-width:850px;margin:6vh auto;padding:0 4vw}
+a{color:#edc58b}h1,h2{font:normal 36px Georgia}h2{font-size:24px;margin-bottom:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{text-align:right;border-bottom:1px solid #45464a;padding:9px 5px}th:first-child,td:first-child{text-align:left}
+p,th{color:#c0c3c9}tr:last-child td{color:#edc58b}section{overflow:auto}
+</style>
+<nav><a href="/">Gallery</a> · <a href="decoding.html">Original decoding results</a> · <a href="fluid-context.html">Fluid typing</a> · <a href="extended-context.html">Extended context</a> · <a href="runaway.html">Runaway analysis</a></nav>
+<h1>Epoch 10 · Dead-code elimination</h1>
+<p>The decoder can stop after any complete artwork or hybrid. The evaluator keeps every instruction the final image depends on, preserving shared inputs and seed values. The original sequence remains available for training.</p>
+<section><table><thead><tr><th>Temperature</th><th>Draws</th><th>Hit limit</th><th>Pruned graphs</th><th>Removed nodes</th><th>Validated</th></tr></thead><tbody id="stats"></tbody></table></section>
+<p>Same checkpoint, seed 72017, batches of 128 and 2,560-token limit as the fluid-aware baseline. Earlier endings can shift the random stream. Compare aggregate rates. Validation excludes rendering.</p>
+<h2>Changed graphs and validation failures</h2>
+<p>For each pruned graph, the saved JSON was checked against the original output with all instructions present.</p>
+<section><table><thead><tr><th>Draw</th><th>Tokens</th><th>Generated nodes</th><th>Removed</th><th>Retained</th><th>Validation</th></tr></thead><tbody id="details"></tbody></table></section>
+<script type="module">
+const rows=await (await fetch('elimination.json')).json();
+const tr=values=>'<tr>'+values.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+for(const t of [1,.85,0]){
+ const a=rows.filter(r=>!t||r.temp===t);
+ document.querySelector('#stats').insertAdjacentHTML('beforeend',tr([t||'All',a.length,a.filter(r=>r.stage==='context').length,a.filter(r=>r.deadNodes).length,a.reduce((s,r)=>s+(r.deadNodes||0),0),a.filter(r=>r.stage==='ready').length]));
+}
+document.querySelector('#details').innerHTML=rows.filter(r=>r.deadNodes||r.stage!=='ready').map(r=>tr([r.id,r.length,r.generatedNodes,r.deadNodes,r.nodes,r.error||'Passed'])).join('');
+</script></html>

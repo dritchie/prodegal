@@ -4,6 +4,55 @@ The public input is a list of validated gallery programs, after token decoding.
 The review resolution is 192 × 192. The result is an RGB uint8 tensor with
 shape B × 3 × 192 × 192, in input order, on the requested device.
 
+## Image graphs
+
+A version 2 source can supply a single `image` expression. Both inputs to
+`composite` accept another image, including another composite. A scalar mask
+of zero selects the background. Omitted mask and opacity default to one.
+
+```json
+{"version":2,"seed":1,"fieldFormat":"literal-v1","image":{
+  "op":"composite","blend":"normal","mask":{"op":"constant","value":0.25},
+  "background":{"op":"solidColor","color":[0,0,1]},
+  "foreground":{"op":"applyPalette","palette":4,"field":{"op":"waves","seed":88,"frequency":4}}
+}}
+```
+
+The JS renderer and bridge use `renderPrograms` to compile image expressions
+into dependency order. The last entry is the output. To preserve shared JS
+objects across JSON serialization, serialize the compiled program with its
+indexed `images` array. Each input index must refer to an earlier image.
+The legacy adapter reserves background index -1 for an empty canvas.
+Old layered files remain valid. Rebuild cached bridge plans from source
+programs before using this compiler. The editor and genetics still use
+`decodePrograms` for their legacy layer representation.
+
+Run `python image_check.py --device cuda` or use `--device cpu` for six
+image fixtures. Add `--folder PATH` to compare saved draw files matching
+`*-*.json` against JS with strict byte equality.
+
+## Setup
+
+For fused CUDA rendering on Linux, run `python build_fused.py` on the target
+GPU host, then `python fusion_check.py`. The build uses nvcc from NVCC,
+PATH or /usr/local/cuda/bin, targets the active device and disables
+multiply-add contraction. Rebuild when changing GPU architecture or kernel
+source. Restart existing renderer processes after rebuilding. The extension
+uses the current PyTorch CUDA stream and PyTorch-owned buffers.
+
+The renderer uses the shared library automatically when present. CPU runs
+and CUDA hosts without the library retain the eager tensor implementation.
+Set `PRODEGAL_DISABLE_FUSED=1` before starting Python to compare with eager.
+These kernels are intended for inference and RL reward rendering without
+autograd. Callable flows retain eager integration. Regular filament layers
+use one CUDA thread per trajectory and a stable ordered paint reduction.
+The 96×96 solvers fuse per-cell arithmetic while keeping synchronization
+between neighboring updates, including both pressure colors.
+
+For native CPU growth, flame and Physarum, run `python build_growth.py` once per host and
+`python growth_check.py` and `python particle_check.py` to verify it. See [native growth](GROWTH.md)
+for thread and SIMD controls, build requirements and benchmarks.
+
 Use Python 3.12, PyTorch, NumPy and Node. Pillow is needed to build the audit.
 Run from this directory or add it to the Python import path. The decoder
 expects the gallery source at the repository-relative path in bridge.mjs.
@@ -79,11 +128,16 @@ clear the list between batches for long runs.
   combinations have individual tasks. Their upstream and downstream nodes
   remain available for cross-graph batching. Grouping is opportunistic, so
   tasks that become ready at different times can run in separate calls.
-- `cpu_workers` defaults to zero for in-process execution. A positive value
-  enables a reusable spawn pool for the ordered growth, flame and Physarum
-  loops. Workers receive only host data. The parent owns the CUDA context and
-  runs rasterization and normalization. Use a context manager and
-  `if __name__ == "__main__":` when using workers.
+- `cpu_workers=0` keeps simulations synchronous. With a positive worker
+  count, `cpu_backend="auto"` uses threads when the native growth, flame
+  and Physarum loops are enabled. Otherwise it uses spawned processes.
+  Selection happens once at construction. A growth job with an atypically
+  small radius can still take the Python path. Use `cpu_backend="process"`
+  for Python-heavy batches or `cpu_backend="thread"` to force shared memory.
+  Threads share read-only host inputs. The rendering thread owns CUDA
+  operations, rasterization and normalization. Only spawned workers change
+  their PyTorch thread limit. Keep a guarded entry point when spawning is
+  possible. The growth thread limit is independent of the pool size.
 - Tensor operations use double precision with explicit float32 stores to match
   JavaScript. Simulation, contour and terrace reference grids are independent
   of output size. Autograd is off except for local spatial Jacobians.
@@ -171,3 +225,225 @@ The profiler logs mismatches and continues to measure the workload. Check the
 changed pixel counts before using these numbers. Stage timings are exclusive
 wall time, with generator work charged to its producer. CUDA Graph replay here
 reuses a fixed solver input. It is an isolated experiment outside the renderer.
+
+### Post-growth bottleneck measurements
+
+Run in a scratch directory containing the renderer, native extension and
+prepared native3090.pt batch. Use the same environment for all three runs.
+
+```sh
+python dag_bench.py native3090.pt control.json
+python post_profile.py native3090.pt
+python post_profile.py native3090.pt --marks
+nsys profile --trace=cuda,nvtx --sample=none --cpuctxsw=none \
+  --capture-range=cudaProfilerApi --capture-range-end=stop --export=sqlite \
+  -o post_trace python post_profile.py native3090.pt --trace
+python post_summary.py post_trace.sqlite > summary_post.json
+```
+
+Run `python post_report.py DIRECTORY` locally on the five JSON files.
+The report is specific to this Endymion sample. The probe reuses worker
+and solver results only within an identical fixed batch. Its lookup keys
+omit upstream tensors and are unsuitable for production caching. Each
+trial checks the final bytes against the warm render. The probe records
+three rounds in forward, reverse and forward order. Compare medians and
+ranges within this run because CPU and GPU clocks can vary across runs.
+
+### Fused renderer profile
+
+Run `python fusion_bench.py native3090.pt` for interleaved timings and
+`python post_profile.py native3090.pt --workers` for worker replay.
+Use a separate output directory from the earlier profile since replay writes
+post.json. Repeat the Nsight command above with output name fused_trace.
+Run `python post_summary.py fused_trace.sqlite > fused_summary.json`.
+For the Endymion report, collect paired.json, post.json, trace.json,
+fused_summary.json and the earlier eager summary_post.json together.
+Run `python fusion_report.py DIRECTORY` locally to rebuild dist/renderer-fusion.
+
+### Native particle simulations
+
+Rebuild with `python build_growth.py` after updating particles.h, then restart
+renderer processes. The extension releases the GIL and uses the existing
+worker pool for concurrency across independent orbits and colonies.
+Within one simulation, the order of random draws and trail deposits matters.
+Python remains available with `PRODEGAL_DISABLE_PARTICLES=1` or when the
+native extension is absent. Growth thread settings do not affect particles.
+
+Run `python particle_bench.py native3090.pt` on the CUDA host for the
+interleaved comparison. It checks each unnormalized particle grid before
+timing. Run `python particle_probe.py native3090.pt` for stage replay on the
+same fixed plans. The probe keys are valid only within this repeat test.
+For the Endymion report use particles.json, replay.json, the earlier shared
+GPU run saved as shared.json, native.json from dag_bench.py, trace.json
+and solo_summary.json from the Nsight procedure above. Run
+`python particle_report.py DIRECTORY` locally to build dist/renderer-particles.
+
+### Native fracture and CUDA deformation
+
+Run `python build_growth.py` and `python build_fused.py` after updating
+fracture.h or deformation.cuh, respectively, then restart the renderer.
+Run `python warp_check.py --cuda` to check both paths, or omit --cuda
+to check just the CPU extension. The existing PyTorch implementations
+remain available with `PRODEGAL_DISABLE_FRACTURE=1` and
+`PRODEGAL_DISABLE_DEFORM=1`. These switches leave native particles,
+growth and the other CUDA kernels enabled.
+
+Fracture uses ordered C++ tip updates and a scanline-seeded flood fill.
+Its region mask still comes from the reference-compatible rasterizer.
+The CUDA path packs aligned artwork channels to share the warp map,
+fuses curl and flow integration, and samples two neighboring mip levels
+per output pixel. Other coordinate expressions still use PyTorch.
+The inverse Jacobian calculation for vector channels stays separate.
+
+In a fresh profiling directory run `python warp_bench.py native3090.pt`
+for paired.json and `python dag_bench.py native3090.pt final.json` for
+all 40 prepared plans. Run `python particle_probe.py native3090.pt` with
+and without --transforms for transforms.json and replay.json. Capture a
+trace with post_profile.py as above and write the post_summary.py result
+to summary.json. Run `python warp_report.py DIRECTORY` locally on those
+files, trace.json and solo_summary.json from the previous particle run.
+
+### Branches, tiles and spatial transforms
+
+Rebuild with `python build_growth.py` and `python build_fused.py`, then
+restart the renderer. The CPU build includes trees.h. Run
+`python tree_check.py --cuda` for ordered geometry and CUDA transform
+checks or omit --cuda for just geometry. Disable these paths independently
+with PRODEGAL_DISABLE_TREES=1 and PRODEGAL_DISABLE_TRANSFORMS=1.
+The CUDA extension handles sampling and the inverse Jacobian application.
+PyTorch retains the coordinate derivatives and alternate-color sampling.
+
+Use a fresh measurement directory. Run `python warp_bench.py native3090.pt
+--trees` for paired.json and `python particle_probe.py native3090.pt
+--remaining` for remaining.json. Collect final.json, trace.json and
+summary.json using the same commands as for fracture and deformation.
+Copy the previous warp profile's summary.json as prior.json, then run
+`python tree_report.py DIRECTORY` locally to build dist/renderer-trees.
+
+### Contours, bundles and advection
+
+Rebuild the CPU and CUDA libraries with `python build_growth.py` and
+`python build_fused.py`, then restart renderer processes. The extensions
+include contours.h and fields.cuh. Run `python field_check.py --cuda` to
+compare ordered paths, pre-quantization bundle channels, gradients and
+advected fields. Omit --cuda for just the CPU check.
+
+Set PRODEGAL_DISABLE_CONTOURS, PRODEGAL_DISABLE_BUNDLE or
+PRODEGAL_DISABLE_ADVECT to 1 for individual comparisons. The bundle
+switch covers the shared field gradient and bundle resampling. The CUDA
+path keeps color quantization and normalization in PyTorch.
+
+Run `python warp_bench.py native3090.pt --fields` in a fresh profiling
+directory. The "both" entry in paired.json enables all three changes.
+Run `python post_profile.py native3090.pt --marks --fields` for marks.json.
+Use final.json, trace.json and summary.json from the same procedure as
+for the previous profile. Copy the prior renderer-trees summary.json as
+prior.json, then run `python field_report.py DIRECTORY` locally.
+
+### Comparing worker pools
+
+On the native CUDA host, run the sweep first and save its output before
+running the head-to-head comparison. Each run checks every mixed render
+against the saved JavaScript output. Pool creation and first render are
+timed together after CUDA warmup. Later timings reuse the same workers.
+
+```sh
+python pool_bench.py native3090.pt
+mv pool.json sweep.json
+python pool_bench.py native3090.pt thread-4 process-4
+python dag_bench.py native3090.pt main.json --runs 3
+```
+
+Run `python pool_report.py DIRECTORY` locally on those three JSON files.
+The Endymion results support threads for lower startup cost. A sustained
+throughput advantage was inconclusive. Keep the renderer alive across
+batches and measure again alongside training before tuning worker counts.
+
+### CUDA Graph replay experiment
+
+Run in an isolated renderer process on a CUDA host with both native extensions.
+These probes temporarily replace functions in the Python process. Do not run
+them in a training process or alongside another renderer in the same process.
+
+```sh
+python capture_bench.py native3090.pt
+python capture_fresh.py native3090.pt
+python capture_fresh.py native3090.pt small
+python capture_fresh.py native3090.pt gabor
+```
+
+Copy capture.json, fresh.json, small.json and gabor.json to a directory
+and run `python capture_report.py DIRECTORY` locally. The report targets
+the Endymion 32-program workload. The default renderer remains eager.
+
+The probe captures selected operations on one non-default CUDA stream.
+Each replay copies current inputs into fixed buffers and clones the outputs
+before reusing those buffers. The cache is local to one device and stream.
+Capture occurs only during explicit setup passes. A miss follows the eager
+path during measurement. The first experiment compares original plans
+against saved JavaScript bytes and checks individual replay results on one
+held-out batch. The follow-up changes seeds and controls on existing plans.
+It compares every changed batch to eager PyTorch and checks individual
+replay results again on the last batch. The probes do not evaluate new graph
+topologies sampled from a training model.
+
+The small preset admits Gabor calls and noise tensors with at most 192²
+elements including the batch dimension. Each preset runs in a new process.
+GPU memory readings compare before and after setup with unused allocator
+blocks released. The driver reading also includes CUDA Graph resources
+outside PyTorch and can reflect other activity on the GPU.
+
+### Fused procedural noise
+
+Rebuild with `python build_fused.py` and restart the renderer. Run
+`python noise_check.py` on CUDA to compare raw fields, normalized Gabor
+fields and five-lane batches with the eager implementations. The extension
+includes noise.cuh. Set PRODEGAL_DISABLE_NOISE=1 for eager value and Perlin
+noise, including fBm and ridged sources, or PRODEGAL_DISABLE_GABOR=1 for
+eager Gabor. The renderer automatically uses PyTorch on CPU and with older
+extensions. The CUDA Graph probes explicitly disable both kernels so they
+continue to measure the original experiment. Production rendering does
+not capture or replay graphs.
+
+In a fresh profiling directory run `python warp_bench.py native3090.pt --noise`
+for paired.json, `python noise_fresh.py native3090.pt` for varied.json and
+`python post_profile.py native3090.pt --marks --fields` for marks.json.
+Collect final.json, trace.json and summary.json as in the field profile.
+Copy the earlier field profile's summary.json to prior.json. Run
+`python field_report.py DIRECTORY --noise` locally to build dist/renderer-noise.
+The varied comparison draws on the replay experiment's input generator
+and compares to eager rendering. No CUDA Graph cache is involved.
+
+### Overlapping independent batches
+
+Use `render_batches` for an iterable of ready, independent batches of
+prepared plans. Each yield has the same shape, dtype and device as one
+`render_prepared` result. Keep iteration on one thread and CUDA stream.
+
+```python
+with Renderer("cuda", cpu_workers=4) as renderer:
+    for images in renderer.render_batches(prepared_batches):
+        score(images)
+```
+
+When the current DAG has no runnable work and is waiting on a CPU simulation,
+the renderer can request the next batch. It dispatches that batch one task
+group at a time until the current batch is ready to resume. If both are
+waiting, either batch's worker completion wakes the scheduler. At most two
+DAGs are active. Outputs stay in input order, including empty batches. Trace
+owner IDs count from the start of the iterable. A subsequent batch can begin
+and raise errors before the previous result is yielded.
+
+Input iteration is synchronous. Use `render_prepared` when producing the
+next batch needs feedback from the previous result or could block on it.
+No model training, scoring or decoding is scheduled by this API. The benefit
+depends on how often simulation waits exhaust the current batch's ready work.
+Batches with little waiting generally benefit less. Larger batches may use
+more memory while two sets of intermediate tensors are live.
+
+Run `python pipeline_check.py` to verify ordering, worker errors, early exit,
+and agreement with JavaScript. For the Endymion comparison run
+`python pipeline_bench.py native3090.pt SIZE` for sizes 8, 16 and 32. Run
+`python pipeline_report.py DIRECTORY` locally on stream8.json, stream16.json
+and stream32.json to build dist/renderer-pipeline. The paired control groups
+two independent input batches in one ordinary DAG and splits the result.

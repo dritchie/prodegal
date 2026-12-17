@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image graph review</title>
+<style>
+:root{background:#18191b;color:#f4f2ec;font:16px/1.5 system-ui;color-scheme:dark}body{max-width:950px;margin:4vh auto;padding:0 4vw}a{color:#edc58b}nav{display:flex;gap:24px}h1,h2{font:normal 38px Georgia}h2{font-size:24px}p,small{color:#c0c3c9}section{border-top:1px solid #414143;margin-top:24px;padding-top:10px;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:16px}canvas{width:100%;aspect-ratio:1}pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:13px}figure{margin:0}summary{cursor:pointer}#replays{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px} @media(max-width:670px){section{grid-template-columns:1fr 1fr}article{grid-column:span 2}}
+</style>
+<nav><a href="/">Main gallery</a><a href="../graph-training/decoding.html">Epoch ten</a></nav>
+<h1>Image graph review</h1>
+<p>Each pair changes one part of a program. The previews use the gallery renderer at 192 × 192. Open the program to see its image inputs. Δ shows the maximum and mean absolute RGB differences from CPU rendering on a 0–255 scale.</p>
+<div id="examples"></div><p id="status"></p>
+<h2>Previously rejected draws</h2><p>11 of 12 previously rejected epoch 10 draws now render. Select an image to inspect its JSON. Draw 100-0343 still supplies scalar vorticity where a velocity vector is required.</p><div id="replays"></div>
+<script type="module">
+import {renderPixels} from '../engine.js?v=warp-distance-1';
+import {configureGpu,gpuDiagnostics} from '../gpu.js?v=warp-distance-1';
+import {art,examples} from './examples.js';
+let peak=0;
+for(const [title,a,b,text] of examples){
+ const row=document.createElement('section');
+ row.innerHTML='<article><h2>'+title+'</h2><p>'+text+'</p></article>';
+ for(const input of [a,b]){
+  const g=art(input),fig=document.createElement('figure');
+  fig.innerHTML='<canvas width="192" height="192"></canvas><details><summary>Program</summary><pre></pre></details>';
+  fig.querySelector('pre').textContent=JSON.stringify(g,null,2);
+  configureGpu(false);
+  const cpu=renderPixels(g,192);
+  configureGpu(true);
+  const pixels=renderPixels(g,192);
+  let max=0,sum=0;
+  for(let i=0;i<cpu.length;i++){const d=Math.abs(cpu[i]-pixels[i]);sum+=d;max=Math.max(max,d);}
+  peak=Math.max(peak,max);
+  fig.querySelector('summary').textContent+=' · Δ '+max+' / '+(sum/(192*192*3)).toFixed(2);
+  fig.querySelector('canvas').getContext('2d').putImageData(new ImageData(pixels,192,192),0,0);
+  row.append(fig);
+ }
+ document.querySelector('#examples').append(row);
+}
+const stats=gpuDiagnostics();
+document.querySelector('#status').textContent=stats.error||(!stats.draws?'CPU previews':'WebGL2 · '+stats.draws+' draws · maximum channel difference from CPU '+peak+' / 255');
+const replays=await fetch('replays/checks.json');
+if(replays.ok)for(const r of await replays.json()){
+ if(r.stage!=="ready")continue;
+ const el=document.createElement('figure');
+ el.innerHTML='<a href="replays/'+r.id+'.json"><img width="100%" alt="Draw '+r.id+'" src="replays/'+r.id+'.webp"></a><small>'+r.id+' · '+r.nodes+' nodes</small>';
+ document.querySelector('#replays').append(el);
+}
+</script></html>

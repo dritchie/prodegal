@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Epoch 10 · Context exhaustion</title>
+<style>
+body{background:#18191b;color:#f5f2ec;font:16px/1.55 system-ui;max-width:850px;margin:6vh auto;padding:0 4vw}
+a{color:#edc58b}h1,h2{font:normal 36px Georgia}h2{font-size:24px;margin-bottom:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{text-align:right;border-bottom:1px solid #45464a;padding:9px 5px}th:first-child,td:first-child{text-align:left}
+p,th{color:#c0c3c9}tr:last-child td{color:#edc58b}section{overflow:auto}
+</style>
+<nav><a href="/">Gallery</a> · <a href="decoding.html">Original decoding results</a></nav>
+<h1>Epoch 10 · Context exhaustion</h1>
+<p>Same checkpoint, seed 72017, batches of 128 and a 2,560-token limit. The updated decoder separates scalar fluid channels from velocity. Neither run forces early completion. No rendering is needed for this comparison.</p>
+<main></main>
+<p>A draw hits the cap if it reaches 2,560 tokens without an end token. Token share counts the entire sequence including the start token. Median length includes completed draws only. Batch pruning can change the random stream, so compare rates across runs rather than individual draw IDs.</p>
+<script type="module">
+const {rows}=await (await fetch('fluid-context.json')).json();
+const pct=(n,d)=>(100*n/d).toFixed(2)+'%';
+for(const {temp,before,after} of rows.reverse()){
+ const row=(name,r)=>`<tr><td>${name}</td><td>${r.truncated} / ${r.draws}</td><td>${pct(r.truncated,r.draws)}</td><td>${pct(r.lost,r.tokens)}</td><td>${r.median}</td></tr>`;
+ document.querySelector('main').insertAdjacentHTML('beforeend',`<section><h2>${temp?'Temperature '+temp:'All draws'}</h2>
+ <table><thead><tr><th>Fluid typing</th><th>Hit cap</th><th>Draw share</th><th>Token share</th><th>Median length</th></tr></thead>
+ <tbody>${row('Original',before)}${row('Updated',after)}</tbody></table></section>`);
+}
+</script></html>

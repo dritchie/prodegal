@@ -178,7 +178,7 @@ def run(r):
         else:
             data = bytearray(base64.b64decode(r.request(kind, [spec, n])))
             ref = torch.frombuffer(data, dtype=torch.float32).reshape(-1, n, n)
-            s = r.request("prepare", [program(spec)])[0]["layers"][0]["field"]
+            s = r.request("prepare", [program(spec)])[0]["images"][0]["field"]
             dag = DAG(r)
             graph = Compiler(dag)
             if kind == "velocity":

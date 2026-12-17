@@ -17,6 +17,9 @@ Use a fresh run directory and log names for a repeat. The scripts below assume
 the original paths, a free GPU under the existing 200 W limit, the title-lora
 Python environment, Node 22 on PATH, and the existing data/tokens-v1,
 data/quant-adaptive-v1, tools/quant-packages and src/type-only-v1/dist.
+For graph evaluation and rendering, copy the current art-gallery/dist JS
+modules (including gallery/) to src/image-dag-review/dist. Keep the original
+src/type-only-v1 snapshot intact for reproducing older runs.
 Copy these scripts and ../../title-lora/cuda/watch_run.py into src/graph15.
 Run the training command first. The remaining commands assume successful training.
 
@@ -36,7 +39,15 @@ has 512. The first EOS ends a draw. Context overruns count as failures.
 The optional --pilot mode uses CPU and a separate directory.
 
 evaluate.mjs decodes the token stream and checks the root, observed train port
-domains, seed order, expansion budget, reachability and gallery validators.
+domains and seed order. After EOS, eliminate.mjs follows references from the
+last artwork, removes dead instructions and remaps indices and seed slots.
+The original seed values survive renumbering. Expansion limits apply to the
+live graph, which then passes through the gallery validator. The review text
+and JSON contain the executable graph. Keep raw/outputs.jsonl for policy
+log probabilities. For RL, use generatedNodes for full program cost and
+deadNodes for unused instructions. nodes is the retained count. Run
+node src/graph15/check_elimination.mjs RUN after evaluation to compare the
+saved graph against the unpruned result.
 Port profiles approximate types. Rare legal combinations may be rejected and
 observed ranges cannot enforce every joint constraint. Learned graphs may share inputs across branches. Seed
 slots receive deterministic SHA-256-derived values per draw. review.py renders
@@ -101,8 +112,8 @@ constraints.py maintains one parser per active sequence and masks logits
 before the Gumbel draw. The masks restrict the vocabulary to short references
 (512 instructions), 128 seed slots, observed port domains and list sizes.
 Ordinary integers use a base-1000 prefix. Floats use bounded big-endian bytes.
-Operation availability uses train-observed reference targets. The set of
-unconsumed nodes controls EOS. Cycles cannot occur because references always
+Operation availability uses train-observed reference targets. EOS is legal after any complete art or hybrid
+instruction, even when unrelated outputs remain. Cycles cannot occur because references always
 point backward. Completion within the context and engine acceptance are not
 guaranteed. The optional structured variant adds heuristics for layer
 ordering and contour parameters. These can exclude legal graphs.
@@ -113,3 +124,51 @@ generated with additional reference heuristics that have since been removed.
 Both runs use latest.pt, seed 72017, and the original temperatures and
 batch sizes. Changes in sequence termination and batch pruning can shift
 random streams. Compare distributions, not paired draw IDs.
+
+Fluid output types are tracked inside the sampler. Only velocity may feed
+flow inputs and velocity operands. Dye, speed and vorticity feed scalar
+fields. The opcode, vocabulary, model and context limit are unchanged.
+Run `envs/title-lora/bin/python src/graph15/check_fluid_masks.py` from
+~/prodegal to replay the original typed samples and check both mask modes
+with a small grammar. The replay expects the original epoch ten draw
+100-0343 to be rejected. Use check_masks.py for training controls.
+
+## Longer inference context
+
+Use the same checkpoint and fluid-aware sampler for both limits. From
+~/prodegal, with the scripts copied to src/graph15 and fresh output paths:
+
+```sh
+envs/title-lora/bin/python src/graph15/sample.py runs/graph15-e10 --latest --constrained runs/short
+envs/title-lora/bin/python src/graph15/sample.py runs/graph15-e10 --latest --constrained runs/long --extend-context 4096
+python3 src/graph15/extended_context.py runs/short runs/long > runs/long/extended-context.json
+```
+
+Copy the summary JSON alongside graph-training/extended-context.html locally.
+The extension increases the rotary tables and KV cache without changing
+training settings or weights. It restores the CUDA RNG state at the old cap
+after sampling each batch's extra tokens so later batches retain the original
+prefixes. This is a paired diagnostic. The extra draws can reuse random numbers
+from the following batch. Check the reported prefix matches before interpreting
+per-draw results. No image renderer is involved.
+
+## Runaway analysis
+
+From ~/prodegal with the analysis scripts in src/graph15, use the saved
+extended run as RUN. Store analysis products outside the checkout.
+
+```sh
+out=$(mktemp -d runs/runaway.XXXXXX)
+mkdir "$out/control"
+envs/title-lora/bin/python src/graph15/runaway_logits.py "$RUN" > "$out/logits.jsonl"
+python3 src/graph15/runaway_report.py "$RUN" data/tokens-v1/vocab.json "$out/logits.jsonl" > "$out/runaway.json"
+python3 src/graph15/runaway_slice.py "$RUN" "$out/runaway.json" > "$out/control/outputs.jsonl"
+node src/graph15/evaluate.mjs control "$out"
+```
+
+Serve runaway.json beside graph-training/runaway.html. The report measures
+unmasked CPU probabilities at image roots within the original context.
+The slice check uses the first blocked top prediction with probability at
+least 0.9. It reindexes references and seed slots for structural validation.
+It does not preserve absolute seed values or test rendering. Neither the
+sampler nor the training data uses these extracted graphs.

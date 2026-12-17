@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1"><title>Fused procedural noise</title>
+<style>
+body{max-width:810px;margin:5vw auto;padding:0 20px;background:#faf9f5;color:#172e31;font:17px/1.55 system-ui}
+h1,h2{line-height:1.1;letter-spacing:-.035em;margin:1.4em 0 .5em}h1{font-size:clamp(30px,5vw,50px)}
+a,small{color:#006963}a{margin-right:18px}
+table{width:100%;font-size:15px;font-variant-numeric:tabular-nums;border-collapse:collapse}
+th,td{text-align:right;padding:9px 4px;border-bottom:1px solid #cad4cf}td:first-child,th:first-child{text-align:left}
+</style><nav><a href="/">Gallery</a><a href="/renderer-fields/">Previous profile</a><a href="results.json">Measurements</a></nav>
+<h1>Fused procedural noise</h1>
+<small>ENDYMION · RTX 3090 · 32 MIXED PROGRAMS · 4 WORKERS</small>
+<p><strong>1.16× throughput</strong> with all changes enabled. Median batch time fell 13.7%.</p>
+<table><tr><th>Enabled changes</th><th>Median s</th><th>Range s</th><th>Images/s</th></tr><tr><td>Previous renderer</td><td>0.864</td><td>0.860 – 0.885</td><td>37.03</td></tr><tr><td>Value and Perlin noise</td><td>0.803</td><td>0.800 – 0.805</td><td>39.85</td></tr><tr><td>Gabor</td><td>0.791</td><td>0.787 – 0.799</td><td>40.47</td></tr><tr><td>Both kernels enabled</td><td>0.746</td><td>0.727 – 0.778</td><td>42.88</td></tr></table>
+<p>4 warm runs per configuration in rotating order, with the same prepared plans, worker pool and 16-lane executor.
+Timing ends at CUDA synchronization and excludes decoding and reward scoring.</p>
+<p>CUDA fuses seeded noise evaluation across octaves and Gabor sampling across nine neighboring cells. CUDA Graph replay was disabled.
+Nsight Systems recorded 90,213 kernel launches in the previous profile and 70,142 in this one.</p>
+<h2>Changing inputs</h2>
+<p>Fusion won 10 of 10 paired batches, saving a median 81.1 ms (10.2%).
+Median peak PyTorch tensor allocation went from 183.3 to 181.5 MiB. This excludes allocator reservations.</p>
+<p>We varied program order, batch composition, seeds, noise frequency, Gabor orientation and fluid iterations using the <a href="/renderer-capture/">replay experiment</a> inputs.
+All 320 images matched eager PyTorch byte for byte. These variants reuse existing graph structures and have no independent JavaScript reference here.</p><h2>Remaining costs</h2>
+<table><tr><th>Replayed work</th><th>Median saved, ms</th><th>Range, ms</th></tr><tr><td>filaments</td><td>29</td><td>24 to 53</td></tr><tr><td>fluid</td><td>67</td><td>40 to 77</td></tr><tr><td>fluid + reaction + deposition</td><td>81</td><td>38 to 96</td></tr><tr><td>growth + flame + physarum</td><td>132</td><td>109 to 134</td></tr><tr><td>filaments + fluid + reaction + deposition</td><td>136</td><td>111 to 148</td></tr></table>
+<p>Replaying the same intermediate outputs measures the potential benefit of skipping work. Savings are paired differences across three rounds. They overlap and include scheduling effects. Ranges crossing zero are inconclusive.</p>
+<h2>Pixel checks</h2>
+<p>All 16 timed renders matched the saved JavaScript reference. Eight additional controls matched too.
+Intermediate checks covered 40 raw fields, 24 five-lane batches and 20 Gabor cases before and after normalization.</p>

@@ -27,7 +27,7 @@ export function deformationFormat(value,encode){
     if(encode){
      for(const s of v){
       if(s.op==='deform'&&Array.isArray(s.warps)){
-       const warps=s.warps.slice(0,3);
+       const warps=s.warps;
        for(const [i,w] of warps.entries())next.push({op:'deform',...(s.boundary!==undefined?{boundary:s.boundary}:{}),...visit(w),...(i<warps.length-1?{_compose:true}:{})});
       }else next.push(visit(s,true));
      }
@@ -54,7 +54,7 @@ export function deformationFormat(value,encode){
    if(out.op==='deform'||out.op==='shapes'){
     const key=stage?'input':'a',shape=out.op==='shapes';let current=shape?rest:rest[key];
     const common={...(rest.boundary!==undefined?{boundary:rest.boundary}:{}),...(shape?{coordinateSpace:'shape'}:{})};
-    for(const warp of warps.slice(0,3)){
+    for(const warp of warps){
      if(current?.op==='deform'&&current!==rest[key])current={...current,_compose:true};
      current={op:'deform',...common,...warp,...(current?{[key]:current}:{})};
     }

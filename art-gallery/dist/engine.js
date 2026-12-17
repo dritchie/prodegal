@@ -1,5 +1,6 @@
 import {operationSettings,hybridSettings,structuralSettings} from './operation-settings.js';
-import {decodePrograms} from './program-format.js';
+import {legacyPlan,maskInputs} from './image-graph.js';
+import {renderPrograms as decodePrograms} from './program-format.js';
 import {rgbColors} from './color-harmony.js';
 import {pipelineDemands,projectBundle} from './pipeline-demand.js?v=warp-distance-1';
 import {channel as bundleChannel} from './hybrid-renderer.js?v=warp-distance-1';
@@ -20,29 +21,86 @@ function mix(a,b,mode){switch(mode){case'screen':return 1-(1-a)*(1-b);case'multi
 export function blur(src,n,radius){const accelerated=gpuBlur(src,n,radius);if(accelerated)return accelerated;const r=Math.max(1,Math.floor(radius)),tmp=new Float32Array(src.length),out=new Float32Array(src.length),div=2*r+1;for(let y=0;y<n;y++)for(let c=0;c<3;c++){let sum=0;for(let k=-r;k<=r;k++)sum+=src[(y*n+clamp(k,0,n-1))*3+c];for(let x=0;x<n;x++){tmp[(y*n+x)*3+c]=sum/div;sum+=src[(y*n+clamp(x+r+1,0,n-1))*3+c]-src[(y*n+clamp(x-r,0,n-1))*3+c]}}for(let x=0;x<n;x++)for(let c=0;c<3;c++){let sum=0;for(let k=-r;k<=r;k++)sum+=tmp[(clamp(k,0,n-1)*n+x)*3+c];for(let y=0;y<n;y++){out[(y*n+x)*3+c]=sum/div;sum+=tmp[(clamp(y+r+1,0,n-1)*n+x)*3+c]-tmp[(clamp(y-r,0,n-1)*n+x)*3+c]}}return out}
 export function postprocess(input,n,effects,seed,parentContext=null){effects=effects.map(e=>e.guide?{...e,_orientation:field(e.guide,{...context(n),...(parentContext??{}),n,cache:new Map()})}:e);const accelerated=gpuPostprocess(input,n,effects);if(accelerated)return accelerated;let pixels=input.slice();const r=rng(seed+873);for(const e of effects){const amount=e.amount,cfg=operationSettings(e);if(e.op==='bloom'){const bright=Float32Array.from(pixels,v=>Math.max(0,v-cfg.threshold)*cfg.highlightGain),glow=blur(blur(bright,n,n*cfg.blurRadius),n,n*cfg.secondaryRadius);for(let i=0;i<pixels.length;i++)pixels[i]=1-(1-clamp(pixels[i]))*Math.exp(-glow[i]*cfg.intensity)}else if(e.op==='soften'){const soft=blur(blur(pixels,n,n*cfg.blurRadius),n,n*cfg.secondaryRadius);for(let i=0;i<pixels.length;i++)pixels[i]=pixels[i]*(1-cfg.blendAmount)+soft[i]*cfg.blendAmount}else if(e.op==='directional'){const src=pixels.slice(),dx=Math.cos(e.angle*6.283),dy=Math.sin(e.angle*6.283),len=n*cfg.blurLength;for(let y=0;y<n;y++)for(let x=0;x<n;x++)for(let c=0;c<3;c++){let sum=0;for(let k=-4;k<=4;k++){sum+=rgbAt(src,n,x+dx*k*len/4,y+dy*k*len/4,c)}const i=(y*n+x)*3+c;pixels[i]=src[i]*(1-cfg.blendAmount)+sum/9*cfg.blendAmount}}else if(['chromatic','chromaticDispersion'].includes(e.op)){const src=pixels.slice(),shift=n*cfg.channelShift;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=(y*n+x)*3;pixels[i]=rgbAt(src,n,x+shift,y,0);pixels[i+2]=rgbAt(src,n,x-shift,y,2)}if(e._orientation){const shifted=pixels.slice(),distance=n*(e.samplingDistance??.0125),sampleColor=(x,y,c)=>{x=((x%n)+n)%n;y=((y%n)+n)%n;const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,at=(xx,yy)=>shifted[(yy*n+xx)*3+c];return(at(ix,iy)*(1-fx)+at((ix+1)%n,iy)*fx)*(1-fy)+(at(ix,(iy+1)%n)*(1-fx)+at((ix+1)%n,(iy+1)%n)*fx)*fy;};for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,angle=e._orientation[i]*6.283,dx=Math.cos(angle)*distance,dy=Math.sin(angle)*distance;for(let c=0;c<3;c++)pixels[i*3+c]=(shifted[i*3+c]+sampleColor(x+dx,y+dy,c)+sampleColor(x-dx,y-dy,c))/3;}}}else if(e.op==='grain'){const noise=grainValues(n,e.seed===undefined?r:rng(e.seed+873),amount);for(let i=0;i<pixels.length;i+=3){const k=noise[i/3];for(let c=0;c<3;c++)pixels[i+c]+=k}}else if(e.op==='vignette'){for(let y=0;y<n;y++)for(let x=0;x<n;x++){const d=((x/n-cfg.centerX)**2+(y/n-cfg.centerY)**2),v=1-d*amount*cfg.falloff;for(let c=0;c<3;c++)pixels[(y*n+x)*3+c]*=v}}}return pixels}
 function stamp(rgb,alpha,n,x,y,col,weight,radius){const rad=Math.max(.65*n/420,radius);for(let yy=Math.max(0,Math.floor(y-rad));yy<=Math.min(n-1,Math.ceil(y+rad));yy++)for(let xx=Math.max(0,Math.floor(x-rad));xx<=Math.min(n-1,Math.ceil(x+rad));xx++){const d=Math.hypot(xx-x,yy-y),a=Math.max(0,1-d/rad)*weight;if(!a)continue;const i=yy*n+xx;alpha[i]=Math.min(1,alpha[i]+a);for(let c=0;c<3;c++)rgb[i*3+c]=col[c]}}
-function renderPixelsCPU(g,size=420,onProgress=()=>{},channels=null,options={}){const ctx=options.context??context(options.nativeResolution?size:Math.max(192,size)),n=size,len=n*n,random=rng(g.renderSeed??g.seed),rgb=new Float32Array(len*3);let li=0;if(channels){channels.context=ctx;channels.coverage=new Float32Array(len);if(options.nativeResolution||options.needHeight||g.pipeline?.length){channels.height=new Float32Array(len);}}ctx.nativeResolution=!!options.nativeResolution;let totalHeight=0;
-for(const l of g.layers){const r=l.patternSeed===undefined?random:rng(l.patternSeed),cfg=operationSettings(l);onProgress(`Rendering layer ${++li} of ${g.layers.length}`);const resident=shadeField(l.field,ctx,n,l,(l.colors?rgbColors(l.colors):colors[l.palette]),li===1,options.nativeResolution,!!channels?.height||!!l.pipeline?.length),f=resident?resident.field:field(l.field,ctx),mask=l.mask?field(l.mask,ctx):null,p=(l.colors?rgbColors(l.colors):colors[l.palette]),layer=new Float32Array(len*3),alpha=new Float32Array(len),freq=cfg.lineFrequency;
+function renderPixelsCPU(g,size=420,onProgress=()=>{},channels=null,options={}){
+ const ctx=options.context??context(options.nativeResolution?size:Math.max(192,size)),n=size,len=n*n,random=rng(g.renderSeed??g.seed);
+ ctx.nativeResolution=!!options.nativeResolution;
+ const plan=g.images??legacyPlan(g),values=[],uses=plan.map(()=>0);
+ for(const node of plan)if(node.kind==='composite'){
+  uses[node.foreground]++;
+  if(node.background>=0)uses[node.background]++;
+ }
+ const needHeight=!!(channels||plan.some(x=>x.pipeline?.length));
+ function paint(l){
+ const r=l.patternSeed===undefined?random:rng(l.patternSeed),cfg=operationSettings(l);const resident=shadeField(l.field,ctx,n,l,(l.colors?rgbColors(l.colors):colors[l.palette]),!!l.firstContour,options.nativeResolution,!!channels?.height||!!l.pipeline?.length),f=resident?resident.field:field(l.field,ctx),p=(l.colors?rgbColors(l.colors):colors[l.palette]),layer=new Float32Array(len*3),alpha=new Float32Array(len),freq=cfg.lineFrequency;
 const particle=['filaments','stipple'].includes(l.treatment),pf=particle?particleField(l.field,ctx,true):null;
-const shaded=resident??gpuShade(f,ctx.n,n,l,p,li===1,options.nativeResolution);if(shaded){layer.set(shaded.rgb);alpha.set(shaded.alpha);}else if(l.treatment==='filaments'){const flow=getFlow(l.flow,ctx);for(let k=0;k<cfg.strokeCount;k++){let x=r()*n,y=r()*n;const start=sample(pf,192,x/n*192,y/n*192),col=color(p,start);for(let step=0;step<cfg.steps;step++){const u=sample(flow.u,flow.n,x/n*flow.n,y/n*flow.n),v=sample(flow.v,flow.n,x/n*flow.n,y/n*flow.n),fv=sample(pf,192,x/n*192,y/n*192);const reference=options.referenceSize??420,speed=(.9+reference/420)*n/reference*cfg.speedScale;const xx=x+(u+Math.cos(fv*6.283)*cfg.fieldInfluence)*speed,yy=y+(v+Math.sin(fv*6.283)*cfg.fieldInfluence)*speed;const distance=Math.hypot(xx-x,yy-y),parts=Math.max(1,Math.ceil(distance*420/n));for(let s=0;s<parts;s++)stamp(layer,alpha,n,x+(xx-x)*s/parts,y+(yy-y)*s/parts,col,cfg.strokeOpacity,n/420*cfg.strokeRadius);x=xx;y=yy;if(x<0||x>=n||y<0||y>=n)break}}}
+const shaded=resident??gpuShade(f,ctx.n,n,l,p,!!l.firstContour,options.nativeResolution);if(shaded){layer.set(shaded.rgb);alpha.set(shaded.alpha);}else if(l.treatment==='filaments'){const flow=getFlow(l.flow,ctx);for(let k=0;k<cfg.strokeCount;k++){let x=r()*n,y=r()*n;const start=sample(pf,192,x/n*192,y/n*192),col=color(p,start);for(let step=0;step<cfg.steps;step++){const u=sample(flow.u,flow.n,x/n*flow.n,y/n*flow.n),v=sample(flow.v,flow.n,x/n*flow.n,y/n*flow.n),fv=sample(pf,192,x/n*192,y/n*192);const reference=options.referenceSize??420,speed=(.9+reference/420)*n/reference*cfg.speedScale;const xx=x+(u+Math.cos(fv*6.283)*cfg.fieldInfluence)*speed,yy=y+(v+Math.sin(fv*6.283)*cfg.fieldInfluence)*speed;const distance=Math.hypot(xx-x,yy-y),parts=Math.max(1,Math.ceil(distance*420/n));for(let s=0;s<parts;s++)stamp(layer,alpha,n,x+(xx-x)*s/parts,y+(yy-y)*s/parts,col,cfg.strokeOpacity,n/420*cfg.strokeRadius);x=xx;y=yy;if(x<0||x>=n||y<0||y>=n)break}}}
 else if(l.treatment==='stipple'){for(let k=0;k<cfg.dotCount;k++){const x=r()*n,y=r()*n,v=sample(pf,192,x/n*192,y/n*192);if(r()>v)continue;stamp(layer,alpha,n,x,y,color(p,v),cfg.dotOpacity,(cfg.radiusMin+r()*cfg.radiusRange)*n/420)}}
 else for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,sx=x/n*ctx.n,sy=y/n*ctx.n,v=sampleClamped(f,ctx.n,sx,sy);let col=color(p,v),a=1;
-if(l.treatment==='contours'){const wave=Math.abs(Math.sin(v*freq*Math.PI));a=clamp((cfg.lineWidth-wave)*cfg.lineSharpness);col=color(p,.3+v*.7);if(li===1){a=1;col=col.map((c,k)=>p[0][k]*(1-clamp((cfg.lineWidth-wave)*cfg.lineSharpness))+c*clamp((cfg.lineWidth-wave)*cfg.lineSharpness))}}
+if(l.treatment==='contours'){const wave=Math.abs(Math.sin(v*freq*Math.PI));a=clamp((cfg.lineWidth-wave)*cfg.lineSharpness);col=color(p,.3+v*.7);if(!!l.firstContour){a=1;col=col.map((c,k)=>p[0][k]*(1-clamp((cfg.lineWidth-wave)*cfg.lineSharpness))+c*clamp((cfg.lineWidth-wave)*cfg.lineSharpness))}}
 if(l.treatment==='ink'){const wave=Math.abs(Math.sin((v*freq+x/n*cfg.hatchSlope)*Math.PI));const edge=clamp((cfg.lineWidth-wave)*cfg.lineSharpness);col=color(p,.1+edge*.85);a=cfg.baseCoverage+edge*(1-cfg.baseCoverage)}
 if(l.treatment==='iridescent'){const dx=(sample(f,ctx.n,sx+ctx.n/192,sy)-sample(f,ctx.n,sx-ctx.n/192,sy))*cfg.slopeStrength,dy=(sample(f,ctx.n,sx,sy+ctx.n/192)-sample(f,ctx.n,sx,sy-ctx.n/192))*cfg.slopeStrength;col=thinFilm(col,v,dx,dy,l.frequency,cfg);}if(l.treatment==='glaze')col=pigmentGlaze(col,v,cfg);if(l.treatment==='relief'){const step=ctx.n/192,dx=(sample(f,ctx.n,sx+step,sy)-sample(f,ctx.n,sx-step,sy))*cfg.slopeStrength,dy=(sample(f,ctx.n,sx,sy+step)-sample(f,ctx.n,sx,sy-step))*cfg.slopeStrength;const inv=1/Math.sqrt(dx*dx+dy*dy+1),lx=Math.cos(l.light*6.283),ly=Math.sin(l.light*6.283),light=clamp((dx*lx+dy*ly+cfg.lightElevation)*inv);const spec=Math.pow(light,cfg.shininess)*cfg.specular;col=col.map(c=>c*(cfg.ambient+light*cfg.diffuse)+spec)}for(let c=0;c<3;c++)layer[i*3+c]=col[c];alpha[i]=a}
 // Keep straight color inside the fused layer pipeline; Composite multiplies it
 // by alpha exactly once, producing premultiplied output color plus coverage.
 if(l.treatment==='applyPalette'&&l.alpha!==undefined){const input=typeof l.alpha==='number'?null:field(l.alpha,ctx);for(let y=0;y<n;y++)for(let x=0;x<n;x++)alpha[y*n+x]*=clamp(input?sampleClamped(input,ctx.n,x/n*ctx.n,y/n*ctx.n):l.alpha);}
 let staged=null;if(l.pipeline?.length){const h=new Float32Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++)h[y*n+x]=sampleClamped(f,ctx.n,x/n*ctx.n,y/n*ctx.n);staged=applyImagePipeline({n,color:layer,height:h,coverage:alpha},l.pipeline,g.renderSeed??g.seed,ctx);layer.set(staged.color);alpha.set(staged.coverage);}
-if(channels?.height){const hf=transformScalar(staged?.height??f,staged?n:ctx.n,l.symmetry);// Preview fields may be wider than the displayed image.
- const width=staged?n:ctx.n;
- for(let i=0;i<len;i++){
-  const height=width===n?hf[i]:sampleClamped(hf,width,(i%n)*width/n,Math.floor(i/n)*width/n);
-  channels.height[i]+=height*l.opacity;
+
+ const transformed=transformImage(layer,alpha,n,l.symmetry,(image,step)=>recolor(image,palettes[(l.palette+(step.paletteOffset??1))%palettes.length]));
+ let height=null;
+ if(needHeight){
+  const hf=transformScalar(staged?.height??f,staged?n:ctx.n,l.symmetry),width=staged?n:ctx.n;
+  height=width===n?hf:Float32Array.from({length:len},(_,i)=>sampleClamped(hf,width,(i%n)*width/n,Math.floor(i/n)*width/n));
  }
- totalHeight+=l.opacity;}
-const transformed=transformImage(layer,alpha,n,l.symmetry,(image,step)=>recolor(image,palettes[(l.palette+(step.paletteOffset??1))%palettes.length])),maskFinal=l.symmetry&&mask?transformScalar(mask,ctx.n,l.symmetry):mask;
-for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x;const m=maskFinal?.length?(.12+.88*sampleClamped(maskFinal,ctx.n,x/n*ctx.n,y/n*ctx.n)):1;const a=transformed.alpha[i]*l.opacity*m*compositionMask(g.composition,x/n,y/n);if(channels)channels.coverage[i]=1-(1-channels.coverage[i])*(1-a);for(let c=0;c<3;c++){const k=i*3+c;rgb[k]=rgb[k]*(1-a)+mix(rgb[k],transformed.rgb[k],li===1?'normal':l.blend)*a}}if(options.nativeResolution){ctx.cache.clear();ctx.artworks?.clear();}}
-if(channels?.height){for(let i=0;i<len;i++)channels.height[i]/=totalHeight||1;if(g.symmetry)channels.height=transformScalar(channels.height,n,g.symmetry);}
+ return {color:transformed.rgb,coverage:transformed.alpha,height,weight:1};
+ }
+ function take(i){
+  if(i<0)return null;
+  const value=values[i];
+  if(!--uses[i])values[i]=null;
+  return value;
+ }
+ function composite(node){
+  const a=take(node.background),b=take(node.foreground);
+  const {mask,composition,legacyMask,maskSymmetry}=maskInputs(node);
+  const input=mask.op==='constant'?null:transformScalar(field(mask,ctx),ctx.n,maskSymmetry);
+  const color=new Float32Array(3*len),coverage=new Float32Array(len);
+  const weight=(a?.weight??0)+node.opacity*b.weight;
+  const height=needHeight?new Float32Array(len):null;
+  for(let i=0;i<len;i++){
+   const u=(i%n)/n,v=Math.floor(i/n)/n;
+   const raw=input?sampleClamped(input,ctx.n,u*ctx.n,v*ctx.n):mask.value;
+   const w=b.coverage[i]*node.opacity*(legacyMask?.12+.88*raw:clamp(raw))*compositionMask(composition,u,v);
+   const prior=a?.coverage[i]??0;
+   coverage[i]=1-(1-prior)*(1-w);
+   for(let k=i*3;k<i*3+3;k++){
+    const back=a?(a.premultiplied?a.color[k]:a.color[k]*prior):0;
+    const front=b.premultiplied?(b.coverage[i]?b.color[k]/b.coverage[i]:0):b.color[k];
+    color[k]=back*(1-w)+mix(back,front,node.blend)*w;
+   }
+   if(height)height[i]=(a?.height?.[i]??0)+(b.height?.[i]??0)*node.opacity;
+  }
+  let out={color,height,coverage};
+  if(node.pipeline?.length)out=applyImagePipeline({n,...out},node.pipeline,g.renderSeed??g.seed,ctx);
+  if(node.symmetry){
+   const t=transformImage(out.color,out.coverage,n,node.symmetry);
+   out={color:t.rgb,coverage:t.alpha,height:height?transformScalar(out.height,n,node.symmetry):null};
+  }
+  return {...out,weight,premultiplied:true};
+ }
+ for(const [i,node] of plan.entries()){
+  onProgress(`Rendering image operation ${i+1} of ${plan.length}`);
+  if(node.kind==='solid'){
+   values.push({color:Float32Array.from({length:3*len},(_,j)=>node.color[j%3]),coverage:new Float32Array(len).fill(1),weight:0});
+  }else if(node.kind==='paint')values.push(paint(node));
+  else values.push(composite(node));
+  if(options.nativeResolution){ctx.cache.clear();ctx.artworks?.clear();}
+ }
+ const result=values.at(-1),rgb=result.color;
+ if(!result.premultiplied)for(let i=0;i<len;i++)for(let c=0;c<3;c++)rgb[3*i+c]*=result.coverage[i];
+ if(channels){
+  channels.context=ctx;channels.coverage=result.coverage;
+  channels.height=Float32Array.from(result.height??new Float32Array(len),v=>v/(result.weight||1));
+  if(g.symmetry)channels.height=transformScalar(channels.height,n,g.symmetry);
+ }
 onProgress('Applying image-wide effects');const post=postprocess(rgb,n,g.effects,g.renderSeed??g.seed,ctx);let processed=transformImage(post,null,n,g.symmetry,(image,step)=>recolor(image,palettes[(step.paletteOffset??1)%palettes.length])).rgb;if(channels&&g.symmetry)channels.coverage=transformScalar(channels.coverage,n,g.symmetry);if(g.pipeline?.length){const staged=applyImagePipeline({n,color:processed,height:channels.height,coverage:channels.coverage},g.pipeline,g.renderSeed??g.seed,ctx);processed=staged.color;channels.height=staged.height;channels.coverage=staged.coverage;}const out=new Uint8ClampedArray(len*4);for(let i=0;i<len;i++){for(let c=0;c<3;c++)out[i*4+c]=clamp(processed[i*3+c])*255;out[i*4+3]=255}return out}
 
 export function renderPixels(g,size=420,onProgress=()=>{},channels=null,options={}){

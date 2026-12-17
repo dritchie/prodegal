@@ -1,7 +1,12 @@
 """Cross-graph regression checks with the JavaScript oracle and dispatch trace."""
 
+import os
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from unittest.mock import patch
+
 import torch
 
+import structures
 from check import program
 from hybrids import hybrid
 from oracle import Oracle
@@ -52,8 +57,25 @@ def run():
     with Oracle() as oracle:
         plans = oracle.prepare(graphs)
         expected = torch.stack([oracle.reference(g) for g in graphs]).permute(0, 3, 1, 2)
+    with Renderer() as r:
+        assert r.pool is None
+    with Renderer(cpu_workers=2) as r:
+        kind = ThreadPoolExecutor if structures.native_workers_enabled() else ProcessPoolExecutor
+        assert isinstance(r.pool, kind)
+    with patch.object(structures, "_growth", None), Renderer(cpu_workers=2) as r:
+        assert isinstance(r.pool, ProcessPoolExecutor)
+    with patch.dict(os.environ, PRODEGAL_GROWTH_THREADS="0"), Renderer(cpu_workers=2) as r:
+        assert isinstance(r.pool, ProcessPoolExecutor)
+    check_pool(plans, expected, "process")
+    check_pool(plans, expected, "thread")
+    with Renderer(microbatch=1) as renderer:
+        assert torch.equal(renderer.render_prepared(plans), expected)
+
+
+def check_pool(plans, expected, backend):
+    torch.set_num_threads(2)
     trace = []
-    with Renderer(trace=trace, microbatch=4, cpu_workers=2) as renderer:
+    with Renderer(trace=trace, microbatch=4, cpu_workers=2, cpu_backend=backend) as renderer:
         actual = renderer.render_prepared(plans)
         assert renderer.worker is None
         assert torch.equal(actual, expected), (actual != expected).flatten(1).sum(1)
@@ -81,8 +103,9 @@ def run():
         )
         reverse = renderer.render_prepared(plans[::-1])
         assert torch.equal(reverse.flip(0), actual)
-    with Renderer(microbatch=1) as renderer:
-        assert torch.equal(renderer.render_prepared(plans), expected)
+    assert renderer.pool is None
+    assert torch.get_num_threads() == 2
+    torch.set_num_threads(1)
 
 
 if __name__ == "__main__":

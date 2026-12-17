@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Epoch 10 · Extended context</title>
+<style>
+body{background:#18191b;color:#f5f2ec;font:16px/1.55 system-ui;max-width:850px;margin:6vh auto;padding:0 4vw}
+a{color:#edc58b}h1,h2{font:normal 36px Georgia}h2{font-size:24px;margin-bottom:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{text-align:right;border-bottom:1px solid #45464a;padding:9px 5px}th:first-child,td:first-child{text-align:left}
+p,th{color:#c0c3c9}tr:last-child td{color:#edc58b}section{overflow:auto}
+</style>
+<nav><a href="/">Gallery</a> · <a href="decoding.html">Original decoding results</a> · <a href="fluid-context.html">Fluid typing</a></nav>
+<h1>Epoch 10 · Extended context</h1>
+<p>Both runs use the updated fluid types, checkpoint step 16,834, seed 72017 and batches of 128. Only the inference limit changes. Completion requires an end token. This experiment skips rendering.</p>
+<main></main>
+<p>Token share counts the full length of unfinished sequences, including the start token, divided by the total length of all draws.</p>
+<h2>Previously unfinished draws</h2>
+<p id="match"></p>
+<p>Each output must eventually connect to the final graph. If an unused output falls more than 512 instructions behind the current instruction, it can no longer be referenced. Such a graph cannot finish under the current grammar.</p>
+<section><table><thead><tr><th>Draw</th><th>Final length</th><th>Instructions started</th><th>Expired outputs</th><th>Finished</th></tr></thead><tbody id="tails"></tbody></table></section>
+<script type="module">
+const {rows,tails,matched,original,config}=await (await fetch('extended-context.json')).json();
+const pct=(n,d)=>(100*n/d).toFixed(2)+'%';
+const row=(limit,r)=>`<tr><td>${limit}</td><td>${r.truncated} / ${r.draws}</td><td>${pct(r.truncated,r.draws)}</td><td>${pct(r.lost,r.tokens)}</td></tr>`;
+for(const {temp,before,after} of rows.reverse()){
+ document.querySelector('main').insertAdjacentHTML('beforeend',`<section><h2>${temp?'Temperature '+temp:'All draws'}</h2>
+ <table><thead><tr><th>Limit</th><th>Hit cap</th><th>Draw share</th><th>Token share</th></tr></thead>
+ <tbody>${row(original,before)}${row(config.context,after)}</tbody></table></section>`);
+}
+document.querySelector('#match').textContent=`${matched.toLocaleString()} of 1,536 sequences reproduced the original tokens through completion or the old limit. Of the ${tails.length} previously unfinished draws, ${tails.filter(t=>t.finished).length} finished and ${tails.filter(t=>t.after.expired).length} had expired outputs at the new limit.`;
+document.querySelector('#tails').innerHTML=tails.map(t=>`<tr><td>${Math.round(t.temp*100)}-${String(t.index).padStart(4,'0')}</td><td>${t.length}</td><td>${t.after.instructions}</td><td>${t.after.expired}</td><td>${t.finished?'Yes':'No'}</td></tr>`).join('');
+</script></html>

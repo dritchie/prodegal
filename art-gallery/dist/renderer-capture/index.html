@@ -1,0 +1,37 @@
+<!doctype html><meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1"><title>CUDA Graph replay</title>
+<style>
+body{max-width:980px;margin:5vw auto;padding:0 20px;background:#faf9f5;color:#172e31;font:17px/1.55 system-ui}
+h1,h2{line-height:1.1;letter-spacing:-.035em;margin:1.4em 0 .5em}h1{font-size:clamp(30px,5vw,50px)}
+a,small{color:#006963}a{margin-right:18px}div{overflow:auto}
+table{width:100%;font-size:15px;font-variant-numeric:tabular-nums;border-collapse:collapse}
+th,td{text-align:right;padding:9px 5px;border-bottom:1px solid #cad4cf;white-space:nowrap}td:first-child,th:first-child{text-align:left}
+</style><nav><a href="/">Gallery</a><a href="/renderer-pools/">Worker profile</a><a href="results.json">Measurements</a></nav>
+<h1>CUDA Graph replay</h1>
+<small>ENDYMION · RTX 3090 · 32 IMAGES PER BATCH · 4 CPU THREAD WORKERS</small>
+<p>Each captured graph runs one recurring operation with fresh tensor inputs. Timing includes copying inputs, replaying GPU work, cloning outputs and synchronizing the complete render. Training, decoding and reward scoring are excluded.</p>
+<h2>Cache size and speed</h2>
+<div><table><tr><th>Captured work</th><th>Graphs</th><th>Hits</th><th>Setup ms</th><th>Reserved MiB</th><th>Device MiB</th><th>Saved ms</th><th>Saved %</th><th>Wins</th></tr><tr><td>Noise + Gabor</td><td>25</td><td>305/311</td>
+<td>245</td><td>386</td><td>530</td>
+<td>43.5</td><td>5.3%</td><td>10/10</td></tr><tr><td>Small noise + Gabor</td><td>21</td><td>273/311</td>
+<td>189</td><td>200</td><td>320</td>
+<td>43.7</td><td>6.1%</td><td>10/10</td></tr><tr><td>Gabor only</td><td>3</td><td>88/88</td>
+<td>42</td><td>98</td><td>126</td>
+<td>36.5</td><td>4.3%</td><td>8/10</td></tr></table></div>
+<p>Each row used one initial capture batch followed by ten paired trials. Savings are medians of paired differences and percentages. Small noise limits each input to 192² elements across lanes. Hits count eligible operation calls, including misses for oversized inputs. Gabor alone has fewer opportunities.</p>
+<p>Setup sums synchronized per-graph warmup, capture and first replay. Reserved memory is the increase in PyTorch allocator reservations. Device memory is the observed drop in free GPU memory, including allocator reservations. These measurements overlap.</p>
+<h2>Noise and Gabor with changed inputs</h2>
+<div><table><tr><th>Batch</th><th>Changed images</th><th>Eager ms</th><th>Replay ms</th><th>Saved ms</th><th>0 – 100 ms</th></tr><tr><td>1</td><td>22</td><td>828.2</td><td>778.6</td>
+<td>49.7</td><td><meter min="0" max="100" value="49.662600009469315"></meter></td></tr><tr><td>2</td><td>19</td><td>785.2</td><td>759.3</td>
+<td>25.9</td><td><meter min="0" max="100" value="25.924732006387785"></meter></td></tr><tr><td>3</td><td>22</td><td>838.5</td><td>820.3</td>
+<td>18.2</td><td><meter min="0" max="100" value="18.245159008074552"></meter></td></tr><tr><td>4</td><td>16</td><td>771.4</td><td>745.9</td>
+<td>25.5</td><td><meter min="0" max="100" value="25.472212000750005"></meter></td></tr><tr><td>5</td><td>22</td><td>827.7</td><td>808.4</td>
+<td>19.4</td><td><meter min="0" max="100" value="19.35423302347772"></meter></td></tr><tr><td>6</td><td>18</td><td>721.7</td><td>671.8</td>
+<td>49.9</td><td><meter min="0" max="100" value="49.90970800281502"></meter></td></tr><tr><td>7</td><td>22</td><td>844.5</td><td>785.5</td>
+<td>58.9</td><td><meter min="0" max="100" value="58.941417024470866"></meter></td></tr><tr><td>8</td><td>19</td><td>769.1</td><td>718.5</td>
+<td>50.6</td><td><meter min="0" max="100" value="50.608453020686284"></meter></td></tr><tr><td>9</td><td>22</td><td>824.0</td><td>786.7</td>
+<td>37.4</td><td><meter min="0" max="100" value="37.362892006058246"></meter></td></tr><tr><td>10</td><td>17</td><td>617.9</td><td>546.1</td>
+<td>71.8</td><td><meter min="0" max="100" value="71.83461598469876"></meter></td></tr></table></div>
+<p>Odd batches shuffled the original 32 programs. Even batches sampled 32 of 40 programs. We changed seeds, noise frequencies, Gabor orientations and fluid iteration counts. 199 of 320 output images differed from their original references. All 320 matched eager PyTorch byte for byte in each configuration. The modified inputs share existing graph structures and have no independent JavaScript reference here.</p>
+<h2>Fluid reuse</h2>
+<p>In the separate original-plan experiment, a frozen fluid cache served 5 of 40 calls across five remixed batches. Lane counts and iteration counts specialize the graph. After expanding the cache, median fluid-only savings were -4.5 ms per batch over six comparisons. All original-plan renders matched saved JavaScript pixels.</p>

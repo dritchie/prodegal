@@ -6,6 +6,7 @@ import math
 import torch
 
 import compatibility
+import fused
 import paint
 import solvers
 import spatial
@@ -15,6 +16,8 @@ from renderer import BINARY, LEAVES, UNARY, execute
 
 
 def gradient(a):
+    if fused.fields_enabled(a):
+        return fused.field_gradient(a)
     n = len(a)
     x, y = grid(n, a.device)
     h = n / 420
@@ -236,6 +239,8 @@ class Graph:
             return norm(sample(a, x + (b - 0.5) * k, y + (offset - 0.5) * k, boundary))
         if op == "advect":
             u, v = self.flow(s["flow"])
+            if fused.fields_enabled(u, advect=True):
+                return norm(fused.advect_field(self.field(s["a"], n), u, v, s["steps"], s["stepSize"]))
             x, y = x / n * 96, y / n * 96
             for _ in range(s["steps"]):
                 x, y = x - sample(u, x, y) * s["stepSize"], y - sample(v, x, y) * s["stepSize"]
@@ -285,7 +290,16 @@ class Graph:
                     for k in ("age", "region", "thickness", "tangent"):
                         b[k] = channel(b, k)
                 prev = b
-                b = {k: self.transform(a, s) for k, a in b.items() if k not in ("lines", "u", "v")}
+                fields = {k: a for k, a in b.items() if k not in ("lines", "u", "v")}
+                if (op == "deform" and fused.deformation_enabled(b["color"])
+                        and all(a.shape[:2] == (n, n) for a in fields.values())):
+                    # All scalar and RGB channels share the map and its footprint.
+                    planes = [a.reshape(n, n, -1) for a in fields.values()]
+                    packed = self.transform(torch.cat(planes, -1), s)
+                    parts = packed.split([a.shape[-1] for a in planes], -1)
+                    b = {k: z.reshape_as(fields[k]) for k, z in zip(fields, parts, strict=True)}
+                else:
+                    b = {k: self.transform(a, s) for k, a in fields.items()}
                 if "u" in prev:
                     b["u"], b["v"] = spatial.vectors(
                         prev["u"],
@@ -312,7 +326,11 @@ class Graph:
         color, height, coverage = b["color"], b["height"], b["coverage"]
         size = len(color)
         b["color"] = f((color.clamp(0, 1) * 255).round() / 255)
-        if size != n:
+        if size != n and fused.fields_enabled(height) and height.shape == coverage.shape == (size, size):
+            b["color"], b["height"], b["coverage"] = fused.bundle_resize(
+                b["color"], height, coverage, n
+            )
+        elif size != n:
             i, j = grid(n, self.device)
             count = math.ceil(size / n)
             b["color"] = f(
@@ -331,7 +349,9 @@ class Graph:
         b["density"] = channel(b, "density")
         dx, dy = gradient(b["height"])
         b["u"], b["v"] = f(dy * 30), f(-dx * 30)
-        for l in g["layers"]:
+        for l in g["images"]:
+            if l["kind"] != "paint":
+                continue
             flow = first_flow(l["field"]) or (l.get("flow") if l["treatment"] == "filaments" else None)
             if flow:
                 u, v = self.flow(flow)

@@ -1,0 +1,23 @@
+<!doctype html><meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1"><title>Branches, tiles and transforms</title>
+<style>
+body{max-width:810px;margin:5vw auto;padding:0 20px;background:#faf9f5;color:#172e31;font:17px/1.55 system-ui}
+h1,h2{line-height:1.1;letter-spacing:-.035em;margin:1.4em 0 .5em}h1{font-size:clamp(30px,5vw,50px)}
+a,small{color:#006963}a{margin-right:18px}
+table{width:100%;font-size:15px;font-variant-numeric:tabular-nums;border-collapse:collapse}
+th,td{text-align:right;padding:9px 4px;border-bottom:1px solid #cad4cf}td:first-child,th:first-child{text-align:left}
+</style><nav><a href="/">Gallery</a><a href="/renderer-warps/">Previous profile</a><a href="results.json">Measurements</a></nav>
+<h1>Branches, tiles and transforms</h1>
+<small>ENDYMION · RTX 3090 · 32 MIXED PROGRAMS · 4 WORKERS</small>
+<p><strong>1.19× throughput</strong> with both changes enabled. Median render time fell 15.9%.</p>
+<table><tr><th>Enabled changes</th><th>Median s</th><th>Range s</th><th>Images/s</th></tr><tr><td>Previous renderer</td><td>1.294</td><td>1.288 – 1.319</td><td>24.72</td></tr><tr><td>C++ branches and tiles</td><td>1.146</td><td>1.141 – 1.216</td><td>27.91</td></tr><tr><td>CUDA transforms</td><td>1.216</td><td>1.186 – 1.253</td><td>26.32</td></tr><tr><td>Both changes</td><td>1.089</td><td>1.072 – 1.109</td><td>29.38</td></tr></table>
+<p>Four warm runs per configuration in rotating order using the same worker pool, prepared plans and 16-lane executor.
+Timing ends at CUDA synchronization and excludes decoding and reward scoring.</p>
+<p>C++ generates ordered branch and tile segments. CUDA handles direct and multiresolution sampling, hyperbolic folding and inverse velocity transforms. PyTorch still computes coordinate derivatives.
+Nsight Systems attributed 25,272 launches to scalar and velocity transforms in the previous trace and 4,930 in this one. Dispatch attribution can include worker finalization.</p>
+<h2>Remaining costs</h2>
+<table><tr><th>Replayed work</th><th>Median saved, ms</th><th>Range, ms</th></tr><tr><td>isocontour</td><td>71</td><td>19 to 106</td></tr><tr><td>hybrid:relief</td><td>43</td><td>28 to 71</td></tr><tr><td>gabor</td><td>7</td><td>-3 to 138</td></tr><tr><td>advect</td><td>49</td><td>-4 to 138</td></tr><tr><td>bundle</td><td>65</td><td>11 to 116</td></tr><tr><td>transform</td><td>21</td><td>-38 to 78</td></tr><tr><td>velocity:transform</td><td>46</td><td>-33 to 107</td></tr><tr><td>All seven stages</td><td>322</td><td>305 to 373</td></tr></table>
+<p>Isocontour extraction is the next candidate for a C++ implementation. Each replay reused exact stage outputs for the same inputs and checked all final pixels. These are optimistic estimates from three paired rounds. Savings overlap. Ranges crossing zero are inconclusive.</p>
+<h2>Pixel checks</h2>
+<p>All 16 timed renders matched the saved JavaScript reference. Eight additional controls also matched.
+Separate tests compared 18 ordered geometry cases and 28 CUDA transform cases against the previous implementations.</p>

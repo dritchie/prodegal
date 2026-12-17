@@ -45,6 +45,10 @@ class DAG:
         self.ready[node.op, node.kernel, node.key].append(node)
 
     def execute(self, roots):
+        return Execution(self, roots, incremental=False).finish()
+
+    def steps(self, roots, incremental):
+        """Yield after a dispatch, or yield pending jobs when no task can run."""
         values = {}
         futures = {}
         for node in roots:
@@ -78,7 +82,8 @@ class DAG:
         while self.ready or futures:
             done = [f for f in futures if f.done()]
             if not self.ready and not done:
-                done, _ = wait(futures, return_when=FIRST_COMPLETED)
+                yield futures
+                continue
             for future in done:
                 node, finalize = futures.pop(future)
                 finish(node, finalize(future.result()))
@@ -99,7 +104,9 @@ class DAG:
                 self.trace.append((op, tuple(j.owner for j in jobs)))
             try:
                 if kernel:
-                    results = kernel([node.spec for node in jobs], args, self.device, key)
+                    results = kernel(
+                        [node.spec for node in jobs], args, self.device, key
+                    )
                     for node, result in zip(jobs, results, strict=True):
                         finish(node, result)
                 else:
@@ -110,7 +117,11 @@ class DAG:
                     else:
                         finish(node, result)
             except NotImplementedError as error:
-                raise NotImplementedError(f"graph {jobs[0].owner}, {op}: {error}") from error
+                raise NotImplementedError(
+                    f"graph {jobs[0].owner}, {op}: {error}"
+                ) from error
+            if incremental:
+                yield None
         if self.count:
             raise RuntimeError("unresolved renderer dependencies")
         return [values[r] for r in roots]
@@ -132,3 +143,40 @@ def priority(op):
     if op == "rgb":
         return 5
     return 1
+
+
+class Execution:
+    """One resumable batch. Only the calling thread dispatches tensor work."""
+
+    def __init__(self, dag, roots, incremental=True):
+        self.steps = dag.steps(roots, incremental)
+        self.blocked = None
+        self.result = None
+
+    def advance(self):
+        try:
+            self.blocked = next(self.steps)
+        except StopIteration as stop:
+            self.result = stop.value
+            self.blocked = None
+
+    def finish(self, following=None, *, pause_on_wait=False):
+        while self.result is None:
+            self.advance()
+            if not self.blocked:
+                continue
+            while not any(job.done() for job in self.blocked):
+                if pause_on_wait:
+                    return None
+                if following is None or following.result is not None:
+                    wait(self.blocked, return_when=FIRST_COMPLETED)
+                elif following.blocked and not any(
+                    job.done() for job in following.blocked
+                ):
+                    wait(
+                        self.blocked.keys() | following.blocked.keys(),
+                        return_when=FIRST_COMPLETED,
+                    )
+                else:
+                    following.advance()
+        return self.result

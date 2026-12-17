@@ -1,13 +1,22 @@
 """Ordered geometry construction and serial, seeded particle systems."""
 
 import math
+import os
 from collections import defaultdict, deque
 from math import ceil, cos, floor, sin, tau
 
 import numpy as np
 import torch
 
+import fused
 from kernels import f, grid, norm, resize, rng, sample
+
+try:
+    import _growth
+except ModuleNotFoundError as exc:
+    if exc.name != "_growth":
+        raise
+    _growth = None
 
 
 def hypot(a, b):
@@ -32,6 +41,19 @@ def reader(a):
     return at
 
 
+def _native_particles():
+    return hasattr(_growth, "trail") and not os.getenv("PRODEGAL_DISABLE_PARTICLES")
+
+
+def native_workers_enabled():
+    """Prefer threads only when the three main worker loops release the GIL."""
+    return (
+        _native_particles()
+        and hasattr(_growth, "run")
+        and int(os.environ.get("PRODEGAL_GROWTH_THREADS", "4")) > 0
+    )
+
+
 def _flame_grid(s, guide, n=192):
     r = rng(s["seed"])
     transforms = s.get("transforms")
@@ -50,6 +72,14 @@ def _flame_grid(s, guide, n=192):
         (cos(t["angle"]), sin(t["angle"]), t["scale"], t["x"], t["y"], t["variation"])
         for t in transforms
     ]
+    if _native_particles():
+        # Procedural transforms use five draws each before the first orbit step.
+        draws = 5 * len(table) if s.get("transforms") is None else 0
+        seed = (s["seed"] + draws * 0x6D2B79F5) & 0xFFFFFFFF
+        return _growth.flame(
+            table, seed, _host_array(guide), n, s["samplesPerPixel"], s["burnIn"],
+            s["viewScale"], s["guideBase"],
+        )
     x = y = 0
     visits = [0] * (n * n)
     for i in range(n * n * s["samplesPerPixel"] + s["burnIn"]):
@@ -84,6 +114,8 @@ def flame(s, guide, device, n=192):
 
 
 def _trail_grid(s, guide, vel):
+    if _native_particles():
+        return _growth.trail(s, s["seed"] & 0xFFFFFFFF, _host_array(guide), *map(_host_array, vel))
     r = rng(s["seed"])
     n = 96
     agents = [[next(r) * n, next(r) * n, next(r) * tau] for _ in range(s["agentCount"])]
@@ -131,6 +163,8 @@ def physarum(s, guide, vel, device):
 
 
 def gabor(s, guide, vel, x, y):
+    if isinstance(s["seed"], int) and fused.noise_enabled(x.device, gabor=True):
+        return norm(fused.gabor(s, guide, vel, x, y))
     k = s["cellFrequency"]
     i, j = (x * k).floor().long(), (y * k).floor().long()
     angle = (
@@ -152,6 +186,9 @@ def gabor(s, guide, vel, x, y):
 
 
 def contours(z, level):
+    if hasattr(_growth, "contours") and not os.getenv("PRODEGAL_DISABLE_CONTOURS"):
+        yield from _growth.contours(_host_array(z), level)
+        return
     n = len(z)
     a = z.cpu().tolist()
     vertices, adj, edges = {}, defaultdict(list), []
@@ -397,9 +434,8 @@ def growth_circle(angle):
     return ((cosine, sine), (-sine, cosine), (-cosine, -sine), (sine, -cosine))[quadrant % 4]
 
 
-def grow(s, r, guide, velocity, initial):
+def initial_paths(s, r, initial):
     spacing = s["subdivisionSpacing"]
-    radius = s["repulsionRadius"]
     paths = []
     if initial is None:
         points = []
@@ -435,6 +471,14 @@ def grow(s, r, guide, velocity, initial):
                 weight = (d - lengths[k]) / (lengths[k + 1] - lengths[k] or 1)
                 points.append(tuple(a + (b - a) * weight for a, b in zip(ps[k], ps[k + 1])))
             paths.append((points, closed))
+    return paths
+
+
+def grow(s, r, guide, velocity, initial):
+    """Serial reference for checking native growth and running without a build."""
+    spacing = s["subdivisionSpacing"]
+    radius = s["repulsionRadius"]
+    paths = initial_paths(s, r, initial)
     for step in range(s["iterations"]):
         buckets = defaultdict(list)
         available = 12000
@@ -532,22 +576,43 @@ def raster(lines, n, device, channel="density", reference=192):
 
 
 def _host_simulation(s, guide, vel):
-    # These loops are sequential in the reference. Only host arrays cross
-    # the process boundary. The parent owns the CUDA context and raster.
-    torch.set_num_threads(1)
+    # Both executors receive read-only host inputs. Only the renderer uses CUDA.
     if s["op"] == "flame":
         return _flame_grid(s, torch.from_numpy(guide))
     return _trail_grid(s, torch.from_numpy(guide), tuple(map(torch.from_numpy, vel)))
 
 
-def _host_growth(s, guide, velocity, initial):
-    torch.set_num_threads(1)
+def growth_lines(s, guide, velocity, initial, *, threads=None, lanes=None):
+    """Return ordered segments. Only host data enters the native extension."""
+    seed = s.get("seed", 0)
+    if threads is None:
+        threads = int(os.environ.get("PRODEGAL_GROWTH_THREADS", "4"))
+    if lanes is None:
+        lanes = int(os.environ.get("PRODEGAL_GROWTH_LANES", "0"))
+    if _growth is None or not threads or s["repulsionRadius"] < 0.001:
 
-    def read(z):
-        return reader(torch.from_numpy(z) if isinstance(z, np.ndarray) else z)
+        def read(z):
+            return reader(torch.from_numpy(z) if isinstance(z, np.ndarray) else z)
 
-    u, v = map(read, velocity)
-    return list(grow(s, rng(s["seed"]), read(guide), lambda x, y: (u(x, y), v(x, y)), initial))
+        u, v = map(read, velocity)
+        return list(grow(s, rng(seed), read(guide), lambda x, y: (u(x, y), v(x, y)), initial))
+
+    paths = initial_paths(s, rng(seed), initial)
+    # Circular seeding consumes two Mulberry32 draws per vertex. Contours
+    # consume none. Subsequent jitter draws stay serial inside the kernel.
+    ring = initial is None
+    if ring:
+        seed += 2 * s["initialPoints"] * 0x6D2B79F5
+    return _growth.run(
+        s,
+        paths,
+        ring,
+        seed & 0xFFFFFFFF,
+        _host_array(guide),
+        *map(_host_array, velocity),
+        threads,
+        lanes or (4 if 4 in _growth.widths else _growth.widths[-1]),
+    )
 
 
 def _host_array(z):
@@ -584,7 +649,17 @@ def structure(g, s, n):
         return gabor(s, guide, vel, x / n, y / n)
     guide = guide if "driver" in s else s.get(bias, 0.5)
     vel = vel if "flow" in s else default
-    if not (pool and op == "growth"):
+    if op in ("branches", "tiles") and hasattr(_growth, op) and not os.getenv("PRODEGAL_DISABLE_TREES"):
+        args = (s, s.get("seed", 0) & 0xFFFFFFFF, _host_array(guide))
+        if op == "branches":
+            lines = _growth.branches(*args, *map(_host_array, vel))
+        else:
+            lines = _growth.tiles(*args)
+        return _draw(g, s, n, lines, False)
+    if op == "fracture" and _native_fracture():
+        lines = _growth.fracture(s, s.get("seed", 0) & 0xFFFFFFFF, _host_array(guide))
+        return _draw(g, s, n, lines, False)
+    if op != "growth":
         at = reader(guide)
         u, v = map(reader, vel)
 
@@ -612,14 +687,14 @@ def structure(g, s, n):
             from dag import Background
 
             job = pool.submit(
-                _host_growth,
+                growth_lines,
                 s,
                 _host_array(guide),
                 tuple(map(_host_array, vel)),
                 list(initial) if initial is not None else None,
             )
             return Background(job, lambda lines: _draw(g, s, n, lines, initial is not None))
-        lines = grow(s, seed, at, velocity, initial)
+        lines = growth_lines(s, guide, vel, initial)
     elif op == "branches":
         lines = branches(s, seed, at, velocity)
     elif op == "tiles":
@@ -640,9 +715,15 @@ def _draw(g, s, n, lines, seeded):
     return result if seeded and not lines else norm(result)
 
 
+def _native_fracture():
+    return hasattr(_growth, "fracture") and not os.getenv("PRODEGAL_DISABLE_FRACTURE")
+
+
 def regions(lines, n, device, reference=192):
     m = 192
     blocked = raster(lines, m, "cpu", reference=reference).flatten().numpy() > 0.15
+    if _native_fracture():
+        return torch.from_numpy(_growth.regions(lines, blocked, n)).to(device)
     labels = np.zeros(m * m, np.float32)
 
     def adjacent(k):

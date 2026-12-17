@@ -1,0 +1,28 @@
+<!doctype html><meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1"><title>Native particle simulations</title>
+<style>
+body{max-width:820px;margin:5vw auto;padding:0 20px;background:#faf9f5;color:#172e31;font:17px/1.55 system-ui}
+h1,h2{line-height:1.1;letter-spacing:-.035em;margin:1.4em 0 .5em}h1{font-size:clamp(30px,5vw,50px)}
+a,small{color:#006963}a{margin-right:18px}div{height:14px;background:#006963}div:first-of-type{background:#a9bbb8}
+table{width:100%;font-size:15px;font-variant-numeric:tabular-nums;border-collapse:collapse}
+th,td{text-align:right;padding:8px 3px;border-bottom:1px solid #cad4cf}td:first-child,th:first-child{text-align:left}
+</style><nav><a href="/">Gallery</a><a href="/renderer-fusion/">CUDA fusion</a><a href="results.json">Measurements</a></nav>
+<h1>Native particles · 1.93× throughput</h1>
+<small>ENDYMION · RTX 3090 · 32 MIXED PROGRAMS · 4 WORKERS</small>
+<p>Moving Physarum and flame into C++ raised throughput from 8.42 to 16.29 images/s.
+Median batch time fell 48.3%. Both modes used fused CUDA, native growth and a 16-lane DAG executor.</p>
+<p>Python · 3.801 s <small>(3.239 – 4.105)</small></p><div style="width:100.0%"></div><p>Native C++ · 1.964 s <small>(1.923 – 2.001)</small></p><div style="width:51.7%"></div>
+<p>Four interleaved warm renders per mode, timed from prepared plans to synchronized output.
+Ranges appear in parentheses. Decoding and reward scoring are excluded.
+An earlier run with a competing GPU process is recorded separately in the raw data under “shared”.</p>
+<h2>What still holds up the batch?</h2>
+<table><tr><th>Replayed stage</th><th>Median s</th><th>Paired saving s</th></tr><tr><td>Full render</td><td>1.935</td><td>+0.000</td></tr><tr><td>deformation</td><td>1.603</td><td>+0.328</td></tr><tr><td>fracture</td><td>1.578</td><td>+0.356</td></tr><tr><td>branches</td><td>1.843</td><td>+0.071</td></tr><tr><td>tiles</td><td>1.870</td><td>+0.043</td></tr><tr><td>deformation + fracture + branches + tiles</td><td>1.065</td><td>+0.876</td></tr></table>
+<p>Three separate rounds replayed exact intermediate results and geometry for the same plans.
+Savings are median differences within each round. They include scheduling effects and cannot be added.
+Each render matched the reference pixels.</p>
+<p>Nsight Systems attributed 59,844 of 181,226 kernel launches to deformation.
+Fracture used 1,314 launches with 4.5 ms of kernel time.
+Dispatch attribution can include worker finalization. Replay covers each complete stage, including its CPU work.</p>
+<h2>Pixel comparison</h2>
+<p>All 13 flame and eight Physarum grids matched Python byte for byte before normalization.
+The 32 mixed programs and eight controls matched the saved JavaScript pixels. These checks cover the tested programs only.</p>

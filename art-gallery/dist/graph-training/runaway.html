@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Epoch 10 · Runaway graphs</title>
+<style>
+body{background:#18191b;color:#f5f2ec;font:16px/1.55 system-ui;max-width:850px;margin:6vh auto;padding:0 4vw}
+a{color:#edc58b}h1,h2{font:normal 36px Georgia}h2{font-size:24px;margin-bottom:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{text-align:right;border-bottom:1px solid #45464a;padding:9px 5px}th:first-child,td:first-child{text-align:left}
+p,th{color:#c0c3c9}tr:last-child td{color:#edc58b}section{overflow:auto}
+</style>
+<nav><a href="/">Gallery</a> · <a href="decoding.html">Original decoding results</a> · <a href="fluid-context.html">Fluid typing</a> · <a href="extended-context.html">Extended context</a></nav>
+<h1>Why do some graphs keep growing?</h1>
+<p>After an artwork or hybrid, the model can finish only if every instruction contributes to the result. The table tests an early rejection rule. Flag a draw when the end token is the model’s first choice, its probability exceeds the selected threshold and some outputs are still unused.</p>
+<label>Minimum end probability <select id="threshold"><option value="0">Top choice</option><option value=".5">50%</option><option value=".9" selected>90%</option><option value=".99">99%</option></select></label>
+<p id="result"></p>
+<h2>First warning in each flagged draw</h2>
+<p>Unused counts all instructions outside the proposed image. The last column lists the outputs with no consumer. The next instruction shows what the sampler generated when it couldn’t stop.</p>
+<section><table><thead><tr><th>Draw</th><th>Tokens</th><th>End probability</th><th>Root</th><th>Unused</th><th>Next</th><th>Unused outputs</th></tr></thead><tbody></tbody></table></section>
+<h2>Method</h2>
+<p>CPU replay of the saved epoch 10 draws, using full precision and the original sampling temperature before masking. The first 2,560 tokens supply the evidence. The 4,096-token run supplies the outcome. Replay probabilities can differ slightly from the original GPU values. No new draws or renders were used. Thresholds are exploratory and need an independent test.</p>
+<script type="module">
+const draws=await (await fetch('runaway.json')).json();
+const threshold=document.querySelector('select');
+function update(){
+ const rows=draws.map(d=>[d,d.events.find(e=>e.probability>=Number(threshold.value))]).filter(([,e])=>e);
+ const failed=rows.filter(([d])=>!d.finished);
+ const savings=failed.reduce((n,[,e])=>n+2560-e.position,0);
+ const total=draws.reduce((n,d)=>n+Math.min(d.length,2560),0);
+ document.querySelector('#result').textContent=`Flagged ${failed.length} of 37 runaways and ${rows.length-failed.length} of 1,499 completed draws. Stopping the flagged runaways here would have saved ${savings.toLocaleString()} tokens (${(100*savings/total).toFixed(2)}% of the original token budget).`;
+ document.querySelector('tbody').innerHTML=rows.map(([d,e])=>`<tr><td>${d.id}${d.finished?' (finished)':''}</td><td>${e.position}</td><td>${(100*e.probability).toFixed(2)}%</td><td>${e.root}</td><td>${e.unused} / ${e.nodes}</td><td>${e.following}</td><td>${e.dangling.join(', ')}</td></tr>`).join('');
+}
+threshold.onchange=update;update();
+</script></html>

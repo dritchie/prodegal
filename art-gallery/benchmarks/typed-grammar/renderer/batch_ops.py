@@ -4,6 +4,7 @@ import math
 
 import torch
 
+import fused
 import paint
 from kernels import f, grid, norm
 from renderer import execute
@@ -94,23 +95,30 @@ def shade(specs, args, device, key):
 
 
 def composite(specs, args, device, key):
-    n, mode, first = key
+    n, mode, first, back_premul, front_premul, remap = key
 
     def stack(i, k):
         return torch.stack([r[i][k] for r in args])
 
     opacity = controls(specs, device)("opacity", 1)
-    w = stack(1, "coverage") * opacity * (0.12 + 0.88 * torch.stack([r[2] for r in args]))
+    mask = torch.stack([r[2] for r in args])
+    alpha = stack(1, "coverage")
+    w = alpha * opacity * (0.12 + 0.88 * mask if remap else mask.clamp(0, 1))
     if any(r[3] is not None for r in args):
         w *= torch.stack([r[3] if r[3] is not None else torch.ones_like(r[2]) for r in args])
     height = stack(1, "height") * opacity
     b = stack(1, "color")
+    if front_premul:
+        b = torch.where(alpha[..., None] > 0, b / alpha[..., None], 0.0)
     if first:
         color = f(b * w[..., None])
         coverage = f(1 - (1 - w))
     else:
         height = height + stack(0, "height")
-        color = paint.composite(stack(0, "color"), b, mode, w)
+        back = stack(0, "color")
+        if not back_premul:
+            back = back * stack(0, "coverage")[..., None]
+        color = paint.composite(back, b, mode, w)
         coverage = f(1 - (1 - stack(0, "coverage")) * (1 - w))
     return [dict(color=c, height=h, coverage=z) for c, h, z in zip(color, f(height), coverage)]
 
@@ -147,6 +155,15 @@ def procedural(specs, args, device, key):
         return next(r) * 6.283
 
     angles = [angle(s) for s in specs]
+    if op != "julia" and fused.noise_enabled(device):
+        params = [
+            (s.get("seed", 0) & 0xFFFFFFFF, s.get("lacunarity", 2.03),
+             s.get("persistence", 0.5), math.cos(a), math.sin(a),
+             s.get("frequency", 2 + 12 * s.get("scale", 0.5)))
+            for s, a in zip(specs, angles, strict=True)
+        ]
+        z = fused.noise_sources(params, device, key, op == "ridged")
+        return f(normalize(z)).unbind()
     x, y = grid(n, device)
     c, t = [x.new_tensor([fn(a) for a in angles])[:, None, None] for fn in (math.cos, math.sin)]
     x, y = x / n - 0.5, y / n - 0.5

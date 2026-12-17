@@ -2,6 +2,7 @@ from functools import partial
 
 import torch
 
+import fused
 from kernels import f, grid, norm, random_grid, rng, sample
 
 batch_sample = partial(sample, batched=True)
@@ -43,6 +44,11 @@ def reaction_start(s, device, seed, feed):
 
 
 def reaction_steps(s, state, steps):
+    if steps > 0 and fused.enabled(state[0]):
+        a, b = fused.solve(
+            fused.REACTION, state, [s[k] for k in ("diffusionA", "diffusionB", "killRate")], steps
+        )[:2]
+        return a, b, state[2]
     u, v, rate = state
 
     def lap(a):
@@ -76,6 +82,8 @@ def fluid_start(s, device):
 
 
 def project(u, v, steps):
+    if u.ndim == 3 and fused.enabled(u):
+        return tuple(fused.solve(fused.PROJECT, (u, v), (), steps)[:2])
     x, y = grid(96, u.device)
     even = (x + y) % 2 == 0
 
@@ -88,6 +96,8 @@ def project(u, v, steps):
 
 
 def fluid_steps(s, state, steps):
+    if steps > 0 and fused.enabled(state[0]):
+        return tuple(fused.solve(fused.FLUID, state, [s["timeStep"], s["viscosity"]], steps)[:3])
     u, v, dye = state
     x, y = grid(96, u.device)
     dt, a = s["timeStep"], s["viscosity"]
@@ -130,6 +140,19 @@ def deposition_start(s, guide, velocity):
 
 
 def deposition_steps(s, state, steps):
+    if steps > 0 and fused.enabled(state[0]):
+        params = [
+            s[k]
+            for k in (
+                "waterDiffusion",
+                "pigmentDiffusion",
+                "edgeDeposition",
+                "minDeposition",
+                "maxDeposition",
+            )
+        ]
+        wet, pig, result = fused.solve(fused.DEPOSITION, state, params, steps)[:3]
+        return wet, pig, *state[2:5], result
     wet, pig, absorb, x, y, result = state
     for _ in range(steps):
         fields = torch.stack([wet, pig], -1)

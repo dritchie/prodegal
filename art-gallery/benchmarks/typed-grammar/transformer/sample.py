@@ -13,12 +13,18 @@ p.add_argument('--count',type=int,default=1024)
 p.add_argument('--latest',action='store_true')
 p.add_argument('--constrained',type=Path,help='Separate evaluation directory')
 p.add_argument('--structured',action='store_true')
+p.add_argument('--extend-context', type=int, help='Increase inference context and preserve baseline batch RNG streams')
 args=p.parse_args()
 if args.structured and not args.constrained:p.error('--structured requires --constrained')
 torch.set_num_threads(3)
 device='cpu' if args.pilot else 'cuda'
 ck=torch.load(args.run/('latest.pt' if args.latest else 'best.pt'),map_location='cpu',weights_only=True)
 cfg=ck['config']['model']
+original_limit=cfg['context']
+if args.extend_context is not None:
+    if args.extend_context <= original_limit or not args.constrained or args.pilot:
+        p.error('--extend-context requires constrained GPU sampling above the trained context')
+    cfg=dict(cfg,context=args.extend_context)
 model=Model(**cfg)
 model.load_state_dict(ck['model'])
 model.eval().to(device)
@@ -104,6 +110,7 @@ def draw(n,temp):
     active=torch.arange(n,device=device)
     done=torch.zeros(n,device=device,dtype=torch.bool)
     grammar=constraints.Batch(vocab,n,args.structured) if args.constrained else None
+    baseline_rng=None
     for pos in range(limit-1):
         x=buf[:,pos:pos+1].index_select(0,active)
         scores=model(x,cache,pos)[:,0].float()/temp
@@ -121,6 +128,11 @@ def draw(n,temp):
                 active=active.index_select(0,keep)
                 done=done.index_select(0,keep)
                 for j in range(len(cache)):cache[j]=cache[j].index_select(1,keep)
+        # Extra tail draws must not change the random stream of later batches.
+        if limit>original_limit and pos+2==original_limit:
+            baseline_rng=torch.cuda.get_rng_state()
+    if baseline_rng is not None:
+        torch.cuda.set_rng_state(baseline_rng)
     for row in buf.tolist():
         yield row[:row.index(2)+1] if 2 in row else row
 

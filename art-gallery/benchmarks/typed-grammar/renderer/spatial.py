@@ -2,11 +2,12 @@ import math
 
 import torch
 
+import fused
 from kernels import f, fbm, grid, sample
 
 
 def deform(u, v, warps, field, velocity):
-    for w in warps[:3]:
+    for w in warps:
         op = w["type"]
         a = min(1, w.get("amount", 0.5))
         if a <= 0:
@@ -53,6 +54,8 @@ def deform(u, v, warps, field, velocity):
                     x + a * 0.45 * (driver(x, y) - 0.5),
                     y + a * 0.45 * (driver(x + w["offsetX"], y + w["offsetY"]) - 0.5),
                 )
+            elif fused.deformation_enabled(x):
+                x, y = fused.integrate(x, y, z, z, w["integrationSteps"], a * w["integrationDistance"], True)
             else:
                 for _ in range(w["integrationSteps"]):
                     dx = (driver(x + 0.008, y) - driver(x - 0.008, y)) / 0.016
@@ -67,10 +70,13 @@ def deform(u, v, warps, field, velocity):
                 i, j = (i + 0.5) * 96, (j + 0.5) * 96
                 return sample(vx, i + 0.5, j) / 96, sample(vy, i, j + 0.5) / 96
 
-            for _ in range(w["integrationSteps"]):
-                dx, dy = flow(x, y)
-                dx, dy = flow(x - dt * dx * 0.5, y - dt * dy * 0.5)
-                x, y = x - dt * dx, y - dt * dy
+            if fused.deformation_enabled(x):
+                x, y = fused.integrate(x, y, vx, vy, w["integrationSteps"], dt, False)
+            else:
+                for _ in range(w["integrationSteps"]):
+                    dx, dy = flow(x, y)
+                    dx, dy = flow(x - dt * dx * 0.5, y - dt * dy * 0.5)
+                    x, y = x - dt * dx, y - dt * dy
         else:
             raise NotImplementedError(op)
         u, v = (c * x - s * y + cx).clamp(-8, 8), (s * x + c * y + cy).clamp(-8, 8)
@@ -125,6 +131,10 @@ def hyperbolic(x, y, s):
     d = cb / math.sqrt(cb * cb - math.sin(a) ** 2)
     rr = d * d - 1
     u, v = z.real, z.imag
+    vertex = d * math.cos(a) - math.sqrt(max(0, d * d * math.cos(a) ** 2 - 1))
+    if fused.transforms_enabled(u) and hasattr(fused.lib, "triangle_map"):
+        p, q = fused.triangle_map(u, v, a, d, rr, vertex * math.cos(a), vertex * math.sin(a))
+        return torch.where(valid, p, math.nan), torch.where(valid, q, math.nan)
     live = valid
     for _ in range(80):
         theta = torch.atan2(v, u) % (2 * a)
@@ -139,7 +149,6 @@ def hyperbolic(x, y, s):
             break
         k = rr / torch.where(live, dist, 1.0)
         u, v = torch.where(live, d + (u - d) * k, u), torch.where(live, v * k, v)
-    vertex = d * math.cos(a) - math.sqrt(max(0, d * d * math.cos(a) ** 2 - 1))
     return tuple(
         torch.where(valid & ~live, t / (vertex * k) - 0.5, math.nan)
         for t, k in [(u, math.cos(a)), (v, math.sin(a))]
@@ -225,6 +234,8 @@ def resample(a, s, mapper=None):
         x, y = mapping(u, v, s)
         if a.ndim == 3 and a.shape[-1] == 3 and s.get("variation") == "alternate":
             return alternate(a, s, u, v, x, y)
+        if fused.transforms_enabled(a):
+            return fused.mipmap(a, x, y, None, "clamp")
         return f(sample(a, (x + 0.5) * n - 0.5, (y + 0.5) * n - 0.5, "clamp"))
     fun = mapper or (lambda x, y: mapping(x, y, s))
     step = 0.25 / n
@@ -239,6 +250,10 @@ def resample(a, s, mapper=None):
     lod = footprint.log2().nan_to_num(nan=levels).clamp(0, levels)
     mode = s.get("mode")
     boundary = s.get("boundary", "repeat" if mode == "logPolar" or mapper else "mirror")
+    if mapper and fused.deformation_enabled(a) and boundary in ("repeat", "mirror", "clamp", "transparent"):
+        return fused.mipmap(a, x, y, lod, boundary)
+    if mapper is None and fused.transforms_enabled(a) and boundary in ("repeat", "mirror", "clamp", "transparent"):
+        return fused.mipmap(a, x, y, lod, boundary, zero_invalid=mode == "hyperbolic")
     out = torch.zeros_like(a)
     for k in range(levels + 1):
         m = len(a)
@@ -319,6 +334,8 @@ def vectors(u, v, s, mapper=None):
         vx, vy = vx * sign(p), vy * sign(q)
     if s.get("mode") == "hyperbolic":
         vx, vy = project_seam(p, q, vx, vy, s)
+    if mapper is None and fused.transforms_enabled(u):
+        return fused.inverse_velocity(a, b, c, d, vx, vy, p, q, boundary == "transparent")
     det = a * d - b * c
     valid = det.isfinite() & (det.abs() >= 1e-10)
     if boundary == "transparent":

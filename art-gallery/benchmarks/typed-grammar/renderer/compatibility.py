@@ -167,8 +167,9 @@ def legacy(s, a, b, out, channel, gradient, graph):
         elif cfg["op"] == "flame":
             pattern = resize(structures.flame(cfg, guide, ca.device, 420), n)
         else:
-            at = structures.reader(guide)
-            if cfg["op"] in ("growth", "branches"):
+            if cfg["op"] != "growth":
+                at = structures.reader(guide)
+            if cfg["op"] == "branches":
                 u, v = map(structures.reader, vel)
 
                 def velocity(x, y):
@@ -176,7 +177,7 @@ def legacy(s, a, b, out, channel, gradient, graph):
 
             rand = rng(cfg["seed"])
             if cfg["op"] == "growth":
-                lines = structures.grow(cfg, rand, at, velocity, None)
+                lines = structures.growth_lines(cfg, guide, vel, None)
             elif cfg["op"] == "fracture":
                 lines = structures.fracture(cfg, rand, at)
             elif cfg["op"] == "branches":

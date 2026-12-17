@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1"><title>Fracture and deformation</title>
+<style>
+body{max-width:810px;margin:5vw auto;padding:0 20px;background:#faf9f5;color:#172e31;font:17px/1.55 system-ui}
+h1,h2{line-height:1.1;letter-spacing:-.035em;margin:1.4em 0 .5em}h1{font-size:clamp(30px,5vw,50px)}
+a,small{color:#006963}a{margin-right:18px}
+table{width:100%;font-size:15px;font-variant-numeric:tabular-nums;border-collapse:collapse}
+th,td{text-align:right;padding:9px 4px;border-bottom:1px solid #cad4cf}td:first-child,th:first-child{text-align:left}
+</style><nav><a href="/">Gallery</a><a href="/renderer-particles/">Native particles</a><a href="results.json">Measurements</a></nav>
+<h1>Fracture and deformation</h1>
+<small>ENDYMION · RTX 3090 · 32 MIXED PROGRAMS · 4 WORKERS</small>
+<p><strong>1.47× throughput</strong> with both changes enabled. Median batch time fell 32.1%.</p>
+<table><tr><th>Enabled changes</th><th>Median s</th><th>Range s</th><th>Images/s</th></tr><tr><td>Previous renderer</td><td>1.916</td><td>1.911 – 1.925</td><td>16.71</td></tr><tr><td>Native fracture</td><td>1.628</td><td>1.602 – 1.666</td><td>19.66</td></tr><tr><td>CUDA deformation</td><td>1.614</td><td>1.607 – 1.630</td><td>19.83</td></tr><tr><td>Both changes</td><td>1.301</td><td>1.292 – 1.304</td><td>24.59</td></tr></table>
+<p>Four warm runs per configuration in rotating order, using the same worker pool, prepared plans and 16-lane executor.
+Timing ends at CUDA synchronization and excludes decoding and reward scoring.</p>
+<h2>Where the savings came from</h2>
+<p>C++ now handles ordered cracks, region labels and edge coverage. CUDA shares one deformation map across aligned channels and fuses iterative flow, curl and mipmap sampling.
+Nsight Systems recorded 59,844 deformation launches in the prior profile and 884 now. Total launches fell from 181,226 to 120,997. Dispatch attribution can include adjacent worker finalization.</p>
+<h2>Remaining costs</h2>
+<table><tr><th>Replayed work</th><th>Median saving</th></tr><tr><td>deformation</td><td>6 ms</td></tr><tr><td>fracture</td><td>32 ms</td></tr><tr><td>branches</td><td>104 ms</td></tr><tr><td>tiles</td><td>100 ms</td></tr><tr><td>deformation + fracture + branches + tiles</td><td>233 ms</td></tr><tr><td>velocity transform</td><td>50 ms</td></tr><tr><td>transform</td><td>96 ms</td></tr><tr><td>velocity transform + transform</td><td>119 ms</td></tr></table>
+<p>Each replay reuses exact stage outputs from the same plans. The geometry and transform tests each used three rounds paired with a full render. Differences include scheduling effects. Savings overlap and represent optimistic estimates.</p>
+<h2>Pixel checks</h2>
+<p>All 16 timed renders matched the JavaScript reference. The complete run also matched the eight controls.
+Separate tests compared ordered crack segments, six region grids and 24 CUDA deformation grids against the previous implementations.</p>

@@ -1,9 +1,9 @@
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {eliminateDeadCode} from './eliminate.mjs';
 import {createHash} from 'node:crypto';
 import {tokenizer} from '../../data/tokens-v1/tokenizer.mjs';
 import {quantCodec} from '../../data/tokens-v1/quantized.mjs';
-import {validateProgram} from '../type-only-v1/dist/hybrid-genome.js';
-import {decodePrograms} from '../type-only-v1/dist/program-format.js';
+import {validateProgram} from '../image-dag-review/dist/hybrid-genome.js';
 const read=f=>JSON.parse(readFileSync(f));
 const root=(process.argv[3]||'runs/graph15-v1')+'/',dir='data/tokens-v1/',mode=process.argv[2]||'raw';
 const out=root+(mode==='raw'?'review':mode+'-review')+'/';
@@ -18,14 +18,14 @@ function assess({ids,temp,index}){
   need(ids.at(-1)===2,'Missing EOS');
   r.stage='syntax';
   const code=tok.decode(ids),lines=code.split('\n').slice(0,-1);
-  r.nodes=lines.length;
+  r.generatedNodes=lines.length;
   r.stage='root';
   need(/^\d+=(art|hybrid)\(/.test(lines.at(-1)),'Missing artwork root');
   r.stage='ports';
   const nodes=[],seeds=[];
   for(const line of lines){
    const [,op,body]=line.match(/^\d+=(\w+)\((.*)\)$/);
-   const deps=new Set(),args=body?body.split(','):[];
+   const args=body?body.split(','):[];
    let cost=1,depth=1;
    function check(p,s,inside=false){
     const port=op+'.'+p.key;
@@ -37,8 +37,6 @@ function assess({ids,temp,index}){
      const j=+s.slice(1),n=nodes[j];
      need(!!p.length===inside&&p.ref[n.op],port+' reference');
      cost+=n.cost;depth=Math.max(depth,n.depth+1);
-     deps.add(j);
-     for(const k of n.deps)deps.add(k);
     }else if(s.startsWith('#')){
      const k=+s.slice(1);
      need(p.seed&&k<=seeds.length,port+' seed');
@@ -50,18 +48,20 @@ function assess({ids,temp,index}){
     }
    }
    args.forEach((s,i)=>check(profile[op][i],s));
-   need(cost<=8192&&depth<=64,'Expansion limit');
-   nodes.push({op,cost,depth,deps});
+   nodes.push({op,cost,depth});
   }
-  r.stage='reachability';
-  need(nodes.at(-1).deps.size===nodes.length-1,'Unused instruction');
-
+  const live=eliminateDeadCode(code,seeds);
+  r.nodes=live.nodes;
+  r.deadNodes=r.generatedNodes-r.nodes;
+  // The root cost and depth already include all reachable dependencies.
+  const rootNode=nodes.at(-1);
+  need(rootNode.cost<=8192&&rootNode.depth<=64,'Expansion limit');
   r.stage='engine';
-  const graph=codec.decode({code,seeds});
-  validateProgram(graph);validateProgram(decodePrograms(graph));
+  const graph=codec.decode(live);
+  validateProgram(graph);
   if(mode==='control'){r.stage='ready';return r}
   writeFileSync(out+id+'.json',JSON.stringify(graph));
-  writeFileSync(out+id+'.txt',code);
+  writeFileSync(out+id+'.txt',live.code);
   r.stage='ready';
  }catch(e){r.error=e.message.slice(0,100)}
  return r;
