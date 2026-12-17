@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Artwork generator · RL training</title>
+<style>
+:root{color-scheme:dark;background:#17191c;color:#f6f2e9;font:16px/1.5 system-ui;--gold:#edc488;--muted:#b7b9c0}
+body{max-width:1090px;margin:3vh auto;padding:0 4vw 5vh}a{color:var(--gold)}nav,header{display:flex;gap:1.3em;align-items:center;flex-wrap:wrap}nav{font-size:14px}header{justify-content:space-between;gap:4px}h1,h2{font:normal 38px Georgia;margin:22px 0 10px}h2{font-size:25px}small,p{color:var(--muted)}p{margin:.5em 0 1em}b{color:var(--gold);font-weight:500}
+progress{display:block;accent-color:var(--gold);width:100%;height:12px}#metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px;margin-top:24px}
+article{padding:14px;background:#202329;border-radius:6px}strong{font-size:25px;font-weight:500;display:block;font-variant-numeric:tabular-nums}svg{width:100%;height:65px;display:block;margin:12px 0 4px}
+select{padding:6px;background:#25272b;border:1px solid #555;border-radius:4px;font-size:inherit}#images{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}figure{margin:0}img{width:100%;aspect-ratio:1;display:block}details{margin:18px 0}summary{cursor:pointer;color:var(--gold)}#time{font-size:14px}#issue{color:#ffbaab}
+</style>
+<nav><a href="/">Gallery</a><a href="../">Pretraining</a><a href="../neighbors.html">Image similarity</a><a href="../batches.html">Renderer</a></nav>
+<header><h1>Artwork generator · RL training</h1><span id="time"></span></header>
+<p>Epoch 10 · RLOO · AdamW · 128 draws per update · RTX 3090</p>
+<header><b id="status">Connecting…</b><span id="gpu"></span></header>
+<progress id="bar"></progress><p id="note"></p><p id="issue"></p>
+<p id="night"></p><div id="metrics"></div><p id="base"></p>
+<header><h2>Unfiltered draws</h2><select id="gallery" aria-label="Policy checkpoint"><option value="latest">Latest</option></select></header>
+<p id="caption">The first 24 draws from each review batch will appear here, including failures.</p>
+<div id="images"></div>
+<details><summary>How to read this run</summary>
+<p>The first 8,192 samples set a fixed reference for raw ArtiCLIP scores, SigLIP 2 distance and typical generated node count. Training starts from the original epoch 10 weights. Each update uses 128 new programs and their complete token sequences, including dead code.</p>
+<p>Reward equals standardized ArtiCLIP plus half the standardized mean cosine distance to five neighbors, with that standardized distance clipped to [−2, 1]. Subtract 0.1 times the log base two of relative node count and 0.1 times the fraction of dead nodes. Failed draws receive −5. The rolling archive contains up to 4,096 prior renders.</p>
+<p>KL measures divergence from the frozen epoch 10 policy in nats per sampled token after grammar masking. It has no weight in the reward. Charts show batch means and are scaled separately. Inspect the images for repetitive motifs, missing styles, noise and composition. A higher score alone cannot establish better art.</p></details>
+<script type="module">
+const $=id=>document.getElementById(id);
+const num=x=>x.toLocaleString('en-US');
+let data,shown;
+function gallery(){
+ const g=data.galleries.find(x=>x.step===Number($('gallery').value)&&$('gallery').value!=='latest')??data.galleries.at(-1);
+ if(!g||g.step===shown)return;
+ shown=g.step;
+ $('caption').textContent='Policy after '+g.step+' updates · first 24 draws · raw ArtiCLIP and live node count';
+ $('images').innerHTML=g.rows.map((r,i)=>r.stage==='rendered'?'<figure><a target="_blank" href="'+g.step+'-'+i+'.webp"><img alt="Draw '+i+'" src="'+g.step+'-'+i+'.webp"></a><small>'+r.artclip.toFixed(2)+' · '+r.nodes+' nodes</small></figure>':'<figure>Failed · '+r.stage+'</figure>').join('');
+}
+$('gallery').onchange=gallery;
+function card(name,key,places,scale=1){
+ const a=data.events.filter(r=>Number.isFinite(r[key])),v=a.map(r=>r[key]*scale);
+ if(!a.length)return '';
+ const lo=Math.min(...v),hi=Math.max(...v),span=hi-lo||1;
+ const points=v.map((x,i)=>[2+216*a[i].policy_step/(data.events.at(-1).policy_step||1),60-54*(x-lo)/span].join(',')).join(' ');
+ return '<article><small>'+name+'</small><strong>'+v.at(-1).toFixed(places)+'</strong><svg viewBox="0 0 220 66" preserveAspectRatio="none"><polyline points="'+points+'" fill="none" stroke="#edc488" stroke-width="1.6"/></svg><small>Range '+lo.toFixed(places)+' – '+hi.toFixed(places)+'</small></article>';
+}
+async function refresh(){
+ try{
+  let response=await fetch('follow.json',{cache:'no-store'});
+  if(!response.ok)response=await fetch('progress.json',{cache:'no-store'});
+  if(!response.ok)throw Error('Unavailable');
+  data=await response.json();
+  const {gpu,status,sampled,processed,baseline,events,timestamp}=data;
+  const gate=data.overnight,target=gate?.target??500;
+  const review=gate?.decisions?.at(-1);
+  $('night').textContent=gate?gate.status+(review?' · Step '+review.step+' · recent reward change '+review.trend.toFixed(3)+' · evaluation change '+review.gain.toFixed(3):''):'At step 500, fresh samples and recent training trends determine whether to run another 200 updates. Overnight cutoff at 9:50 a.m. Eastern, December 17.';
+  const cal=!baseline,last=events.at(-1),total=last?.updates??0;
+  $('time').textContent='Updated '+new Date(timestamp*1000).toLocaleTimeString();
+  $('issue').textContent=data.end?.stop_reason??(!data.end&&Date.now()/1000-timestamp>100?'This snapshot may be stale.':'');
+  $('status').textContent=status+' · '+(cal?num(processed)+' / 8,192 calibration draws processed':total+' / '+target+' updates');
+  $('bar').max=cal?8192:target;$('bar').value=cal?processed:total;
+  $('gpu').textContent=gpu?gpu.temperature_c+' °C · '+(gpu.memory_mib/1024).toFixed(1)+' GiB · '+gpu.power_limit_w+' W cap':'';
+  $('note').textContent=cal?num(sampled)+' programs sampled. Scoring uses raw ArtiCLIP and SigLIP 2.':last?num(events.reduce((s,x)=>s+x.rendered,0))+' of '+num(events.length*128)+' draws rendered. Latest measurements use the policy after '+last.policy_step+' updates.':'Starting the first rollout.';
+  if(baseline)$('base').textContent='Calibration · '+num(baseline.count)+' rendered · ArtiCLIP '+baseline.mean.toFixed(2)+' ± '+baseline.sd.toFixed(2)+' · median '+baseline.nodes+' nodes';
+  $('metrics').innerHTML=[['Reward','reward',3],['Raw ArtiCLIP','artclip',2],['SigLIP distance','distance',3],['Generated nodes','generatedNodes',1],['Dead nodes','deadNodes',2],['Tokens','length',1],['KL per token','kl',5],['Rendered (%)','rendered',1,100/128]].map(x=>card(...x)).join('');
+  for(const g of data.galleries)if(!$('gallery').querySelector('option[value="'+g.step+'"]'))$('gallery').add(new Option('Step '+g.step,g.step));
+  gallery();
+ }catch(e){$('issue').textContent='Waiting for the next progress snapshot.'}
+}
+refresh();setInterval(refresh,20000);
+</script></html>

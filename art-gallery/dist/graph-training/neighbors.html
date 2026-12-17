@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which images belong together?</title>
+<style>
+*{box-sizing:border-box}body{background:#18191b;color:#f5f2ec;font:16px/1.5 system-ui;max-width:1150px;margin:3vh auto;padding:0 3vw;color-scheme:dark}
+h1{font:normal 34px Georgia;margin:16px 0}p,small{color:#c0c3c9}a,b{color:#edc58b}button,select{background:#303034;color:inherit;border:1px solid #535358;border-radius:6px;padding:8px;font:inherit;cursor:pointer}button:hover{border-color:#edc58b}nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}label{cursor:pointer}
+main{display:grid;grid-template-columns:1fr 3fr;gap:22px;margin:20px 0}img{display:block;width:100%;aspect-ratio:1}section{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:6px 0 20px}#query{margin:6px 0}#vote button{margin:4px 5px 4px 0}#vote .chosen{background:#edc58b;color:#222}
+@media(max-width:700px){main{display:block}aside{max-width:45vw;margin-bottom:14px}h1{font-size:26px}}
+</style>
+<nav><a href="/">Gallery</a><a href="./typed/">Epoch 10 samples</a></nav>
+<h1>Which images belong together?</h1>
+<p>Compare the five closest matches in each row. Look for similarities in composition, color, texture and visual rhythm. Select an image to see it at its original resolution.</p>
+<nav><button id="prev">← Previous</button><button id="next">Next →</button>
+<select id="filter"><option value="all">All queries</option><option value="split">No shared matches</option><option value="agree">Most overlap</option></select>
+<label><input id="crop" type="checkbox"> Crop DINOv2</label><label><input id="show" type="checkbox"> Reveal models</label></nav>
+<main><aside>Query<div id="query"></div><small id="info"></small></aside><div id="rows"></div></main>
+<div id="vote"></div><p id="score"></p><p id="stats"></p>
+<small>Epoch 10 typed sampler · DINOv2 Base and SigLIP 2 Base · cosine similarity · self excluded. Full square images by default. Optional DINOv2 center crop retains 87.5% of the width and height. Votes stay in this tab and do not affect training or gallery naming.</small>
+<script type="module">
+const $=id=>document.getElementById(id),data=await(await fetch('neighbors.json')).json(),ids=data.ids;
+let i=0,list=[],votes={},seed=72017;
+function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+const order=ids.map((_,j)=>j);
+for(let j=order.length-1;j>0;j--){const k=Math.floor(rand()*(j+1));[order[j],order[k]]=[order[k],order[j]]}
+const flip=order.map(()=>rand()<.5);
+const model=()=>$('crop').checked?'crop':'dino',nn=(m,j)=>data[m].neighbors[j];
+const common=j=>nn(model(),j).filter(x=>nn('siglip',j).includes(x)).length;
+const names={dino:'DINOv2',crop:'DINOv2 · center crop',siglip:'SigLIP 2',tie:'Tie'};
+function image(j){const url='typed/'+ids[j]+'.webp';return '<a href="'+url+'" target="_blank"><img alt="'+ids[j]+'" src="'+url+'"></a>'}
+function draw(){
+ const j=list[i],m=model(),pair=flip[j]?[m,'siglip']:['siglip',m],key=m+'-'+j;
+ $('info').textContent=ids[j]+' · '+(i+1)+' of '+list.length;
+ $('query').innerHTML=image(j);
+ $('rows').innerHTML=pair.map((x,n)=>'<b>'+('AB'[n])+'</b>'+($('show').checked?' · '+names[x]:'')+'<section>'+nn(x,j).map(image).join('')+'</section>').join('');
+ $('vote').textContent='Better matches?  ';
+ [...pair,'tie'].forEach((x,n)=>{const b=document.createElement('button');b.textContent=['Row A','Row B','Tie'][n];if(votes[key]===x)b.className='chosen';b.onclick=()=>{votes[key]=x;draw()};$('vote').append(b)});
+ const recorded=Object.keys(votes).filter(k=>k.startsWith(m+'-')).map(k=>votes[k]);
+ $('score').textContent=recorded.length+' votes'+($('show').checked?' · '+[m,'siglip','tie'].map(x=>names[x]+' '+recorded.filter(y=>x===y).length).join(' · '):'');
+}
+function reset(){
+ i=0;list=order.slice();if($('filter').value==='split')list=list.filter(j=>!common(j));if($('filter').value==='agree')list.sort((a,b)=>common(b)-common(a));
+ $('stats').textContent='Across '+ids.length+' queries, the two models share '+(order.reduce((s,j)=>s+common(j),0)/ids.length).toFixed(2)+' of five neighbors on average.';
+ draw()
+}
+$('prev').onclick=()=>{i=(i+list.length-1)%list.length;draw()};$('next').onclick=()=>{i=(i+1)%list.length;draw()};$('crop').onchange=$('filter').onchange=reset;$('show').onchange=draw;reset();
+</script></html>

@@ -1,4 +1,5 @@
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {createInterface} from 'node:readline';
 import {eliminateDeadCode} from './eliminate.mjs';
 import {createHash} from 'node:crypto';
 import {tokenizer} from '../../data/tokens-v1/tokenizer.mjs';
@@ -7,7 +8,7 @@ import {validateProgram} from '../image-dag-review/dist/hybrid-genome.js';
 const read=f=>JSON.parse(readFileSync(f));
 const root=(process.argv[3]||'runs/graph15-v1')+'/',dir='data/tokens-v1/',mode=process.argv[2]||'raw';
 const out=root+(mode==='raw'?'review':mode+'-review')+'/';
-mkdirSync(out,{recursive:true});
+if(mode!=='rollout')mkdirSync(out,{recursive:true});
 const tok=tokenizer(read(dir+'vocab.json')),codec=quantCodec(read(dir+'schema.json'),read(dir+'rules.json'));
 const {profile}=read('runs/graph15-v1/ports.json');
 function need(ok,why){if(!ok)throw Error(why)}
@@ -59,6 +60,7 @@ function assess({ids,temp,index}){
   r.stage='engine';
   const graph=codec.decode(live);
   validateProgram(graph);
+  if(mode==='rollout')return {...r,stage:'ready',graph};
   if(mode==='control'){r.stage='ready';return r}
   writeFileSync(out+id+'.json',JSON.stringify(graph));
   writeFileSync(out+id+'.txt',live.code);
@@ -66,6 +68,12 @@ function assess({ids,temp,index}){
  }catch(e){r.error=e.message.slice(0,100)}
  return r;
 }
+if(mode==='rollout'){
+ for await(const line of createInterface({input:process.stdin})){
+  console.log(JSON.stringify(JSON.parse(line).map(assess)));
+ }
+}else{
 const rows=readFileSync(root+mode+'/outputs.jsonl','utf8').trim().split('\n').map(s=>assess(JSON.parse(s)));
 writeFileSync(out+'checks.json',JSON.stringify(rows));
 console.log(Object.entries(Object.groupBy(rows,r=>r.error||r.stage)).map(([k,v])=>[k,v.length]).sort((a,b)=>b[1]-a[1]).slice(0,12));
+}
