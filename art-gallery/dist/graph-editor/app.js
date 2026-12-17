@@ -14,6 +14,12 @@ import {validateProgram} from './engine/hybrid-genome.js';
 const $=s=>document.querySelector(s),graph=$('#graph'),world=$('#world'),canvas=$('canvas'),ctx=canvas.getContext('2d');
 let storage;try{storage=window.localStorage;}catch{}
 const settings=readSettings(storage);
+const drawId=new URLSearchParams(location.search).get('rloo');
+const previewSize=drawId?512:420;
+if(drawId){
+ canvas.width=canvas.height=previewSize;
+ $('#size').textContent=previewSize+' × '+previewSize;
+}
 const searchId=new URLSearchParams(location.search).get('search');
 const experimentId=new URLSearchParams(location.search).get('experiment')??searchId;
 const galleryMode=new URLSearchParams(location.search).has('gallery')&&parent!==window;
@@ -22,7 +28,7 @@ let model,selected,worker,renderTimer,busy=false,job=0,lastResult,view={x:30,y:3
 const buttons=new Map();
 let history,documentKey='example:0',dirty=false;const documents=new Map();let initialValues=new Map();
 function updateHistory(){ dirty=!!history&&JSON.stringify(history.program)!==history.savedJSON; $('#undo').disabled=!history?.undoStack.length;$('#redo').disabled=!history?.redoStack.length;$('#save').disabled=!history||(galleryMode&&!dirty);$('#save').textContent=galleryMode?'Save & Exit':dirty?'Save JSON *':'Save JSON'; }
-function persist(){if(galleryMode||experimentId)return;try{storage?.setItem('prodegal.graph-editor.draft',JSON.stringify({program:history.export(),name:$('#examples').selectedOptions[0]?.textContent??'Edited graph'}));}catch{}}
+function persist(){if(galleryMode||experimentId||drawId)return;try{storage?.setItem('prodegal.graph-editor.draft',JSON.stringify({program:history.export(),name:$('#examples').selectedOptions[0]?.textContent??'Edited graph'}));}catch{}}
 let editFrame;function commitParameter(node,changes){if(!history.commit(node,changes))return;dirty=true;persist();cancelAnimationFrame(editFrame);editFrame=requestAnimationFrame(()=>load(history.program,{editing:true}));updateHistory();}
 
 const hideInspectorTooltip=setupInspectorTooltips($('#preview-panel'));
@@ -52,7 +58,7 @@ function positionNode(n){const button=buttons.get(n.id);button.style.left=n.x+'p
 
 function zoom(factor,x=graph.clientWidth/2,y=graph.clientHeight/2){const k=Math.min(2.5,Math.max(.1,view.k*factor));view.x=x-(x-view.x)*k/view.k;view.y=y-(y-view.y)*k/view.k;view.k=k;transform();}
 function updateBackend(){ $('#backend').textContent=backendLabel(lastResult,settings.renderer);$('#render-time').textContent=lastResult?Math.round(lastResult.milliseconds)+' ms':'—'; }
-function showPixels(result){lastResult=result;ctx.putImageData(new ImageData(result.pixels,420,420),0,0);canvas.setAttribute('aria-busy','false');$('#render-status').textContent='';updateBackend();}
+function showPixels(result){lastResult=result;ctx.putImageData(new ImageData(result.pixels,previewSize,previewSize),0,0);canvas.setAttribute('aria-busy','false');$('#render-status').textContent='';updateBackend();}
 let pendingPreview=null;
 function stopWorker(){pendingPreview=null;worker?.terminate();worker=null;busy=false;}
 function renderNode(n,request,cacheKey=n.id){
@@ -67,7 +73,7 @@ function renderNode(n,request,cacheKey=n.id){
   const next=pendingPreview;pendingPreview=null;if(next&&next.request===job)renderNode(next.n,next.request,next.cacheKey);
  };
  current.onerror=()=>{if(current!==worker)return;const next=pendingPreview;stopWorker();if(request===job){$('#render-status').textContent='Preview could not be rendered.';canvas.setAttribute('aria-busy','false');}else if(next&&next.request===job)renderNode(next.n,next.request,next.cacheKey);};
- current.postMessage({job:request,id:n.id,preview:n.preview,size:420,renderer:settings.renderer});
+ current.postMessage({job:request,id:n.id,preview:n.preview,size:previewSize,renderer:settings.renderer});
 } 
 function select(id,output=null){
  if($('#parameters').contains(document.activeElement))document.activeElement.blur();
@@ -94,7 +100,7 @@ function select(id,output=null){
   }
  }
  clearTimeout(renderTimer);const request=++job;pendingPreview=null;
- if(cache.has(cacheKey)){showPixels(cache.get(cacheKey));return;}ctx.clearRect(0,0,420,420);canvas.setAttribute('aria-busy','true');$('#render-status').textContent='Rendering…';
+ if(cache.has(cacheKey)){showPixels(cache.get(cacheKey));return;}ctx.clearRect(0,0,previewSize,previewSize);canvas.setAttribute('aria-busy','true');$('#render-status').textContent='Rendering…';
  renderTimer=setTimeout(()=>renderNode(n,request,cacheKey),40);
 }
 let layoutWorker,loadRequest=0,cancelLayout;
@@ -188,6 +194,18 @@ if(galleryMode){
  if(event.data.type==='load'){documentKey='gallery';if(await load(event.data.program))fit();}
  if(event.data.type==='error'){$('#message').textContent=event.data.message;updateHistory();}
  });tellGallery({type:'ready'});
+}else if(drawId){
+ (async()=>{try{
+  if(!/^\d+-\d+$/.test(drawId))throw Error('Invalid RLOO draw ID.');
+  const response=await fetch('../graph-training/rloo/programs/'+drawId+'.json',{cache:'no-store'});
+  if(!response.ok)throw Error('Draw unavailable. Check the RLOO dashboard sync and reload.');
+  const [step,index]=drawId.split('-');
+  documentKey='rloo:'+drawId;
+  document.title='RLOO · Step '+step+' · Draw '+index;
+  $('#examples').add(new Option(document.title,documentKey));
+  $('#examples').value=documentKey;
+  if(await load(renameOperations(await response.json())))fit();
+ }catch(error){$('#message').textContent=error.message;}})();
 }else if(experimentId){
  (async()=>{try{
   const searchMatch=searchId?.match(/^i(\d+)-(search|validation|final)-\d+$/);

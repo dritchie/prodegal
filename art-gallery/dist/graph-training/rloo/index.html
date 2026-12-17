@@ -13,6 +13,25 @@ select{padding:6px;background:#25272b;border:1px solid #555;border-radius:4px;fo
 <header><b id="status">Connecting…</b><span id="gpu"></span></header>
 <progress id="bar"></progress><p id="note"></p><p id="issue"></p>
 <p id="night"></p><div id="metrics"></div><p id="base"></p>
+<section id="styles">
+<header><h2>Style distribution</h2>
+<div class="switch" aria-label="Samples for the chart" role="group"><button id="allStyles" aria-pressed="true">All renders</button><button id="topStyles" aria-pressed="false">Top 20% by ArtiCLIP</button></div></header>
+<p id="styleStatus">Loading style measurements…</p>
+<div id="legend"></div>
+<svg id="area" tabindex="0" role="slider" aria-label="Style share by training update" aria-valuemin="0"></svg>
+<header><span id="selection"></span><button id="latestStyle">Latest</button></header>
+<div class="styleScroll"><table>
+<thead><tr><th>Style</th><th>All renders</th><th>Δ pp</th><th>Top 20%</th><th>Δ pp</th><th>Mean ArtiCLIP</th><th>Δ score</th></tr></thead>
+<tbody id="styleRows"></tbody></table></div>
+<p id="entropy"></p>
+<details><summary>How to read the style comparison</summary>
+<p>The separate bar shows the 8,178 successful epoch 10 calibration draws. Each point in the area chart summarizes the latest 4,096 successful training renders in a saved archive. The first available window ends at update 500. Lines interpolate between measured windows. Recent windows overlap. Hover or tap to inspect a snapshot, or use the arrow keys.</p>
+<p>SigLIP 2 assigns each image a mix of five styles. Each column of the chart sums to 100%. The top fifth is selected by raw ArtiCLIP score within each window. Mean ArtiCLIP uses all renders weighted by their membership in each style. Changes are relative to epoch 10, with shares in percentage points (pp). Normalized entropy ranges from 0 for a single style to 1 for equal shares.</p>
+<p>These labels are approximate. The five categories do not cover every possible style. They do not affect training rewards or stopping decisions.</p>
+</details>
+</section>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="styles.js"></script>
 <header><h2>Unfiltered draws</h2><select id="gallery" aria-label="Policy checkpoint"><option value="latest">Latest</option></select></header>
 <p id="caption">The first 24 draws from each review batch will appear here, including failures.</p>
 <div id="images"></div>
@@ -28,8 +47,8 @@ function gallery(){
  const g=data.galleries.find(x=>x.step===Number($('gallery').value)&&$('gallery').value!=='latest')??data.galleries.at(-1);
  if(!g||g.step===shown)return;
  shown=g.step;
- $('caption').textContent='Policy after '+g.step+' updates · first 24 draws · raw ArtiCLIP and live node count';
- $('images').innerHTML=g.rows.map((r,i)=>r.stage==='rendered'?'<figure><a target="_blank" href="'+g.step+'-'+i+'.webp"><img alt="Draw '+i+'" src="'+g.step+'-'+i+'.webp"></a><small>'+r.artclip.toFixed(2)+' · '+r.nodes+' nodes</small></figure>':'<figure>Failed · '+r.stage+'</figure>').join('');
+ $('caption').textContent='Policy after '+g.step+' updates · first 24 draws · raw ArtiCLIP and live node count · Click a draw to inspect its graph at 512 × 512.';
+ $('images').innerHTML=g.rows.map((r,i)=>r.stage==='rendered'?'<figure><a target="_blank" rel="noopener" title="Open in graph editor" href="../../graph-editor/?rloo='+g.step+'-'+i+'"><img alt="Draw '+i+'" src="'+g.step+'-'+i+'.webp"></a><small>'+r.artclip.toFixed(2)+' · '+r.nodes+' nodes</small></figure>':'<figure>Failed · '+r.stage+'</figure>').join('');
 }
 $('gallery').onchange=gallery;
 function card(name,key,places,scale=1){
@@ -46,13 +65,13 @@ async function refresh(){
   if(!response.ok)throw Error('Unavailable');
   data=await response.json();
   const {gpu,status,sampled,processed,baseline,events,timestamp}=data;
-  const gate=data.overnight,target=gate?.target??500;
+  const gate=data.overnight,target=gate?.target??500,continuing=gate?.deadline===null;
   const review=gate?.decisions?.at(-1);
-  $('night').textContent=gate?gate.status+(review?' · Step '+review.step+' · recent reward change '+review.trend.toFixed(3)+' · evaluation change '+review.gain.toFixed(3):''):'At step 500, fresh samples and recent training trends determine whether to run another 200 updates. Overnight cutoff at 9:50 a.m. Eastern, December 17.';
+  $('night').textContent=gate?(continuing&&gate.status==='Training'?'No fixed update limit':gate.status)+(review?' · Step '+review.step+' · recent reward change '+review.trend.toFixed(3)+' · evaluation change '+review.gain.toFixed(3):''):'The first review is at step 500.';
   const cal=!baseline,last=events.at(-1),total=last?.updates??0;
   $('time').textContent='Updated '+new Date(timestamp*1000).toLocaleTimeString();
   $('issue').textContent=data.end?.stop_reason??(!data.end&&Date.now()/1000-timestamp>100?'This snapshot may be stale.':'');
-  $('status').textContent=status+' · '+(cal?num(processed)+' / 8,192 calibration draws processed':total+' / '+target+' updates');
+  $('status').textContent=status+' · '+(cal?num(processed)+' / 8,192 calibration draws processed':continuing?num(total)+' updates'+(data.end?'':' · next review at '+num(target)):total+' / '+target+' updates');
   $('bar').max=cal?8192:target;$('bar').value=cal?processed:total;
   $('gpu').textContent=gpu?gpu.temperature_c+' °C · '+(gpu.memory_mib/1024).toFixed(1)+' GiB · '+gpu.power_limit_w+' W cap':'';
   $('note').textContent=cal?num(sampled)+' programs sampled. Scoring uses raw ArtiCLIP and SigLIP 2.':last?num(events.reduce((s,x)=>s+x.rendered,0))+' of '+num(events.length*128)+' draws rendered. Latest measurements use the policy after '+last.policy_step+' updates.':'Starting the first rollout.';

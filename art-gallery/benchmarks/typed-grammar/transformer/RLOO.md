@@ -127,3 +127,38 @@ remaining time estimate, with an upper bound of step 1700. The local
 rl_progress.py command above detects night-launch.log and emits follow.json
 when overnight supervision is configured. It can be restarted after a
 local disconnect to recover metrics and images from the server.
+
+## Continuation after update 1700
+
+The `--until-stop` mode in overnight.py resumes checkpoint-1700.pt after
+checking the recorded decision and contiguous history. It uses the same
+200-update review intervals and 25-update safeguards without a time or
+update cap. The pre-continuation state is preserved in state-1700.json
+on endymion. The current run appends to the overnight directory and
+uses the watcher name rloo.rWm79o-continue. The saved step 1700 evaluation
+is the comparison point for step 1900. The progress bar indicates the
+next scheduled review. The server runs independently of the dashboard.
+
+## Live style diagnostics
+
+style_monitor.py runs in a separate CPU-only tmux session on endymion,
+reading snapshots without writing to the policy or optimizer. Stage it under
+runs/NAME/styles/typed-grammar/transformer alongside the existing
+generator-search/style_encoder.py under runs/NAME/styles/generator-search.
+The pinned SigLIP 2 directory must include tokenizer.json, tokenizer_config.json
+and special_tokens_map.json. Set PYTHONPATH to tools/quant-packages and use
+the title-lora environment. Run from ~/prodegal with runs/NAME as argument.
+Use the local command `python3 style_progress.py rloo.rWm79o` to reconnect
+the localhost mirror. The sidecar stores its aggregate output in
+runs/NAME/styles/summary.json. It ends with the continuation watcher.
+
+The reference is all successful calibration renders. For the training series,
+use archived image vectors in insertion order, paired with the corresponding
+last 4096 successful training rows. Each new overlapping window is checked
+against the prior one for identical overlapping IDs and vectors. Historical
+points are limited to retained archives, beginning at 500. The current run
+retains a copy of the initial 1715 archive at styles/start.pt. The monitor
+takes subsequent snapshots as latest.pt changes. Times between stored
+points are interpolated only in the chart. Use raw ArtiCLIP for the top
+fifth, soft membership for means and shares, and entropy divided by log(5).
+These measurements never affect sampling, reward or stopping rules.

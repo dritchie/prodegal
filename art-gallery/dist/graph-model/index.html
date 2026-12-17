@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Graph studies · Browser benchmark</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ef;color:#252b27;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:30px 5vw 80px}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{border-bottom:1px solid #b7bcb2;padding-bottom:16px}
+small,header{font:12px/1.5 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
+a{color:#13624b;text-underline-offset:4px}
+h1,h2{font:normal clamp(36px,6vw,68px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:36px 0 14px}
+h2{font-size:32px}
+p{max-width:75ch;color:#505c53;margin:10px 0 20px}
+button,input{font:inherit;border-radius:6px;border:1px solid #839484;background:transparent;padding:9px 14px;color:inherit}
+button{cursor:pointer}
+button:hover{background:#e2e8dc}
+button.primary{background:#165741;color:white;border-color:#165741}
+button:disabled{opacity:.5;cursor:wait}
+input{width:100px;background:#fff;margin-left:6px}
+nav{justify-content:flex-start;margin-top:24px}
+#status{min-height:24px;margin:12px 0;font-size:14px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:16px 10px}
+#grid button{border:0;padding:0;text-align:left;font:12px ui-monospace,monospace}
+img,canvas{display:block;width:100%;aspect-ratio:1;background:#e3e4db;margin-bottom:8px}
+canvas{max-width:420px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid #cdd0c7;padding:10px 0;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;font-weight:500;color:#556259}
+#metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:18px;margin-top:26px}
+strong{display:block;font:normal 30px Georgia,serif}
+details{margin:20px 0}
+summary{cursor:pointer}
+#output:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:20px}
+@media(max-width:520px){body{font-size:14px}th,td{font-size:12px}}
+</style>
+<main>
+<header><a href="../">← Gallery</a> <span>Graph transformer / WebGPU</span></header>
+<h1>Graph studies</h1>
+<p>Generate a program with the 15M-parameter model, then render it with the gallery engine at 420 × 420. The first run loads 29.9 MB of weights. Everything runs in this browser.</p>
+<nav>
+<label>Seed<input type="number" value="1" required min="0" max="4294967295" id="seed"></label>
+<button class="primary" id="one">Generate</button>
+<button id="many">Benchmark 32 seeds</button>
+<button id="stop" hidden>Stop</button>
+</nav>
+<div id="status" role="status"></div>
+<div id="output" hidden><canvas width="420" height="420"></canvas><div><p id="detail"></p><a id="save">Download graph</a></div></div>
+<section id="report" hidden>
+<div class="row"><h2 id="heading"></h2><a id="raw">Download timings</a></div>
+<small id="hardware"></small>
+<div id="metrics"></div>
+<table><thead><tr><th>Stage</th><th>Median</th><th>90th pct.</th><th>Slowest</th></tr></thead><tbody></tbody></table>
+<p id="method"></p>
+<p id="comparison">On the same first 32 seeds with CPU rendering, median end-to-end time was 2.12 s. The <a href="cpu.json">64-seed CPU run</a> rendered 63 images. Seed 33 referenced a missing previous composite and failed validation.</p>
+<details><summary>Per-seed measurements</summary><table><thead><tr><th>Seed</th><th>Tokens</th><th>Nodes</th><th>Model</th><th>Render</th><th>Total</th></tr></thead><tbody id="runs"></tbody></table></details>
+<h2>Sample sheet</h2>
+<p>In seed order, without retries or aesthetic filtering. Select a sample to regenerate it and inspect its graph. Floating-point differences can change the sampled program across devices.</p>
+<div id="grid"></div>
+</section>
+</main>
+<script type="module" src="./page.mjs"></script>
+</html>
