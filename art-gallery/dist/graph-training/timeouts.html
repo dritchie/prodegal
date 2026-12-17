@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Epoch 10 · CUDA render times</title>
+<style>
+body{background:#18191b;color:#f5f2ec;font:16px/1.55 system-ui;max-width:850px;margin:6vh auto;padding:0 4vw}
+a{color:#edc58b}h1,h2{font:normal 36px Georgia}h2{font-size:24px;margin-bottom:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{text-align:right;border-bottom:1px solid #45464a;padding:9px 5px}th:first-child,td:first-child{text-align:left}
+p,th{color:#c0c3c9}tr:last-child td{color:#edc58b}section{overflow:auto}
+</style>
+<nav><a href="/">Gallery</a> · <a href="decoding.html">Original decoding results</a> · <a href="fluid-context.html">Fluid typing</a> · <a href="extended-context.html">Extended context</a> · <a href="runaway.html">Runaway analysis</a> · <a href="elimination.html">Validation</a></nav>
+<h1>Epoch 10 · CUDA render times</h1>
+<p>Original 1,536 draws after dead-code elimination. Each graph that passed validation had 20 seconds to produce a 192 × 192 RGB image on endymion’s RTX 3090.</p>
+<section><table><thead><tr><th>Temperature</th><th>Draws</th><th>Invalid</th><th>Errors</th><th>Timeouts</th><th>Rendered</th></tr></thead><tbody id="stats"></tbody></table></section>
+<h2>Time per successful render</h2>
+<p>One graph at a time, with a warm PyTorch process, fused CUDA kernels and four CPU workers. Timings include file loading, graph preparation, execution, GPU synchronization, transfer to the CPU and hashing. They exclude model sampling and renderer startup.</p>
+<section><table><thead><tr><th>Temperature</th><th>Median</th><th>95th percentile</th><th>99th percentile</th><th>Maximum</th></tr></thead><tbody id="times"></tbody></table></section>
+<h2>Unsuccessful draws</h2><div id="errors"></div>
+<h2>Slowest successful renders</h2>
+<section><table><thead><tr><th>Draw</th><th>Generated nodes</th><th>Live nodes</th><th>Time</th></tr></thead><tbody id="slow"></tbody></table></section>
+<p>Percentiles use the nearest rank. These timings measure single-graph latency. They do not estimate batched training throughput. <a href="timeouts.json">Download results</a></p>
+<script type="module">
+const rows=await (await fetch('timeouts.json')).json();
+const ms=s=>(s*1000).toFixed(1)+' ms';
+function add(id,values){
+ const row=document.getElementById(id).insertRow();
+ for(const x of values)row.insertCell().textContent=x;
+}
+for(const t of [1,.85,0]){
+ const a=rows.filter(r=>!t||r.temp===t);
+ const count=s=>a.filter(r=>r.stage===s).length;
+ const sorted=a.filter(r=>r.stage==='rendered').map(r=>r.seconds).sort((a,b)=>a-b);
+ add('stats',[t||'All',a.length,a.length-count('error')-count('timeout')-sorted.length,count('error'),count('timeout'),sorted.length]);
+ add('times',[t||'All',...[.5,.95,.99,1].map(p=>ms(sorted[Math.ceil(p*sorted.length)-1]))]);
+}
+for(const r of rows.filter(r=>r.stage!=='rendered')){
+ const el=document.createElement('p');
+ el.textContent=r.id+' · '+(r.stage==='engine'?'Failed validation':r.stage)+' · '+(r.error||'20 s limit');
+ document.querySelector('#errors').append(el);
+}
+for(const r of rows.filter(r=>r.stage==='rendered').sort((a,b)=>b.seconds-a.seconds).slice(0,10))
+ add('slow',[r.id,r.generatedNodes,r.nodes,ms(r.seconds)]);
+</script></html>

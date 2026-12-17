@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Epoch 10 · Batch throughput</title>
+<style>
+body{background:#18191b;color:#f5f2ec;font:16px/1.55 system-ui;max-width:850px;margin:6vh auto;padding:0 4vw}
+a{color:#edc58b}h1,h2{font:normal 36px Georgia}h2{font-size:24px;margin-bottom:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{text-align:right;border-bottom:1px solid #45464a;padding:9px 5px}th:first-child,td:first-child{text-align:left}
+p,th{color:#c0c3c9}tr:last-child td{color:#edc58b}section{overflow:auto}
+</style>
+<nav><a href="/">Gallery</a> · <a href="decoding.html">Original decoding results</a> · <a href="fluid-context.html">Fluid typing</a> · <a href="extended-context.html">Extended context</a> · <a href="runaway.html">Runaway analysis</a> · <a href="elimination.html">Validation</a> · <a href="timeouts.html">Initial CUDA run</a></nav>
+<h1>Epoch 10 · Batch throughput</h1>
+<p>Endymion · RTX 3090 · 192 × 192 RGB · 1,535 graphs in the original order. Each run includes input loading, preparation, rendering, GPU synchronization, readback and a comparison with the original RGB hashes.</p>
+<section><table><thead><tr><th>Batch size</th><th>Seconds</th><th>Images/s</th><th>vs initial</th><th>Peak MiB¹</th><th>RGB matches</th></tr></thead><tbody></tbody></table></section>
+<p>¹ Peak memory allocated by PyTorch on the GPU. Each batch size ran once with a warm renderer and four CPU workers. The initial run used a separate watchdog process. The new single-image control uses the same timing loop as the batched runs.</p>
+<p>Batch sizes 8, 16 and 32 use render_batches, which can overlap work on neighboring batches. The renderer keeps its default 16-image limit for individual tensor operations. Each run includes its final partial batch. Times exclude startup and model sampling.</p>
+<section style="display:flex;gap:24px;align-items:center;flex-wrap:wrap"><img src="recovered-chain.png" width="192" height="192" alt="Recovered graph 100-0333"><div style="flex:1;min-width:230px"><h2>Recovered draw 100-0333</h2><p>The taper now ends before the hyperbolic transform. This draw was evaluated separately to keep the benchmark sets identical.</p><p id="chain"></p></div></section>
+<script type="module">
+const {runs,chain}=await (await fetch('batches.json')).json();
+const baseline=runs[0];
+for(const r of runs){
+ const tr=document.querySelector('tbody').insertRow();
+ for(const v of [r===baseline?'1 (initial)':r.batch,r.seconds.toFixed(2),(r.count/r.seconds).toFixed(2),(baseline.seconds/r.seconds).toFixed(2)+'×',r.peak?Math.round(r.peak/1048576):'—',r===baseline?'Reference':(r.count-r.changed.length)+' / '+r.count])
+  tr.insertCell().textContent=v;
+}
+document.querySelector('#chain').textContent='CUDA took '+(chain.seconds*1000).toFixed(1)+' ms. '+(chain.different===0?'All RGB values matched JavaScript.':chain.different+' RGB values differed from JavaScript. The maximum difference was '+chain.max_delta+' / 255.');
+</script></html>

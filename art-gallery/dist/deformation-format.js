@@ -39,8 +39,11 @@ export function deformationFormat(value,encode){
       while(true){
        if(part.warps)throw new Error('Deform accepts one deformation, not both type and warps');
        const {op,boundary,_compose,...warp}=part;warps.push(visit(warp));
-       if(!part._compose)break;
-       part=v[++i];if(!part||part.op!=='deform'||!part.type)throw new Error('Invalid deformation chain');
+       // Composition can only fuse adjacent coordinate maps. The end of
+       // the list and a different stage both end the current sampling pass.
+       if(!part._compose||i+1===v.length||v[i+1]?.op!=='deform')break;
+       part=v[++i];
+       if(!part.type)throw new Error('Invalid deformation chain');
       }
       next.push({op:'deform',...(s.boundary!==undefined?{boundary:s.boundary}:{}),warps});
      }

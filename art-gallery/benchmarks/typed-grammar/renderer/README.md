@@ -447,3 +447,48 @@ and agreement with JavaScript. For the Endymion comparison run
 `python pipeline_report.py DIRECTORY` locally on stream8.json, stream16.json
 and stream32.json to build dist/renderer-pipeline. The paired control groups
 two independent input batches in one ordinary DAG and splits the result.
+
+### Checking the per-graph render deadline
+
+Run from a checkout with the optimized extensions built, Node 22 on PATH,
+and the gallery JS modules in their repository-relative locations.
+
+```sh
+python timeout_check.py RUN/review results.jsonl
+python -c 'import json,sys; print(json.dumps([json.loads(s) for s in sys.stdin]))' < results.jsonl > timeouts.json
+```
+
+Use a fresh output path. Serve timeouts.json alongside
+dist/graph-training/timeouts.html. The input directory must contain
+checks.json from transformer/evaluate.mjs and each validated program.
+The driver retains validation failures in the denominator, runs one graph
+at a time, and restarts the worker on errors or timeouts. Each warm request
+has a 20-second wall-clock budget including preparation and RGB readback.
+This is a Linux latency check, separate from batched throughput benchmarks.
+
+### Batch throughput on the epoch 10 draws
+
+Use the saved output of timeout_check.py as the ordered list of successful
+draws and the reference RGB hashes. Use the same gallery and compiled renderer
+as that run. From the renderer directory, set REVIEW to the folder containing
+the input JSON files and BASELINE to the original results.jsonl.
+
+```sh
+python rollout_throughput.py "$REVIEW" "$BASELINE" 8 16 32 1 > times.jsonl
+```
+
+The final argument list controls batch size and order. The single-image
+control uses render_prepared. Larger sizes use render_batches. Timings cover
+preparation, RGB readback and hashing. The peak field measures PyTorch CUDA
+allocations in bytes. The changed list contains any hash mismatches.
+
+Run the following separately with the updated deformation decoder. Set
+RECOVERED to the revalidated 100-0333.json and REPORT to the local
+dist/graph-training directory or a staging directory for its generated data.
+
+```sh
+python chain_check.py "$RECOVERED" "$REPORT/recovered-chain.png" > chain.json
+python -c 'import json; runs=list(map(json.loads,open("times.jsonl"))); print(json.dumps(dict(runs=[dict(batch=1,count=1535,seconds=130.91)]+sorted(runs,key=lambda r:r["batch"]),chain=json.load(open("chain.json")))))' > "$REPORT/batches.json"
+```
+
+The 130.91 seconds above is the original measured wall time for this corpus.

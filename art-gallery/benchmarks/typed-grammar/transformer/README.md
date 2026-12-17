@@ -172,3 +172,14 @@ The slice check uses the first blocked top prediction with probability at
 least 0.9. It reindexes references and seed slots for structural validation.
 It does not preserve absolute seed values or test rendering. Neither the
 sampler nor the training data uses these extracted graphs.
+
+### Pipeline deformation chains
+
+The sampler reads the fixed opcode flags from data/tokens-v1/schema.json.
+A pipeline reference to a deformation with _compose requires another
+deformation immediately afterward and a terminal map before the list ends.
+The same stage may be reused. Test on the saved pre-fix samples with
+`python src/graph15/check_chains.py runs/graph15-dce.tFwZh7`. Older programs
+can have a trailing continuation flag before an unrelated effect. The JS
+decoder treats that boundary as the end of the coordinate chain, leaving
+the following stage intact.

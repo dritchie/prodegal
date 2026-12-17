@@ -40,12 +40,18 @@ def port(p):
     if 'length' in p:p['sizes']=sorted(map(int,p['length']))
     if p['ref']:p['types']=sum(1<<ops[k] for k in p['ref'])
 
-def setup(vocab,path='runs/graph15-v1/ports.json'):
-    global ops,profiles,enums,requirements
+def setup(vocab,path='runs/graph15-v1/ports.json',schema_path='data/tokens-v1/schema.json'):
+    global ops,profiles,enums,requirements,continuations,deformations
     ops={k:i for i,(k,_) in enumerate(vocab['ops'])}
     ops[VELOCITY_CHANNEL]=len(ops)
     enums={s:i+1917 for i,s in enumerate(vocab['enums'])}
     profiles=json.loads(Path(path).read_text())['profile']
+    # Several opcodes have the same arguments but different fixed flags.
+    # Only a pipeline reference supplies the context for a continuation.
+    schema=json.loads(Path(schema_path).read_text()) if any(
+        'pipeline' in keys for _,keys in vocab['ops']) else {}
+    deformations={k for k,v in schema.items() if v['fixed'].get('op')=='deform'}
+    continuations={k for k in deformations if schema[k]['fixed'].get('_compose')}
     requirements=[]
     for k,keys in vocab['ops']:
         ps=profiles[k]
@@ -76,6 +82,16 @@ def number(p):
             v=(yield interval(277+(a if lower else 0),277+(b if upper else 255)))-277
             lower &= v==a
             upper &= v==b
+
+def pipeline_options(types,refs):
+    # A continuation is possible only if some earlier instruction can end
+    # the chain. References can be shared, including across pipeline slots.
+    terminal=deformations-continuations
+    end=[r for r in refs if types[len(types)+1276-r] in terminal]
+    single=[r for r in refs if types[len(types)+1276-r] not in continuations]
+    chain=[r for r in refs if types[len(types)+1276-r] in deformations] if end else []
+    return single,end,chain
+
 
 def art_groups(types,pending):
     # The serializer writes layers in order, then the pipeline.
@@ -121,6 +137,19 @@ def grammar(vocab,structured=False):
             refs=[]
             if p['ref']:
                 refs=[1276+index-j for j in range(max(0,index-512),index) if types[j] in p['ref']]
+            pipeline=key=='pipeline' and bool(p['ref'])
+            if pipeline:
+                single,end,chain=pipeline_options(types,refs)
+                continuing=False
+                if not end:
+                    refs=single
+                # Structured ordering is optional. Do not force a malformed
+                # suffix when reusing the existing art-group heuristic.
+                stages=groups.get(key,[])
+                if any(types[j] in continuations and
+                       (i+1==len(stages) or types[stages[i+1]] not in deformations)
+                       for i,j in enumerate(stages)):
+                    groups.pop(key)
             count=1
             if 'sizes' in p:
                 sizes=p['sizes'] if refs or not p['ref'] else [0]
@@ -129,10 +158,17 @@ def grammar(vocab,structured=False):
             for slot in range(count):
                 if p['ref']:
                     legal=refs
+                    if pipeline:
+                        if continuing:
+                            legal=end if slot==count-1 else chain
+                        elif slot==count-1:
+                            legal=single
                     if key in groups:
                         legal=[1276+index-groups[key][slot]]
                     tok=yield mask(legal)
                     j=index+1276-tok
+                    if pipeline:
+                        continuing=types[j] in continuations
                     pending.discard(j)
                 elif p.get('seed'):
                     tok=yield interval(1789,1789+min(seeds,127))
