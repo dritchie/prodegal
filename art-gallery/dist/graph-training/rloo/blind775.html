@@ -1,0 +1,30 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Blind comparison · Results</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<a href="/">Gallery</a> · <a href="online-results.html?round=6#history">Round history</a> · <a href="online.html?round=8">Training report</a>
+<h1>Epoch 10 versus step 775</h1>
+<p>Step 775 supplied 18 of 32 favorites and both keepers. You rejected eight sets. The approximate 95% interval for its favorite share spans 39% to 72%.</p>
+<table><tr><th>Checkpoint<th>Favorites<th>Last place<th>Keepers
+<tr><td>Epoch 10<td>14<td>19<td>0
+<tr><td>Step 775<td>18<td>13<td>2</table>
+<p>In the 21 sets with different checkpoints first and last, step 775 won 13 and epoch 10 won eight. Both checkpoints used fresh, style-matched draws. This test used 768-pixel voting images, so comparisons with the earlier 192-pixel tests are approximate.</p>
+<a href="blind525.html">Previous test at step 525</a> · <a href="feedback.html">Reward model comparison</a>
+<h2>Review the sets</h2>
+<p>Click any image to open it at full size. Predicted ranks run from 1 (best) to 4 (worst). The original head used Rounds 0–6. The updated head also used the step 275 and 525 votes. Both predictions were frozen before voting.</p>
+<select aria-label="Show sets"><option value="all">All 40 sets</option><option value="kept">Keepers</option><option value="old">Epoch 10 favorites</option><option value="new">Step 775 favorites</option><option value="reject">Rejected</option></select>
+<main></main>
+<script type=module>
+const rows=await fetch('online-blind775/results.json').then(r=>r.json())
+const filter=document.querySelector('select')
+if(location.hash==='#kept')filter.value='kept'
+function draw(){
+ const chosen=filter.value
+ document.querySelector('main').innerHTML=rows.filter(r=>chosen==='all'||chosen===r.reason||chosen==='kept'&&r.keep||r.best&&chosen===(r.current[r.images.indexOf(r.best)]?'new':'old')).map(r=>
+ '<article><h3>Set '+r.number+' · '+['Sculptural','Painterly','Illustrative','Graphic','Atmospheric'][r.style]+' · '+(r.keep?'Keeper':r.reason==='reject'?'Rejected':r.reason==='equal'?'Tied':'Ranked')+'</h3><section>'+r.images.map((k,i)=>
+ '<span><a href="'+k.replace('/','/detail/')+'.webp"><img alt="Artwork '+(i+1)+'" src="'+(k.replace('/','/detail/'))+'.webp"></a>'+(r.current[i]?'Step 775':'Epoch 10')+'<br>'+(r.best===k?'<b>Favorite</b>':r.worst===k?'<strong>Last</strong>':'')+'<small>Original #'+r.baseline[i]+' · Updated #'+r.updated[i]+'</small></span>').join('')+'</section></article>').join('')
+}
+
+filter.onchange=draw
+draw()
+</script></html>

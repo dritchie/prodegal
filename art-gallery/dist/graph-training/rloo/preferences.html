@@ -31,6 +31,7 @@ p{color:#c5c5c2;margin:0 0 18px}
 #alternatives{border-top:1px solid #424448;margin:22px 0;padding-top:18px;display:grid;gap:7px}
 #alternatives button{text-align:left;font-size:14px;display:flex;justify-content:space-between}
 kbd{color:#bbb;font:13px monospace}
+#next kbd{color:inherit;font-weight:700}
 footer{border-top:1px solid #424448;margin-top:20px;padding-top:14px}
 summary{cursor:pointer}
 details p{font-size:13px;margin:8px 0}
@@ -49,6 +50,11 @@ textarea{display:block;width:100%;background:#25262a;border:1px solid #55575b;co
 #keep h2{font:normal 26px Georgia;margin:0 0 12px}
 #keep p{font-size:14px}
 #keep .back{background:transparent;border:0;text-decoration:underline;color:#bebeba;margin-top:8px}
+#inspect{color:inherit;background:#17181a;padding:10px;border:1px solid #666;border-radius:8px}
+#inspect::backdrop{background:#101113ed}
+#inspect img{display:block;width:min(768px,86vw,78vh);margin-bottom:8px}
+#inspect .line{justify-content:center}
+#enlarge{margin-top:10px}
 </style>
 <main>
 <header><a href="./">← RLOO dashboard</a><span id="label">Artwork study &nbsp; / &nbsp; 02</span><span id="count"></span></header>
@@ -58,8 +64,8 @@ textarea{display:block;width:100%;background:#25262a;border:1px solid #55575b;co
 <aside>
 <div><h1 id="prompt" aria-live="polite"></h1>
 <p>Pick the strongest, then the weakest. Compare composition, color, and execution within the shared style.</p></div>
-<label id="notes" hidden>What influenced your choice? (Optional)<textarea id="note" rows="2" placeholder="A few words are enough"></textarea></label>
-<div class="line"><button id="clear">Clear</button><button id="next" disabled>Next ↵</button></div>
+<button id="enlarge" aria-keyshortcuts="I" hidden>Inspect details <kbd>I</kbd></button><label id="notes" hidden>What influenced your choice? (Optional)<textarea id="note" rows="2" placeholder="A few words are enough"></textarea></label>
+<div class="line"><button id="clear">Clear</button><button id="next" aria-keyshortcuts="J" disabled>Next <kbd>J</kbd></button></div>
 <div id="alternatives">
 <small>Can’t rank this set? Choose one to move on.</small>
 <button id="equal" hidden data-reason="equal">Equally appealing <kbd>E</kbd></button>
@@ -69,7 +75,7 @@ textarea{display:block;width:100%;background:#25262a;border:1px solid #55575b;co
 <button data-reason="skip">Skip <kbd>S</kbd></button>
 </div>
 <details><summary>Keys and review tips</summary>
-<p>Use 1–4 or click to select. Click a selection again to remove it. Enter confirms a ranking. Backspace undoes the previous response.</p>
+<p>Use 1–4 or click to select. Click a selection again to remove it. Press J for Next. When Inspect details is available, press I to open or close it and use ← and → to switch images. Backspace undoes the previous response.</p>
 <p id="tips">Some differences are subtle. Use “Too similar” if there’s no meaningful preference. Use “Different styles” if choosing would mean favoring one style over another. None of the four shortcuts records a ranking.</p>
 </details>
 </aside>
@@ -78,12 +84,13 @@ textarea{display:block;width:100%;background:#25262a;border:1px solid #55575b;co
 <footer><button id="undo">Undo last</button><span id="status" role="status"></span><button id="export">Export votes</button></footer>
 <small><a id="other" href="?study=1">Study 01</a> · Saved only in this browser. You can pause and resume, or export a partial review at any time.</small>
 </main>
-<dialog id="keep" aria-labelledby="question">
+<dialog id="inspect" aria-label="Inspect artwork"><img alt=""><div class="line"><button id="prevImage">←</button><span id="position"></span><button id="nextImage">→</button><button id="closeImage" aria-keyshortcuts="I Escape">Close <kbd>I</kbd></button></div></dialog>
+<dialog id="keep"  aria-labelledby="question">
 <img alt="Your favorite">
 <h2 id="question">Would you keep this artwork?</h2>
 <p>You can say no and still save your ranking.</p>
 <div class="line"><button data-answer="yes">Yes <kbd>Y</kbd></button><button data-answer="no">No <kbd>N</kbd></button><button data-answer="skip">Skip <kbd>S</kbd></button></div>
 <button class="back">Back to the set</button>
 </dialog>
-<script type="module" src="preferences.mjs?v=7"></script>
+<script type="module" src="preferences.mjs?v=review-keys"></script>
 </html>

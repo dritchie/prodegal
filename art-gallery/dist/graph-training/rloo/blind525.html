@@ -1,0 +1,32 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Blind comparison · Results</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<a href="/">Gallery</a> · <a href="online-results.html?round=6#history">Round history</a> · <a href="online.html?round=7">Training report</a>
+<h1>Epoch 10 versus step 525</h1>
+<p>Step 525 supplied 20 of 35 favorites and both keepers. You rejected two sets and tied three. The approximate 95% interval for its favorite share spans 41% to 72%, so an even split remains plausible.</p>
+<table><tr><th>Checkpoint<th>Favorites<th>Last place<th>Keepers
+<tr><td>Epoch 10<td>15<td>24<td>0
+<tr><td>Step 525<td>20<td>11<td>2</table>
+<p>Among 23 sets where different checkpoints came first and last, step 525 won 16. In the remaining 12 ranked sets, epoch 10 came both first and last eight times and step 525 did so four times.</p>
+<a href="blind275.html">Previous test at step 275</a>
+<p>Each set contains two fresh draws per checkpoint, matched by predicted style. There are eight sets per style. No reward score was used to select them. This measures preferences within styles and leaves changes in style frequency untested.</p>
+<h2>Review the sets</h2>
+<p>The original votes used 192 × 192 previews. Select a thumbnail to open its 768 × 768 gallery render. Fine textures and shading can change with resolution.</p>
+<label><input type="checkbox" id="original" checked> Show original voting images</label> 
+<select aria-label="Show sets"><option value="all">All 40 sets</option><option value="kept">Keepers</option><option value="old">Epoch 10 favorites</option><option value="new">Step 525 favorites</option><option value="reject">Rejected</option><option value="equal">Ties</option></select>
+<main></main>
+<script type=module>
+const rows=await fetch('online-blind525/results.json').then(r=>r.json())
+const filter=document.querySelector('select')
+if(location.hash==='#kept')filter.value='kept'
+function draw(){
+ const chosen=filter.value
+ document.querySelector('main').innerHTML=rows.filter(r=>chosen==='all'||chosen===r.reason||chosen==='kept'&&r.keep||r.best&&chosen===(r.current[r.images.indexOf(r.best)]?'new':'old')).map(r=>
+ '<article><h3>Set '+r.number+' · '+['Sculptural','Painterly','Illustrative','Graphic','Atmospheric'][r.style]+' · '+(r.keep?'Keeper':r.reason==='reject'?'Rejected':r.reason==='equal'?'Tied':'Ranked')+'</h3><section>'+r.images.map((k,i)=>
+ '<span><a href="'+k.replace('/','/detail/')+'.webp"><img alt="Artwork '+(i+1)+'" src="'+(document.getElementById('original').checked?k:k.replace('/','/detail/'))+'.webp"></a>'+(r.current[i]?'Step 525':'Epoch 10')+'<br>'+(r.best===k?'<b>Favorite</b>':r.worst===k?'<strong>Last</strong>':'')+'</span>').join('')+'</section></article>').join('')
+}
+document.getElementById('original').onchange=draw
+filter.onchange=draw
+draw()
+</script></html>

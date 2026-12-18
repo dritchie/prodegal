@@ -1,0 +1,28 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Blind comparison · Results</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<a href="/">Gallery</a> · <a href="online-results.html?round=6#history">Round history</a> · <a href="online.html?round=6">Training report</a>
+<h1>Epoch 10 versus step 275</h1>
+<p>Epoch 10 supplied both keepers and more favorites. It also came last more often. Only 17 of the 40 sets produced a ranking. You rejected 17 sets and tied six.</p>
+<table><tr><th>Checkpoint<th>Favorites<th>Last place<th>Keepers
+<tr><td>Epoch 10<td>11<td>10<td>2
+<tr><td>Step 275<td>6<td>7<td>0</table>
+<p>Step 275 won 35% of ranked sets. The approximate 95% Wilson interval spans 17% to 59%, including an even split. In four sets epoch 10 came both first and last. In the other 13, epoch 10 won seven and step 275 won six.</p>
+<p>Each set contains two fresh draws per checkpoint, matched by predicted style. There are eight sets per style. No reward score was used to select them. This measures preferences within styles and leaves changes in style frequency untested.</p>
+<h2>Review the sets</h2>
+<select aria-label="Show sets"><option value="all">All 40 sets</option><option value="kept">Keepers</option><option value="old">Epoch 10 favorites</option><option value="new">Step 275 favorites</option><option value="reject">Rejected</option><option value="equal">Ties</option></select>
+<main></main>
+<script type=module>
+const rows=await fetch('online-blind275/results.json').then(r=>r.json())
+const filter=document.querySelector('select')
+if(location.hash==='#kept')filter.value='kept'
+function draw(){
+ const chosen=filter.value
+ document.querySelector('main').innerHTML=rows.filter(r=>chosen==='all'||chosen===r.reason||chosen==='kept'&&r.keep||r.best&&chosen===(r.current[r.images.indexOf(r.best)]?'new':'old')).map(r=>
+ '<article><h3>Set '+r.number+' · '+['Sculptural','Painterly','Illustrative','Graphic','Atmospheric'][r.style]+' · '+(r.keep?'Keeper':r.reason==='reject'?'Rejected':r.reason==='equal'?'Tied':'Ranked')+'</h3><section>'+r.images.map((k,i)=>
+ '<span><a href="'+k+'.webp"><img alt="Artwork '+(i+1)+'" src="'+k+'.webp"></a>'+(r.current[i]?'Step 275':'Epoch 10')+'<br>'+(r.best===k?'<b>Favorite</b>':r.worst===k?'<strong>Last</strong>':'')+'</span>').join('')+'</section></article>').join('')
+}
+filter.onchange=draw
+draw()
+</script></html>

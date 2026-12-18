@@ -1,0 +1,60 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Round 1 · Human preferences</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<a href="/">Gallery</a> · <a href="online.html">First training round</a> · <a href="online.html?round=2">Second training round</a>
+<h1>How did the first update fare?</h1>
+<p>In the 12 ranked checkpoint comparisons, the updated policy won 8 and epoch 10 won 4. In every case the other policy came last. Three more sets were rejected. With just 12 decisions, there is substantial uncertainty about the lead.</p>
+<h2>One keeper in 40 sets</h2>
+<p>The Round 0 reward head predicted 122 of 165 preferences (73.9%) and picked your favorite 17 times in 33 ranked sets. These groups differ in how they were selected, so the keeper counts are not estimates of the share of all draws worth keeping.</p>
+<table><tr><th>Selection<th>Ranked<th>Rejected<th>Keepers<th>Correct pairs
+<tr><td>Blind checkpoint comparison<td>12<td>3<td>1<td>47 / 60
+<tr><td>Style-matched policy draws<td>13<td>2<td>0<td>45 / 65
+<tr><td>High-scoring candidate<td>5<td>0<td>0<td>22 / 25
+<tr><td>Uncertain comparison<td>3<td>2<td>0<td>8 / 15</table>
+<section id="history" style="display:block"></section>
+<h2>Inspect the votes</h2>
+<select id=filter aria-label="Selection type"><option value=checkpoint>Blind checkpoint comparisons</option><option value=kept>Your keeper</option><option value=random>Policy draws</option><option value=high>High scores</option><option value=uncertain>Uncertain</option><option value=all>All sets</option></select>
+<main></main>
+<script type=module>
+const round=Number(new URLSearchParams(location.search).get('round'))||1
+const rows=await fetch('online-0'+round+'/results.json').then(r=>r.json()),f=document.querySelector('select')
+const current=50*round-25, prior=round===1?'Epoch 10':'Step '+(current-50)
+const ranked=a=>a.filter(r=>r.best)
+const keepers=a=>a.filter(r=>r.keep).length
+function correct(r){
+ const b=r.images.indexOf(r.best),w=r.images.indexOf(r.worst),p=r.predicted
+ return (4-p[b])+(p[w]-1)-Number(p[b]<p[w])
+}
+const hits=a=>ranked(a).reduce((sum,r)=>sum+correct(r),0)
+if(round>=2){
+ const checks=rows.filter(r=>r.kind==='checkpoint'), decided=ranked(checks)
+ const wins=decided.filter(r=>r.current[r.images.indexOf(r.best)]).length
+ const kept=rows.filter(r=>r.keep),first=r=>r.predicted[r.images.indexOf(r.best)]===1
+ const pairs=5*ranked(rows).length
+ document.title='Round '+round+' · Human preferences'
+ document.querySelector('h1').textContent=prior+' versus step '+current
+ document.querySelector('h1 + p').textContent='Step '+current+' won '+wins+' of '+decided.length+' ranked sets. The previous checkpoint won '+(decided.length-wins)+'. This sample is too small to establish a clear winner.'
+ document.querySelector('h2').textContent=kept.length+' keepers in '+rows.length+' sets'
+ document.querySelector('h2 + p').textContent='Before refitting, the model predicted '+hits(rows)+' of '+pairs+' preferences ('+(100*hits(rows)/pairs).toFixed(1)+'%) and '+ranked(rows).filter(first).length+' of '+ranked(rows).length+' favorites. Each ranking contributes five related comparisons.'+(kept.length?' It ranked '+kept.filter(first).length+' of your '+kept.length+' keepers first.':'')
+ document.querySelector('table').innerHTML='<tr><th>Selection<th>Ranked<th>Rejected<th>Tied<th>Keepers<th>Correct pairs'+Object.entries({checkpoint:'Blind checkpoint comparison',random:'Style-matched policy draws',high:'High-scoring candidate',uncertain:'Uncertain comparison'}).map(([kind,label])=>{
+  const a=rows.filter(r=>r.kind===kind)
+  return '<tr><td>'+[label,ranked(a).length,a.filter(r=>r.reason==='reject').length,a.filter(r=>r.reason==='equal').length,keepers(a),hits(a)+' / '+5*ranked(a).length].join('<td>')
+ }).join('')
+ document.querySelector('[value=kept]').textContent='Your keepers'
+ if(!kept.length)document.querySelector('[value=kept]').remove()
+}
+if(location.hash==='#kept'&&keepers(rows))f.value='kept'
+function draw(){
+ document.querySelector('main').innerHTML=rows.filter(r=>f.value==='all'||r.kind===f.value||f.value==='kept'&&r.keep).map(r=>'<article><h3>Set '+r.number+' · '+['Sculptural','Painterly','Illustrative','Graphic','Atmospheric'][r.style]+' · '+(r.reason==='equal'?'Tied':r.reason?'Rejected':r.keep?'Kept favorite':'Ranked, none kept')+'</h3><section>'+r.images.map((k,i)=>'<span><img src="'+(r.detail?k.replace('/','/detail/'):k)+'.webp" alt="Artwork '+(i+1)+'">'+(k===r.best?'<b>Your favorite</b>':k===r.worst?'<strong>Your last</strong>':r.reason==='equal'?'Tied':r.reason?'Rejected':'Middle')+'<small>'+(r.current[i]?'Step '+current:prior)+' · Predicted #'+r.predicted[i]+'</small></span>').join('')+'</section></article>').join('')
+}
+f.onchange=draw;draw()
+if(round>=2){
+ const history=await Promise.all(Array.from({length:round},(_,i)=>i+1===round?rows:fetch('online-0'+(i+1)+'/results.json').then(r=>r.json())))
+ document.getElementById('history').innerHTML='<h2>Across rounds</h2><p>Wins count favorites in ranked blind comparisons against the previous checkpoint. Each round uses a different mix of images. The keeper counts include deliberately selected groups.</p><table><tr><th>Round<th>Step<th>Wins<th>Rejected sets<th>Keepers<th>Correct pairs'+history.map((a,i)=>{
+  const checks=ranked(a.filter(r=>r.kind==='checkpoint'))
+  const wins=checks.filter(r=>r.current[r.images.indexOf(r.best)]).length
+  return '<tr><td><a href="?round='+(i+1)+'">'+(i+1)+'</a><td>'+(25+50*i)+'<td>'+wins+' / '+checks.length+'<td>'+a.filter(r=>r.reason==='reject').length+'<td>'+keepers(a)+'<td>'+(100*hits(a)/(5*ranked(a).length)).toFixed(1)+'%'
+ }).join('')+'</table>'
+}
+</script></html>

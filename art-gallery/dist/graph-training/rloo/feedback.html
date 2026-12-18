@@ -1,0 +1,19 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Reward model updates</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<a href="/">Gallery</a> · <a href="preferences.html?round=blind775">Step 775 voting</a> · <a href="online.html?round=8">Policy training</a>
+<h1>Reward model updates</h1>
+<p id="total"></p>
+<h2>Predict first, then refit</h2>
+<p>Each row tests two models on the same ballot. The baseline uses Rounds 0–6. The updated model also uses earlier blind ballots. Neither model has seen the votes in the row being scored. These are chronological replays for steps 275 and 525.</p>
+<table><thead><tr><th>Step<th>Model<th>Correct pairs<th>Favorites<th>Log loss</thead><tbody></tbody></table>
+<p>Lower log loss is better. Each ranking contributes five related preferences. Ties, rejected sets and keeper flags are tracked separately. The model uses the same low-resolution image features available during policy training.</p>
+<script type="module">
+const data=await fetch('feedback.json',{cache:'no-store'}).then(r=>r.json())
+document.querySelector('#total').textContent='The latest head uses '+data.rankings+' rankings and '+data.pairs+' pairwise preferences. Grouped five-fold cross-validation accuracy was '+(100*data.cv/data.pairs).toFixed(1)+'%.'
+document.querySelector('tbody').innerHTML=data.studies.map(s=>['baseline','updated'].map(k=>{
+ const a=s[k]
+ return '<tr><td>'+s.step+'<td>'+k+'<td>'+a.correct+' / '+a.pairs+'<td>'+a.favorites+' / '+a.sets+'<td>'+a.loss.toFixed(4)
+}).join('')).join('')
+</script>

@@ -1,6 +1,10 @@
 const $=selector=>document.querySelector(selector)
 const requested=Number(new URLSearchParams(location.search).get('study'))
-const revision=[1,3,4,5,6,7].includes(requested)?requested:2
+const round=new URLSearchParams(location.search).get("round")
+const blind=/^blind[1-9][0-9]*$/.test(round)
+const online=blind||/^[0-9]$/.test(round)
+const roundId=blind?round:'0'+round
+const revision=online?8:[1,3,4,5,6,7].includes(requested)?requested:2
 if(revision>=3){
   document.title='Artwork comparisons · Study 0'+revision
   $('#label').textContent='Artwork study / 0'+revision
@@ -16,8 +20,22 @@ if(revision===1){
   $('#other').href='?study=2'
   $('#other').textContent='Study 02'
 }
-const study='prodegal-best-worst-v'+revision
-const groups=await fetch('study-v'+revision+'.json').then(r=>r.json())
+if(online){
+  document.title='Online preferences · Round '+round
+  $('#label').textContent='Online preferences / Round '+round
+  $('#other').href='/'
+  $('#other').textContent='Gallery'
+  $('#prompt + p').textContent='Pick the best, then the worst, even if none is a keeper. You’ll decide separately whether to keep your favorite.'
+  $('[data-reason=reject]').firstChild.textContent='All poor, no preference '
+  $('#tips').textContent='Rank any set where you see a meaningful difference. After Next, press Y or N to say whether you would keep the best. S skips only the keep question.'
+  $('#question').textContent='Would you keep your favorite?'
+}
+if(blind){
+  document.title='Blind comparison · Epoch 10 and step '+round.slice(5)
+  $('#label').textContent='Blind comparison / Epoch 10 and step '+round.slice(5)
+}
+const study=online?'prodegal-online-round-'+roundId:'prodegal-best-worst-v'+revision
+const groups=await fetch(online?'online-'+roundId+'/groups.json':'study-v'+revision+'.json').then(r=>r.json())
 $('progress').max=groups.length
 if(revision===3)groups.forEach((g,i)=>{
   g.family='study03-'+(i+1)
@@ -81,17 +99,32 @@ async function show(note=""){
   try{
     await Promise.all(buttons.map(async(b,i)=>{
       const img=b.firstElementChild
-      img.src=group.images[i]+'.webp'
+      const key=group.images[i]
+      img.src=(group.detail?key.replace('/','/detail/'):key)+'.webp'
       await img.decode()
     }))
     if(id!==version)return
     $('#grid').style.visibility='visible'
+    $('#enlarge').hidden=!group.detail
     ready=true
     update()
   }catch{
     if(id===version)status('A preview could not load. Reload to retry.')
   }
 }
+const inspector=$('#inspect')
+let inspected=0
+function inspect(i){
+  if(!ready)return
+  inspected=(i+4)%4
+  $('#inspect img').src=buttons[inspected].firstElementChild.src
+  $('#position').textContent='Artwork '+(inspected+1)+' / 4'
+  if(!inspector.open)inspector.showModal()
+}
+$('#enlarge').onclick=()=>inspect(best??0)
+$('#prevImage').onclick=()=>inspect(inspected-1)
+$('#nextImage').onclick=()=>inspect(inspected+1)
+$('#closeImage').onclick=()=>inspector.close()
 const keep=$('#keep')
 keep.querySelector('.back').onclick=()=>keep.close()
 for(const b of keep.querySelectorAll('[data-answer]'))b.onclick=()=>{
@@ -102,7 +135,7 @@ function submit(reason,answer){
   if(!ready||(!reason&&$('#next').disabled))return
   const {images,family,split}=groups[votes.length]
   const extra=revision>=3?{group:votes.length+1,kind:groups[votes.length].kind,note:$('#note').value.trim()}:{}
-  if(revision===7){
+  if(revision===7||online){
     const ask=!reason&&groups[votes.length].askKeep
     if(ask&&!answer){
       keep.querySelector('img').src=buttons[best].firstElementChild.src
@@ -122,29 +155,41 @@ $('#clear').onclick=()=>{best=worst=null;update()}
 $('#undo').onclick=()=>{const last=votes.pop();save();show(last?.note)}
 for(const b of document.querySelectorAll('[data-reason]'))b.onclick=()=>submit(b.dataset.reason)
 document.onkeydown=e=>{
-  if(e.target.matches("textarea")||e.metaKey||e.altKey||e.ctrlKey)return
+  if(e.target.matches?.('textarea,input,select')||e.target.isContentEditable||e.isComposing||e.metaKey||e.altKey||e.ctrlKey)return
+  const key=e.key.toLowerCase()
+  if(inspector.open){
+    if(key==='i'&&!e.repeat)inspector.close()
+    if(e.key==='ArrowRight')inspect(inspected+1)
+    if(e.key==='ArrowLeft')inspect(inspected-1)
+    return
+  }
   if(keep.open){
-    const answer={y:'yes',n:'no',s:'skip'}[e.key.toLowerCase()]
+    const answer={y:'yes',n:'no',s:'skip'}[key]
     if(answer&&!e.repeat){
       e.preventDefault()
       keep.querySelector('[data-answer='+answer+']').click()
     }
     return
   }
-  const reason={e:revision>=3?'equal':null,t:'similar',d:'mismatch',n:'reject',s:'skip'}[e.key.toLowerCase()]
-  if(!reason&&!['1','2','3','4','Enter','Backspace'].includes(e.key))return
-  if(e.key==='Enter'&&e.target.matches('summary,footer button')&&e.target.matches(':focus-visible'))return
+  if(key==='j'||key==='i'){
+    e.preventDefault()
+    if(e.repeat||!ready)return
+    if(key==='j')$('#next').click()
+    else if(!$('#enlarge').hidden)$('#enlarge').click()
+    return
+  }
+  const reason={e:revision>=3?'equal':null,t:'similar',d:'mismatch',n:'reject',s:'skip'}[key]
+  if(!reason&&!['1','2','3','4','Backspace'].includes(e.key))return
   e.preventDefault()
   if(e.repeat)return
   if(reason)submit(reason)
   else if(e.key==='Backspace')$('#undo').click()
-  else if(e.key==='Enter')submit(null)
   else select(Number(e.key)-1)
 }
 $('#export').onclick=()=>{
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([JSON.stringify({study,votes},null,2)],{type:'application/json'}))
-  a.download='artwork-review-v'+revision+'-'+votes.length+'.json'
+  a.download=online?'artwork-round-'+roundId+'-'+votes.length+'.json':'artwork-review-v'+revision+'-'+votes.length+'.json'
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }

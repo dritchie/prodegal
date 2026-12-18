@@ -1,0 +1,60 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Online preferences · First update round</title>
+<style>
+body{margin:4vw auto;max-width:1000px;padding:0 16px;background:#1b1c1e;color:#f7f1e7;font:16px/1.55 system-ui}h1,h2{font:42px Georgia}h2{font-size:28px}a{color:#a6dccc}p,summary{color:#c5c6c8;max-width:790px}summary{cursor:pointer}select{background:#272a2c;color:inherit;font:inherit;border:1px solid #676a6b;padding:7px;border-radius:6px}svg{display:block;width:100%}section{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}img{width:100%;display:block}div{overflow:auto}table{width:100%;white-space:nowrap;font-size:14px;border-collapse:collapse;text-align:right}td,th{padding:9px;border-bottom:1px solid #404142}td:first-child,th:first-child{text-align:left}@media(max-width:640px){section{grid-template-columns:repeat(3,1fr)}}
+</style>
+<a href="/">Main gallery</a> · <a href="preferences.html?round=0">Round 0</a> · <a href="online-results.html">Round 1 results</a> · <a href="online-results.html?round=2">Round 2 results</a> · <a href="online-results.html?round=3">Round 3 results</a> · <a href="online-results.html?round=4">Round 4 results</a> · <a href="online-results.html?round=5">Round 5 results</a> · <a href="online-results.html?round=6">Round 6 results</a> · <a id=vote hidden href="preferences.html?round=1">Round 1 voting</a>
+<h1>First online preference update</h1>
+<p>31 rankings gave 155 pairwise preferences. Of those favorites, 3 were keepers. Seven sets were rejected without a ranking and two were tied. A fresh linear head on frozen TIPS patch features predicted 99 of 155 preferences in grouped five-fold cross-validation.</p>
+<h2 id=progress></h2>
+<p>Starting from epoch 10, each RLOO update uses 128 constrained draws. The reward combines a clipped TIPS score, SigLIP diversity and small penalties for size and dead code. KL measures drift from epoch 10. The final three batches evaluate the same checkpoint without updating it.</p>
+<select id=choice aria-label="Training metric"></select><svg viewBox="0 0 760 215" id=plot></svg>
+<p>The horizontal axis is batch number. Scores are in epoch-10 standard deviations. The human comparison is the test of aesthetic improvement.</p>
+<details><summary>How the reward is calculated</summary><p>For a valid render, add the TIPS score clipped to ±3 and half the standardized mean cosine distance to five nearest SigLIP archive neighbors, with that distance clipped to [−2, 1] before weighting. Subtract 0.1 × log₂(generated nodes / 39) and 0.1 × the unused node fraction. A failed draw receives −5. Each reward component in the chart is averaged over all 128 draws, so the five contributions sum to the total.</p></details>
+<div id=styles></div><div id=summary></div>
+<details><summary>Show unfiltered draws after voting</summary><p>The first 12 successful renders at each checkpoint, in draw order. Viewing these before the comparison could reveal which model produced an image.</p><main></main></details>
+<script type=module>
+const round=Number(new URLSearchParams(location.search).get('round'))||1
+const second=round>=2,dir='online-0'+round+'/',limit=round>=7?250:second?50:25,start=round>=7?275+250*(round-7):second?50*round-75:0
+if(second){
+ const [rankings,correct]=[null,null,[64,210],[98,351],[129,469],[161,595],[191,705],[223,837],[223,837],[307,1152]][round]
+ document.title=document.querySelector('h1').textContent='Online preference update · Round '+round
+ document.querySelector('h1 + p').textContent=round===9?'Resumed from step 775 with a new TIPS head fitted to 307 rankings, including the first three blind studies. Compare scores within this run because the head changed.':round===8?'Continuing with the same head trained on 223 rankings through Round 6. Both blind comparisons remain held out.':rankings+' rankings across '+round+' rounds gave '+5*rankings+' preferences. The refitted TIPS head predicted '+correct+' in grouped five-fold cross-validation. Keep votes are tracked separately.'
+ document.querySelector('#progress + p').firstChild.textContent=document.querySelector('#progress + p').textContent.replace('Starting from epoch 10','Continuing from step '+start)
+ document.querySelector('#vote').href='preferences.html?round='+(round>=7?'blind'+(start+limit):round)
+ document.querySelector('#vote').textContent=round>=7?'Blind comparison · Step '+(start+limit):'Round '+round+' voting'
+}
+async function refresh(){
+const {rows,ms}=await fetch(dir+'metrics.json',{cache:'no-store'}).then(r=>r.json())
+const $=id=>document.getElementById(id),fields={quality:'TIPS score',aesthetic:'Reward · clipped TIPS',diversity:'Reward · diversity',size:'Reward · graph size',dead:'Reward · dead code',fail:'Reward · failed draws',distance:'Neighbor distance',nodes:'Live nodes',waste:'Dead fraction',kl:'KL per token',reward:'Total reward',rendered:'Successful renders'}
+$('vote').hidden=round===9||ms.length<limit+3
+$('progress').textContent=Math.min(ms.length,limit)+' / '+limit+' updates · '+ms.reduce((n,r)=>n+r.rendered,0)+' / '+ms.length*128+' rendered'
+if(!$('choice').options.length)$('choice').innerHTML=Object.entries(fields).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')
+function plot(){
+ const k=$('choice').value,vals=ms.map(x=>x[k]).filter(Number.isFinite),lo=Math.min(...vals),hi=Math.max(...vals)
+ const x=i=>80+i*646/(limit+2),y=v=>175-145*(v-lo)/(hi-lo||1)
+ $('plot').innerHTML='<g fill="#ccc" font-size="13">'+[lo,(lo+hi)/2,hi].map(v=>'<text x="1" y="'+y(v)+'">'+Number(v.toPrecision(4))+'</text><path stroke="#414244" d="M80 '+y(v)+'H740"/>').join('')+[0,1,2,3,4,5].map(i=>i*limit/5).map(i=>'<text x="'+x(i)+'" y="201">'+(start+i)+'</text>').join('')+'<polyline fill="none" stroke="#a6dccc" stroke-width="2" points="'+vals.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>'+vals.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="4" fill="'+(i<limit?'#a6dccc':'#eda678')+'"><title>Batch '+(start+i)+' · '+v+'</title></circle>').join('')+'</g>'
+}
+$('choice').onchange=plot;plot()
+$('summary').innerHTML='<table><tr><th>Batch means<th>TIPS<th>Distance<th>Nodes<th>Dead fraction<th>KL'+Array.from({length:limit/5+1},(_,j)=>j*5).filter(i=>i<ms.length).map(i=>{
+ const a=ms.slice(i,i+5)
+ return '<tr><td>'+(i===limit?'Evaluation':(i+start)+'–'+(i+start+a.length-1))+['quality','distance','nodes','waste','kl'].map(k=>'<td>'+(a[0][k]==null?'—':(a.reduce((n,v)=>n+v[k],0)/a.length).toFixed(k==='kl'?6:3))).join('')}).join('')+'</table>'
+document.querySelector('main').innerHTML=rows.map(r=>'<h2>Step '+r.step+'</h2><section>'+r.images.map(f=>'<a href="'+dir+f+'"><img src="'+dir+f+'" alt="Draw '+f+'"></a>').join('')+'</section>').join('')
+if(round>=7){
+ const labels=['Sculptural','Painterly','Illustrative','Graphic','Atmospheric']
+ const colors=['#91cfea','#ffc46e','#d6a4ff','#fc8a83','#87dab3']
+ const bins=[]
+ for(let i=0;i<ms.length;i+=5){
+  const a=ms.slice(i,i+5),n=a.reduce((s,r)=>s+r.rendered,0)
+  let y=0
+  bins.push([0,...labels.map((_,k)=>y+=a.reduce((s,r)=>s+r.styles[k],0)/n)])
+ }
+ const areas=labels.map((_,k)=>{
+  const edge=j=>bins.map((a,i)=>[80+646*i/50,175-150*a[j]])
+  return '<polygon fill="'+colors[k]+'" points="'+edge(k).concat(edge(k+1).reverse()).join(' ')+'"/>'
+ }).join('')
+ $('styles').innerHTML='<h2>Predicted style share</h2><p>Five batches per point. The final point uses the three evaluation batches. Labels are classifier estimates.</p>'+labels.map((l,k)=>'<span style="color:'+colors[k]+'">■ '+l+'</span>').join(' · ')+'<svg viewBox="0 0 760 215">'+areas+'<g fill="#ccc" font-size="13">'+[0,50,100].map(v=>'<text x="14" y="'+(179-v*1.5)+'">'+v+'%</text>').join('')+[0,1,2,3,4,5].map(i=>'<text x="'+(68+i*129.2)+'" y="201">'+(start+i*50)+'</text>').join('')+'</g></svg>'
+}
+}
+await refresh()
+if(round>=7)setInterval(refresh,60000)
+</script></html>
