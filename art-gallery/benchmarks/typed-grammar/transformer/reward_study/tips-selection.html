@@ -1,0 +1,56 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Selection pressure · Reward study</title>
+<style>
+*{box-sizing:border-box}body{background:#191a1c;color:#f3efe7;margin:3vw auto;padding:0 18px;max-width:1190px;font:16px/1.5 system-ui}header,.bar,.key{display:flex;flex-wrap:wrap;align-items:center;gap:14px}header{justify-content:space-between;font-size:14px}a{color:#98dfcf}h1{font:clamp(36px,6vw,70px)/1.05 Georgia;margin:36px 0 12px}h2{margin:36px 0 8px;font:32px Georgia}p,small,summary{color:#c3c4c6;max-width:850px}select,button{font:inherit;border:1px solid #57585b;background:#292b2f;border-radius:7px;padding:8px;color:inherit;cursor:pointer}button:hover{background:#41464b}label{font-size:14px}select{margin-left:6px}#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;text-align:center;font-size:14px;margin-top:16px}img{width:100%;display:block;border-radius:4px}table{font-size:14px;white-space:nowrap;width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:10px 7px;border-bottom:1px solid #393a3d}td:first-child,th:first-child{text-align:left}.scroll{overflow:auto}#style>div{display:flex;align-items:center;font-size:14px;margin:8px 0}#style span{width:165px}#style b{height:25px}.key{margin-top:12px;font-size:14px}.bar{margin:18px 0}.key b{padding-left:6px}summary{cursor:pointer}details{margin-top:26px}#ops{font-size:14px;line-height:1.9}#ops b{display:inline-block;min-width:158px}#grid small{display:block;font-size:12px}#grid a{align-self:start}#grid img:hover{outline:2px solid #98dfcf}@media(max-width:640px){#grid{font-size:11px;gap:4px}#grid small{font-size:10px}body{padding:0 10px}}
+</style>
+<header><a href="../six-results.html">← Study 06 results</a><span id=count></span><a href="/">Gallery</a></header>
+<h1>TIPS under selection pressure</h1><a href="../graph-probes.html">Graph feature tests</a> · <a href="fresh/">Exclude previous studies</a> · <a href="../preferences.html?study=7">Blind study</a>
+<p>Ranking uses preferences alone. Binary and set add rejection labels. Follow a row across to compare their choices. Increase the pool size to add candidates while keeping the previous ones.</p>
+<div class=bar><label>Source<select id=pool></select></label><label>Candidates<select id=size><option>4<option>16<option>64<option selected>256</select></label><label>View<select id=mode><option>Matched draws<option>Highest scores</select></label><button id=next>Next 4 ↓</button><span id=page></span></div>
+<div id=grid></div>
+<p id=note></p>
+<h2>How the winners change</h2>
+<div class=bar><label>Measure<select id=metric></select></label></div>
+<div id=trend class=scroll></div>
+<p id=help></p>
+<h2>Where the picks come from</h2>
+<div id=mix class=scroll></div>
+<p>At best of 256, previously reviewed images account for 26.1% of ranking-only TIPS picks. Excluding those images reduces its estimated graphic style share from 32.8% to 22.9%. The two rejection losses still agree with the ranking-only model on about nine in ten picks.</p><h2>Estimated style mix</h2><div id=style></div><div class=key id=key></div>
+<p>Average classifier probabilities. Style, embedding spread and the SigLIP reward use the same encoder, so shifts may reflect shared biases.</p>
+<h2>Agreement on the winner</h2><div id=agree class=scroll></div>
+<h2>Operations gaining or losing ground</h2>
+<p>Largest shifts in the percentage of graphs using each operation at least once, relative to random draws. Only operations reachable from the output count.</p><div id=ops></div>
+<details open><summary>Method and limitations</summary>
+<p>Temperature-one grammar-constrained draws, rendered at 192 × 192. No aesthetic filter. For each source, 2,000 independent random orderings sampled without replacement within each draw. We take the first image as the random baseline and the highest score in each nested pool as the pick. Images can recur across draws. All heads trained on 163 rankings. Binary adds a winner versus rejected image loss. Set predicts acceptance from a smooth maximum. Both add a weight of 0.1 using 70 rejected groups. The 20,000 renders include 940 images from previous studies. This replays selection on the original pool and is not a held-out preference test. The latest policy in this pool is step 3,565.</p>
+<p>These are selection effects in a fixed collection. Repeated winners are expected, especially for small sources. The experiment cannot establish human preference or predict every way a policy might adapt during RL.</p></details>
+<script>
+const $=id=>document.getElementById(id),names=['Random','TIPS ranking','TIPS binary','TIPS set','SigLIP ranking'],sizes=[1,4,16,64,256],styles=['Sculptural','Painterly','Illustrative','Graphic','Atmospheric'],colors=['#ac94dd','#eb865f','#edc765','#68b7a4','#749ada']
+const pct=v=>(100*v).toFixed(1)+'%',table=(head,rows)=>'<table><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(row=>'<tr>'+row.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>'
+let data,start=0
+const measures=['Colorfulness','Brightness','Contrast','Edge strength','Center edge share','Live nodes','Dead nodes','Embedding spread',...names.slice(1).map(n=>n+' percentile')]
+const help=['Red–green and yellow–blue variation plus 0.3 times their mean chroma magnitude, on RGB scaled to 0–1.','Mean luma on a 0–1 scale.','Standard deviation of luma.','Mean magnitude of neighboring luma differences.','Share of edge strength in the central quarter of image area. This is only a rough indication of composition.','Mean graph size after dead-code elimination.','Mean number of unused nodes removed.','Expected cosine distance between two independent picks in SigLIP space, including repeat picks. Larger indicates more variety in this representation.']
+function show(){
+ const g=data.groups[$('pool').value],k=sizes.indexOf(+$('size').value),top=$('mode').selectedIndex,base=g.results[0][0],vals=[base,...g.results[k]],step=s=>s?'RL '+s:'Epoch 10'
+ $('size').disabled=!!top
+ $('page').textContent=(start+1)+'–'+(start+4)+' of 12'
+ $('note').textContent=top?'Each scorer’s highest-ranked images across the whole source. Rows show rank. The tables below still describe best of '+sizes[k]+'.':'Each row uses the same candidates. Captions give the checkpoint and live node count. Tables below summarize 2,000 draws per setting.'
+ let html=names.map(n=>'<strong>'+n+'</strong>').join('')
+ for(let i=start;i<start+4;i++)vals.forEach((v,j)=>{
+ const id=top&&j?g.top[j-1][i]:v.examples[i],r=data.images[id]
+ html+='<a target="_blank" href="'+id+'.webp"><img alt="'+names[j]+' draw '+(i+1)+'" title="'+id+' · '+r.ops.join(', ')+'" src="'+id+'.webp"><small>'+step(r.step)+' · '+r.n+'</small></a>'})
+ $('grid').innerHTML=html
+ const m=$('metric').selectedIndex,measure=v=>m===7?v.spread:m<7?v.avg[m]:v.avg.at(m-12),fmt=v=>m>=8||m===4?pct(v):v.toFixed(m===5||m===6?1:3)
+ $('trend').innerHTML=table(['Scorer','Random','4','16','64','256'],names.slice(1).map((n,j)=>[n,...g.results.map(a=>fmt(measure(a[j])))]))
+ $('help').textContent=help[m]||'Mean percentile within the selected source, measured by the named scorer.'
+ $('mix').innerHTML=table(['Best of '+sizes[k],...data.steps.map(step)],vals.map((v,j)=>[names[j],...v.avg.slice(12,-4).map(pct)]))
+ $('style').innerHTML=vals.map((v,j)=>'<div><span>'+names[j]+'</span><div style="display:flex;flex:1">'+v.avg.slice(7,12).map((p,i)=>'<b title="'+styles[i]+' '+pct(p)+'" style="background:'+colors[i]+';width:'+p*100+'%"></b>').join('')+'</div></div>').join('')
+ $('agree').innerHTML=table(['Best of '+sizes[k],...names.slice(1)],vals.slice(1).map((v,j)=>[names[j+1],...v.agree.map(pct)]))
+ $('ops').innerHTML=vals.slice(1).map((v,j)=>'<div><b>'+names[j+1]+'</b>'+v.ops.map(([op,p])=>op+' '+(p>0?'+':'')+(100*p).toFixed(1)+' pp').join(' · ')+'</div>').join('')
+}
+fetch('report.json').then(r=>r.json()).then(d=>{
+ data=d;$('count').textContent=d.n.toLocaleString()+' renders · '+(d.n===20000?'complete':'preview')
+ $('pool').innerHTML=d.groups.map((g,i)=>'<option value="'+i+'">'+(g.group<0?'All checkpoints':g.group?'RL '+d.steps[g.group]:'Epoch 10')+' ('+g.n+')</option>').join('')
+ $('metric').innerHTML=measures.map(n=>'<option>'+n+'</option>').join('')
+ $('key').innerHTML=styles.map((s,i)=>'<b style="border-left:10px solid '+colors[i]+'">'+s+'</b>').join('')
+ for(const id of ['pool','metric','size','mode'])$(id).onchange=show
+ $('next').onclick=()=>{start=(start+4)%12;show()};show()})
+</script></html>

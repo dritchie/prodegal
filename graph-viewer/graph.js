@@ -45,6 +45,8 @@ export function buildGraph(program){
  function scalar(expr,binding=null,mode='field',bindingNodes=null,shared=null){
 
   if(!expr||typeof expr.op!=='string')throw new Error('Missing field operation');
+  // Reuse the editable pattern for both its value and coverage readers.
+  if(shared?.has(expr))return shared.get(expr);
   if(expr.op==='fluid'){
    const {output='dye',...physical}=expr,key=JSON.stringify(physical);let source=fluidSources.get(key);
    if(!source){source=add('fluid',physical,{type:'field',expr:{...physical,output:'dye'},binding});bind(source,expr);fluidSources.set(key,source);}
@@ -96,9 +98,9 @@ export function buildGraph(program){
    const {opacity,blend,mask:layerMask,pipeline,symmetry,...imageParams}=l;
    let last;
    if(pattern){
-    const patternId=scalar(pattern,null,'field',null,shared);bind(patternId,l,{kind:'pattern'});
+    const patternId=scalar(pattern,null,'field',null,shared);bind(patternId,l,{kind:'pattern'});shared.set(pattern,patternId);
     for(const node of nodes)if(node.op==='directionField'&&!node.edit&&node.params.field===l.field)bind(node.id,l,{kind:'patternDirection'});
-    const colorField=patternColorField(pattern),paletteLayer={...isolated,treatment:'applyPalette',field:colorField,alpha:patternCoverageField(pattern)};
+    const colorField=l.contourColorField??patternColorField(pattern),paletteLayer={...isolated,treatment:'applyPalette',field:colorField,alpha:patternCoverageField(pattern)};
     last=add('applyPalette',{palette:l.palette,...(l.colors?{colors:l.colors}:{})},{type:'program',program:{...base,layers:[paletteLayer]}},[['field',scalar(colorField,null,'field',null,shared)],['alpha',scalar(patternCoverageField(pattern),null,'field',null,shared)]]);
     if(l.treatment==='contours'&&index===0){
      const constant=scalar({op:'constant',value:0}),background=add('applyPalette',{palette:l.palette,...(l.colors?{colors:l.colors}:{})},{type:'program',program:{...base,layers:[{...paletteLayer,alpha:1,field:{op:'constant',value:0}}]}},[['field',constant]]);

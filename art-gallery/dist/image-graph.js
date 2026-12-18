@@ -1,6 +1,6 @@
 // Public image expressions are nested. Flatten them once in dependency order
 // so object sharing survives the JSON bridge to the tensor compiler.
-import {decodePatternLayer,patternOps,patternColorField} from './pattern-format.js';
+import {encodePatternLayer,decodePatternLayer,patternOps,patternColorField} from './pattern-format.js';
 import {isVectorExpression} from './expression-types.js?v=warp-distance-1';
 import {coverageFromShape} from './field-format.js?v=warp-distance-1';
 
@@ -129,7 +129,14 @@ export function legacyPlan(g){
  for(const [i,l] of g.layers.entries()){
   const {mask,opacity=1,blend,...paint}=l;
   const background=images.length-1;
-  const foreground=images.push({...paint,kind:'paint',firstContour:!i})-1;
+  // A decoded first contour may still need independent palette and coverage
+  // inputs. Restore the nested expression before applying the outer mask.
+  if(!i&&paint.treatment==='contours'&&paint.contourColorField){
+   const {treatment,...params}=paint;
+   const layer=encodePatternLayer({image:{op:treatment,...params}},i,g.renderSeed??g.seed);
+   images.push(...imagePlan({layers:[layer]}));
+  }else images.push({...paint,kind:'paint',firstContour:!i});
+  const foreground=images.length-1;
   images.push({kind:'composite',background,foreground,mask:mask??one,opacity,
    blend:i?blend??'normal':'normal',legacyMask:!!mask,maskSymmetry:l.symmetry,composition:g.composition});
  }

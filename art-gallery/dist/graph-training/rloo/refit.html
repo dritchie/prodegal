@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><title>Reward model refit</title>
+<style>body{background:#202124;color:#faf7ed;font:17px/1.6 system-ui;margin:6vw auto;width:min(92%,850px)}a{color:#9edccd}table{width:100%;text-align:right;border-collapse:collapse}td,th{padding:12px;border-bottom:1px solid #555}td:first-child,th:first-child{text-align:left}</style>
+<a href="decisions.html">Study 04 votes</a> · <a href="judges.html">Earlier benchmark</a> · <a href="/">Gallery</a>
+<h1>Reward models after Study 04</h1>
+<p>62 → 85 training groups. Each column compares the original and updated fits on the same 16 held-out groups from Studies 02 and 03. Raw ArtiCLIP is fixed.</p>
+<table><tr><th>Scorer<th>Pairs / 80<th>Best vs worst / 16<th>Favorite / 16<th>Last / 16<tr><td>ArtiCLIP<td>52 → 52<td>10 → 10<td>5 → 5<td>9 → 9<tr><td>SigLIP linear<td>50 → 53<td>11 → 13<td>6 → 9<td>7 → 7<tr><td>SigLIP nonlinear<td>53 → 59<td>13 → 13<td>7 → 11<td>8 → 7<tr><td>ArtiCLIP LoRA<td>54 → 52<td>12 → 12<td>8 → 8<td>5 → 6</table><p>The five comparisons in each group share the same vote. Small changes can come from a single group. Study 04 targeted disagreements and now contributes to training, so it cannot independently evaluate these fits.</p>

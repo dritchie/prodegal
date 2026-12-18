@@ -85,3 +85,19 @@ test('explicit-mask saves migrate to Alpha without double masking or extra black
   const graph=buildGraph(next);assert.equal(graph.nodes.filter(n=>n.op==='composite').length,first?1:0);
  }
 });
+
+test('learned contours retain independent background light and color routing through editing',()=>{
+ const original=materials.find(e=>e.name==='Contours').program;
+ for(const separateField of [false,true]){
+  const g=structuredClone(encodePrograms(original)),image=g.layers[0].image;
+  image.foreground.light=252/255;
+  image.background.light=253/255;
+  if(separateField)image.foreground.field.a={op:'constant',value:.65};
+  const model=buildGraph(g),saved=encodePrograms(model.program);
+  assert.deepEqual(saved.layers[0].image,image);
+  assert.deepEqual(renderPixels(model.program,64),renderPixels(g,64));
+  assert.ok(model.nodes.some(n=>n.op==='contourBands'));
+  image.background.field.value=.5;
+  assert.throws(()=>buildGraph(g),/Invalid contour background/);
+ }
+});

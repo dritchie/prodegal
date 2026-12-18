@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Artwork review · Study 02</title>
+<style>
+*{box-sizing:border-box}
+body{background:#1b1c1e;color:#efeeea;margin:0;font:15px/1.45 system-ui}
+main{width:min(1080px,94%);margin:0 auto;padding:20px 0}
+header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header,footer,small,summary{font-size:13px;color:#bebeba}
+a{color:inherit;text-underline-offset:3px}
+progress{width:100%;height:5px;accent-color:#a6dccc;display:block;margin:13px 0 20px}
+#layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:4%;align-items:center}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,max(480px,calc(100vh - 157px)));margin:auto}
+button{background:#282a2e;color:inherit;border:1px solid #484b4f;border-radius:6px;padding:10px 12px;cursor:pointer;font:inherit}
+button:hover:enabled{border-color:#ddd}
+button:focus-visible,summary:focus-visible{outline:2px solid #edcf90;outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+#grid button{display:block;padding:0;position:relative;background:#333;aspect-ratio:1;border:2px solid transparent;min-width:0}
+#grid img{width:100%;display:block;aspect-ratio:1;border-radius:4px}
+.badge{position:absolute;top:7px;left:7px;font-size:13px;padding:2px 8px;background:#131416df;color:#fafaf8;border-radius:4px;font-weight:600}
+[data-mark=best]{--tint:#91e2c7}
+[data-mark=worst]{--tint:#ffb795}
+#grid [data-mark]{border-color:var(--tint)}
+[data-mark] .badge{background:var(--tint);color:#141518}
+h1{font:normal 34px/1.12 Georgia;margin:0 0 14px}
+p{color:#c5c5c2;margin:0 0 18px}
+.line button{flex:1}
+#next{background:#a6dccc;color:#142e27;border:none;font-weight:600;flex:2}
+#alternatives{border-top:1px solid #424448;margin:22px 0;padding-top:18px;display:grid;gap:7px}
+#alternatives button{text-align:left;font-size:14px;display:flex;justify-content:space-between}
+kbd{color:#bbb;font:13px monospace}
+footer{border-top:1px solid #424448;margin-top:20px;padding-top:14px}
+summary{cursor:pointer}
+details p{font-size:13px;margin:8px 0}
+[hidden]{display:none!important}
+@media(max-width:790px){
+ #layout{display:flex;flex-direction:column;gap:12px}aside{width:100%;display:contents}
+ #grid{order:1;max-width:56vh;gap:6px}.line{order:2;width:100%}#alternatives{order:3;width:100%;grid-template-columns:1fr 1fr;margin:2px 0;padding-top:10px}details{order:4}
+ #alternatives small{grid-column:1/-1}kbd{display:none}h1{font-size:25px;margin:0}p{font-size:13px;margin:4px 0}progress{margin:8px 0 14px}main{padding:12px 0}
+}
+#notes{display:block;margin:10px 0;font-size:14px}
+textarea{display:block;width:100%;background:#25262a;border:1px solid #55575b;color:inherit;border-radius:6px;padding:7px;font:inherit;margin-top:5px}
+@media(max-width:790px){#notes{order:2;width:100%}}
+#keep{width:min(92vw,420px);color:inherit;background:#212326;border:1px solid #515557;padding:22px;border-radius:12px;text-align:center}
+#keep::backdrop{background:#101113e6}
+#keep img{width:min(100%,40vh);border-radius:6px;margin-bottom:12px}
+#keep h2{font:normal 26px Georgia;margin:0 0 12px}
+#keep p{font-size:14px}
+#keep .back{background:transparent;border:0;text-decoration:underline;color:#bebeba;margin-top:8px}
+</style>
+<main>
+<header><a href="./">← RLOO dashboard</a><span id="label">Artwork study &nbsp; / &nbsp; 02</span><span id="count"></span></header>
+<progress max="100" value="0"></progress>
+<div id="layout">
+<div id="grid" aria-label="Artwork choices"></div>
+<aside>
+<div><h1 id="prompt" aria-live="polite"></h1>
+<p>Pick the strongest, then the weakest. Compare composition, color, and execution within the shared style.</p></div>
+<label id="notes" hidden>What influenced your choice? (Optional)<textarea id="note" rows="2" placeholder="A few words are enough"></textarea></label>
+<div class="line"><button id="clear">Clear</button><button id="next" disabled>Next ↵</button></div>
+<div id="alternatives">
+<small>Can’t rank this set? Choose one to move on.</small>
+<button id="equal" hidden data-reason="equal">Equally appealing <kbd>E</kbd></button>
+<button data-reason="similar">Too similar <kbd>T</kbd></button>
+<button data-reason="mismatch">Different styles <kbd>D</kbd></button>
+<button data-reason="reject">None worth keeping <kbd>N</kbd></button>
+<button data-reason="skip">Skip <kbd>S</kbd></button>
+</div>
+<details><summary>Keys and review tips</summary>
+<p>Use 1–4 or click to select. Click a selection again to remove it. Enter confirms a ranking. Backspace undoes the previous response.</p>
+<p id="tips">Some differences are subtle. Use “Too similar” if there’s no meaningful preference. Use “Different styles” if choosing would mean favoring one style over another. None of the four shortcuts records a ranking.</p>
+</details>
+</aside>
+</div>
+<div id="done" hidden><h1>Review complete</h1><p>Export your votes to keep a copy for reward modeling.</p></div>
+<footer><button id="undo">Undo last</button><span id="status" role="status"></span><button id="export">Export votes</button></footer>
+<small><a id="other" href="?study=1">Study 01</a> · Saved only in this browser. You can pause and resume, or export a partial review at any time.</small>
+</main>
+<dialog id="keep" aria-labelledby="question">
+<img alt="Your favorite">
+<h2 id="question">Would you keep this artwork?</h2>
+<p>You can say no and still save your ranking.</p>
+<div class="line"><button data-answer="yes">Yes <kbd>Y</kbd></button><button data-answer="no">No <kbd>N</kbd></button><button data-answer="skip">Skip <kbd>S</kbd></button></div>
+<button class="back">Back to the set</button>
+</dialog>
+<script type="module" src="preferences.mjs?v=7"></script>
+</html>

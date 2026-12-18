@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study 04 · Your decisions</title>
+<style>
+body{max-width:940px;margin:auto;background:#1c1e20;color:#eeeae4;font:15px/1.5 system-ui;padding:28px 4% 100px}
+nav,.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{font:normal 44px Georgia;margin-bottom:12px}p,small{color:#c1c3c5;max-width:80ch}
+select{background:#282a2d;color:inherit;padding:9px;border:1px solid #585961;border-radius:5px;font:inherit}
+a,b{color:#a6e2cf}
+#tools{position:sticky;top:0;padding:15px 0;background:#1c1e20}
+table{width:100%;text-align:right;border-collapse:collapse}
+td,th{padding:8px 4px;border-bottom:1px solid #44474a;font-variant-numeric:tabular-nums}
+td:first-child,th:first-child{text-align:left}th{color:#bebebe;font-weight:450}
+article{margin-top:20px;border-top:1px solid #56595c;padding:14px 0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+img{width:100%;display:block;aspect-ratio:1;margin-bottom:7px}
+.grid div{font-size:14px}
+@media(max-width:680px){.grid{grid-template-columns:repeat(2,1fr)}#tools{position:static}th,td{font-size:12px}h1{font-size:32px}}
+</style>
+<nav><a href="judges.html">Earlier benchmark</a><small>STUDY 04 · 28 SETS</small><a href="./">RLOO dashboard</a></nav>
+<h1>Where your choices differed</h1>
+<p>23 rankings, 3 ties and 2 rejections. The models made their predictions before you voted. Most sets were selected because the predictions conflicted, so these scores describe this study only.</p>
+<div class="bar" id="tools">
+<select id="kind" aria-label="Selection method"><option value="all">All sets</option><option value="raw">ArtiCLIP vs linear SigLIP</option><option value="adapter">Linear SigLIP vs LoRA</option><option value="panel">Unanimous judge conflicts</option><option value="bottom">Disagreement on worst</option><option value="control">Controls</option></select>
+<select id="model" aria-label="Highlight ranking"></select></div>
+<table><thead><tr><th>Model</th><th>Pairs correct</th><th>Best vs worst</th><th>Best pick</th><th>Worst pick</th></tr></thead><tbody></tbody></table>
+<p id="summary"></p><small>Only ranked sets count. Each gives five comparisons. Ranks run from 1 (best) to 4 (worst). Judge ranks show the three separate predictions. Controls had no judges.</small>
+<section></section>
+<script type="module">
+const $=s=>document.querySelector(s)
+const rows=await fetch('study04/results.json').then(r=>r.json())
+const names=['ArtiCLIP','Linear SigLIP','Nonlinear SigLIP','ArtiCLIP LoRA']
+names.forEach((n,i)=>$('#model').add(new Option(n,i)))
+$('#model').value=2
+function draw(){
+ const selection=$('#kind').selectedOptions[0]
+ const selected=rows.filter(r=>selection.value==='all'||r.kind===selection.value)
+ const ranked=selected.filter(r=>r.pairs)
+ const n=ranked.length
+ $('tbody').replaceChildren()
+ names.forEach((name,j)=>{
+  const row=$('tbody').insertRow()
+  const pairs=ranked.reduce((s,r)=>s+r.pairs[j],0)
+  const count=f=>ranked.filter(r=>f(r.ranks[j],r)).length+'/'+n
+  for(const value of [name,pairs+'/'+(5*n),count((a,r)=>a[r.best]<a[r.worst]),count((a,r)=>a[r.best]===1),count((a,r)=>a[r.worst]===4)])row.insertCell().textContent=value
+ })
+ const ai=ranked.filter(r=>r.judges.length)
+ $('#summary').textContent=n+' of '+selected.length+' sets ranked.'+(ai.length?' Judge majority got '+ai.reduce((s,r)=>s+r.panel,0)+' of '+5*ai.length+' pairs right on the '+ai.length+' ranked sets it saw.':'')
+ $('section').replaceChildren()
+ for(const r of selected){
+  const a=document.createElement('article')
+  const label=Array.from($('#kind').options).find(o=>o.value===r.kind).text
+  a.innerHTML='<div class="bar"><strong>Set '+r.group+' · '+label+'</strong><b>'+({reject:'None worth keeping',equal:'Equally appealing'}[r.reason]||'')+'</b></div>'
+  const grid=document.createElement('div')
+  grid.className='grid'
+  r.images.forEach((k,i)=>{
+    const card=document.createElement('div')
+    card.innerHTML='<img alt="Artwork '+(i+1)+'" src="study04/'+k+'.webp"><b>'+(i===r.best?'Your best':i===r.worst?'Your worst':'&nbsp;')+'</b><br>'+names[$('#model').value]+' · '+r.ranks[$('#model').value][i]+'<br><small>Judges · '+(r.judges.map(v=>v[i]).join(' / ')||'—')+'</small>'
+    grid.append(card)
+  })
+  a.append(grid)
+  $('section').append(a)
+ }
+}
+$('#model').onchange=$('#kind').onchange=draw
+draw()
+</script>
+</html>

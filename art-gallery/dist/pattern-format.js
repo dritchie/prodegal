@@ -1,4 +1,5 @@
 import {operationSettings} from './operation-settings.js';
+import {isVectorExpression} from './expression-types.js?v=warp-distance-1';
 export const patternOps=['contourBands','hatching','stipplePattern','traceFlow'];
 export const patternTreatment={contourBands:'contours',hatching:'ink',stipplePattern:'stipple',traceFlow:'filaments'};
 const opFor=Object.fromEntries(Object.entries(patternTreatment).map(([a,b])=>[b,a]));
@@ -31,9 +32,9 @@ export function encodePatternLayer(layer,index,seed,randomBefore=[]){
  const image=layer.image,pattern=splitPattern(image,seed,randomBefore);if(!pattern)return layer;
  const settings=operationSettings(image),{op,field,flow,frequency,...rest}=image;
  for(const k of Object.keys(settings))delete rest[k];
- const {pipeline,symmetry,patternSeed,...palette}=rest;
- let result={op:'applyPalette',...palette,field:patternColorField(pattern),alpha:read(pattern,'coverage')},composite=layer.composite;
- if(op==='contours'&&index===0)result={op:'composite',foreground:result,background:{op:'applyPalette',...palette,field:{op:'constant',value:0}},mask:{op:'constant',value:1},opacity:1,blend:'normal'};
+ const {pipeline,symmetry,patternSeed,contourColorField,contourBackgroundLight,...palette}=rest;
+ let result={op:'applyPalette',...palette,field:contourColorField??patternColorField(pattern),alpha:read(pattern,'coverage')},composite=layer.composite;
+ if(op==='contours'&&index===0)result={op:'composite',foreground:result,background:{op:'applyPalette',...palette,...(contourBackgroundLight!==undefined?{light:contourBackgroundLight}:{}),field:{op:'constant',value:0}},mask:{op:'constant',value:1},opacity:1,blend:'normal'};
  // A first image already contains premultiplied RGB for display over black.
  // Retain its alpha; an explicit identity Composite would only add clutter.
  if(index===0&&!pipeline?.length&&!symmetry&&composite?.opacity===1&&composite.blend==='normal'&&composite.mask?.op==='constant'&&composite.mask.value===1)composite=null;
@@ -50,15 +51,23 @@ export function decodePatternLayer(layer,index,programSeed){
  const pattern=version===1?palette?.field?.source:version===3?palette?.alpha?.source:maskSource?.source;
  if(palette?.op!=='applyPalette'||!patternOps.includes(pattern?.op))throw new Error('Invalid pattern color input');
  const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ // Learned contours can route a separate scalar to the palette and sample
+ // the background light independently. Keep both inputs through edit/export.
+ const explicitContour=version===3&&first&&pattern.op==='contourBands';
+ const overrides={};
+ if(explicitContour){
+  if(!equal(palette.field,patternColorField(pattern))&&typeof palette.field?.op==='string'&&!isVectorExpression(palette.field))overrides.contourColorField=palette.field;
+  if(Number.isFinite(image.background?.light)&&image.background.light!==palette.light)overrides.contourBackgroundLight=image.background.light;
+ }
  if(version===1){if(!equal(palette.field,read(pattern,'value'))||!equal(palette.coverage,read(pattern,'coverage'))||!equal(palette.height,pattern.field))throw new Error('Unsupported pattern channel routing');}
- else if(!equal(palette.field,patternColorField(pattern))||'coverage' in palette||'height' in palette)throw new Error('Unsupported pattern color routing');
+ else if((!overrides.contourColorField&&!equal(palette.field,patternColorField(pattern)))||'coverage' in palette||'height' in palette)throw new Error('Unsupported pattern color routing');
  if(version===3&&!equal(palette.alpha,read(pattern,'coverage')))throw new Error('Invalid palette alpha');
  const original=layer.patternFormat.original??{},treatment=patternTreatment[pattern.op];
- if(first){const {field,alpha,coverage,height,op,...colors}=palette;if(index!==0||treatment!=='contours'||image.opacity!==1||image.blend!=='normal'||!equal(image.mask,version!==2?{op:'constant',value:1}:read(pattern,'coverage'))||!equal(image.background,{op:'applyPalette',...colors,field:{op:'constant',value:0}}))throw new Error('Invalid contour background');}
+ if(first){const {field,alpha,coverage,height,op,...colors}=palette;if(index!==0||treatment!=='contours'||image.opacity!==1||image.blend!=='normal'||!equal(image.mask,version!==2?{op:'constant',value:1}:read(pattern,'coverage'))||!equal(image.background,{op:'applyPalette',...colors,...(overrides.contourBackgroundLight!==undefined?{light:overrides.contourBackgroundLight}:{}),field:{op:'constant',value:0}}))throw new Error('Invalid contour background');}
  const {field,alpha,coverage,height,op,...colors}=palette,{seed,randomBefore,flow,...parameters}=pattern;delete parameters.op;delete parameters.field;
  let sourceFlow=flow,fieldInfluence=0;
  if(['vectorAdd','add'].includes(flow?.op)&&flow.b?.op==='directionField'&&equal(flow.b.field,pattern.field)&&flow.b.turns===6.283/(2*Math.PI)){sourceFlow=flow.a;fieldInfluence=flow.b.amount;}
- const restored={op:treatment,...colors,field:pattern.field,...original,...parameters,...(seed!==undefined&&seed!==programSeed?{patternSeed:seed}:{}),...(treatment==='filaments'?{flow:sourceFlow,fieldInfluence}:{}),...(image.pipeline?{pipeline:image.pipeline}:{}),...(image.symmetry?{symmetry:image.symmetry}:{})};
+ const restored={op:treatment,...colors,field:pattern.field,...original,...parameters,...overrides,...(seed!==undefined&&seed!==programSeed?{patternSeed:seed}:{}),...(treatment==='filaments'?{flow:sourceFlow,fieldInfluence}:{}),...(image.pipeline?{pipeline:image.pipeline}:{}),...(image.symmetry?{symmetry:image.symmetry}:{})};
  // Reuse original omitted defaults so saving/loading does not change identities.
  for(const k of Object.keys(operationSettings(restored)))if(!Object.hasOwn(original,k)&&restored[k]===operationSettings({op:treatment,frequency:original.frequency})[k])delete restored[k];
  const {patternFormat,...out}=layer;

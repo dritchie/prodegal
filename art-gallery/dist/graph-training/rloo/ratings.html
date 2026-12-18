@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if(!location.search.includes('archive'))location.replace('./preferences.html?study=3')</script>
+<title>Artwork ratings · Study 03</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f3efe7;--dim:#b7b9bb;--mint:#a7e5d0;--line:#3c4144}
+body{margin:0;background:#191b1d;color:var(--ink);font:15px/1.45 system-ui}
+main{max-width:1120px;margin:auto;padding:18px 3vw}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header,footer,small,summary{font-size:13px;color:var(--dim)}
+a{color:inherit;text-underline-offset:3px}
+progress{width:100%;height:5px;accent-color:var(--mint);display:block;margin:11px 0 18px}
+#layout{display:grid;grid-template-columns:minmax(0,1fr) 294px;gap:4%;align-items:center}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(100%,max(500px,calc(100vh - 240px)));margin:auto}
+article{min-width:0}
+img{width:100%;display:block;aspect-ratio:1;border-radius:4px;background:#232629}
+.choices{display:grid;grid-template-columns:.75fr 1.1fr .8fr 1.1fr;gap:3px;margin-top:5px}
+button,textarea{background:#272b2f;color:inherit;border:1px solid #484d51;border-radius:5px;padding:9px 11px;font:inherit}
+button{cursor:pointer}
+button:hover:enabled{border-color:#eee}
+button:focus-visible,summary:focus-visible,textarea:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.choices button{font-size:12px;padding:8px 0}
+#alt button[aria-pressed=true],.choices button[aria-pressed=true]{background:var(--mint);color:#17251f;font-weight:600}
+article.current img{outline:2px solid var(--mint);outline-offset:1px}
+h1{font:normal 34px/1.12 Georgia;margin:0 0 10px}
+p{color:#c9c9c6;margin:0 0 14px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;align-items:baseline;font-size:13px;margin:16px 0}
+dt{font-weight:600}dd{color:var(--dim);margin:0}
+kbd{color:var(--mint);font:13px monospace;margin-right:6px}
+textarea{display:block;resize:vertical;width:100%;font-size:14px;margin:6px 0 10px}
+label{font-size:14px}
+#notes{margin:15px 0}
+#next{background:var(--mint);color:#17251f;font-weight:600;flex:1;border:0}
+#alt{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+#alt button{font-size:13px;padding:8px;flex:auto}
+details{margin:13px 0}
+summary{cursor:pointer}
+details p{font-size:13px;margin:8px 0}
+footer{border-top:1px solid var(--line);margin:16px 0 8px;padding-top:12px}
+[hidden]{display:none!important}
+@media(max-width:880px){
+ #layout{display:flex;flex-direction:column;gap:10px}
+ aside{display:contents}#intro{width:100%}h1{font-size:26px;margin:0}p{font-size:14px;margin:4px 0}
+ #grid{order:1;width:100%;max-width:580px;gap:10px}
+ #notes{order:2;width:100%;margin:0}.row{order:3;width:100%}#alt{order:4;width:100%;margin:0}
+ dl{order:5;margin:6px 0;align-self:start}details{order:6;margin:0;align-self:start}
+ progress{margin:8px 0 12px}main{padding:12px 3vw}
+}
+@media(max-width:580px){
+ .choices{grid-template-columns:1fr 1fr}
+ .choices button{padding:7px 0}
+ #alt button{font-size:12px;padding:8px 5px}
+ header,footer{font-size:12px;gap:6px}
+}
+</style>
+<main>
+<header><a href="./">← Dashboard</a><span>Artwork study &nbsp; / &nbsp; 03</span><span id="count"></span></header>
+<progress max="60" value="0"></progress>
+<div id="layout" hidden>
+<div id="grid" aria-label="Four artworks"></div>
+<aside>
+<div id="intro">
+<h1>Rate each artwork</h1>
+<p>Judge each on its own merits within its style. Give the same rating as often as you like.</p>
+</div>
+<dl>
+<dt><kbd>1</kbd>Poor</dt><dd>Unsuccessful</dd>
+<dt><kbd>2</kbd>Mediocre</dt><dd>Works, but uninteresting</dd>
+<dt><kbd>3</kbd>Good</dt><dd>Worth keeping in the gallery</dd>
+<dt><kbd>4</kbd>Excellent</dt><dd>Especially worth sharing</dd>
+</dl>
+<div id="notes" hidden><label for="note">What influenced your ratings? <small>Optional</small></label><textarea id="note" rows="2" placeholder="A few words are enough"></textarea></div>
+<div class="row"><button id="previous">Back</button><button id="next" disabled>Next ↵</button></div>
+<div id="alt"><button data-reason="similar">Indistinguishable</button><button data-reason="mismatch">Different styles</button><button data-reason="skip">Skip</button></div>
+<details><summary>Shortcuts and review tips</summary>
+<p>Keys 1–4 rate the outlined artwork in reading order. Press Enter to continue. Click any rating to change it.</p>
+<p>If all four are poor, rate all four Poor. Reserve Indistinguishable for images that look almost identical. The three skip options leave the whole group unrated.</p>
+</details>
+</aside></div>
+<section id="complete" hidden><h1>Study complete</h1><p>Export your ratings to keep a copy for reward modeling.</p><button id="review">Review last group</button></section>
+<footer><span id="status" role="status">Loading artworks…</span><button id="export" disabled>Export ratings</button></footer>
+<small>Saved only in this browser. Pause anytime. &nbsp; Earlier studies &nbsp; <a href="preferences.html?study=1">01</a> · <a href="preferences.html?study=2">02</a></small>
+</main>
+<script type="module" src="ratings.mjs"></script>
+</html>

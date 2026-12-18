@@ -1,0 +1,29 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Study 05 · Results</title>
+<style>
+body{background:#1d1d20;color:#f4efe6;font:16px/1.5 system-ui;max-width:940px;margin:4vw auto;padding:0 16px}a{color:#a3e5d5}h1{font:46px Georgia}p,small{color:#c4c6cb}select{font:inherit;background:#303034;color:inherit;border-radius:6px;padding:8px;margin:4px}table{width:100%;text-align:right;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #444}td:first-child,th:first-child{text-align:left}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}img{width:100%;display:block;margin-bottom:6px}b{color:#98dfca}strong{color:#f6b193}article{padding:12px 0 20px;border-top:1px solid #555}article:target{background:#303035}article small{display:block}h3{font-weight:500;margin:4px 0 10px}@media(max-width:600px){section{font-size:12px}body{font-size:14px}}
+</style>
+<a href="selection/">Selection experiment</a> · <a href="/">Gallery</a>
+<h1>Study 05 · Your choices</h1>
+<p>Each ranking gives five comparisons. Equal and rejected groups stay out of the accuracy totals. The 40 held-out sets were reserved before voting. The other 60 are available for training.</p>
+<select id=filter aria-label="Group filter"></select><select id=model aria-label="Show predictions"></select>
+<p id=counts></p><table id=summary></table>
+<p>The judges saw 20 labeled training examples. On the 19 ranked held-out sets, their combined ordering got 47 pairs right, 38 wrong and 10 tied. They flagged 7 of your 14 rejected sets. Judge votes below show first and last picks even when the judge also suggested a tie or rejection.</p>
+<div id=cards></div>
+<script type=module>
+const data=await fetch('study05/results.json').then(r=>r.json()),names=['ArtiCLIP','Linear SigLIP','Nonlinear SigLIP','ArtiCLIP LoRA'],labels={control:'Random controls',pressure:'High vs moderate',conflict:'Model disagreement',late:'Late vs earlier RL / pretraining',rhythm:'Repetition and structure'},styles=['Sculptural','Painterly','Illustrative','Graphic','Atmospheric']
+const $=s=>document.getElementById(s)
+const f=$('filter'),m=$('model')
+for(const [k,v] of Object.entries({all:'All sets',test:'Held out',train:'Training pool',reverse:'Unanimous judge favorite ranked last',reject:'Rejected',equal:'Equally appealing',...labels}))f.add(new Option(v,k))
+names.forEach((n,i)=>m.add(new Option(n,i)));m.value='2'
+function show(){
+ const a=data.filter(g=>['all',g.split,g.kind,g.reason].includes(f.value)||f.value==='reverse'&&g.order&&g.judges?.every(c=>g.order[c[0]-1]===0))
+ const ranked=a.filter(g=>g.order)
+ $('counts').textContent=a.length+' sets · '+ranked.length+' ranked · '+a.filter(g=>g.reason==='reject').length+' rejected · '+a.filter(g=>g.reason==='equal').length+' equal'
+ $('summary').innerHTML='<tr><th>Scorer<th>Pairs correct<th>Favorite correct'+names.map((n,i)=>{
+ const h=ranked.reduce((t,g)=>t+g.hits[i],0),b=ranked.filter(g=>g.rows[g.order.indexOf(2)].s[i]===Math.max(...g.rows.map(r=>r.s[i]))).length
+ return '<tr><td>'+n+'<td>'+(ranked.length?h+'/'+(ranked.length*5)+' · '+(20*h/ranked.length).toFixed(1)+'%':'—')+'<td>'+(ranked.length?b+'/'+ranked.length:'—')}).join('')
+ $('cards').innerHTML=a.map(g=>'<article id="set'+g.i+'"><h3><a href="#set'+g.i+'">#'+g.i+'</a> · '+styles[g.style]+' · '+labels[g.kind]+' · '+g.split+'</h3><section>'+g.rows.map((r,j)=>'<div><img loading=lazy alt="Artwork '+(j+1)+'" src="'+g.images[j]+'.webp">'+(g.order?['<strong>Your last</strong>','Middle','<b>Your best</b>'][g.order[j]]:g.reason==='reject'?'Rejected':'Equal')+'<small>Model #'+(1+g.rows.filter(t=>t.s[m.value]>r.s[m.value]).length)+' · '+(r.step?'RL '+r.step:'Epoch 10')+'</small>'+(g.judges?'<small>Judges · '+g.judges.filter(c=>+c[0]===j+1).length+' best / '+g.judges.filter(c=>+c[1]===j+1).length+' last</small>':'')+'</div>').join('')+'</section></article>').join('')
+}
+f.onchange=m.onchange=show;show()
+if(location.hash)document.querySelector(location.hash)?.scrollIntoView()
+</script>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preference benchmark · Studies 02 and 03</title>
+<style>
+body{margin:auto;max-width:950px;padding:28px 4% 90px;background:#1d1f21;color:#eeeae2;font:15px/1.5 system-ui}
+h1,h2{font:normal clamp(32px,5vw,48px) Georgia;margin:30px 0 8px}h2{font-size:29px}
+p,small,summary{max-width:82ch;color:#bfc3c6}a,b{color:#9cdac6}
+nav,.bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+td,th{padding:9px 5px;border-bottom:1px solid #414447}
+td:first-child,th:first-child{text-align:left}
+th{color:#bfc3c6;font-size:13px;font-weight:500}
+summary{cursor:pointer;margin:18px 0}
+select{font:inherit;border:1px solid #67696b;border-radius:5px;padding:6px;color:inherit;background:#292c2f;max-width:100%}
+article{border-top:1px solid #525456;margin-top:18px;padding:14px 0}
+.pics{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:10px}
+img{width:100%;display:block;aspect-ratio:1;margin-bottom:6px}
+.pics div{font-size:13px}#control{position:sticky;top:0;background:#1d1f21;padding:12px 0}
+@media(max-width:650px){.pics{grid-template-columns:repeat(2,1fr)}td,th{font-size:12px;padding:6px 2px}#control{position:static}}
+</style>
+<nav><a href="./">← RLOO dashboard</a><small>Studies 02 + 03 · Local review</small></nav>
+<h1>Predicting your preferences</h1>
+<p>LoRA got 54 of 80 held-out comparisons right. Raw ArtiCLIP got 52. The 80 comparisons come from just 16 ranked groups, so a few groups can change the result.</p>
+<h2>Reward models</h2>
+<table><thead><tr><th>Model</th><th>5-fold pairs</th><th>Test pairs</th><th>Best vs worst</th><th>Pick best</th></tr></thead><tbody id="models"></tbody></table>
+<details><summary>How to read the benchmark</summary>
+<p>Each best–worst choice implies five ordered pairs. The two middle images have no ordering. The first column holds out whole groups in five folds across 62 training groups. The next three columns use the same 16 reserved groups, eight from each study. Best vs worst only asks which of those two received the higher score. Pick best requires selecting the favorite out of four.</p>
+<p>The models use independent draws. The rejection experiment adds a weak preference for each winner over the average rejected image embedding in its style where available. Rejection detection remains uncertain, with only six independent rejected groups in the test set.</p>
+</details>
+<h2>Blind judges</h2>
+<table><thead><tr><th>Judge</th><th>Test pairs</th><th>Best vs worst</th></tr></thead><tbody id="judges"></tbody></table>
+<p>Three calls to the same model saw 12 ranked training groups, four rejected examples and a rubric. They ordered all groups even when abstaining. Majority vote recognized 1 of 7 rejections and 3 of 9 similarity flags. On the 14 groups both you and the panel ranked, pairwise agreement was 60%.</p>
+<h2>Review the decisions</h2>
+<div class="bar" id="control">
+<select id="filter" aria-label="Group filter"><option value="all">All 32 groups</option><option value="rank">Your rankings</option><option value="reject">Your rejections</option><option value="similar">Too similar</option><option value="miss">Panel reversed best and worst</option></select>
+<select id="model" aria-label="Prediction to display"></select></div>
+<small>Images are in the judges’ randomized order. Your choices are in green. Predicted ranks run from 1 (best) to 4 (worst). The variant sets were shown only to the judges.</small>
+<section id="examples"></section>
+<script type="module">
+const $=id=>document.getElementById(id)
+const data=await fetch('judges-local.json').then(r=>r.json())
+const pct=x=>(100*x).toFixed(1)+'%'
+function row(id,items){
+ const tr=$(id).insertRow()
+ for(const x of items)tr.insertCell().textContent=x
+}
+for(const [name,[cv,t]] of Object.entries(data.models)){
+ row('models',[name,...[cv[0],t[0],t[1],t[2]].map(pct)])
+ $('model').add(new Option(name,name))
+}
+$('model').value='ArtiCLIP LoRA'
+data.judges.forEach((values,i)=>row('judges',[['Judge 1','Judge 2','Judge 3','Majority','Confidence weighted'][i],...values.map(pct)]))
+const label=reason=>({reject:'None worth keeping',similar:'Too similar'})[reason]||'Ranked'
+function draw(){
+ const mode=$('filter').value
+ $('examples').replaceChildren()
+ for(const r of data.rows){
+  if(mode==='miss'){
+   if(r.reason||r.judges.filter(v=>v[r.best]<v[r.worst]).length<2)continue
+  }else if(mode!=='all'&&mode!==(r.reason||'rank'))continue
+  const item=document.createElement('article')
+  const values=r.scores?.[$('model').value]
+  item.innerHTML='<div class="bar"><strong>Group '+r.id+' · Study 0'+r.version+'</strong><span><b>You · '+label(r.reason)+'</b> &nbsp; Panel · '+label(r.consensus)+'</span></div>'
+  const pics=document.createElement('div')
+  pics.className='pics'
+  r.images.forEach((path,i)=>{
+   const card=document.createElement('div')
+   const pred=values?1+values.filter(s=>s>values[i]).length:'—'
+   card.innerHTML='<img loading="lazy" alt="Artwork '+(i+1)+'" src="'+path+'.webp"><b>'+(r.best===i?'Your best':r.worst===i?'Your worst':'&nbsp;')+'</b><br>Model rank '+pred+'<br>Judge ranks '+r.judges.map(a=>5-a[i]).join(' · ')
+   pics.append(card)
+  })
+  item.append(pics)
+  $('examples').append(item)
+ }
+}
+$('model').onchange=$('filter').onchange=draw
+draw()
+</script>
+</html>
