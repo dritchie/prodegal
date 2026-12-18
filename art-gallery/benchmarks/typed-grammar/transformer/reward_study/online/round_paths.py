@@ -2,8 +2,8 @@
 import sys
 from pathlib import Path
 
-runs = [None, 'online01b.lAMJKT', 'online02.XZU9G6', 'online03.O8aMEy', 'online04.OaGKxq', 'online05.ctIE3U', 'online06.vw74MP','online07.khXMg4','online08.61No6M','online09.UdjOS8']
-number = next((i for i,flag in enumerate(['--second','--third','--fourth','--fifth','--sixth','--seventh','--eighth','--ninth'],2) if flag in sys.argv),1)
+runs = [None, 'online01b.lAMJKT', 'online02.XZU9G6', 'online03.O8aMEy', 'online04.OaGKxq', 'online05.ctIE3U', 'online06.vw74MP','online07.khXMg4','online08.61No6M','online09.UdjOS8','online10.owkqMj','online11.rZTD7O']
+number = next((i for i,flag in enumerate(['--second','--third','--fourth','--fifth','--sixth','--seventh','--eighth','--ninth','--tenth','--eleventh'],2) if flag in sys.argv),1)
 second = number >= 2
 rid = f'{number:02}'
 d = Path(f'online/round{number}')

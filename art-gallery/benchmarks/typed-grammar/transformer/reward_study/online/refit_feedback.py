@@ -21,24 +21,30 @@ def evaluate(z,groups):
     best=groups[:,0,0]
     return dict(correct=int(sum(z[a]>z[b])),pairs=len(a),favorites=int(sum(z[best]==z.reshape(-1,4).max(1)[best//4])),sets=len(best),loss=float(np.logaddexp(0,z[b]-z[a]).mean()))
 studies=[]
-for p in sorted(root.glob('online-blind*/results.json'),key=lambda f:int(f.parent.name[12:])):
-    step=int(p.parent.name[12:])
+def study_order(p):
+    name=p.parent.name[7:]
+    return int(name.removeprefix('blind').removeprefix('adaptive')),name.startswith('adaptive')
+paths=[p for kind in ('blind','adaptive') for p in root.glob(f'online-{kind}*/results.json')]
+for p in sorted(paths,key=study_order):
+    step,adaptive=study_order(p)
+    study=p.parent.name[7:]
+    identifier=study if adaptive else step
     ballot=read(p)
     manifest=read(p.parent/'groups.json')
     assert len(ballot)==len(manifest)==40
-    cache=dest/f'{step}.npz'
+    cache=dest/f'{identifier}.npz'
     if cache.exists():
         data=np.load(cache)
         hashes=data['hashes'].tolist()
         x=data['x'].astype(float)
     else:
-        plan=read(base/f'blind{step}/plan.json')
+        plan=read(base/f'{study}/plan.json')
         vec=[]
         hashes=[]
         for g in plan:
             for name in g['files']:
                 batch,i=name.rsplit('-',1)
-                z=np.load(base/f'blind{step}/{batch}.npz')
+                z=np.load(base/f'{study}/{batch}.npz')
                 j,=np.flatnonzero(z['valid']==int(i))
                 vec.append(z['tips'][j])
                 hashes.append(str(z['hashes'][j]))
@@ -56,8 +62,8 @@ for p in sorted(root.glob('online-blind*/results.json'),key=lambda f:int(f.paren
         pairs.append([(b,l),(b,m),(b,n),(m,l),(n,l)])
     if not pairs:continue
     groups=np.array(pairs)
-    result=dict(step=step,baseline=evaluate(x@old['weight'],groups),updated=evaluate(x@w,groups))
-    frozen=dest/f'predictions-{step}.npz'
+    result=dict(step=step,study=study,baseline=evaluate(x@old['weight'],groups),updated=evaluate(x@w,groups))
+    frozen=dest/f'predictions-{identifier}.npz'
     if frozen.exists():
         z=np.load(frozen)
         assert np.allclose(z['baseline'],x@old['weight']) and np.allclose(z['updated'],x@w)
@@ -66,14 +72,17 @@ for p in sorted(root.glob('online-blind*/results.json'),key=lambda f:int(f.paren
     G=np.concatenate([G,groups+len(X)])
     X=np.vstack([X,x])
     w=fit(X,G)
-    np.savez(dest/f'head-{step}.npz',weight=w,groups=G)
+    np.savez(dest/f'head-{identifier}.npz',weight=w,groups=G)
 assert studies
-hits=0
-for fold in np.array_split(np.random.default_rng(742).permutation(len(G)),5):
-    a,b=G[fold].reshape(-1,2).T
-    y=X@fit(X,np.delete(G,fold,axis=0))
-    hits+=int(sum(y[a]>y[b]))
-report=dict(studies=studies,rankings=len(G),pairs=len(G)*5,cv=hits)
+from diagnostics import diagnostics
+from family_report import family_report
+diag=diagnostics(X,G,w)
+hits=diag['correct']
+report=dict(studies=studies,rankings=len(G),pairs=len(G)*5,cv=hits,
+            diagnostics=diag,families=family_report(base,root,studies))
+capacity=dest/'capacity.json'
+if capacity.exists():
+    report['experiment']=json.loads(capacity.read_text())
 print(len(G),len(G)*5,hits)
 np.save(dest/'train.npy',X)
 np.savez(dest/'head.npz',weight=w,groups=G)

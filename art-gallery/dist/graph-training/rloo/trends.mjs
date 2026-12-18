@@ -1,0 +1,70 @@
+const $=x=>document.querySelector(x)
+const step=Number(new URLSearchParams(location.search).get('step'))||1525
+const dir='trends/'+step+'/'
+const {groups,rows,replica}=await fetch(dir+'data.json',{cache:'no-store'}).then(r=>r.json())
+$('h1').textContent+=' · Step '+step
+$('#intro').textContent=rows.length+' fresh renders ranked by the aesthetic head used for training. Select any image to inspect its graph. Use the arrow keys to compare adjacent ranks.'
+$('#notes').hidden=step!==1525
+if(rows.some(r=>r.vote)){
+ $('#votes').href='blind'+step+'.html'
+ $('#votes').hidden=false
+}else{
+ $('#intro').textContent+=' Viewing these draws can reveal the source of images on the blind ballot.'
+ $('#slice').length=3
+}
+const ops=Object.keys(groups[step].ops).sort()
+for(const k of ops)$('#op').add(new Option(k,k))
+rows.forEach((r,i)=>r.rank=i+1)
+let showing=[],index=0,limit=40
+function render(){
+ const slice=$('#slice').value,op=$('#op').value
+ showing=rows.filter(r=>{
+  const vote=r.vote?.[1]
+  return (slice==='all'||slice==='high'&&r.rank<=40||slice==='low'&&r.rank>rows.length-40||slice==='kept'&&vote==='Kept'||slice==='favorite'&&['Favorite','Kept'].includes(vote)||slice==='rejected'&&vote==='reject')&&(!op||op==='mapped'&&r.tiled||op==='other'&&!r.tiled||r.ops.includes(op))
+ })
+ if(slice==='low')showing.reverse()
+ $('#count').textContent=showing.length+' draws · #1 is highest'
+ $('main').replaceChildren(...showing.slice(0,limit).map((r,j)=>{
+   const b=document.createElement('button')
+   b.innerHTML='<img alt="" src="'+dir+r.name+'.webp"><b>#'+r.rank+'</b> · '+r.score.toFixed(2)+'<small>'+r.nodes+' nodes'+(r.vote?' · Set '+r.vote.join(' · '):'')+'</small>'
+   b.onclick=()=>inspect(j)
+   return b
+ }))
+ $('#more').hidden=limit>=showing.length
+}
+function inspect(j){
+ index=(j+showing.length)%showing.length
+ const r=showing[index]
+ $('#label').textContent='#'+r.rank+' · '+r.score.toFixed(3)+' · '+r.nodes+' nodes'
+ $('#preview').src=dir+r.name+'.webp'
+ $('#caption').textContent='Scored at 192 × 192.'+(r.detail?' ': ' No larger render available.')
+ if(r.detail){
+  const a=document.createElement('a')
+  a.href=dir+'detail/'+r.name+'.webp'
+  a.textContent='Open 768 × 768 replay'
+  $('#caption').append(a)
+ }
+ $('pre').textContent=r.code
+ if(!$('dialog').open)$('dialog').showModal()
+}
+$('#next').onclick=()=>inspect(index+1)
+$('#back').onclick=()=>inspect(index-1)
+$('#close').onclick=()=>$('dialog').close()
+$('dialog').onkeydown=e=>{if(e.key==='ArrowRight')inspect(index+1);if(e.key==='ArrowLeft')inspect(index-1)}
+$('#more').onclick=()=>{limit+=40;render()}
+$('#op').onchange=$('#slice').onchange=()=>{limit=40;render()}
+if(location.hash==='#low')$('#slice').value='low'
+render()
+const labels={n:'Draws',score:'Raw aesthetic score',nodes:'Live nodes',depth:'Longest path',shapes:'Distinct wiring',multi:'Multiple layer nodes',shared:'Reused node',tiled:'Hyperbolic or wallpaper',both:'Hyperbolic and relief',stack:'Multiple maps',map_hyperbolic:'Hyperbolic',map_wallpaper:'Wallpaper',relief:'Relief',applyPalette:'Palette operation',composite:'Composite',fluid:'Fluid',reaction:'Reaction',branches:'Branches',light:'Mean luma',contrast:'Contrast',chroma:'Chroma',edge:'Luma gradient',active:'Active area',flat:'Flat',nn:'Neighbor distance'}
+const columns=Object.keys(groups)
+function table(keys){
+ const names=['Sculptural','Painterly','Illustrative','Graphic','Atmospheric']
+ return '<table><tr><th>Feature'+columns.map(k=>'<th>'+({'0':'Epoch 10',top:'Top 40',bottom:'Bottom 40'}[k]||k)).join('')+keys.map(k=>'<tr><td>'+(labels[k]||k)+columns.map(c=>{
+  const g=groups[c],i=names.indexOf(k)
+  const count=i>=0?g.styles[i]:['multi','shared','tiled','both','stack','flat'].includes(k)?g[k]:Object.hasOwn(labels,k)&&Object.hasOwn(g,k)?null:g.ops[k]||0
+  return '<td>'+(count===null?Number(g[k].toFixed(3)):(100*count/g.n).toFixed(1)+'%')
+ }).join('')).join('')+'</table>'
+}
+$('#metrics').innerHTML=table([...Object.keys(labels),'Sculptural','Painterly','Illustrative','Graphic','Atmospheric'])
+$('#operations').innerHTML=table([...new Set(Object.values(groups).flatMap(g=>Object.keys(g.ops)))].sort())
+if(replica)$('#replica').textContent='Independent evaluation draws with a hyperbolic or wallpaper map · '+replica.map(([n,total],i)=>['Overall','Top','Bottom'][i]+' '+n+' / '+total).join(' · ')

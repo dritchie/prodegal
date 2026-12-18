@@ -1,0 +1,37 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Blind comparison · Results</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<a href="/">Gallery</a> · <a href="online-results.html?round=6#history">Round history</a> · <a href="online.html?round=10">Training report</a>
+<h1>Epoch 10 versus step 1275</h1>
+<p>Step 1275 won 25 of 34 ranked sets (74%, approximate 95% interval 57–85%). You tied three sets and rejected three. Among the 26 ranked sets where you kept no image, step 1275 won 21.</p>
+<table><tr><th>Checkpoint<th>Favorites<th>Last place<th>Keepers
+<tr><td>Epoch 10<td>9<td>24<td>4
+<tr><td>Step 1275<td>25<td>10<td>4</table>
+<p>In the 23 sets with different checkpoints first and last, step 1275 won 19. In the remaining ranked sets, epoch 10 came both first and last five times and step 1275 did so six times.</p>
+<h2>High-resolution comparisons</h2>
+<p>Each checkpoint faced a fresh epoch 10 sample in style-matched groups of four. These tests measure preference within styles. They do not directly compare the trained checkpoints or measure the frequency of keepers in unfiltered draws.</p>
+<table><tr><th>Step<th>Favorites<th>Last place<th>Keepers
+<tr><td><a href="blind775.html">775</a><td>18 / 32<td>13 / 32<td>2
+<tr><td><a href="blind1025.html">1025</a><td>19 / 32<td>9 / 32<td>0
+<tr><td>1275<td>25 / 34<td>10 / 34<td>4</table>
+<p><a href="feedback.html">Reward model comparison</a></p>
+<h2>Review the sets</h2>
+<p>Click any image to open it at full size. Predicted ranks run from 1 (best) to 4 (worst). The original head used Rounds 0–6. The updated head also used the step 275, 525, 775 and 1025 votes. Both predictions were frozen before voting.</p>
+<select aria-label="Show sets"><option value="all">All 40 sets</option><option value="kept">Keepers</option><option value="equal">Ties</option><option value="old">Epoch 10 favorites</option><option value="new">Step 1275 favorites</option><option value="reject">Rejected</option></select>
+<main></main>
+<script type=module>
+const rows=await fetch('online-blind1275/results.json').then(r=>r.json())
+const filter=document.querySelector('select')
+
+if(location.hash==='#kept')filter.value='kept'
+function draw(){
+ const chosen=filter.value
+ document.querySelector('main').innerHTML=rows.filter(r=>chosen==='all'||chosen===r.reason||chosen==='kept'&&r.keep||r.best&&chosen===(r.current[r.images.indexOf(r.best)]?'new':'old')).map(r=>
+ '<article><h3>Set '+r.number+' · '+['Sculptural','Painterly','Illustrative','Graphic','Atmospheric'][r.style]+' · '+(r.keep?'Keeper':r.reason==='reject'?'Rejected':r.reason==='equal'?'Tied':'Ranked')+'</h3><section>'+r.images.map((k,i)=>
+ '<span><a href="'+k.replace('/','/detail/')+'.webp"><img alt="Artwork '+(i+1)+'" src="'+(k.replace('/','/detail/'))+'.webp"></a>'+(r.current[i]?'Step 1275':'Epoch 10')+'<br>'+(r.best===k?'<b>Favorite</b>':r.worst===k?'<strong>Last</strong>':'')+'<small>Original #'+r.baseline[i]+' · Updated #'+r.updated[i]+'</small></span>').join('')+'</section></article>').join('')
+}
+
+filter.onchange=draw
+draw()
+</script></html>

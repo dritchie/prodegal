@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 
 number = int(sys.argv[1])
-start = {2: 25, 3: 75, 4: 125, 5: 175, 6: 225, 7: 275, 8: 525, 9: 775}[number]
+start = 275+250*(number-7) if number>=7 else 25+50*(number-2)
 base = Path(__file__).parent
 dest = base / f'round{number}'
 dest.mkdir(exist_ok=True)

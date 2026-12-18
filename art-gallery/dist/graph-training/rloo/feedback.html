@@ -1,19 +1,60 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Reward model updates</title>
 <style>
 body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+svg{display:block;width:100%;max-height:350px}input{width:100%;accent-color:#9ddfcd}article{overflow:auto}output{display:block;font-variant-numeric:tabular-nums;padding:8px 0;color:#c1c3c6}th,td{white-space:nowrap}tr.chosen{background:#223b36}h2{margin-bottom:10px}button,select{padding:6px;font:inherit;color:inherit;background:#232429}nav{line-height:2}#legend{display:flex;gap:20px;flex-wrap:wrap}.chart{padding:12px 16px;border:1px solid #414346;background:#161719;border-radius:9px}strong{color:#ffbf85}td{font-variant-numeric:tabular-nums} @media(max-width:700px){body{margin:18px 0}h1{font-size:32px}table{font-size:13px}td,th{padding:6px}}
 </style>
-<a href="/">Gallery</a> · <a href="preferences.html?round=blind775">Step 775 voting</a> · <a href="online.html?round=8">Policy training</a>
+<a href="/">Gallery</a> · <a href="#fit">Fit</a> · <a href="#graphs">Graph features</a> · <a href="#capacity">Head comparison</a> · <a href="#coverage">Mapping coverage</a> · <a href="#history">Ballot history</a>
 <h1>Reward model updates</h1>
 <p id="total"></p>
-<h2>Predict first, then refit</h2>
+<h2 id="fit">Does validation loss turn upward?</h2>
+<p id="verdict"></p>
+<div class="chart">
+<div id="legend"><span style="color:#a2dfcf">● All rankings</span><span style="color:#b6b5ff">● Fold training</span><span style="color:#ffbf85">● Fold validation</span></div>
+<svg id="curve" viewBox="0 0 900 310" role="img" aria-label="Mean pairwise log loss by optimizer step"></svg>
+<label>Optimizer step <input type="range" id="iteration" min="0" step="1"></label>
+<output id="reading" for="iteration"></output>
+</div>
+<p id="finish"></p>
+<p>Lower is better. These are mean Bradley–Terry log losses without the weight penalty. The optimizer minimizes summed loss plus half the squared weight norm. The five folds keep every ranking’s five related comparisons together. Each fold stops at convergence and its curve then stays flat. No validation examples are withheld from the final production fit.</p>
+<h2 id="graphs">Do graph features help predict preferences?</h2>
+<p id="graphNote"></p>
+<label>Graph share <select id="share"><option value=".1">10%</option><option value=".25">25%</option><option value=".5">50%</option><option value="1">Graph only</option></select></label>
+<label> L2 <select id="reg"><option value="1">1 · production</option><option value=".25">0.25</option></select></label>
+<label> Test <select id="period"><option value="adaptive">Adaptive 1525</option><option value="previous">Earlier blind ballots</option><option value="combined">All five</option></select></label>
+<article id="graphTable" style="overflow:auto"></article>
+<p>Lower log loss is better. Δ is the change from TIPS at the same L2. Intervals resample whole sets 10,000 times and omit uncertainty from training and model selection. Each fit uses only earlier ballots. Graph share is the fraction of squared feature distance after matching average pair distances on training data.</p>
+<p>Mean pools content tokens, nodes pools operation tokens and last uses the token before EOS. Ten early images lack matching programs. Their sets provide image information only. All graph features come from the original generated programs, including unused nodes.</p>
+<h2 id="capacity">Does extra capacity help?</h2>
+<p id="comparison"></p>
+<article id="bench"></article>
+<p id="calibration"></p>
+<p>Each later ballot was scored using only earlier rankings. This is a retrospective comparison on the same studies used to explore the settings. The green row is the production configuration. The quadratic head learns interactions between pairs of TIPS features. All heads use the same frozen image encoder.</p>
+<h2 id="mlp">One hidden layer</h2>
+<p id="mlpSummary"></p>
+<article id="mlpTable" style="overflow:auto"></article>
+<p>Each row uses the checkpoint with the lowest five-fold loss on whole rankings. Later loss and pair accuracy use four chronological tests starting at step 775. Values average three random initializations. The same historical ballots influenced checkpoint selection, so these are exploratory estimates. Residual models add a linear path. All six use GELU and full-batch AdamW.</p>
+<label>Inspect training history <select id="mlpSelect"></select></label>
+<article id="mlpCurve" style="overflow:auto"></article>
+<h2 id="coverage">Mapping coverage</h2>
+<p>Mapped means the live graph contains a hyperbolic or wallpaper map. The three set columns count all 40 groups per ballot. A mixed set contains both mapped and unmapped images. The last two columns count pairwise wins by mapped images against unmapped ones. Same checkpoint restricts those pairs to a common generator.</p>
+<article id="families"></article>
+<p id="familyNote"></p>
+<p>These are correlated comparisons within sets. A map in the graph does not guarantee a visible pattern. Source, style and coherence can all affect the outcome.</p>
+<h2 id="history">Predict first, then refit</h2>
 <p>Each row tests two models on the same ballot. The baseline uses Rounds 0–6. The updated model also uses earlier blind ballots. Neither model has seen the votes in the row being scored. These are chronological replays for steps 275 and 525.</p>
-<table><thead><tr><th>Step<th>Model<th>Correct pairs<th>Favorites<th>Log loss</thead><tbody></tbody></table>
+<article><table id="ballots"><thead><tr><th>Step<th>Model<th>Correct pairs<th>Favorites<th>Log loss</thead><tbody></tbody></table></article>
 <p>Lower log loss is better. Each ranking contributes five related preferences. Ties, rejected sets and keeper flags are tracked separately. The model uses the same low-resolution image features available during policy training.</p>
 <script type="module">
 const data=await fetch('feedback.json',{cache:'no-store'}).then(r=>r.json())
 document.querySelector('#total').textContent='The latest head uses '+data.rankings+' rankings and '+data.pairs+' pairwise preferences. Grouped five-fold cross-validation accuracy was '+(100*data.cv/data.pairs).toFixed(1)+'%.'
-document.querySelector('tbody').innerHTML=data.studies.map(s=>['baseline','updated'].map(k=>{
+document.querySelector('#ballots tbody').innerHTML=data.studies.map(s=>['baseline','updated'].map(k=>{
  const a=s[k]
- return '<tr><td>'+s.step+'<td>'+k+'<td>'+a.correct+' / '+a.pairs+'<td>'+a.favorites+' / '+a.sets+'<td>'+a.loss.toFixed(4)
+ return '<tr><td>'+(s.study?.startsWith('adaptive')?s.step+' adaptive':s.step)+'<td>'+k+'<td>'+a.correct+' / '+a.pairs+'<td>'+a.favorites+' / '+a.sets+'<td>'+a.loss.toFixed(4)
 }).join('')).join('')
-</script>
+import {renderDiagnostics} from './diagnostics.mjs'
+renderDiagnostics(data)
+import {renderMLP} from './diagnostics.mjs'
+fetch('mlp.json',{cache:'no-store'}).then(r=>r.json()).then(renderMLP).catch(()=>document.getElementById('mlpSummary').textContent='MLP experiment unavailable.')
+import {renderGraphComparison} from './diagnostics.mjs'
+fetch('graph-comparison.json',{cache:'no-store'}).then(r=>r.json()).then(renderGraphComparison).catch(()=>document.getElementById('graphNote').textContent='Graph comparison unavailable.')
+</script></html>

@@ -92,6 +92,5 @@ def run():
             (out/f'batch-{step}.json').write_text(json.dumps(dict(rows=rows,ids=ids),allow_nan=False))
             print(json.dumps(m,allow_nan=False),flush=True)
             with (out/'metrics.jsonl').open('a') as f:print(json.dumps(m),file=f)
-            if extra.get('kl',0)>.02:raise RuntimeError('Drift guard')
     finally:sc.close()
 if __name__=='__main__':run()

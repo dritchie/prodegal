@@ -29,14 +29,16 @@ def parse(ballot):
         groups.append([(a,b),(a,c),(a,e),(c,b),(e,b)])
         if v['keep'] is not None:keep.append((a,v['keep']))
     return np.array(groups),keep
-def fit(x,groups):
+def fit(x,groups,*,trace=None,l2=1.):
     a,b=groups.reshape(-1,2).T
     z=x[a]-x[b]
     w=np.zeros(x.shape[1])
-    rate=1/(1+.25*np.linalg.norm(z@z.T))
-    for _ in range(2500):
-        grad=w-z.T@(1/(1+np.exp(z@w)))
-        if np.linalg.norm(grad)<1e-7:return w
+    rate=1/(l2+.25*np.linalg.norm(z@z.T))
+    for iteration in range(10000):
+        grad=l2*w-z.T@(1/(1+np.exp(z@w)))
+        converged=np.linalg.norm(grad)<1e-7
+        if trace is not None:trace(iteration,w,converged)
+        if converged:return w
         w-=rate*grad
     raise ArithmeticError('Head did not converge')
 def run(ballot,save=False):

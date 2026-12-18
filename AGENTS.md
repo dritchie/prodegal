@@ -13,6 +13,7 @@
 - For generator searches, exclude edits that blend or subtract a warped copy of a field or mask with its unwarped original, including in recombinations of cached results.
 - Do not build abstractions that blend parallel results of the same operation with different settings, including through channel readers or masks. Enforce this at construction and test combinations of abstractions. Single operations and serial transformations remain allowed.
 - Learned graphs may share branch inputs. Do not apply the generator-search branch restrictions to learned graph decoding or evaluation.
+- For every future artwork RL training iteration, report image and graph trends. Inspect the highest and lowest aesthetic scores from unfiltered draws using the head used during training. Compare with earlier checkpoints and pretraining, quantify over- and under-representation, and check for repetition, lost variety, artifacts and disagreement with human votes. Run the trends report through online/freeze_blind.py and online/blind_results.py, and link trends.html?step=<step> after voting to preserve blinding.
 
 ## Generator search retention
 

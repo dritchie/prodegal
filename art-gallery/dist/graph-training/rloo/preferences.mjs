@@ -1,7 +1,7 @@
 const $=selector=>document.querySelector(selector)
 const requested=Number(new URLSearchParams(location.search).get('study'))
 const round=new URLSearchParams(location.search).get("round")
-const blind=/^blind[1-9][0-9]*$/.test(round)
+const blind=/^(?:blind|adaptive)[1-9][0-9]*$/.test(round)
 const online=blind||/^[0-9]$/.test(round)
 const roundId=blind?round:'0'+round
 const revision=online?8:[1,3,4,5,6,7].includes(requested)?requested:2
@@ -31,8 +31,8 @@ if(online){
   $('#question').textContent='Would you keep your favorite?'
 }
 if(blind){
-  document.title='Blind comparison · Epoch 10 and step '+round.slice(5)
-  $('#label').textContent='Blind comparison / Epoch 10 and step '+round.slice(5)
+  document.title='Blind comparison · Epoch 10 and step '+round.replace(/^\D+/, '')
+  $('#label').textContent='Blind comparison / Epoch 10 and step '+round.replace(/^\D+/, '')
 }
 const study=online?'prodegal-online-round-'+roundId:'prodegal-best-worst-v'+revision
 const groups=await fetch(online?'online-'+roundId+'/groups.json':'study-v'+revision+'.json').then(r=>r.json())

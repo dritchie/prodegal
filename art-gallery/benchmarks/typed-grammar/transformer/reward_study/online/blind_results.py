@@ -7,15 +7,16 @@ root=Path('../../../../dist/graph-training/rloo')
 import sys
 target=int(sys.argv[1]) if len(sys.argv)>1 else 275
 assert target>0
-d=Path(f'online/blind{target}')
-out=root/f'online-blind{target}'
+study=('adaptive' if '--adaptive' in sys.argv else 'blind')+str(target)
+d=Path(f'online/{study}')
+out=root/f'online-{study}'
 read=lambda p:json.loads(p.read_text())
-v=read(Path.home()/f'Downloads/artwork-round-blind{target}-40.json')
-assert v['study']==f'prodegal-online-round-blind{target}'
+v=read(Path.home()/f'Downloads/artwork-round-{study}-40.json')
+assert v['study']==f'prodegal-online-round-{study}'
 rows=[]
 seen=set()
 for i,(r,g,p) in enumerate(zip(v['votes'],read(out/'groups.json'),read(d/'plan.json'),strict=True),1):
-    assert r['group']==i and g['family']==r['family']==f'blind{target}-{i}' and g['images']==r['images']
+    assert r['group']==i and g['family']==r['family']==f'{study}-{i}' and g['images']==r['images']
     if g.get('detail'):
         for key,digest in zip(g['images'],g['detailHashes'],strict=True):
             f=root/Path(key).parent/'detail'/(Path(key).name+'.webp')
@@ -46,7 +47,8 @@ for t in [None,*range(5)]:
         print(x,n,min(1,2*sum(math.comb(n,j) for j in range(min(x,n-x)+1))/2**n))
         z=1.96
         print([(x+z*z/2+s*z*math.sqrt(x*(n-x)/n+z*z/4))/(n+z*z) for s in [-1,1]])
-frozen=Path(f'online/feedback/predictions-{target}.npz')
+identifier=study if study.startswith('adaptive') else target
+frozen=Path(f'online/feedback/predictions-{identifier}.npz')
 if frozen.exists():
     import numpy as np
     with np.load(frozen) as predictions:
@@ -59,3 +61,5 @@ if frozen.exists():
 if target>=775:
     import subprocess
     subprocess.run([sys.executable,'online/refit_feedback.py'],check=True)
+if target>=1525:
+    subprocess.run([sys.executable,'online/trends.py',str(target)],check=True)

@@ -14,11 +14,11 @@ body{margin:4vw auto;max-width:1000px;padding:0 16px;background:#1b1c1e;color:#f
 <details><summary>Show unfiltered draws after voting</summary><p>The first 12 successful renders at each checkpoint, in draw order. Viewing these before the comparison could reveal which model produced an image.</p><main></main></details>
 <script type=module>
 const round=Number(new URLSearchParams(location.search).get('round'))||1
-const second=round>=2,dir='online-0'+round+'/',limit=round>=7?250:second?50:25,start=round>=7?275+250*(round-7):second?50*round-75:0
+const second=round>=2,dir='online-'+String(round).padStart(2,'0')+'/',limit=round>=7?250:second?50:25,start=round>=7?275+250*(round-7):second?50*round-75:0
 if(second){
- const [rankings,correct]=[null,null,[64,210],[98,351],[129,469],[161,595],[191,705],[223,837],[223,837],[307,1152]][round]
+ const [rankings,correct]=[null,null,[64,210],[98,351],[129,469],[161,595],[191,705],[223,837],[223,837],[307,1152],[339,1285],[373,1424]][round]
  document.title=document.querySelector('h1').textContent='Online preference update · Round '+round
- document.querySelector('h1 + p').textContent=round===9?'Resumed from step 775 with a new TIPS head fitted to 307 rankings, including the first three blind studies. Compare scores within this run because the head changed.':round===8?'Continuing with the same head trained on 223 rankings through Round 6. Both blind comparisons remain held out.':rankings+' rankings across '+round+' rounds gave '+5*rankings+' preferences. The refitted TIPS head predicted '+correct+' in grouped five-fold cross-validation. Keep votes are tracked separately.'
+ document.querySelector('h1 + p').textContent=round===11?'Resumed from step 1275 with a TIPS head fitted to all 373 rankings through the fifth blind study. Compare scores within this run because the head changed.':round===10?'Resumed from step 1025 with a new TIPS head fitted to 339 rankings, including the first four blind studies. Compare scores within this run because the head changed.':round===9?'Resumed from step 775 with a new TIPS head fitted to 307 rankings, including the first three blind studies. Compare scores within this run because the head changed.':round===8?'Continuing with the same head trained on 223 rankings through Round 6. Both blind comparisons remain held out.':rankings+' rankings across '+round+' rounds gave '+5*rankings+' preferences. The refitted TIPS head predicted '+correct+' in grouped five-fold cross-validation. Keep votes are tracked separately.'
  document.querySelector('#progress + p').firstChild.textContent=document.querySelector('#progress + p').textContent.replace('Starting from epoch 10','Continuing from step '+start)
  document.querySelector('#vote').href='preferences.html?round='+(round>=7?'blind'+(start+limit):round)
  document.querySelector('#vote').textContent=round>=7?'Blind comparison · Step '+(start+limit):'Round '+round+' voting'
@@ -26,7 +26,7 @@ if(second){
 async function refresh(){
 const {rows,ms}=await fetch(dir+'metrics.json',{cache:'no-store'}).then(r=>r.json())
 const $=id=>document.getElementById(id),fields={quality:'TIPS score',aesthetic:'Reward · clipped TIPS',diversity:'Reward · diversity',size:'Reward · graph size',dead:'Reward · dead code',fail:'Reward · failed draws',distance:'Neighbor distance',nodes:'Live nodes',waste:'Dead fraction',kl:'KL per token',reward:'Total reward',rendered:'Successful renders'}
-$('vote').hidden=round===9||ms.length<limit+3
+$('vote').hidden=ms.length<limit+3
 $('progress').textContent=Math.min(ms.length,limit)+' / '+limit+' updates · '+ms.reduce((n,r)=>n+r.rendered,0)+' / '+ms.length*128+' rendered'
 if(!$('choice').options.length)$('choice').innerHTML=Object.entries(fields).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')
 function plot(){
