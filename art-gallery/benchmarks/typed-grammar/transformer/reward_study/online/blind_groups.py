@@ -72,7 +72,10 @@ while True:
     if not args.refill or batch_count>=min(100,target):
         raise SystemExit(f'No balanced match in {batch_count} batches per policy. Supply --refill or expand pool.')
     subprocess.run([*shlex.split(args.refill),str(target),str(batch_count)],check=True,env=dict(os.environ,BLIND_STUDY=study))
-    batch_count+=1
+    before=batch_count
+    while all((d/f'{step}-{batch_count}.npz').exists() for step in (0,target)):
+        batch_count+=1
+    if before==batch_count:raise RuntimeError('Refill returned no complete batch pair')
 assert np.all(np.bincount(style[np.array(groups)[:,0]],minlength=5)==8)
 assert len(set(np.ravel(groups)))==160
 assert all(len(set(flags[g]))==len(set(style[g]))==1 and (pol[g]==target).sum()==2 for g in groups)

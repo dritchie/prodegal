@@ -5,6 +5,7 @@ const {groups,rows,replica}=await fetch(dir+'data.json',{cache:'no-store'}).then
 $('h1').textContent+=' · Step '+step
 $('#intro').textContent=rows.length+' fresh renders ranked by the aesthetic head used for training. Select any image to inspect its graph. Use the arrow keys to compare adjacent ranks.'
 $('#notes').hidden=step!==1525
+$('#notes1775').hidden=step!==1775
 if(rows.some(r=>r.vote)){
  $('#votes').href='blind'+step+'.html'
  $('#votes').hidden=false

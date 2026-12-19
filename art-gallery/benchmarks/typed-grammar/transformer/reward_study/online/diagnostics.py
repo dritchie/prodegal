@@ -9,18 +9,18 @@ def differences(x,g):
 def loss(m):
     return float(np.logaddexp(0,-m).mean())
 
-def trajectory(x,train,test=None):
+def trajectory(x,train,test=None,l2=1.):
     z=differences(x,train)
     val=differences(x,test) if test is not None else None
     points=[]
     def trace(i,w,done):
         if done or i<20 or i%5==0:
             points.append([i,loss(z@w),loss(val@w) if val is not None else 0])
-    w=fit(x,train,trace=trace)
+    w=fit(x,train,l2=l2,trace=trace)
     return np.array(points),w
 
-def diagnostics(x,g,weight):
-    full,w=trajectory(x,g)
+def diagnostics(x,g,weight,l2=1.):
+    full,w=trajectory(x,g,l2=l2)
     assert np.allclose(weight,w)
     folds=np.array_split(np.random.default_rng(742).permutation(len(g)),5)
     runs=[]
@@ -28,7 +28,7 @@ def diagnostics(x,g,weight):
     for f in folds:
         train=np.delete(g,f,axis=0)
         assert not np.intersect1d(train,g[f]).size
-        curve,v=trajectory(x,train,g[f])
+        curve,v=trajectory(x,train,g[f],l2=l2)
         margins[f]=(differences(x,g[f])@v).reshape(-1,5)
         runs.append(curve)
     cv=int((margins>0).sum())
@@ -49,6 +49,6 @@ if __name__=='__main__':
     import json
     x=np.load('online/feedback/train.npy')
     h=np.load('online/feedback/head.npz')
-    a=diagnostics(x,h['groups'],h['weight'])
+    a=diagnostics(x,h['groups'],h['weight'],float(h.get('l2',1.)))
     c=a.pop('curve')
     print(a,c[a['best']],c[-1],c[::max(1,len(c)//6)])

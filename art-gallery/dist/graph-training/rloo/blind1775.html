@@ -1,0 +1,44 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Blind comparison · Results</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<a href="/">Gallery</a> · <a href="online-results.html?round=6#history">Round history</a> · <a href="online.html?round=12">Training report</a>
+<h1>Epoch 10 versus step 1775</h1>
+<p>Step 1775 won 26 of 34 ranked sets (76%, approximate 95% interval 60–88%). Five sets were tied and one was rejected. No favorites were keepers. Of the 26 sets with different checkpoints in first and last place, step 1775 won 23.</p>
+<table><tr><th>Checkpoint<th>Favorites<th>Last place<th>Keepers
+<tr><td>Epoch 10<td>8<td>28<td>0
+<tr><td>Step 1775<td>26<td>6<td>0</table>
+<h2>Where the preference appeared</h2>
+<p>Each set matched two images per model on predicted style and mapping family. All five styles had eight sets. The two ballots used fresh images, so the change in win rate is an indirect comparison. The quotas also make these win rates unsuitable for estimating unfiltered yield.</p>
+<table><tr><th>Mapping family<th>Adaptive 1525 wins<th>1775 wins<th>1775 ties or rejections
+<tr><td>Neither<td>16 / 25<td>20 / 25<td>5
+<tr><td>Hyperbolic only<td>2 / 5<td>2 / 5<td>0
+<tr><td>Wallpaper only<td>3 / 3<td>4 / 4<td>1
+<tr><td>Overall<td>21 / 33<td>26 / 34<td>6</table>
+<p>Within the 30 sets without either mapping, 17 of 20 winning step 1775 graphs used relief lighting. It occurred in 41 of the 60 step 1775 candidates and 12 of the 60 pretrained candidates. Many favorites show stronger light–dark separation and clearer contours. Relief and checkpoint are closely linked here, so we cannot isolate how much relief itself contributed.</p>
+<h2>First test of weaker regularization</h2>
+<table><tr><th>TIPS training data<th>L2<th>Correct pairs<th>Favorites<th>Log loss
+<tr><td>Rounds 0–6<td>1<td>126 / 170<td>17 / 34<td>0.5268
+<tr><td>435 prior rankings<td>1<td>130 / 170<td>18 / 34<td>0.4908
+<tr><td>435 prior rankings<td>0.125<td>135 / 170<td>21 / 34<td>0.4630</table>
+<p>The middle row reconstructs the previous setting using only earlier votes. Resampling the 34 whole rankings gives a 95% interval of −0.073 to +0.021 for the loss change from lowering L2. This result favors the weaker penalty, with substantial uncertainty.</p>
+<p><a href="trends.html?step=1775">Image and graph trends</a> · <a href="feedback.html">Reward model comparison</a></p>
+<h2>Review the sets</h2>
+<p>Select any image for full resolution. Rank 1 is best. Original refers to rounds 0–6. Updated uses all 435 earlier rankings with L2 of 0.125. Both predictions were frozen before voting.</p>
+<select aria-label="Show sets"><option value="all">All 40 sets</option><option value="kept">Keepers</option><option value="equal">Ties</option><option value="old">Epoch 10 favorites</option><option value="new">Step 1775 favorites</option><option value="reject">Rejected</option></select>
+<main></main>
+<script type=module>
+const rows=await fetch('online-blind1775/results.json').then(r=>r.json())
+const filter=document.querySelector('select')
+
+if(location.hash==='#kept')filter.value='kept'
+function draw(){
+ const chosen=filter.value
+ document.querySelector('main').innerHTML=rows.filter(r=>chosen==='all'||chosen===r.reason||chosen==='kept'&&r.keep||r.best&&chosen===(r.current[r.images.indexOf(r.best)]?'new':'old')).map(r=>
+ '<article><h3>Set '+r.number+' · '+['Sculptural','Painterly','Illustrative','Graphic','Atmospheric'][r.style]+' · '+(r.keep?'Keeper':r.reason==='reject'?'Rejected':r.reason==='equal'?'Tied':'Ranked')+'</h3><section>'+r.images.map((k,i)=>
+ '<span><a href="'+k.replace('/','/detail/')+'.webp"><img alt="Artwork '+(i+1)+'" src="'+(k.replace('/','/detail/'))+'.webp"></a>'+(r.current[i]?'Step 1775':'Epoch 10')+'<br>'+(r.best===k?'<b>Favorite</b>':r.worst===k?'<strong>Last</strong>':'')+'<small>Original #'+r.baseline[i]+' · Updated #'+r.updated[i]+'</small></span>').join('')+'</section></article>').join('')
+}
+
+filter.onchange=draw
+draw()
+</script></html>

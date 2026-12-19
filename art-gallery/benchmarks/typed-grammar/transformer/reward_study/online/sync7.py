@@ -2,7 +2,7 @@
 from pathlib import Path
 import subprocess as sp,sys,time
 from round_paths import run,start,number
-assert number in (7,8,9,10,11)
+assert number in (7,8,9,10,11,12)
 run.mkdir(exist_ok=True,parents=True)
 def sync():
     local=run/'metrics.jsonl'
@@ -24,7 +24,7 @@ unlink "$tmp/metrics.jsonl"; rmdir "$tmp";
         if proc.wait(): raise sp.CalledProcessError(proc.returncode, "remote")
     count=len(local.read_text().splitlines())
     if count:
-        sp.run([sys.executable,'online/report.py',{7:'--seventh',8:'--eighth',9:'--ninth',10:'--tenth',11:'--eleventh'}[number]],check=True,stdout=sp.DEVNULL)
+        sp.run([sys.executable,'online/report.py',{7:'--seventh',8:'--eighth',9:'--ninth',10:'--tenth',11:'--eleventh',12:'--twelfth'}[number]],check=True,stdout=sp.DEVNULL)
     print(count,flush=True)
     return count
 if __name__=='__main__':

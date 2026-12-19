@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Full-resolution judging · Replication</title>
+<style>
+body{max-width:1050px;margin:4vw auto;padding:0 18px 4em;background:#191b1d;color:#f5f0e9;font:16px/1.5 system-ui}
+h1,h2{font:clamp(31px,4vw,46px) Georgia;margin:30px 0 12px}h2{font-size:28px}p{max-width:830px;color:#cacace}b,a{color:#9ddfcd}small{display:block;color:#c6c6ca}section{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;text-align:right;white-space:nowrap}th,td{padding:9px;border-bottom:1px solid #48494a}th{font-weight:500;color:#c5c7ce}th:first-child,td:first-child{text-align:left}tr.focus{background:#203932}
+select,button{padding:8px;color:inherit;background:#292c30;font:inherit;border:1px solid #68696a;border-radius:6px}
+nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}article{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}img{display:block;width:100%;margin-bottom:6px}summary{cursor:pointer;margin:18px 0;color:#9ddfcd}@media(max-width:680px){article{grid-template-columns:repeat(2,1fr)}}
+</style>
+<a href="/">Gallery</a> · <a href="judges1775.html">Original judge study</a> · <a href="highres1775.html">40-set pilot</a>
+<h1>Did separate images help again?</h1>
+<p>GPT-6.3 Astra · Low reasoning · Three votes per set. The 80 new sets are the replication. The combined view includes the original 40-set pilot.</p>
+<p><b>The pilot improvement did not repeat.</b> Pairwise agreement fell 1.9 percentage points on the other two ballots. Across all 120 sets both panels scored 75.3%, and each got 230 of the same 271 unanimous, human-ordered pairs right. Neither identified any of the five keepers.</p>
+<nav><label>Ballots <select id="sample"><option value="repeat">Replication · 80 sets</option><option value="all">Combined · 120 sets</option><option value="first">Step 1525 · 40 sets</option><option value="second">Adaptive 1525 · 40 sets</option><option value="pilot">Pilot 1775 · 40 sets</option></select></label></nav>
+<h2>Agreement with human rankings</h2>
+<section id="scores"></section><p id="result"></p>
+<details><summary>Individual orders and scoring rules</summary><section id="individual"></section>
+<p>Each panel saw the same shuffled sets, option order, preference guide and TIPS-retrieved examples. Contact sheets used 320-pixel candidates and 170-pixel demonstrations. The follow-up supplied separate 768 × 768 images for one demonstration and one comparison at a time. Each randomized order used four sessions of 20 sets. This changes resolution, grouping and session length together. Vision preprocessing is unknown.</p>
+<p>Each vote contributes +1 for best, −1 for worst and 0 for the middle two. The panel sums three votes. Each human ranking implies five ordered pairs. A panel tie gets half credit for a pair and splits credit for first or last place. We use forced choices to score all human-ranked sets, including any that agents would skip. Confidence intervals resample whole sets 20,000 times, holding the judges fixed. TIPS was frozen through step 1275.</p></details>
+<h2>Unanimous labels</h2>
+<section id="gate"></section><p id="overlap"></p>
+<p>All three agents must rank the set and explicitly agree on the direction of the pair. Some pairs have no human ordering because the person tied or rejected the set, or because the pair contains both middle images. The TIPS column uses exactly the human-ordered pairs covered by each panel.</p>
+<h2>Abstentions and keepers</h2>
+<section id="decisions"></section>
+<p>Majority decisions determine ties, rejections and keeper calls. A keeper match requires the same favorite in the same set. A tied favorite gets partial credit.</p>
+<h2 id="review">Inspect a set</h2>
+<nav><select id="filter" aria-label="Which sets"><option value="changed">Pair score changed</option><option value="better">Separate images did better</option><option value="worse">Contact sheets did better</option><option value="keep">Your keepers</option><option value="false">Extra keeper calls</option><option value="unranked">Your ties or rejections</option><option value="all">All sets</option></select><button id="prev">Previous</button><button id="next">Next</button><span id="count"></span></nav>
+<p id="info"></p><article></article>
+<script type="module">
+const data=await fetch('highres80/data.json',{cache:'no-store'}).then(r=>r.json())
+const {e,r,rows,tips}=data
+const $=id=>document.getElementById(id),pct=x=>(x*100).toFixed(1)+'%',points=x=>(x>0?'+':'')+(100*x).toFixed(1)
+function table(id,head,body){
+ $(id).innerHTML='<table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+body.map(row=>'<tr class="'+(row[0]==='Separate images'?'focus':'')+'">'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+const panels=[['Contact sheets',e],['Separate images',r]]
+let q,offset=0
+function summary(){
+ q=data[$('sample').value]
+ const methods=[['Contact sheets',q.e],['Separate images',q.r]]
+ table('scores',['Panel','Pairs · '+q.n*5,'Favorite · '+q.n,'Last place · '+q.n],[...methods,['Frozen TIPS',{rates:q.tips}]].map(([n,p])=>[n,...p.rates.map(pct)]).concat([['Change in points',...q.r.rates.map((x,i)=>points(x-q.e.rates[i]))],['95% interval',...q.ci.map(c=>c.map(points).join(' to '))]]))
+ $('result').textContent='Separate images scored higher on '+q.better+' ranked sets, lower on '+q.worse+' and the same on '+(q.n-q.better-q.worse)+'.'
+ table('individual',['Order','Sheets pairs','Separate pairs','Sheets best','Separate best','Sheets last','Separate last'],q.e.individual.map((a,i)=>[i+1,...a.flatMap((s,j)=>[pct(s),pct(q.r.individual[i][j])])]))
+ table('gate',['Panel','Issued','Human ordering','Correct','Accuracy','TIPS','Pairs from skipped sets'],methods.map(([n,p])=>[n,p.calls,p.scored,p.correct,pct(p.correct/p.scored),pct(p.tips/p.scored),p.abstain]))
+ $('overlap').textContent='Among '+q.common+' human-ordered pairs where both panels were unanimous, contact sheets got '+q.hits[0]+' right and separate images got '+q.hits[1]+'. Where the separate-image panel disagreed with TIPS, it corrected '+q.r.fix+' errors and introduced '+q.r.harm+'.'
+ const subset=rows.slice(q.start,q.end),num=k=>subset.filter(v=>v.reason===k).length
+ table('decisions',['Panel','Ranked / '+q.n,'Ties / '+num('equal'),'Rejected / '+num('reject'),'Keeper calls','Same set','Same keeper / '+subset.filter(v=>v.keep).length],methods.map(([n,p])=>[n,...p.decisions,p.kept,p.keepSets,Number(p.exact.toFixed(2))]))
+ offset=0;render()
+}
+function score(i,p){
+ const a=rows[i],s=p[0][i],b=a.images.indexOf(a.best),w=a.images.indexOf(a.worst)
+ if(b<0)return null
+ return [0,1,2,3].reduce((acc,k)=>acc+(k===b?0:(1+Math.sign(s[b]-s[k]))/2)+(k===b||k===w?0:(1+Math.sign(s[k]-s[w]))/2),0)
+}
+function render(){
+ const filtered=rows.map((_,i)=>i).filter(i=>{
+  const diff=score(i,r)-score(i,e)
+  return i>=q.start&&i<q.end&&{all:true,changed:diff!==0,better:diff>0,worse:diff<0,unranked:!!rows[i].reason,keep:rows[i].keep,false:r[2][i]&&!rows[i].keep}[$('filter').value]
+ })
+ offset=(offset+filtered.length)%(filtered.length||1)
+ $('count').textContent=filtered.length?(offset+1)+' of '+filtered.length:'No sets'
+ const i=filtered[offset],a=rows[i],box=document.querySelector('article')
+ box.innerHTML='';$('info').textContent=''
+ if(!a)return
+ $('info').textContent=['Step 1525','Adaptive 1525','Pilot 1775'][Math.floor(i/40)]+' · Set '+(i%40+1)+' · '+(a.reason||('Pairs correct · Sheets '+score(i,e)+' · Separate '+score(i,r)))+(a.keep?' · Human keeper':'')
+ box.innerHTML=a.images.map((k,j)=>{
+ const src=k.replace('/','/detail/')+'.webp'
+ return '<div><a href="'+src+'"><img alt="Option '+(j+1)+'" src="'+src+'"></a><b>'+(k===a.best?'Your favorite':k===a.worst?'Your last':'—')+'</b>'+panels.map(([n,p])=>'<small>'+n+' · '+p[0][i][j]+(p[2][i]?' (keeper set)':p[1][i]!=='rank'?' ('+p[1][i]+')':'')+'</small>').join('')+'<small>TIPS #'+(1+tips[i].filter(v=>v>tips[i][j]).length)+'</small></div>'
+ }).join('')
+}
+$('next').onclick=()=>{offset++;render()}
+$('prev').onclick=()=>{offset--;render()}
+$('filter').onchange=()=>{offset=0;render()}
+$('sample').onchange=summary
+summary()
+</script></html>

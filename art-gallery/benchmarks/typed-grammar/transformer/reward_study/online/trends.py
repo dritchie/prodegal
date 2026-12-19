@@ -101,7 +101,11 @@ def run():
                     labels[Path(key).name]=[v['number'],v['reason'] or ('Kept' if key==v['best'] and v['keep'] else 'Favorite' if key==v['best'] else 'Last' if key==v['worst'] else 'Middle')]
         for r in rows:
             if r['digest'] in labels:r['vote']=labels[r['digest']]
-        assert sum('vote' in r for r in rows)==80
+        # The unbiased audit uses only the first three batches, even if
+        # additional batches were sampled to meet the adaptive quotas.
+        plan=read(base/f'blind{target}/plan.json')
+        expected=sum(int(f.split('-')[1])<3 for g in plan for f in g['files'] if f.startswith(f'{target}-'))
+        assert sum('vote' in r for r in rows)==expected
     (dest/'data.json').write_text(json.dumps(data,allow_nan=False))
     print('checkpoint, successful draws, unique wiring',[(s,g['n'],g['shapes']) for s,g in groups.items()])
     for k in 'score nodes depth multi shared stack tiled both hyperLast flat light contrast chroma edge active coarse dark bright nn'.split():

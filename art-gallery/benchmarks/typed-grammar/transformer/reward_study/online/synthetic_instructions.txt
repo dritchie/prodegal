@@ -1,0 +1,24 @@
+Independent blinded artwork judgment task. Read only online/judge_guide.txt, your assigned anonymous sheets and this file, relative to art-gallery/benchmarks/typed-grammar/transformer/reward_study. No other files or agents, analysis of pixels by tools or user messages. Each task sheet has four numbered rows. Each ROW is a separate decision between four candidates A B C D left to right. The e sheet shows a different, historical set of four for each corresponding row, with real preferences in its header. Use that as an example alongside the guide. Never copy letters between sets. For each task row choose forced favorite and least favorite even if close. Also record R for meaningful rank, E for equal with no preference, X for all poor with no preference. K if the favorite would be worth keeping for the gallery or N if not. Rank even weak sets if meaningful differences. One four-letter code per row e.g. BDRN or ACEN. Append every three pages (12 codes) in exact order. Use the JS helper below with ORDER and START replaced by your assigned integers. Call functions.wait after yields to see all sheets in each group. If an image is missing, inspect it separately. No unassigned sheets. Verify count at end and return count only.
+
+const root='/Users/dritchie/Git/prodegal/art-gallery/benchmarks/typed-grammar/transformer/reward_study/online/'
+text((await tools.exec_command({cmd:'cat '+root+'judge_guide.txt'})).output)
+store('dir',root+'synthetic1275/ORDER/')
+store('show',`async (j,codes='')=>{
+ const f='/tmp/syn1275-ORDER-START.txt'
+ if(codes){
+  if(!/^([ABCD]{2}[REX][KN] ){11}[ABCD]{2}[REX][KN]$/.test(codes))throw Error('check 12 codes')
+  text((await tools.exec_command({cmd:'echo '+codes+' >> '+f+'; wc -w '+f})).output)
+ }
+ if(j===30)return
+ for(let p=START+j;p<START+j+3;p++){
+  text('Page '+p)
+  for(const prefix of ['e','']){
+   text(prefix?'Historical examples':'Task rows')
+   image((await tools.view_image({path:load('dir')+prefix+String(p).padStart(2,'0')+'.jpg'})).image_url)
+  }
+  if(p<START+j+2)await yield_control()
+ }
+}`)
+await eval(load('show'))(0)
+
+Wait for all three pages. Then await eval(load('show'))(3,'...') with your 12 codes for the first three pages, then (6,'...') and so on to (30,'...') for the last 12 codes. Index j is relative to START. Do not forget the final recording call. Verify 120 codes. Output must be /tmp/syn1275-ORDER-START.txt.

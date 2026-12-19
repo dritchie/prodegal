@@ -3,7 +3,7 @@
 body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
 svg{display:block;width:100%;max-height:350px}input{width:100%;accent-color:#9ddfcd}article{overflow:auto}output{display:block;font-variant-numeric:tabular-nums;padding:8px 0;color:#c1c3c6}th,td{white-space:nowrap}tr.chosen{background:#223b36}h2{margin-bottom:10px}button,select{padding:6px;font:inherit;color:inherit;background:#232429}nav{line-height:2}#legend{display:flex;gap:20px;flex-wrap:wrap}.chart{padding:12px 16px;border:1px solid #414346;background:#161719;border-radius:9px}strong{color:#ffbf85}td{font-variant-numeric:tabular-nums} @media(max-width:700px){body{margin:18px 0}h1{font-size:32px}table{font-size:13px}td,th{padding:6px}}
 </style>
-<a href="/">Gallery</a> · <a href="#fit">Fit</a> · <a href="#graphs">Graph features</a> · <a href="#capacity">Head comparison</a> · <a href="#coverage">Mapping coverage</a> · <a href="#history">Ballot history</a>
+<a href="/">Gallery</a> · <a href="#fit">Fit</a> · <a href="#regularization">Regularization</a> · <a href="#graphs">Graph features</a> · <a href="#capacity">Head comparison</a> · <a href="#coverage">Mapping coverage</a> · <a href="#history">Ballot history</a>
 <h1>Reward model updates</h1>
 <p id="total"></p>
 <h2 id="fit">Does validation loss turn upward?</h2>
@@ -15,11 +15,15 @@ svg{display:block;width:100%;max-height:350px}input{width:100%;accent-color:#9dd
 <output id="reading" for="iteration"></output>
 </div>
 <p id="finish"></p>
-<p>Lower is better. These are mean Bradley–Terry log losses without the weight penalty. The optimizer minimizes summed loss plus half the squared weight norm. The five folds keep every ranking’s five related comparisons together. Each fold stops at convergence and its curve then stays flat. No validation examples are withheld from the final production fit.</p>
+<p>Lower is better. These are mean Bradley–Terry log losses without the weight penalty. The optimizer minimizes summed loss plus L2 times half the squared weight norm. The five folds keep every ranking’s five related comparisons together. Each fold stops at convergence and its curve then stays flat. No validation examples are withheld from the final production fit.</p>
+<h2 id="regularization">How much regularization helps?</h2>
+<p>Linear TIPS reward through the adaptive step 1525 ballot · 435 rankings. Green marks the setting used for steps 1525–1775. Each later ballot was predicted using only previous rankings. We used these same tests to choose L2, so the next ballot will be the first prospective test.</p>
+<article id="sweep" style="overflow:auto"></article>
+<p>Lower loss is better. The five tests include 160 ranked sets from step 775 onward. The adaptive study is also shown separately. Scores are recalibrated on the same 5,000 reference images before policy training.</p>
 <h2 id="graphs">Do graph features help predict preferences?</h2>
 <p id="graphNote"></p>
 <label>Graph share <select id="share"><option value=".1">10%</option><option value=".25">25%</option><option value=".5">50%</option><option value="1">Graph only</option></select></label>
-<label> L2 <select id="reg"><option value="1">1 · production</option><option value=".25">0.25</option></select></label>
+<label> L2 <select id="reg"><option value="1">1 · previous</option><option value=".25">0.25</option></select></label>
 <label> Test <select id="period"><option value="adaptive">Adaptive 1525</option><option value="previous">Earlier blind ballots</option><option value="combined">All five</option></select></label>
 <article id="graphTable" style="overflow:auto"></article>
 <p>Lower log loss is better. Δ is the change from TIPS at the same L2. Intervals resample whole sets 10,000 times and omit uncertainty from training and model selection. Each fit uses only earlier ballots. Graph share is the fraction of squared feature distance after matching average pair distances on training data.</p>
@@ -28,7 +32,7 @@ svg{display:block;width:100%;max-height:350px}input{width:100%;accent-color:#9dd
 <p id="comparison"></p>
 <article id="bench"></article>
 <p id="calibration"></p>
-<p>Each later ballot was scored using only earlier rankings. This is a retrospective comparison on the same studies used to explore the settings. The green row is the production configuration. The quadratic head learns interactions between pairs of TIPS features. All heads use the same frozen image encoder.</p>
+<p>Each later ballot was scored using only earlier rankings. This is a retrospective comparison on the same studies used to explore the settings. The green row was the production configuration before the adaptive ballot. The quadratic head learns interactions between pairs of TIPS features. All heads use the same frozen image encoder.</p>
 <h2 id="mlp">One hidden layer</h2>
 <p id="mlpSummary"></p>
 <article id="mlpTable" style="overflow:auto"></article>

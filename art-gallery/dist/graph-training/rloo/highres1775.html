@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image presentation pilot · Step 1775</title>
+<style>
+body{max-width:1050px;margin:4vw auto;padding:0 18px 4em;background:#191b1d;color:#f5f0e9;font:16px/1.5 system-ui}
+h1,h2{font:clamp(31px,4vw,46px) Georgia;margin:30px 0 12px}h2{font-size:28px}p{max-width:830px;color:#cacace}b,a{color:#9ddfcd}small{display:block;color:#c6c6ca}section{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;text-align:right;white-space:nowrap}th,td{padding:9px;border-bottom:1px solid #48494a}th{font-weight:500;color:#c5c7ce}th:first-child,td:first-child{text-align:left}tr.focus{background:#203932}
+select,button{padding:8px;color:inherit;background:#292c30;font:inherit;border:1px solid #68696a;border-radius:6px}
+nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}article{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}img{display:block;width:100%;margin-bottom:6px}summary{cursor:pointer;margin:18px 0;color:#9ddfcd}@media(max-width:680px){article{grid-template-columns:repeat(2,1fr)}}
+</style>
+<a href="/">Gallery</a> · <a href="highres80.html">80-set replication</a> · <a href="judges1775.html">Full judge study</a> · <a href="blind1775.html">Human ballot</a>
+<h1>Do larger, separate images help?</h1>
+<p>Step 1775 · 40 sets · GPT-6.3 Astra at Low. Three fresh judging streams saw one set at a time, with four labeled example images followed by four candidates. Each was supplied as a separate 768 × 768 PNG.</p>
+<section id="scores"></section><p id="result"></p>
+<p id="sensitivity"></p><details><summary>Individual judges and scoring details</summary><section id="individual"></section>
+<p>Each row matches an image and set order across runs. One separate-image session stalled after 31 sets. A fresh session finished the remaining nine using the same instructions. Some sets needed multiple tool responses to deliver all eight separate images. Both conditions used the same preference guide and the same earlier example selected by TIPS. Contact sheets grouped four comparisons per sheet, typically three sheets at a time, with 320-pixel candidates and 170-pixel examples. For the new pilot, 16 earlier example sets needed high-resolution replays from the original programs and seeds. Fine detail may change with rendering resolution.</p>
+<p>All judges supplied best and worst choices even when abstaining. We sum +1 for best, −1 for worst and 0 for the other two. A tied pair gets half credit. A tied extreme splits credit equally. The 95% intervals resample 34 human-ranked sets 20,000 times. They omit variation between new judges. Frozen TIPS uses the original step-1275 head.</p>
+<p>This pilot changes resolution, image format, grouping and attention demands together. The internal vision preprocessing and patch size are unknown.</p></details>
+<h2>Unanimous preferences</h2>
+<section id="gate"></section><p id="overlap"></p>
+<h2>When judges abstained</h2>
+<section id="decisions"></section>
+<p>You marked no keepers here. We can count false positives, but cannot measure whether the judges recognize a genuine keeper.</p>
+<h2>Explore the differences</h2>
+<nav><select id="filter" aria-label="Sets"><option value="changed">Pair score changed</option><option value="better">Separate images did better</option><option value="worse">Contact sheets did better</option><option value="unranked">Tied or rejected by you</option><option value="all">All sets</option></select><button id="prev">Previous</button><button id="next">Next</button><span id="count"></span></nav>
+<p id="info"></p><article></article>
+<script type="module">
+const {e,r,comparison:c,rows,tips}=await fetch('highres1775/data.json',{cache:'no-store'}).then(r=>r.json())
+const $=id=>document.getElementById(id),pct=x=>(x*100).toFixed(1)+'%',points=x=>(x>0?'+':'')+(100*x).toFixed(1)
+function table(id,head,body){
+ $(id).innerHTML='<table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+body.map(row=>'<tr class="'+(row[0]==='Separate images'?'focus':'')+'">'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+const panels=[['Contact sheets',e],['Separate images',r]]
+table('scores',['Panel','Pairs · 170','Favorites · 34','Last place · 34'],[...panels,['Frozen TIPS',tips]].map(([name,p])=>[name,...p.rates.map(pct)]))
+$('result').textContent='The change in pair agreement was '+points(r.rates[0]-e.rates[0])+' percentage points (95% interval '+c.ci[0].map(points).join(' to ')+'). Separate images scored better on '+c.better+' sets, worse on '+c.worse+' and the same on '+(34-c.better-c.worse)+'.'
+$('sensitivity').textContent='Excluding the nine sets completed by a replacement session leaves '+c.subsets+' ranked sets. Contact sheets scored '+pct(c.sensitivity[0])+' and separate images '+pct(c.sensitivity[1])+'.'
+table('individual',['Order','Sheets pairs','Separate pairs','Sheets best','Separate best','Sheets last','Separate last'],e.individual.map((a,i)=>[i+1,...a.flatMap((s,j)=>[pct(s),pct(r.individual[i][j])])]))
+table('gate',['Panel','Pairs issued','Human ordering','Correct','Accuracy','TIPS on same pairs'],panels.map(([n,p])=>[n,p.calls,p.scored,p.correct,pct(p.correct/p.scored),pct(p.tips/p.scored)]))
+$('overlap').textContent='All three judges had to rank the set and explicitly agree on the pair. On the '+c.common+' human-ordered pairs meeting that rule in both conditions, contact sheets got '+c.hits[0]+' right and separate images got '+c.hits[1]+' right.'
+table('decisions',['Panel','Ranked / 34','Equal / 5','Rejected / 1','False keeper calls'],panels.map(([n,p])=>[n,p.ranked,p.tied,p.reject,p.keepers.filter(Boolean).length]))
+function score(i,p){
+ const a=rows[i],s=p.scores[i],b=a.images.indexOf(a.best),w=a.images.indexOf(a.worst)
+ if(b<0)return null
+ return [0,1,2,3].reduce((acc,k)=>acc+(k===b?0:(1+Math.sign(s[b]-s[k]))/2)+(k===b||k===w?0:(1+Math.sign(s[k]-s[w]))/2),0)
+}
+let offset=0
+function render(){
+ const filtered=rows.map((_,i)=>i).filter(i=>{
+  const diff=score(i,r)-score(i,e)
+  return {all:true,changed:diff!==0,better:diff>0,worse:diff<0,unranked:!!rows[i].reason}[$('filter').value]
+ })
+ offset=(offset+filtered.length)%(filtered.length||1)
+ $('count').textContent=filtered.length?(offset+1)+' of '+filtered.length:'No sets'
+ const i=filtered[offset],a=rows[i],box=document.querySelector('article')
+ box.innerHTML='';$('info').textContent=''
+ if(!a)return
+ $('info').textContent='Set '+(i+1)+' · '+(a.reason||('Pairs correct out of five · Sheets '+score(i,e)+' · Separate '+score(i,r)))
+ box.innerHTML=a.images.map((k,j)=>{
+ const src=k.replace('/','/detail/')+'.webp'
+ return '<div><a href="'+src+'"><img alt="Option '+(j+1)+'" src="'+src+'"></a><b>'+(k===a.best?'Your favorite':k===a.worst?'Your last':'—')+'</b>'+panels.map(([n,p])=>'<small>'+n+' · '+p.scores[i][j]+'</small>').join('')+'</div>'
+ }).join('')
+}
+$('next').onclick=()=>{offset++;render()}
+$('prev').onclick=()=>{offset--;render()}
+$('filter').onchange=()=>{offset=0;render()}
+render()
+</script></html>

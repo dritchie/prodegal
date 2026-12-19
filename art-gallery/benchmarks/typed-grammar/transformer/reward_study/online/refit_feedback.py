@@ -71,21 +71,24 @@ for p in sorted(paths,key=study_order):
     studies.append(result)
     G=np.concatenate([G,groups+len(X)])
     X=np.vstack([X,x])
-    w=fit(X,G)
-    np.savez(dest/f'head-{identifier}.npz',weight=w,groups=G)
+    l2=.125 if adaptive or step>1525 else 1.
+    w=fit(X,G,l2=l2)
+    np.savez(dest/f'head-{identifier}.npz',weight=w,groups=G,l2=l2)
 assert studies
 from diagnostics import diagnostics
 from family_report import family_report
-diag=diagnostics(X,G,w)
+diag=diagnostics(X,G,w,l2=l2)
 hits=diag['correct']
-report=dict(studies=studies,rankings=len(G),pairs=len(G)*5,cv=hits,
+report=dict(l2=l2,studies=studies,rankings=len(G),pairs=len(G)*5,cv=hits,
             diagnostics=diag,families=family_report(base,root,studies))
+reg=dest/'regularization.json'
+if reg.exists():report['regularization']=read(reg)
 capacity=dest/'capacity.json'
 if capacity.exists():
     report['experiment']=json.loads(capacity.read_text())
 print(len(G),len(G)*5,hits)
 np.save(dest/'train.npy',X)
-np.savez(dest/'head.npz',weight=w,groups=G)
+np.savez(dest/'head.npz',weight=w,groups=G,l2=l2)
 (dest/'report.json').write_text(json.dumps(report))
 
 (root/'feedback.json').write_text(json.dumps(report))

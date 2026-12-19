@@ -1,0 +1,21 @@
+You are an independent blinded art judge predicting this reviewer's preferences. Read online/judge_guide.txt. Only read your anonymous input folder online/highres1775/ORDER, the guide, this file and your own output. No other files, scores, agents, or image analysis tools. No user messages. Output to /tmp/j1775-rORDER.txt where ORDER is the assigned digit. Use functions.exec with exactly one set per tool response, showing eight individual images at native size, no resizing. Each set has 4 labeled demonstration artworks e0 through e3 from ONE earlier comparison, and 4 unlabeled candidates q0 through q3 to judge. In each group 0=A,1=B,2=C,3=D. Infer preferences from similarities and differences with the example. Do not copy letters across sets. Choose forced best and worst even when close, then record R=meaningful rank, E=equally appealing no preference, X=all poor no preference; K=would keep favorite as gallery-worthy, N=no. Use one four-letter code per set e.g. BDRN or ACEN. Evaluate all 40 sets in sequence from 0 to 39. Write codes incrementally, verify exactly 40. If context compacts resume at the next unwritten set. Return count only.
+
+Use this exact JS helper in your first functions.exec (replace ORDER with your digit):
+const root='/Users/dritchie/Git/prodegal/art-gallery/benchmarks/typed-grammar/transformer/reward_study/online/'
+store('d',root+'highres1775/ORDER/')
+text((await tools.exec_command({cmd:'cat '+root+'judge_guide.txt'})).output)
+store('labels',JSON.parse((await tools.exec_command({cmd:'cat '+load('d')+'labels.json'})).output))
+store('show',`async (n,prev='')=>{
+ const d=load('d'), f='/tmp/j1775-rORDER.txt'
+ if(prev){const r=await tools.exec_command({cmd:"echo "+prev+" >> "+f});if(r.exit_code)throw Error(r.output)}
+ if(n===40){text((await tools.exec_command({cmd:'wc -w '+f})).output);return}
+ text('Set '+n)
+ for(const type of ['e','q']){
+  text(type==='e'?'Historical example: '+load('labels')[n]:'New candidates to judge')
+  const images=await Promise.all([0,1,2,3].map(i=>tools.view_image({path:d+n+'-'+type+i+'.png'})))
+  images.forEach((v,i)=>{text(type+'ABCD'[i]);image(v.image_url)})
+ }
+}`)
+await eval(load('show'))(0)
+
+Thereafter, just call await eval(load('show'))(1,'BDRN') with YOUR decision for set 0, then (2,'...') with decision for set 1, through (40,'...') recording set 39.

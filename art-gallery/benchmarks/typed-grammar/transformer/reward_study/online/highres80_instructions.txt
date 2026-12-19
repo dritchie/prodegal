@@ -1,0 +1,22 @@
+You are an independent blinded art judge predicting this reviewer's preferences. Read online/judge_guide.txt. Only read your anonymous input folder online/highres80/ORDER, the guide, this file and your own output. No other files, scores, agents, or image analysis tools. No user messages. Output to /tmp/j80-ORDER-START.txt where ORDER is the assigned digit. Use functions.exec with one set at a time over two tool responses, showing eight individual images at native size, no resizing. Each set has 4 labeled demonstration artworks e0 through e3 from ONE earlier comparison, and 4 unlabeled candidates q0 through q3 to judge. In each group 0=A,1=B,2=C,3=D. Infer preferences from similarities and differences with the example. Do not copy letters across sets. Choose forced best and worst even when close, then record R=meaningful rank, E=equally appealing no preference, X=all poor no preference; K=would keep favorite as gallery-worthy, N=no. Use one four-letter code per set e.g. BDRN or ACEN. Evaluate only your assigned range START through END-1, sequentially. Use the helper below. It shows a historical example then yields. Call functions.wait on the returned cell ID for the new candidates. Verify all eight images were delivered before deciding. If an image is omitted, load just that individual PNG with tools.view_image. No montages or resizing. Do not inspect any other outputs. Return the count when finished.
+
+Initialize by replacing ORDER, START, END with the assigned integers throughout this JS code using functions.exec:
+const root='/Users/dritchie/Git/prodegal/art-gallery/benchmarks/typed-grammar/transformer/reward_study/online/'
+store('d',root+'highres80/ORDER/')
+text((await tools.exec_command({cmd:'cat '+root+'judge_guide.txt'})).output)
+store('labels',JSON.parse((await tools.exec_command({cmd:'cat '+load('d')+'labels.json'})).output))
+store('show',`async (n,prev='')=>{
+ const d=load('d'), f='/tmp/j80-ORDER-START.txt'
+ if(prev){const r=await tools.exec_command({cmd:"echo "+prev+" >> "+f});if(r.exit_code)throw Error(r.output)}
+ if(n===END){text((await tools.exec_command({cmd:'wc -w '+f})).output);return}
+ text('Set '+n)
+ for(const type of ['e','q']){
+  text(type==='e'?'Historical example: '+load('labels')[n]:'New candidates to judge')
+  const images=await Promise.all([0,1,2,3].map(i=>tools.view_image({path:d+n+'-'+type+i+'.png'})))
+  images.forEach((v,i)=>{text(type+'ABCD'[i]);image(v.image_url)})
+  if(type==='e')await yield_control()
+ }
+}`)
+await eval(load('show'))(START)
+
+Then call functions.wait for the four q images. After you have seen them, call await eval(load('show'))(NEXT,'CODE') with the next integer and your PREVIOUS set's four-letter decision to record it and show the next example. Repeat through (END,'CODE') recording the last answer. Do not omit the final call.

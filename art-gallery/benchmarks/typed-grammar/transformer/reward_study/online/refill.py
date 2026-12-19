@@ -13,10 +13,14 @@ launcher=shlex.split(os.environ['BLIND_PYTHON'])
 dest=Path('online')/os.getenv('BLIND_STUDY',f'blind{step}')
 if os.getenv('BLIND_GATEWAY'):
     gateway=[sys.executable,'../../../title-lora/cuda/remote.py']
-    cmd=shlex.join([*launcher,f'{run}/extra_draw.py',str(step),checkpoint,str(batch)])
+    # Amortize loading both encoders. Transfer only metadata until selection.
+    end=min(batch+3,100,step)
+    files=shlex.join([f'{policy}-{b}.{ext}' for b in range(batch,end)
+                      for policy in (0,step) for ext in ('json','npz')])
+    cmd=shlex.join([*launcher,f'{run}/extra_draw.py',str(step),checkpoint,str(batch),str(end)])
     subprocess.run([*gateway,'cd prodegal && cat > '+shlex.quote(run+'/extra_draw.py')+' && '+cmd],
                    input=Path('online/blind_draw.py').read_bytes(),check=True)
-    with subprocess.Popen([*gateway,f'cd prodegal/{shlex.quote(run)} && tar cf - 0-{batch}[.-]* {step}-{batch}[.-]*'], stdout=subprocess.PIPE) as transfer:
+    with subprocess.Popen([*gateway,f'cd prodegal/{shlex.quote(run)} && tar cf - {files}'], stdout=subprocess.PIPE) as transfer:
         subprocess.run(['tar','xf','-','-C',dest],stdin=transfer.stdout,check=True)
         if transfer.wait():raise SystemExit('Batch transfer failed')
     raise SystemExit

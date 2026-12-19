@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Can agents predict your choices?</title>
+<style>
+body{background:#191b1d;color:#f5f0e9;font:16px/1.5 system-ui;max-width:1120px;margin:4vw auto;padding:0 18px}
+h1,h2{font:clamp(30px,4vw,48px) Georgia;margin:30px 0 12px}h2{font-size:29px}p{max-width:850px;color:#c6c6ca}a,b{color:#9ddfcd}section{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;font-size:14px}td,th{padding:9px;border-bottom:1px solid #424548}th:first-child,td:first-child{text-align:left}th{font-weight:500;color:#bec3ca}tr.base{background:#203932}select,button{background:#26292d;border:1px solid #585d60;padding:8px;color:inherit;border-radius:6px;font:inherit}nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center}article{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}img{width:100%;display:block;margin-bottom:8px}small{display:block;color:#c6c6ca}summary{cursor:pointer;margin:16px 0;color:#a2dfcf}@media(max-width:680px){article{grid-template-columns:repeat(2,1fr)}}
+</style>
+<a href="/">Gallery</a> · <a href="highres80.html">80-set replication</a> · <a href="feedback.html">Reward model</a> · <a href="#review">Inspect decisions</a> · <a href="highres1775.html">Image presentation pilot</a>
+<h1>Can agents predict your choices?</h1>
+<p>120 held-out sets · 480 images · 12 judges. Each panel used three independent sessions of the same model with different image and set orders. The guide draws on earlier judgments. Each examples panel also saw one similar earlier set per question, retrieved with TIPS.</p>
+<p><b>At Low, visual examples helped. The panel still missed all five exact keeper decisions.</b> Pair agreement rose 7.2 points over generic judging, with a paired 95% interval of +2.7 to +11.3 points. The Low examples panel placed your favorite first about half the time. It selected relief lighting 12.5 percentage points less often than you did.</p>
+<h2 id="effort">High versus Low reasoning</h2>
+<p>GPT-6.3 Astra judged the same 120 sets at both settings. Each High judge received the same randomized order, guide and retrieved examples as its Low counterpart. The other two panels used Low. No Ultra run was included.</p>
+<section id="matched"></section>
+<p id="gain"></p>
+<section id="coverage"></section>
+<p>Unanimous calls require three explicit rankings and three votes for the same pair direction. Comparable calls have a human ordering. Unranked sets and middle pairs have no such ordering. TIPS accuracy uses the same comparable subset as each panel.</p>
+<h2>Ranking agreement</h2>
+<p>96 ranked sets gave 480 pair preferences. The interval shows the difference from frozen TIPS in percentage points, resampling whole sets. TIPS used 373 rankings through step 1275. The 0.125 penalty was chosen later, so that row is exploratory.</p>
+<section id="main"></section>
+<details><summary>Individual judges and scoring rules</summary>
+<section id="individual"></section>
+<p>Judges always supplied a best and worst, plus a separate rank, equal or reject decision. Best earns +1, worst −1 and both middle images 0. Panel scores sum the three ballots. Tied scores get half credit on pairs and split credit on first or last place. TIPS best/worst discards the middle ordering for a matching comparison. Intervals use 10,000 paired bootstrap samples and omit variation from retraining or changing judges.</p>
+<p>Judges saw 320-pixel previews, while you could inspect 768-pixel renders. Earlier examples used 170-pixel previews. No checkpoint identities, graph data, target votes or model scores were shown. This retrospective test cannot establish performance on future generators.</p></details>
+<h2>When to abstain or save a favorite</h2>
+<p>Panel decisions use majority votes, defaulting to rank on a three-way split. Keeper matches require the same artwork. There were only five human keepers.</p><section id="decisions"></section>
+<h2>Would unanimous votes be safe to use?</h2>
+<p>Require three rank decisions and three explicit votes for the same direction of a pair. The Low examples panel issued 442 labels across 720 possible pairs. You ranked 337 of them. Another 39 compared your two unranked middle images, and 66 came from sets you tied or rejected.</p>
+<section><table><tr><th>Unanimous Low panel<th>Correct<th>Comparable<th>Accuracy
+<tr><td>Panel<td>276<td>337<td>81.9%
+<tr><td>TIPS on the same pairs<td>271<td>337<td>80.4%
+<tr><td>Panel and TIPS agree<td>242<td>274<td>88.3%</table></section>
+<p>When they disagreed, the panel corrected 34 TIPS errors and introduced 29. The paired 95% interval on the advantage spans −3.0 to +5.8 points. On the newest ballot alone, the panel got 96 of 125 unanimous pairs right and TIPS got 97. Agreement is a useful confidence signal, but this test provides little evidence that replacing human labels would improve the reward model.</p>
+<h2>Where the errors happen</h2>
+<p>Each style column measures pair agreement on sets of that predicted style. The last two columns show how often a judge’s top choice used the technique compared with yours, in percentage points. These are descriptive differences across a small sample.</p>
+<section id="bias"></section>
+<h2 id="review">Inspect decisions</h2>
+<nav><select id="judge" aria-label="Judge"></select><select id="filter" aria-label="Filter"><option value="miss">Judge missed your favorite</option><option value="fix">Judge got favorite, TIPS missed</option><option value="harm">TIPS got favorite, judge missed</option><option value="keep">Your keepers</option><option value="skip">Your ties and rejections</option><option value="all">All sets</option></select><button id="prev">Previous</button><button id="next">Next</button><span id="count"></span></nav>
+<p id="context"></p><article></article>
+<script type="module">
+const {rows,metrics:m,tags,effort}=await fetch('judge1775/data.json',{cache:'no-store'}).then(r=>r.json())
+const $=s=>document.querySelector(s),pct=x=>(x*100).toFixed(1)+'%',pp=x=>(x>0?'+':'')+(x*100).toFixed(1)
+const panels=m.filter(x=>['Generic','Guide','Examples · Low','Examples · High'].includes(x.name))
+const main=[...m.slice(0,3),...panels]
+function table(id,head,body){
+ $(id).innerHTML='<table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr class="'+(r[0]==='TIPS'?'base':'')+'">'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+const low=panels[2],high=panels[3]
+const comparison=(label,l,h)=>[label,pct(l.pair),pct(h.pair),pp(h.pair-l.pair),pct(l.fav),pct(h.fav),pct(l.last),pct(h.last)]
+table('#matched',['Matched judgments','Low pairs','High pairs','Δ points','Low best','High best','Low last','High last'],[comparison('Panel',low,high),...[0,1,2].map(i=>comparison('Order '+(i+1),m[11+i],m[15+i]))])
+$('#gain').textContent='High scored better on '+effort.better+' ranked sets, worse on '+effort.worse+' and the same on '+effort.same+'. The paired 95% interval for High minus Low spans '+effort.ci.map(pp).join(' to ')+' percentage points. It captures set sampling uncertainty only.'
+table('#coverage',['Unanimity','Calls','Comparable','Correct','Accuracy','TIPS','Pairs from unranked sets','Middle pairs'],Object.values(effort.gates).map((g,i)=>[i?'High':'Low',g.calls,g.known,g.correct,pct(g.correct/g.known),pct(g.tips/g.known),g.unranked,g.middle]))
+for(const [id,a] of [['#main',main],['#individual',m.slice(3)]])table(id,['Judge','Pairs','Favorite','Last','95% Δ vs TIPS','1525','Adaptive 1525','1775'],a.map(x=>[x.name,pct(x.pair),pct(x.fav),pct(x.last),x.name==='TIPS'?'—':x.ci.map(pp).join(' to '),...x.study.map(pct)]))
+table('#decisions',['Panel','Ranked / 96','Equal / 16','Rejected / 8','Keeper calls','Same keeper / 5'],panels.map(x=>[x.name,...x.decisions.map((r,j)=>r[j]),x.picked,x.exactKeep]))
+table('#bias',['Judge','Sculptural','Painterly','Illustrative','Graphic','Atmospheric','Mapping Δ','Relief Δ'],[m[0],...panels].map(x=>[x.name,...x.style.map(pct),...x.bias.map(pp)]))
+for(const x of panels)$('#judge').add(new Option(x.name,x.name))
+$('#judge').selectedIndex=3
+let cursor=0
+function render(){
+ const j=panels[$('#judge').selectedIndex],f=$('#filter').value
+ const indices=rows.map((r,i)=>i).filter(i=>{
+  const r=rows[i],b=r.images.indexOf(r.best),hit=x=>x.scores[i][b]===Math.max(...x.scores[i])
+  return f==='all'||(f==='skip'&&r.reason)||(f==='keep'&&r.keep)||(b>=0&&((f==='miss'&&!hit(j))||(f==='fix'&&hit(j)&&!hit(m[0]))||(f==='harm'&&!hit(j)&&hit(m[0]))))
+ })
+ cursor=(cursor+indices.length)%(indices.length||1)
+ $('#count').textContent=indices.length?(cursor+1)+' of '+indices.length:'No matches'
+ const i=indices[cursor],r=rows[i]
+ $('article').innerHTML='';$('#context').textContent=''
+ if(!r)return
+ $('#context').textContent=['1525','Adaptive 1525','1775'][Math.floor(i/40)]+' · Set '+r.number+' · You '+(r.reason||'ranked')+(r.keep?' · keeper':'')+' · Panel '+j.reasons[i]+(j.keepers[i]?' · keeper':'')
+ $('article').innerHTML=r.images.map((k,a)=>{
+  const src=k.replace('/','/detail/')+'.webp',s=j.scores[i]
+  return '<div><a href="'+src+'"><img alt="Option '+(a+1)+'" src="'+src+'"></a><b>'+(k===r.best?'Your favorite':k===r.worst?'Your last':'—')+'</b><small>Panel '+(s[a]>0?'+':'')+s[a]+' · TIPS #'+(1+m[0].scores[i].filter(v=>v>m[0].scores[i][a]).length)+'</small><small>'+[tags[i][a][0]?'Mapped':'',tags[i][a][1]?'Relief':''].filter(Boolean).join(' · ')+'</small></div>'
+ }).join('')
+}
+$('#next').onclick=()=>{cursor++;render()}
+$('#prev').onclick=()=>{cursor--;render()}
+$('#filter').onchange=$('#judge').onchange=()=>{cursor=0;render()}
+render()
+</script></html>

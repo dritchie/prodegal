@@ -35,6 +35,9 @@ export function renderDiagnostics(data){
     input.value=c.reduce((j,a,i)=>Math.abs(x(a[0])-point.x)<Math.abs(x(c[j][0])-point.x)?i:j,0)
     input.oninput()
   }
+  if(data.regularization)table('sweep',['L2','Train','Five-fold','CV accuracy','Later loss','Later correct','Adaptive loss'],data.regularization.rows.map(r=>({
+    selected:r.l2===data.l2,cells:[r.l2,fmt(r.train),fmt(r.cv),percent(r.hits/(5*data.regularization.rankings)),fmt(r.forward),r.correct+' / '+5*r.sets,fmt(r.adaptive)]
+  })))
   if(data.experiment){
     const {step,rankings,rows}=data.experiment
     $('comparison').textContent='Sweep through step '+step+' · '+rankings+' ranked sets. Later-ballot replay covers '+rows[0].forwardN+' ranked sets starting at step 775. Larger L2 means more shrinkage.'
@@ -42,7 +45,7 @@ export function renderDiagnostics(data){
       selected:r.name==='linear'&&r.l2===1,cells:[r.name,r.l2,fmt(r.train),fmt(r.valid),percent(r.accuracy),fmt(r.forward),percent(r.laterAcc)]
     })))
     const r=rows.find(r=>r.scaled)
-    $('calibration').textContent='Multiplying the current linear scores by 1.5 leaves rankings unchanged. It changes later-ballot loss from '+fmt(r.forward)+' to '+fmt(r.scaled.later)+'. Score confidence explains part of the difference.'
+    $('calibration').textContent='Multiplying the earlier linear scores by 1.5 leaves rankings unchanged. It changes later-ballot loss from '+fmt(r.forward)+' to '+fmt(r.scaled.later)+'. Score confidence explains part of the difference.'
   }else $('capacity').hidden=true
   const f=data.families
   table('families',['Step','All mapped','Mixed','No maps','Within mapped pairs','Mapped wins','Same checkpoint'],f.map(r=>({
