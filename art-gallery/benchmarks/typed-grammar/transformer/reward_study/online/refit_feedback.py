@@ -25,7 +25,8 @@ def study_order(p):
     name=p.parent.name[7:]
     return int(name.removeprefix('blind').removeprefix('adaptive')),name.startswith('adaptive')
 paths=[p for kind in ('blind','adaptive') for p in root.glob(f'online-{kind}*/results.json')]
-for p in sorted(paths,key=study_order):
+# The KL restart follows the entire original run despite resetting the step counter.
+for p in sorted(paths,key=lambda p: (study_order(p)[0]==250,study_order(p))):
     step,adaptive=study_order(p)
     study=p.parent.name[7:]
     identifier=study if adaptive else step
@@ -71,7 +72,7 @@ for p in sorted(paths,key=study_order):
     studies.append(result)
     G=np.concatenate([G,groups+len(X)])
     X=np.vstack([X,x])
-    l2=.125 if adaptive or step>1525 else 1.
+    l2=.125 if adaptive or step==250 or step>1525 else 1.
     w=fit(X,G,l2=l2)
     np.savez(dest/f'head-{identifier}.npz',weight=w,groups=G,l2=l2)
 assert studies
@@ -95,7 +96,7 @@ np.savez(dest/'head.npz',weight=w,groups=G,l2=l2)
 # Score pending comparisons without opening an export or adding rows to training.
 for f in dest.glob('[0-9]*.npz'):
     step=int(f.stem)
-    if step<=studies[-1]['step']:continue
+    if any(s['study']==f'blind{step}' for s in studies):continue
     manifest=read(root/f'online-blind{step}/groups.json')
     z=np.load(f)
     assert z['hashes'].tolist()==[k.split('/')[-1] for g in manifest for k in g['images']]

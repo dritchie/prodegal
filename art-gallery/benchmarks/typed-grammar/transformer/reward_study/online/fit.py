@@ -13,8 +13,8 @@ def features():
             im=Image.open(io.BytesIO(z.read(str(i)))).convert('RGB')
             assert k=='online-00/'+hashlib.sha256(im.tobytes()).hexdigest()[:20]
     return x/np.linalg.norm(x,axis=1,keepdims=True)
-def parse(ballot):
-    assert ballot['study']=='prodegal-online-round-00' and len(ballot['votes'])==len(manifest)==40
+def parse(ballot,manifest=manifest,study='prodegal-online-round-00'):
+    assert ballot['study']==study and len(ballot['votes'])==len(manifest)==40
     groups=[]; keep=[]
     for i,(g,v) in enumerate(zip(manifest,ballot['votes'])):
         assert v['family']==g['family'] and v['images']==g['images'] and v['group']==i+1

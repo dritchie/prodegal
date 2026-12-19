@@ -119,7 +119,11 @@ for j,(g,order) in enumerate(zip(groups,orders,strict=True)):
 assert len(seen)==160 and (np.array(orders).sum(0)==20*target).all()
 (d/'plan.json').write_text(json.dumps(key))
 if target not in (275,525) or not (out/'groups.json').exists():
+    if target==250:
+        for m in manifest:m['ranking']='tiers'
     from review_pixels import prepare_details
     prepare_details(d,out,key,manifest,blind=True)
+    from full_features import extract
+    extract(d,out/'detail',[Path(k).name for m in manifest for k in m['images']])
 (out/'groups.json').write_text(json.dumps(manifest))
 sheet.save(d/'sheet.jpg',quality=94)

@@ -52,9 +52,23 @@ textarea{display:block;width:100%;background:#25262a;border:1px solid #55575b;co
 #keep .back{background:transparent;border:0;text-decoration:underline;color:#bebeba;margin-top:8px}
 #inspect{color:inherit;background:#17181a;padding:10px;border:1px solid #666;border-radius:8px}
 #inspect::backdrop{background:#101113ed}
-#inspect img{display:block;width:min(768px,86vw,78vh);margin-bottom:8px}
+#inspect img{display:block;width:min(900px,86vw,78vh);cursor:zoom-in}
+#inspect .viewport{overflow:auto;max-width:86vw;max-height:78vh;margin:0 auto 8px}
+#inspect.native img{width:auto;max-width:none;cursor:zoom-out}
 #inspect .line{justify-content:center}
 #enlarge{margin-top:10px}
+
+#grid.tiers{width:min(100%,max(420px,calc(100vh - 245px)))}
+.tile{min-width:0}
+#grid .tile>button{width:100%}
+#grid .tile.active>button{border-color:#a6dccc}
+.active .badge{background:#a6dccc;color:#142e27}
+.tierRow{display:flex;gap:5px;margin-top:5px}
+#grid .tierRow button{flex:1;aspect-ratio:auto;padding:6px 0;font-size:14px;background:#292b30;border:1px solid #484b4f}
+#grid .tierRow button:hover{border-color:#a6dccc}
+#grid .tierRow [aria-pressed=true]{background:#a6dccc;color:#142e27;font-weight:bold}
+#order{color:#a6dccc;font-weight:600;margin-bottom:6px}
+@media(max-width:790px){#grid.tiers{max-width:65vh}#grid .tierRow button{padding:8px 0}}
 </style>
 <main>
 <header><a href="./">← RLOO dashboard</a><span id="label">Artwork study &nbsp; / &nbsp; 02</span><span id="count"></span></header>
@@ -84,7 +98,7 @@ textarea{display:block;width:100%;background:#25262a;border:1px solid #55575b;co
 <footer><button id="undo">Undo last</button><span id="status" role="status"></span><button id="export">Export votes</button></footer>
 <small><a id="other" href="?study=1">Study 01</a> · Saved only in this browser. You can pause and resume, or export a partial review at any time.</small>
 </main>
-<dialog id="inspect" aria-label="Inspect artwork"><img alt=""><div class="line"><button id="prevImage">←</button><span id="position"></span><button id="nextImage">→</button><button id="closeImage" aria-keyshortcuts="I Escape">Close <kbd>I</kbd></button></div></dialog>
+<dialog id="inspect" aria-label="Inspect artwork"><div class="viewport"><img alt="Artwork detail"></div><div class="line"><button id="prevImage">←</button><span id="position"></span><button id="nextImage">→</button><button id="zoom" aria-pressed="false">Actual size</button><button id="closeImage" aria-keyshortcuts="I Escape">Close <kbd>I</kbd></button></div></dialog>
 <dialog id="keep"  aria-labelledby="question">
 <img alt="Your favorite">
 <h2 id="question">Would you keep this artwork?</h2>
@@ -92,5 +106,5 @@ textarea{display:block;width:100%;background:#25262a;border:1px solid #55575b;co
 <div class="line"><button data-answer="yes">Yes <kbd>Y</kbd></button><button data-answer="no">No <kbd>N</kbd></button><button data-answer="skip">Skip <kbd>S</kbd></button></div>
 <button class="back">Back to the set</button>
 </dialog>
-<script type="module" src="preferences.mjs?v=review-keys"></script>
+<script type="module" src="preferences.mjs?v=tiers1"></script>
 </html>

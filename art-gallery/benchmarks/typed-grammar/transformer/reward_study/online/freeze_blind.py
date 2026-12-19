@@ -24,10 +24,21 @@ for plan,g in zip(read(d/'plan.json'),read(out/'groups.json'),strict=True):
 assert len(keys)==len(set(keys))==160
 x=np.array(vectors,dtype=float)
 assert x.shape==(160,768) and np.allclose(np.linalg.norm(x,axis=1),1)
-dest=Path('online/feedback')
-assert np.array_equal(np.load(d/'head.npz')['weight'],np.load(dest/'head.npz')['weight'])
-scores={name:x@np.load(p/'head.npz')['weight'] for name,p in [('baseline',Path('online/round6')),('updated',d)]}
-f=dest/f'predictions-{study if study.startswith("adaptive") else step}.npz'
+if step==250 and study=='blind250':
+    # Keep full review predictions distinct from rollout-resolution diagnostics.
+    dest=Path('online/fresh00')
+    w=np.load(dest/'head.npz')['weight']
+    assert np.array_equal(w,np.load(d/'head.npz')['weight'])
+    full=np.load(d/'full_features.npz')
+    assert list(full['keys'])==[Path(k).name for k in keys]
+    assert list(full['hashes'])==[h for g in read(out/'groups.json') for h in g['detailHashes']]
+    scores=dict(review=full['x']@w,rollout=x@w)
+    f=d/'predictions.npz'
+else:
+    dest=Path('online/feedback')
+    assert np.array_equal(np.load(d/'head.npz')['weight'],np.load(dest/'head.npz')['weight'])
+    scores={name:x@np.load(p/'head.npz')['weight'] for name,p in [('baseline',Path('online/round6')),('updated',d)]}
+    f=dest/f'predictions-{study if study.startswith("adaptive") else step}.npz'
 if not f.exists():np.savez(f,**scores)
 for k,y in scores.items():assert np.array_equal(y,np.load(f)[k])
 print('Verified images and predictions',len(keys))

@@ -8,9 +8,9 @@ def render(items,dest):
     def one(item):
         key,graph=item
         path=dest/(key+'.webp')
-        if path.exists() and Image.open(path).size==(768,768):return
-        raw=subprocess.run(['node',str(Path(__file__).with_suffix('.mjs'))],input=json.dumps(graph).encode(),stdout=subprocess.PIPE,check=True,timeout=240).stdout
-        im=Image.frombytes('RGBA',(768,768),raw).convert('RGB')
+        if path.exists() and Image.open(path).size==(900,900):return
+        raw=subprocess.run(['node',str(Path(__file__).with_suffix('.mjs')),'900'],input=json.dumps(graph).encode(),stdout=subprocess.PIPE,check=True,timeout=480).stdout
+        im=Image.frombytes('RGBA',(900,900),raw).convert('RGB')
         im.save(path,lossless=True,method=1)
     with ThreadPoolExecutor(4) as pool:
         for i,_ in enumerate(pool.map(one,items),1):
@@ -51,5 +51,6 @@ def prepare_details(d,out,plan,manifest,blind=False):
     assert len(graphs)==len(keys) and all(g['index']==r['index'] for g,r in zip(graphs,requests))
     render([(k,g['graph']) for k,g in zip(keys,graphs)],out/'detail')
     for m in manifest:
+        m['resolution']=900
         m['detail']=True
         m['detailHashes']=[hashlib.sha256((out/'detail'/(Path(key).name+'.webp')).read_bytes()).hexdigest() for key in m['images']]

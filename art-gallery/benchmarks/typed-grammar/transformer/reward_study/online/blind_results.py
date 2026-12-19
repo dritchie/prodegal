@@ -11,8 +11,16 @@ study=('adaptive' if '--adaptive' in sys.argv else 'blind')+str(target)
 d=Path(f'online/{study}')
 out=root/f'online-{study}'
 read=lambda p:json.loads(p.read_text())
-v=read(Path.home()/f'Downloads/artwork-round-{study}-40.json')
-assert v['study']==f'prodegal-online-round-{study}'
+manifest=read(out/'groups.json')
+tiered=manifest[0].get('ranking')=='tiers'
+suffix='-tiers' if tiered else ''
+v=read(Path.home()/f'Downloads/artwork-round-{study}{suffix}-40.json')
+study_id=f'prodegal-online-round-{study}'
+if tiered:
+    from tiers import parse_tiers
+    parse_tiers(v,manifest,study_id+'-tiers-v1')
+else:
+    assert v['study']==study_id
 rows=[]
 seen=set()
 for i,(r,g,p) in enumerate(zip(v['votes'],read(out/'groups.json'),read(d/'plan.json'),strict=True),1):
@@ -30,6 +38,10 @@ for i,(r,g,p) in enumerate(zip(v['votes'],read(out/'groups.json'),read(d/'plan.j
         assert k==out.name+'/'+hashlib.sha256(Image.open(src).convert('RGB').tobytes()).hexdigest()[:20]
         assert src.read_bytes()==(root/(k+'.webp')).read_bytes()
         seen.add(k)
+    if tiered:
+        rows.append(dict(number=i,images=a,current=c,style=p['style'],mapping=p['mapping'],
+                         tiers=r['tiers'],keepers=r['keepers'],reason=r['reason']))
+        continue
     b,w=r['best'],r['worst']
     if r['reason'] is None:
         assert b in a and w in a and b!=w and r['keepAsked']
@@ -37,6 +49,25 @@ for i,(r,g,p) in enumerate(zip(v['votes'],read(out/'groups.json'),read(d/'plan.j
         assert not b and not w and r['keep'] is None
     rows.append(dict(number=i,images=a,current=c,style=p['style'],best=b,worst=w,reason=r['reason'],keep=r['keep']))
 assert len(rows)==40 and len(seen)==160
+if tiered:
+    import numpy as np,subprocess
+    frozen=np.load(d/'predictions.npz')
+    for name in ('review','rollout'):
+        for row,scores in zip(rows,frozen[name].reshape(-1,4),strict=True):
+            row[name]=scores.tolist()
+    # Four cross-policy comparisons per ranked set. Keep actual ties explicit.
+    counts=Counter()
+    for row in rows:
+        if row['tiers'] is None:continue
+        t=row['tiers']
+        for a,cur in enumerate(row['current']):
+            if not cur:continue
+            for b,other in enumerate(row['current']):
+                if not other:counts['win' if t[a]<t[b] else 'loss' if t[a]>t[b] else 'tie']+=1
+    print('Cross-policy comparisons',counts)
+    (out/'results.json').write_text(json.dumps(rows))
+    subprocess.run([sys.executable,'online/trends.py',str(target)],check=True)
+    raise SystemExit
 for t in [None,*range(5)]:
     sub=[r for r in rows if t is None or r['style']==t]
     ranks=[r for r in sub if r['best']]

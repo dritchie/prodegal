@@ -8,6 +8,8 @@
 
 ## Art and design review
 
+- Render every new preference comparison at the gallery’s full native resolution (currently 900×900). Use those images for both the grid and inspection. If a candidate cannot be rendered at full resolution, replace it within its sampling quota. Never upscale a preview to fill a ballot.
+
 - For all future work on this project, sanity-check proposed changes against established art and design principles. Treat ArtiCLIP and other learned metrics as potentially biased and susceptible to reward hacking. A score increase alone never establishes an aesthetic improvement.
 - For visual changes, inspect representative outputs and failure cases, using matched before/after examples where possible. Consider composition, hierarchy, balance, contrast, color harmony, rhythm, negative space, coherence across scales and variety across the set. Look for artifacts, including ghosting and detail that obscures structure. Explain material tradeoffs and flag disagreements with the metrics before recommending adoption.
 - For generator searches, exclude edits that blend or subtract a warped copy of a field or mask with its unwarped original, including in recombinations of cached results.

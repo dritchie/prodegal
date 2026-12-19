@@ -1,0 +1,53 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Blind comparison · Results</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<style>
+h1{font-size:clamp(32px,5vw,52px);margin-bottom:12px}
+nav{display:flex;flex-wrap:wrap;gap:16px}nav a{font-size:14px}
+table{white-space:nowrap}.scroll{overflow:auto}
+td,th{padding:10px}tr:first-child{color:#abdcca}
+#sets article{padding-top:14px}article h3{margin:0 0 12px;font-weight:500}
+figure{margin:0}figcaption{padding:6px 0}figure img{border-radius:5px}
+@media(max-width:620px){section{grid-template-columns:repeat(2,1fr)}}
+</style>
+<nav><a href="/">Gallery</a><a href="fresh250.html">Training</a><a href="trends.html?step=250">Image and graph trends</a></nav>
+<h1>Epoch 10 versus step 250</h1>
+<p><b>No clear winner.</b> Step 250 won 58 cross-model pairs, tied 21 and lost 73. Half credit for ties gives it 45.1%. Resampling whole sets gives a 95% interval of 34.9–55.3%. This measures the selected comparisons, with equal style quotas and mapping families kept separate.</p>
+<p>Of 38 ranked sets, only step 250 reached the top tier in 16, only epoch 10 in 14, and both in 8. Two sets were rejected. You kept three step-250 images and six epoch-10 images. Only top-tier images were eligible for keeper votes.</p>
+<h2>Where preferences differed</h2>
+<p>Each ranked set contributes four cross-model comparisons. Subgroups are small and exploratory. Wins and losses are from step 250’s perspective.</p>
+<div class="scroll" id="breakdown"></div>
+<h2>What the reward model learned</h2>
+<p>On the 131 decisive cross-model pairs, the frozen head using the review images sided with step 250 on 70 and you did on 58. It correctly predicted 49 of your 58 step-250 choices and 52 of your 73 epoch-10 choices. Its top pick reached your top tier in 27 of 38 sets.</p>
+<div class="scroll" id="fit"></div>
+<p>Loss includes ties with a target of 0.5 and one-quarter weight, normalized per set. Accuracy excludes ties. The frozen Round 0 head saw none of these votes. The new head uses both fresh ballots and no older judgments. Cross-validation refits from zero with one entire set withheld at a time.</p>
+<h2>What changed in the images?</h2>
+<p>The median fraction of visibly textured tiles rose from 49% to 66%. The top scores favor dense, bright surfaces, repeating motifs and crisp relief. The bottom 40 include 27 nearly flat images. Set 37 shows a failure mode. The head chose the busy blue pattern over your darker, more spacious choice.</p>
+<p>Hyperbolic mappings rose from 10% to 17% of unfiltered draws, relief from 38% to 48%. Wallpaper stayed near 14%. The top 40 include 16 mapped graphs, but a second independently drawn top 40 has only 11. All 384 step-250 graphs have distinct wiring. <a href="trends.html?step=250">Inspect scores, images and graphs</a>.</p>
+<h2>Review the ballot</h2>
+<label>Show <select id="filter"><option value="all">All 40 sets</option><option value="keep">Contains a keeper</option><option value="miss">Model pick in bottom tier</option><option value="reject">Rejected sets</option></select></label>
+<p>Each label shows your tier and the frozen head’s raw score on the review image. Select an image to open its 900 × 900 render.</p>
+<div id="sets"></div>
+<script type="module">
+const [rows,m]=await Promise.all(['results','metrics'].map(k=>fetch('online-blind250/'+k+'.json').then(r=>r.json())))
+function table(id,cols,body){
+ document.getElementById(id).innerHTML='<table><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+body.map(row=>'<tr>'+row.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>'
+}
+const styles=['Sculptural','Painterly','Illustrative','Graphic','Atmospheric'],families=['Neither mapping','Hyperbolic','Wallpaper']
+table('breakdown',['Group','Sets','Wins','Ties','Losses','Share'],[...m.styles,...m.families].map((r,i)=>[[...styles,...families][i],r.sets,...r.pairs,(100*r.share).toFixed(1)+'%']))
+table('fit',['Evaluation','Strict pairs','Accuracy','Weighted loss'],[m.review,m.rollout,m.train,m.cv].map((r,i)=>[['Frozen · review renders','Frozen · rollout renders','Refit · training','Refit · held out'][i],r.hits+' / '+r.strict,(100*r.hits/r.strict).toFixed(1)+'%',r.loss.toFixed(3)]))
+const select=document.querySelector('#filter')
+function draw(){
+ document.querySelector('#sets').innerHTML=rows.filter(r=>{
+ const t=r.tiers
+ return select.value==='all'||select.value==='keep'&&r.keepers.some(k=>k.keep)||select.value==='reject'&&!t||select.value==='miss'&&t&&Math.min(...t)!==Math.max(...t)&&t[r.review.indexOf(Math.max(...r.review))]===Math.max(...t)
+ }).map(r=>'<article id="set-'+r.number+'"><h3>Set '+r.number+' · '+styles[r.style]+' · '+families[r.mapping]+(r.reason?' · Rejected':'')+'</h3><section>'+r.images.map((k,i)=>{
+ const src=k.replace('/','/detail/')+'.webp',kept=r.keepers.some(a=>a.image===k&&a.keep)
+ return '<figure><a href="'+src+'"><img loading="lazy" alt="Artwork '+'ABCD'[i]+'" src="'+src+'"></a><figcaption>'+(r.current[i]?'<b>Step 250</b>':'Epoch 10')+(kept?' · <strong>Kept</strong>':'')+'<small>'+(r.tiers?'Tier '+r.tiers[i]+' · ':'')+r.review[i].toFixed(3)+'</small></figcaption></figure>'
+ }).join('')+'</section></article>').join('')
+}
+select.onchange=draw
+draw()
+if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()
+</script>

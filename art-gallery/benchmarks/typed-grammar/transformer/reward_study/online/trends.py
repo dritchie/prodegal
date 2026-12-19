@@ -76,6 +76,7 @@ def run():
     groups={}
     paths=[0]+[s for s in (1025,1275) if s<target]
     paths+=sorted(int(f.name[5:]) for f in base.glob('blind[0-9]*') if f.name[5:].isdigit() and 1525<=int(f.name[5:])<=target)
+    if target==250:paths=[0,250]
     assert paths[-1]==target
     for step in paths:
         rows=pool(step)
@@ -98,6 +99,12 @@ def run():
         for v in votes:
             for key,current in zip(v['images'],v['current']):
                 if current:
+                    if 'tiers' in v:
+                        t=v['tiers']
+                        kept=any(k['image']==key and k['keep'] for k in v['keepers'])
+                        label=v['reason'] or ('Kept' if kept else 'Equal' if min(t)==max(t) else 'Favorite' if t[v['images'].index(key)]==min(t) else 'Last' if t[v['images'].index(key)]==max(t) else 'Middle')
+                        labels[Path(key).name]=[v['number'],label]
+                        continue
                     labels[Path(key).name]=[v['number'],v['reason'] or ('Kept' if key==v['best'] and v['keep'] else 'Favorite' if key==v['best'] else 'Last' if key==v['worst'] else 'Middle')]
         for r in rows:
             if r['digest'] in labels:r['vote']=labels[r['digest']]
@@ -114,7 +121,7 @@ def run():
         print(k,*[g['ops'].get(k,0) for g in groups.values()])
 
 def replicate(step):
-    for run in base.glob('round*/online*.*'):
+    for run in ([base/'fresh250'] if step==250 else base.glob('round*/online*.*')):
         if not (run/f'batch-{step+2}.json').exists():continue
         ids=[]; scores=[]; sizes=[]
         for i in range(step,step+3):
