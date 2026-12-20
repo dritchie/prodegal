@@ -1,0 +1,36 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Keeper exploration · Results</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<style>
+h1{font-size:clamp(32px,5vw,52px);margin-bottom:12px}
+nav{display:flex;flex-wrap:wrap;gap:16px}nav a{font-size:14px}
+table{white-space:nowrap}.scroll{overflow:auto}
+td,th{padding:10px}tr:first-child{color:#abdcca}
+#sets article{padding-top:14px}article h3{margin:0 0 12px;font-weight:750}
+figure{margin:0}figcaption{padding:6px 0}figure img{border-radius:5px}
+@media(max-width:620px){section{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style>section{grid-template-columns:repeat(5,1fr);gap:10px}figure:first-child{opacity:.8} @media(max-width:650px){section{grid-template-columns:repeat(2,1fr)}figure:first-child{grid-column:1/-1;width:50%;margin:auto}}</style>
+<nav><a href="/">Gallery</a><a href="keeper750.html">Previous pilot</a><a href="blind1000.html">Blind results</a><a href="trends.html?step=1000">Step 1000 trends</a></nav>
+<h1>Keeper exploration · Step 1000</h1>
+<p id="summary"></p>
+<p>Every set starts with a previously selected keeper, shown here for reference. Only the four candidates were on the ballot. Only top-tier images were eligible for a keeper vote. Similarity to the original may influence these choices.</p>
+<h2>Reward model</h2><p id="metrics"></p>
+<p>Scores below each candidate are from the frozen head before either follow-up ballot. Select any image for the 900 × 900 render.</p>
+<div id="sets"></div>
+<script type="module">
+const {rows,train,cv,pilot}=await (await fetch('online-keeper1000/results.json')).json()
+const labels={mutation:'Graph edit',completion:'Completion',retrieval:'Retrieval'}
+const all=rows.flatMap(r=>r.images.map((key,i)=>({kind:r.kinds[i],keep:r.kept.includes(key)})))
+document.querySelector('#summary').textContent=Object.entries(labels).map(([k,name])=>{
+ const a=all.filter(x=>x.kind===k)
+ return name+' · '+a.filter(x=>x.keep).length+' of '+a.length+' kept'
+}).join('   /   ')
+document.querySelector('#metrics').textContent=`The frozen head predicted ${pilot.correct} of ${pilot.strict} strict choices. Across the combined studies, training loss was ${train.loss.toFixed(3)}. Ten-fold validation loss was ${cv.loss.toFixed(3)} with ${cv.correct} of ${cv.strict} strict choices correct. Each original set and its follow-up shared a fold.`
+document.querySelector('#sets').innerHTML=rows.map((r,j)=>'<article><h3>Set '+(j+1)+'</h3><section>'+[r.anchor,...r.images].map((k,i)=>{
+ const url=k.replace('/','/detail/')+'.webp'
+ const caption=i?labels[r.kinds[i-1]]+(r.kept.includes(k)?' · <b>Kept</b>':'')+'<small>Tier '+r.tiers[i-1]+' · '+r.scores[i-1].toFixed(2)+'</small>':'Original keeper'
+ return '<figure><a href="'+url+'"><img alt="Artwork '+i+'" loading="lazy" src="'+url+'"></a><figcaption>'+caption+'</figcaption></figure>'
+}).join('')+'</section></article>').join('')
+</script>

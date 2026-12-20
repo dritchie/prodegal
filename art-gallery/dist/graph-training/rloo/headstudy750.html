@@ -1,0 +1,61 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Reward heads · Step 750</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<style>
+h1{font-size:clamp(32px,5vw,52px);margin-bottom:12px}
+nav{display:flex;flex-wrap:wrap;gap:16px}nav a{font-size:14px}
+table{white-space:nowrap}.scroll{overflow:auto}
+td,th{padding:10px}tr:first-child{color:#abdcca}
+#sets article{padding-top:14px}article h3{margin:0 0 12px;font-weight:750}
+figure{margin:0}figcaption{padding:6px 0}figure img{border-radius:5px}
+@media(max-width:620px){section{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style>
+body{max-width:1100px}h2{margin:2em 0 .4em}p{max-width:850px}
+#pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:16px}
+#pairs section{grid-template-columns:1fr 1fr}
+#pairs article{margin:0}section.strip{grid-template-columns:repeat(8,1fr);margin:10px 0 22px}
+tr.focus{background:#254139}button{background:#24272b;color:inherit;padding:6px;border:1px solid #777;border-radius:4px;cursor:pointer}
+.controls{display:flex;gap:14px;flex-wrap:wrap}select{max-width:100%}
+@media(max-width:650px){section.strip{grid-template-columns:repeat(4,1fr)}}
+</style>
+<nav><a href="/">Gallery</a><a href="density750.html">Detail spread</a><a href="blind750.html">Last ballot</a><a href="preferences.html?round=adaptive750">New ballot</a></nav>
+<h1>Can the reward head value both extremes?</h1>
+<p><b>The more flexible heads did not recover more of your concentrated picks.</b> Weakening the linear head’s L2 penalty improved probability estimates. Suppressing the contribution of texture recovered some misses while losing more of your preferred dense images.</p>
+<p>141 ranked sets · 626 strict pairs · 220 tied pairs · frozen TIPS. Lower loss is better. The last two columns count correct predictions on opposite sides of the same 61 pairs. Only 14 favor the more concentrated image.</p>
+<div class="scroll" id="table"></div>
+<p>Five outer folds hold out whole sets. The interval estimates the change in loss against the current linear head by resampling held-out sets 20,000 times with predictions fixed. It omits training variation and multiple testing. The chronological test fits through step 500 and scores the 33 ranked sets at step 750. Only one chronological pair favors a concentrated composition in this subset.</p>
+<details><summary>Training and controls</summary>
+<p>All methods use the same 768 normalized TIPS features, equal total weight per set and Bradley–Terry cross entropy. Ties have a 0.5 target and one-quarter relative weight. Accuracy counts strictly ordered pairs only. No adaptive-750 votes or older-run judgments enter the experiment.</p>
+<p>The current linear head uses L2 = 1. Inner three-fold validation selected 0.125 in all five outer folds and 0.25 for the chronological test. Rescaling the current head changes probabilities while leaving the ranking fixed. RL standardization cancels that positive rescaling.</p>
+<p>Quadratic adds eight products of learned affine projections. The MLP adds 32 tanh units. The mixture combines four linear experts with a learned softmax gate. Each averages three seeds with full-batch Adam, learning rate 0.012. Three inner folds select the stopping point from 5, 10, 20, 35, 60 or 100 updates. The comparisons cover these particular training recipes.</p>
+<p>The two-head variants adapt <a href="https://arxiv.org/pdf/2402.07319">ODIN, §3</a>. A quality and a texture score jointly predict preference. Only quality is evaluated. On within-set centered images we penalize squared quality correlation with a texture measure, encourage positive texture correlation, and penalize squared cosine similarity between weight vectors. The coefficient is 0.1. We use L2 and smooth penalties on frozen features. The subtraction controls instead regress linear margins on both texture differences using training pairs and subtract half or all of that fitted component.</p>
+</details>
+<h2>How selection changes</h2>
+<p>All 384 successful step-750 draws, scored at rollout resolution using heads trained through step 500. Each row summarizes the top 40 and shows the top eight. Overlap counts images shared with the original top 40. No policy was retrained.</p>
+<p>Active area is the fraction of 16-pixel tiles with luminance standard deviation above 0.05. Spread measures how evenly local contrast is distributed. The pool averages 59% active area. Dark, intricate images can register little activity. Removing texture signals can therefore reward low visibility.</p>
+<div id="pool"></div>
+<h2>Inspect the tradeoff</h2>
+<p>Left has concentrated contrast, right has widely distributed contrast. These are exploratory proxies for composition. The thresholds were chosen after examining earlier ballots. Several pairs share an image. Select either for the 900 px original.</p>
+<div class="controls"><label>Head <select id="model"></select></label>
+<label>Pairs <select id="filter"><option value="fixed">Recovered preferences</option><option value="lost">New errors</option><option value="low">Your concentrated choices</option><option value="all">All 61 pairs</option></select></label></div>
+<p id="summary"></p><div id="pairs"></div>
+<script type=module>
+const $=s=>document.querySelector(s),f=x=>x.toFixed(3),pct=x=>(100*x).toFixed(1)+'%'
+const labels={Linear:'Current linear',Tuned:'Tuned linear',Calibrated:'Rescaled linear',Quadratic:'Quadratic',MLP:'MLP',Experts:'Mixture of experts',DualSpread:'Two heads · spread',DualArea:'Two heads · active area',Half:'Half subtraction',Full:'Full subtraction'}
+const [{models,pairs},pool]=await Promise.all(['data','pool'].map(k=>fetch('headstudy750/'+k+'.json').then(r=>r.json())))
+$('#table').innerHTML='<table><tr><th>Method<th>Loss<th>Δ loss · 95% CI<th>Accuracy<th>Step 750 loss<th>Step 750 accuracy<th>Focused /14<th>Dense /47</tr>'+Object.entries(labels).map(([k,name])=>{
+ const m=models[k];$('#model').add(new Option(name,k))
+ return '<tr data-id="'+k+'"><td>'+name+'<td>'+f(m.loss)+'<td>'+(k==='Linear'?'—':m.ci.map(f).join(' to '))+'<td>'+pct(m.hits/626)+'<td>'+f(m.futureLoss)+'<td>'+pct(m.futureHits/138)+'<td>'+m.low+'<td>'+m.high+'</tr>'
+}).join('')+'</table>'
+$('#pool').innerHTML=Object.entries(pool).filter(([k])=>k!=='Pool').map(([k,m])=>'<b>'+labels[k]+'</b> · '+pct(m.active)+' active · '+pct(m.spread)+' spread · '+m.overlap+'/40 overlap<section class="strip">'+m.files.map((x,i)=>'<img loading="lazy" alt="Rank '+(i+1)+'" src="trends/750/'+x+'.webp">').join('')+'</section>').join('')
+function draw(){
+ const k=$('#model').value,filter=$('#filter').value
+ document.querySelectorAll('tr[data-id]').forEach(r=>r.classList.toggle('focus',r.dataset.id===k))
+ const shown=pairs.filter(r=>filter==='all'||filter==='low'&&!r.human||filter==='fixed'&&r.choices.Linear!==r.human&&r.choices[k]===r.human||filter==='lost'&&r.choices.Linear===r.human&&r.choices[k]!==r.human)
+ $('#summary').textContent=shown.length+' pairs shown. Across all 626 strict pairs this head corrected '+models[k].gain+' errors and introduced '+models[k].lost+' compared with the current linear head.'
+ $('#pairs').innerHTML=shown.map(r=>'<article><h3>'+['Round 0','Step 250','Step 500','Step 750'][Math.floor(r.group/40)]+' · Set '+(r.group%40+1)+'</h3><section>'+r.files.map((x,i)=>'<figure><a href="'+x+'"><img loading="lazy" src="'+x+'" alt="Artwork"></a><figcaption>'+pct(r.spread[i])+' spread'+(i===r.human?' · <b>You</b>':'')+(i===r.choices.Linear?' · Linear':'')+(i===r.choices[k]?' · <strong>Selected head</strong>':'')+'</figcaption></figure>').join('')+'</section></article>').join('')
+}
+$('#model').value='DualSpread';$('#model').onchange=$('#filter').onchange=draw;draw()
+</script>

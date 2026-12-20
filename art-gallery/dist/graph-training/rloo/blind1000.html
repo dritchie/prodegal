@@ -1,0 +1,51 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Step 1000 · Results</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<style>
+h1{font-size:clamp(32px,5vw,52px);margin-bottom:12px}
+nav{display:flex;flex-wrap:wrap;gap:16px}nav a{font-size:14px}
+table{white-space:nowrap}.scroll{overflow:auto}
+td,th{padding:10px}tr:first-child{color:#abdcca}
+#sets article{padding-top:14px}article h3{margin:0 0 12px;font-weight:750}
+figure{margin:0}figcaption{padding:6px 0}figure img{border-radius:5px}
+@media(max-width:620px){section{grid-template-columns:repeat(2,1fr)}}
+</style>
+<nav><a href="/">Gallery</a><a href="trends.html?step=1000">Step 1000 trends</a><a href="adaptive750.html">Earlier ballot</a><a href="keeper750.html">Keeper results</a><a href="keeper1000.html">Keeper results</a></nav>
+<h1>Adaptive comparisons · Step 1000</h1>
+<p id="summary"></p>
+<p>Five blind sets were rejected. Even assigning a tie to every rejected set gives step 1000 a 71.3% share. Among the 11 ranked sets without either mapping, its share was 73.9%. The sample was matched by style and mapping, so these figures describe the ballot.</p>
+<h2>Unfiltered draws</h2>
+<p>The highest scores often went to rippled surfaces, faceted tiles and repeated motifs. Some highly scored textures obscure the larger composition. The lowest scores include near-blank fields and small isolated forms. Your keeper in set 3 shows why that distinction matters. A small outlined shape against a broad mint field can work.</p>
+<p>Median active area rose from 39% at pretraining to 64% at step 750 and 74% at step 1000. The top and bottom 40 had medians of 92% and 8%. Relief lighting occurred in 54% of draws, up from 35% at pretraining. Compositing fell from 77% to 55%. All 382 successful draws had distinct wiring.</p>
+<p>Hyperbolic or wallpaper maps appear in 109 of 382 draws, including 16 of the top 40 and 7 of the bottom 40. A separate sample had 93 of 383 overall and 16 of the top 40. Watch for concentration among high scores. The blind advantage extends beyond these patterns.</p>
+<h2>How the frozen head performed</h2>
+<p>Agreement counts strict preferences predicted correctly using the full ballot images. Tied pairs contribute to loss. A rejected set supplies no ranking. Only the blind sets compare checkpoints.</p>
+<div class="scroll"><table id="scores"></table></div>
+<p id="fit"></p><p>Leave-one-set-out validation can separate original keepers from related variations. Its accuracy may be optimistic for unfamiliar graphs.</p>
+<h2>Review your choices</h2>
+<p>Scores below each image come from the head frozen before this ballot. Click an image for its original render.</p>
+<select id="filter"><option value="">All sets</option></select>
+<div id="sets"></div>
+<script type="module">
+const $=id=>document.getElementById(id)
+const [m,rows]=await Promise.all(['metrics','results'].map(k=>fetch('online-blind1000/'+k+'.json').then(r=>r.json())))
+const b=m.blind,p=x=>(100*x).toFixed(1)+'%',f=x=>x.toFixed(3)
+$('summary').textContent='Step 1000 earned '+p(b.share)+' of cross-policy preferences with half credit for ties. The 95% bootstrap interval across '+b.sets+' ranked blind sets was '+b.ci.map(p).join(' to ')+'. Step 1000 had '+b.pairs[0]+' wins, '+b.pairs[1]+' ties and '+b.pairs[2]+' losses against epoch 10. Keepers split '+b.kept.join(' to ')+' in the same order.'
+const labels={blind:'Blind',uncertain:'Model disagreement',high:'High scoring',random:'Random'}
+$('scores').innerHTML='<tr><th>Source</th><th>Ranked</th><th>Keepers</th><th>Agreement</th><th>Loss</th></tr>'
+for(const [k,label] of Object.entries(labels)){
+ const a=rows.filter(r=>r.kind===k),s=m.byKind[k].review
+ $('filter').add(new Option(label,k))
+ $('scores').insertAdjacentHTML('beforeend','<tr>'+[label,a.filter(r=>r.tiers).length+' / '+a.length,a.flatMap(r=>r.keepers).filter(x=>x.keep).length,s.hits+' / '+s.strict,f(s.loss)].map(x=>'<td>'+x+'</td>').join('')+'</tr>')
+}
+$('fit').textContent='Cumulative refit with L2 = '+m.l2+'. Training loss '+f(m.train.loss)+', leave-one-set-out loss '+f(m.cv.loss)+'. Held-out accuracy on strict pairs was '+p(m.cv.hits/m.cv.strict)+'.'
+function render(){
+ $('sets').innerHTML=rows.filter(r=>!$('filter').value||r.kind===$('filter').value).map(r=>'<article><h3>Set '+r.number+' · '+labels[r.kind]+(r.tiers?'':' · Rejected')+'</h3><section>'+r.images.map((key,i)=>{
+ const url=key.replace('/','/detail/')+'.webp'
+ return '<figure><a href="'+url+'"><img alt="Artwork '+(i+1)+'" loading="lazy" src="'+url+'"></a><figcaption>'+(r.tiers?'Tier '+r.tiers[i]:'')+(r.keepers.some(k=>k.image===key&&k.keep)?' · <b>Keeper</b>':'')+'<small>'+(r.current[i]?'Step 1000':'Epoch 10')+' · '+f(r.review[i])+'</small></figcaption></figure>'
+ }).join('')+'</section></article>').join('')
+}
+$('filter').onchange=render
+render()
+</script>

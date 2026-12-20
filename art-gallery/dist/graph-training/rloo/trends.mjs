@@ -1,7 +1,7 @@
 const $=x=>document.querySelector(x)
 const step=Number(new URLSearchParams(location.search).get('step'))||1525
 const dir='trends/'+step+'/'
-const {groups,rows,replica}=await fetch(dir+'data.json',{cache:'no-store'}).then(r=>r.json())
+const {groups,rows,replica,texture}=await fetch(dir+'data.json',{cache:'no-store'}).then(r=>r.json())
 $('h1').textContent+=' · Step '+step
 $('#intro').textContent=rows.length+' fresh renders ranked by the aesthetic head used for training. Select any image to inspect its graph. Use the arrow keys to compare adjacent ranks.'
 $('#notes').hidden=step!==1525
@@ -69,3 +69,11 @@ function table(keys){
 $('#metrics').innerHTML=table([...Object.keys(labels),'Sculptural','Painterly','Illustrative','Graphic','Atmospheric'])
 $('#operations').innerHTML=table([...new Set(Object.values(groups).flatMap(g=>Object.keys(g.ops)))].sort())
 if(replica)$('#replica').textContent='Independent evaluation draws with a hyperbolic or wallpaper map · '+replica.map(([n,total],i)=>['Overall','Top','Bottom'][i]+' '+n+' / '+total).join(' · ')
+
+if(texture){
+ const body=Object.entries(texture).map(([key,r])=>'<tr><td>'+(key==='0'?'Epoch 10':key)+'</td><td>'+(100*r.active).toFixed(1)+'%</td><td>'+(100*r.spread).toFixed(1)+'%</td>'+[r.change,r.texture,r.residual].map(x=>'<td>'+x.toFixed(3)+'</td>').join('')+'</tr>').join('')
+ $('#metrics').insertAdjacentHTML('beforebegin',`<div id="texture"><h2>How much of the score change tracks texture?</h2>
+ <p>A linear model fitted on epoch-10 draws estimates the shift associated with changes in active area, detail spread and luminance contrast. All columns use means. Score changes are relative to epoch 10 using the same frozen training head.</p>
+ <article><table><tr><th>Checkpoint</th><th>Active area</th><th>Spread</th><th>Score change</th><th>Texture estimate</th><th>Remainder</th></tr>${body}</table></article>
+ <p>Spread measures how evenly local contrast is distributed. These are associations. The remainder can include other biases and does not measure aesthetic progress.</p></div><h2>Image and graph statistics</h2>`)
+}

@@ -1,10 +1,11 @@
 const $=selector=>document.querySelector(selector)
 const requested=Number(new URLSearchParams(location.search).get('study'))
 const round=new URLSearchParams(location.search).get("round")
-const blind=/^(?:blind|adaptive)[1-9][0-9]*$/.test(round)
+const blind=/^(?:blind|adaptive|keeper)[1-9][0-9]*$/.test(round)
 const fresh=round==='fresh00'
-const online=fresh||blind||/^[0-9]$/.test(round)
-const roundId=fresh||blind?round:'0'+round
+const corrective=round==='corrective1250'
+const online=fresh||blind||corrective||/^[0-9]$/.test(round)
+const roundId=fresh||blind||corrective?round:'0'+round
 const revision=online?8:[1,3,4,5,6,7].includes(requested)?requested:2
 if(revision>=3){
   document.title='Artwork comparisons · Study 0'+revision
@@ -39,6 +40,18 @@ if(blind){
 const originalStudy=online?'prodegal-online-round-'+roundId:'prodegal-best-worst-v'+revision
 const groups=await fetch(online?'online-'+roundId+'/groups.json':'study-v'+revision+'.json').then(r=>r.json())
 const tiered=fresh||groups[0]?.ranking==='tiers'
+if(tiered && round?.startsWith('adaptive')){
+  document.title='Artwork comparisons · Step '+round.slice(8)
+  $('#label').textContent='Artwork comparisons / Step '+round.slice(8)
+}
+if(tiered && round?.startsWith('keeper')){
+  document.title='Keeper exploration · Artwork comparisons'
+  $('#label').textContent='Keeper exploration / '+groups.length+' sets'
+}
+if(tiered && corrective){
+  document.title='Artwork comparisons · Keeper follow-up'
+  $('#label').textContent='Keeper follow-up / '+groups.length+' sets'
+}
 const study=originalStudy+(tiered?'-tiers-v1':'')
 $('progress').max=groups.length
 if(revision===3)groups.forEach((g,i)=>{

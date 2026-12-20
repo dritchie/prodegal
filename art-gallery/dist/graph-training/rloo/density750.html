@@ -1,0 +1,40 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Where detail falls</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<style>
+h1{font-size:clamp(32px,5vw,52px);margin-bottom:12px}
+nav{display:flex;flex-wrap:wrap;gap:16px}nav a{font-size:14px}
+table{white-space:nowrap}.scroll{overflow:auto}
+td,th{padding:10px}tr:first-child{color:#abdcca}
+#sets article{padding-top:14px}article h3{margin:0 0 12px;font-weight:750}
+figure{margin:0}figcaption{padding:6px 0}figure img{border-radius:5px}
+@media(max-width:620px){section{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style>
+#pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,382px),1fr));gap:18px}
+#pairs section{grid-template-columns:1fr 1fr}
+#pairs article{margin:4px 0}
+button,select{font:inherit;color:inherit;background:#292a2e;border:1px solid #666;border-radius:5px;padding:6px}
+</style>
+<nav><a href="/">Gallery</a><a href="blind750.html">Step 750 results</a></nav>
+<h1>Where detail falls</h1>
+<p>Across 61 strict preferences in 36 sets, you chose the more concentrated composition 14 times. The reward model selected it six times, agreeing on four of your 14 choices. It selected the more evenly textured image on 45 of the other 47 pairs.</p>
+<p>Each prediction comes from a fresh fit with the entire four-image set held out. The data covers Round 0 and the three blind ballots through step 750. These examples were selected after voting. Several pairs share one artwork.</p>
+<details><summary>How spread is measured</summary>
+<p>Resize the gallery image to 192 pixels per side and divide it into 144 tiles. For each tile measure the standard deviation of luminance. Spread is the squared sum of these deviations divided by 144 times the sum of their squares. It approaches 100% when contrast is equally distributed. We compare images at or below 50% with those at or above 80%, excluding constant images. The cutoffs are exploratory. This detects where texture occurs and can miss other forms of minimalism.</p></details>
+<p>Left is concentrated, right is spread out. Click either image for the 900 px original.</p>
+<label>Show <select id="filter"><option value="miss">Your concentrated picks the model missed</option><option value="both">Both chose concentrated</option><option value="all">All 61 pairs</option></select></label>
+<div id="pairs"></div>
+<script type=module>
+const data=await fetch('online-blind750/density.json').then(r=>r.json())
+const select=document.querySelector('select')
+function draw(){
+ document.querySelector('#pairs').innerHTML=data.filter(r=>select.value==='all'||!r.human&&r.model===Number(select.value==='miss')).map(r=>{
+ const label=['Round 0','Step 250','Step 500','Step 750'][Math.floor(r.set/40)]
+ return '<article><h3>'+label+' · Set '+(1+r.set%40)+'</h3><section>'+r.files.map((src,i)=>'<figure><a href="'+src+'"><img loading="lazy" src="'+src+'" alt="Artwork"></a><figcaption>'+Math.round(100*r.spread[i])+'% spread'+(r.human===i?' · <b>You</b>':'')+(r.model===i?' · <strong>Model</strong>':'')+'</figcaption></figure>').join('')+'</section></article>'
+ }).join('')
+}
+select.onchange=draw
+draw()
+</script>

@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KL training · Steps 501–750</title>
+<style>
+body{max-width:1050px;margin:4vw auto;padding:0 18px 4em;background:#191b1d;color:#f5f0e9;font:16px/1.5 system-ui}
+h1,h2{font:clamp(31px,4vw,46px) Georgia;margin:30px 0 12px}h2{font-size:28px}p{max-width:830px;color:#cacace}b,a{color:#9ddfcd}small{display:block;color:#c6c6ca}section{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;text-align:right;white-space:nowrap}th,td{padding:9px;border-bottom:1px solid #48494a}th{font-weight:500;color:#c5c7ce}th:first-child,td:first-child{text-align:left}tr.focus{background:#203932}
+select,button{padding:8px;color:inherit;background:#292c30;font:inherit;border:1px solid #68696a;border-radius:6px}
+nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}article{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}img{display:block;width:100%;margin-bottom:6px}summary{cursor:pointer;margin:18px 0;color:#9ddfcd}@media(max-width:680px){article{grid-template-columns:repeat(2,1fr)}}
+</style>
+<a href="/">Gallery</a> · <a href="preferences.html?round=fresh00">Round 0</a>
+<h1>KL training · Steps 501–750</h1>
+<p>Endymion · 128 draws per update · 108 fresh tier rankings · β 2 per mean token KL. Size cost applies above 32 generated nodes.</p>
+<p><a href="blind500.html">Step 500 results</a> · The updated head uses 488 strict pairs and 160 ties. Leave-one-set-out accuracy was 74.2%. Weighted log loss was 0.526 in training and 0.577 on held-out sets.</p>
+<h2 id="status">Connecting…</h2><progress max="250" style="width:100%"></progress>
+<p id="time"></p>
+<a id="vote" hidden href="blind750.html">View results ↗</a>
+<p>Each row averages up to ten batches. Objective includes the KL cost. KL averages within each program first. Quality is the standardized TIPS score. Distance measures SigLIP novelty and nodes count live operations.</p>
+<section><table><thead><tr><th>Updates</th><th>Objective</th><th>Quality</th><th>KL</th><th>Distance</th><th>Nodes</th><th>Rendered</th><th>Sec / step</th></tr></thead><tbody></tbody></table></section>
+<script>
+async function refresh(){
+ const r=await fetch('fresh750/data.json',{cache:'no-store'})
+ const a=(await r.json()).filter(x=>x.beta)
+ document.querySelector('progress').value=a.length
+ document.querySelector('#status').textContent=(500+a.length)+' / 750 updates'+(a.length===250?' · training complete':'')
+ document.querySelector('#time').textContent='Last sync '+new Date(r.headers.get('last-modified')).toLocaleString()+' · Refreshes every minute'
+ let rows=''
+ for(let i=0;i<a.length;i+=10){
+ const b=a.slice(i,i+10)
+ rows='<tr><td>'+(i+501)+'–'+(i+500+b.length)+'</td>'+['objective','quality','program_kl','distance','nodes','rendered','seconds'].map((k,j)=>'<td>'+(b.reduce((t,x)=>t+x[k],0)/b.length).toFixed([3,3,5,4,1,1,1][j])+'</td>').join('')+'</tr>'+rows
+ }
+ document.querySelector('tbody').innerHTML=rows
+ if(a.length===250){
+   const ready=(await fetch('fresh750/ready.json',{cache:'no-store'})).ok
+   document.querySelector('#vote').hidden=!ready
+   document.querySelector('#status').textContent='750 / 750 updates · '+(ready?'review complete':'preparing blind review')
+   document.querySelector('#time').textContent='Training complete · '+(a.reduce((n,x)=>n+x.seconds,0)/60).toFixed(1)+' min · '+a.reduce((n,x)=>n+x.rendered,0).toLocaleString()+' of 32,000 draws rendered'
+ }
+}
+refresh()
+setInterval(refresh,60000)
+</script>

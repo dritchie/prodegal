@@ -1,0 +1,55 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Keeper exploration · Results</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<style>
+h1{font-size:clamp(32px,5vw,52px);margin-bottom:12px}
+nav{display:flex;flex-wrap:wrap;gap:16px}nav a{font-size:14px}
+table{white-space:nowrap}.scroll{overflow:auto}
+td,th{padding:10px}tr:first-child{color:#abdcca}
+#sets article{padding-top:14px}article h3{margin:0 0 12px;font-weight:750}
+figure{margin:0}figcaption{padding:6px 0}figure img{border-radius:5px}
+@media(max-width:620px){section{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style>section{gap:12px}article{padding-top:12px}summary{cursor:pointer}select{margin:10px 0}figure img{aspect-ratio:1}figcaption{font-size:14px}</style>
+<nav><a href="/">Gallery</a><a href="blind1250.html">Blind results</a><a href="trends.html?step=1250">Step 1250 trends</a><a href="keeper1000.html">Previous survey</a><a href="headstudy1250.html">Reward head comparison</a></nav>
+<h1>Keeper challenges · Step 1250</h1>
+<p id="summary"></p>
+<p>Each challenge deliberately paired a previously liked image with two higher-scoring alternatives of the same broad style. Both alternatives outranked it at native resolution even when the original set and its related variations were excluded from fitting. These pairs measure a selected weakness. They cannot estimate the error rate on random draws.</p>
+<h2>Did the correction generalize?</h2>
+<p id="transfer"></p>
+<p>For each of ten trials, the original keeper’s set, its earlier follow-ups and the current challenge were held out together. Both fits used all ten new neighborhood sets. The second fit added the nine other challenges. Margins are raw keeper scores minus alternative scores. Positive values favor the keeper.</p>
+<h2>New images kept</h2>
+<table id="counts"><tr><th>Source</th><th>Challenges</th><th>Neighborhoods</th></tr></table>
+<p id="metrics"></p>
+<h2>Review the comparisons</h2>
+<p>Scores show the frozen head before this survey. Challenge sets also show the refit, which includes your votes. Click any image for its native render.</p>
+<select id="filter"><option value="all">All 20 sets</option><option value="challenge">Challenges</option><option value="local">Neighborhoods</option></select>
+<div id="sets"></div>
+<script type="module">
+const {rows,train,cv,pilot,challenges:c,transfer:t}=await (await fetch('online-keeper1250/results.json')).json()
+const el=id=>document.getElementById(id),f=x=>x.toFixed(2)
+const labels={keeper:'Original keeper',mutation:'Graph edit',completion:'Completion',retrieval:'Retrieval',high:'High-scoring draw'}
+const challenge=r=>r.kinds.includes('keeper')
+el('summary').textContent='Original keepers won '+c.wins+' comparisons, tied '+c.ties+' and lost '+c.losses+'. You kept all ten originals again.'
+el('transfer').textContent='Adding the other nine challenges improved '+t.improved+' of '+t.n+' strict score margins. The mean moved from '+f(t.margin[0])+' to '+f(t.margin[1])+'. Correct rankings went from '+t.hits[0]+' to '+t.hits[1]+'. After fitting all votes, the head ranked '+t.hits[2]+' of '+t.n+' correctly on those same training examples.'
+for(const kind of ['mutation','completion','retrieval','high']){
+ const cells=[true,false].map(test=>{
+ const a=rows.filter(r=>challenge(r)===test).flatMap(r=>r.images.flatMap((k,i)=>r.kinds[i]===kind?[r.kept.includes(k)]:[]))
+ return a.length?a.filter(Boolean).length+' / '+a.length:'—'})
+ el('counts').insertAdjacentHTML('beforeend','<tr><td>'+labels[kind]+'</td><td>'+cells.join('</td><td>')+'</td></tr>')
+}
+el('metrics').textContent='The frozen head predicted '+pilot.correct+' of '+pilot.strict+' strict choices in this survey. Cumulative training loss was '+train.loss.toFixed(3)+'. Grouped ten-fold validation loss was '+cv.loss.toFixed(3)+' with '+cv.correct+' of '+cv.strict+' strict pairs correct.'
+function render(){
+ el('sets').innerHTML=rows.map((r,j)=>{
+ const type=challenge(r)?'challenge':'local'
+ if(!['all',type].includes(el('filter').value))return ''
+ return '<article><h3>Set '+(j+1)+' · '+(challenge(r)?'Challenge':'Neighborhood · <a href="'+r.anchor.replace('/','/detail/')+'.webp">View original</a>')+'</h3><section>'+r.images.map((k,i)=>{
+ const url=k.replace('/','/detail/')+'.webp'
+ return '<figure><a href="'+url+'"><img loading="lazy" src="'+url+'" alt="'+labels[r.kinds[i]]+'"></a><figcaption>'+labels[r.kinds[i]]+(r.kept.includes(k)?' · <b>Kept</b>':'')+'<small>Tier '+r.tiers[i]+' · '+f(r.scores[i])+(r.refit?' → '+f(r.refit[i]):'')+'</small></figcaption></figure>'
+ }).join('')+'</section></article>'
+ }).join('')
+}
+el('filter').onchange=render
+render()
+</script>

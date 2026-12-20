@@ -42,8 +42,10 @@ def pool(step):
             layers=ops.count('layer'),maps=sum(o.startswith('map_') for o in ops),
             style=int((sig[i]@txt.T).argmax()),nn=float(np.partition(dist[i],4)[:5].mean())))
     return sorted(a,key=lambda r:-r['score'])
+from texture import texture,attribution
 def measure(r,d):
     im=Image.open(d/(r['name']+'.webp')).convert('RGB')
+    r['spread']=float(texture(im)[1])
     x=np.asarray(im,dtype=np.float32)/255
     y=x@np.array([.2126,.7152,.0722],dtype=np.float32)
     chroma=x.max(2)-x.min(2)
@@ -74,9 +76,10 @@ def summarize(a):
 
 def run():
     groups={}
+    pools={}
     paths=[0]+[s for s in (1025,1275) if s<target]
     paths+=sorted(int(f.name[5:]) for f in base.glob('blind[0-9]*') if f.name[5:].isdigit() and 1525<=int(f.name[5:])<=target)
-    if target==250:paths=[0,250]
+    if target in (250,500,750,1000,1250):paths=list(range(0,target+1,250))
     assert paths[-1]==target
     for step in paths:
         rows=pool(step)
@@ -86,13 +89,14 @@ def run():
             if step==target:
                 (dest/(r['name']+'.webp')).write_bytes((d/(r['name']+'.webp')).read_bytes())
                 r['detail']=(dest/'detail'/(r['name']+'.webp')).exists()
+        pools[step]=rows
         groups[str(step)]=summarize(rows)
     groups['top']=summarize(rows[:40])
     groups['bottom']=summarize(rows[-40:])
     for r in rows:del r['shape']
     # Repeat graph checks on the disjoint evaluation draws (no ballot selection).
     replica=replicate(target)
-    data=dict(step=target,groups=groups,rows=rows,replica=replica)
+    data=dict(step=target,groups=groups,rows=rows,replica=replica,texture=attribution(pools))
     if (root/f'online-blind{target}/results.json').exists():
         votes=read(root/f'online-blind{target}/results.json')
         labels={}
@@ -121,7 +125,7 @@ def run():
         print(k,*[g['ops'].get(k,0) for g in groups.values()])
 
 def replicate(step):
-    for run in ([base/'fresh250'] if step==250 else base.glob('round*/online*.*')):
+    for run in ([base/f'fresh{step}'] if step in (250,500,750,1000,1250) else base.glob('round*/online*.*')):
         if not (run/f'batch-{step+2}.json').exists():continue
         ids=[]; scores=[]; sizes=[]
         for i in range(step,step+3):

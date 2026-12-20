@@ -1,0 +1,62 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Step 750 · Results</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<style>
+h1{font-size:clamp(32px,5vw,52px);margin-bottom:12px}
+nav{display:flex;flex-wrap:wrap;gap:16px}nav a{font-size:14px}
+table{white-space:nowrap}.scroll{overflow:auto}
+td,th{padding:10px}tr:first-child{color:#abdcca}
+#sets article{padding-top:14px}article h3{margin:0 0 12px;font-weight:750}
+figure{margin:0}figcaption{padding:6px 0}figure img{border-radius:5px}
+@media(max-width:620px){section{grid-template-columns:repeat(2,1fr)}}
+</style>
+<nav><a href="/">Gallery</a><a href="blind250.html">Step 250</a><a href="blind500.html">Step 500</a><a href="fresh750.html">Training</a><a href="trends.html?step=750">Image and graph trends</a></nav>
+<h1>Epoch 10 versus step 750</h1>
+<p><b>No clear advantage.</b> Step 750 won 42 cross-model pairs, tied 38 and lost 52. With half credit for ties its share was 46.2%. Resampling whole sets gives a 95% interval of 36.4–56.1%. Seven sets were rejected. Each checkpoint faced different epoch-10 draws.</p>
+<div class="scroll"><table><tr><th>Against epoch 10<th>Share<th>Ranked sets<th>RL only at top<th>Both<th>Epoch 10 only<th>Keepers (RL / epoch 10)
+<tr><td>Step 250<td>45.1%<td>38<td>16<td>8<td>14<td>3 / 6
+<tr><td>Step 500<td>57.9%<td>35<td>18<td>5<td>12<td>6 / 5
+<tr><td>Step 750<td>46.2%<td>33<td>10<td>6<td>17<td>3 / 5</table></div>
+<h2>How the ballot was selected</h2>
+<p>The sampler received 381 epoch-10 and 384 step-750 renders. It excluded two by hash, then built sets with two images per policy, one predicted style and one mapping family. It favored nearby SigLIP embeddings while excluding near copies. All 160 selections were rendered again at 900 × 900. No TIPS scores or uncertainty estimates entered selection.</p>
+<p>Only 9 of the 80 selected step-750 images came from that pool’s top score decile. Fourteen came from the bottom decile. Their average percentile was 48. The equivalent epoch-10 counts were 11 and 6, averaging the 55th percentile.</p>
+<p>After selection, 64 reward heads trained on bootstrap samples of the 108 earlier ranked sets disagreed substantially on 41 of 240 pairs across 27 sets. At least 16 heads preferred each side. Among those split pairs you strictly ranked 21, tied 10 and rejected the sets containing the other 10. Disagreement is a proxy for uncertainty, not a measurement of learning gain. The counts below use the original rollout renders.</p>
+<h2>Where preferences differed</h2>
+<p>Each ranked set contributes four cross-model comparisons. Subgroups are small and exploratory. Wins and losses are from step 750’s perspective.</p>
+<div class="scroll" id="breakdown"></div>
+<h2>Reward predictions and refit</h2>
+<p>The frozen training head chose a top-tier image in 19 of 33 ranked sets. Its pick tied for last in four, always when one image stood out over three tied alternatives. In <a href="#set-21">set 21</a>, the head preferred B. You kept D, a very dark curved form with faint highlights.</p>
+<div class="scroll" id="fit"></div>
+<p>Accuracy excludes ties. Weighted loss gives ties a target of 0.5 and one-quarter weight before equalizing total weight per set. The refit uses 141 ranked sets across all four fresh ballots, with 626 strict pairs and 220 ties. Leaving one set out at a time gave a loss of 0.564 versus 0.518 in training. The gap is similar to the previous 0.050. The linear fit ran to convergence.</p>
+<h2>Image and graph trends</h2>
+<p>With the step-750 training head scoring all checkpoints, the median raw score rose from −0.231 at step 500 to −0.086. Blind preference share moved in the opposite direction. The high scores favor dense swirling surfaces and rhythmic lines. Some lose a clear focal point in the fine detail. The lowest scores include 12 nearly flat images, down from 23 under the previous head. The rest include isolated marks and large areas of negative space.</p>
+<p>Across 384 new draws, relief rose from 40% to 53%, iridescence from 45% to 52%, glaze from 42% to 46%, and bloom from 22% to 26% relative to step 500. Reaction fell from 35% to 34% versus 40% at epoch 10. The median live graph grew from 37 to 44.5 nodes. All 384 wiring patterns were distinct. Median neighbor distance fell from 0.092 to 0.088, close to epoch 10.</p>
+<p>Relief appears in 18 of the top 40 and 20 of the bottom 40. It is more common overall without dominating the top. Mappings account for 12 of the top 40 versus 97 of 384 overall. In a separate draw they account for 15 of the top 40. <a href="trends.html?step=750">Inspect ranked images and graphs</a>.</p>
+<h2>Review the ballot</h2>
+<label>Show <select id="filter"><option value="all">All 40 sets</option><option value="keep">Contains a keeper</option><option value="miss">Model pick in bottom tier</option><option value="reject">Rejected sets</option></select></label>
+<p>Each label shows your tier and the frozen head’s raw score on the review image. Select an image to open its 900 × 900 render.</p>
+<div id="sets"></div>
+<script type="module">
+const sampling=await fetch("online-blind750/sampling.json").then(r=>r.json())
+const [rows,m]=await Promise.all(['results','metrics'].map(k=>fetch('online-blind750/'+k+'.json').then(r=>r.json())))
+function table(id,cols,body){
+ document.getElementById(id).innerHTML='<table><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+body.map(row=>'<tr>'+row.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>'
+}
+const styles=['Sculptural','Painterly','Illustrative','Graphic','Atmospheric'],families=['Neither mapping','Hyperbolic','Wallpaper']
+table('breakdown',['Group','Sets','Wins','Ties','Losses','Share'],[...m.styles,...m.families].map((r,i)=>[[...styles,...families][i],r.sets,...r.pairs,(100*r.share).toFixed(1)+'%']))
+table('fit',['Evaluation','Strict pairs','Accuracy','Weighted loss'],[m.review,m.rollout,m.train,m.cv].map((r,i)=>[['Frozen · review renders','Frozen · rollout renders','Refit · training','Refit · held out'][i],r.hits+' / '+r.strict,(100*r.hits/r.strict).toFixed(1)+'%',r.loss.toFixed(3)]))
+const select=document.querySelector('#filter')
+function draw(){
+ document.querySelector('#sets').innerHTML=rows.filter(r=>{
+ const t=r.tiers
+ return select.value==='all'||select.value==='keep'&&r.keepers.some(k=>k.keep)||select.value==='reject'&&!t||select.value==='miss'&&t&&Math.min(...t)!==Math.max(...t)&&t[r.review.indexOf(Math.max(...r.review))]===Math.max(...t)
+ }).map(r=>'<article id="set-'+r.number+'"><h3>Set '+r.number+' · '+styles[r.style]+' · '+families[r.mapping]+' · Split pairs '+sampling.split[r.number-1]+'/6'+(r.reason?' · Rejected':'')+'</h3><section>'+r.images.map((k,i)=>{
+ const src=k.replace('/','/detail/')+'.webp',kept=r.keepers.some(a=>a.image===k&&a.keep)
+ return '<figure><a href="'+src+'"><img loading="lazy" alt="Artwork '+'ABCD'[i]+'" src="'+src+'"></a><figcaption>'+(r.current[i]?'<b>Step 750</b>':'Epoch 10')+(kept?' · <strong>Kept</strong>':'')+'<small>'+(r.tiers?'Tier '+r.tiers[i]+' · ':'')+r.review[i].toFixed(3)+'</small></figcaption></figure>'
+ }).join('')+'</section></article>').join('')
+}
+select.onchange=draw
+draw()
+if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()
+</script>

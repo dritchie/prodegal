@@ -119,7 +119,7 @@ for j,(g,order) in enumerate(zip(groups,orders,strict=True)):
 assert len(seen)==160 and (np.array(orders).sum(0)==20*target).all()
 (d/'plan.json').write_text(json.dumps(key))
 if target not in (275,525) or not (out/'groups.json').exists():
-    if target==250:
+    if target in (250,500,750):
         for m in manifest:m['ranking']='tiers'
     from review_pixels import prepare_details
     prepare_details(d,out,key,manifest,blind=True)

@@ -1,0 +1,63 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Reward heads · Step 1250</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<style>
+h1{font-size:clamp(32px,5vw,52px);margin-bottom:12px}
+nav{display:flex;flex-wrap:wrap;gap:16px}nav a{font-size:14px}
+table{white-space:nowrap}.scroll{overflow:auto}
+td,th{padding:10px}tr:first-child{color:#abdcca}
+#sets article{padding-top:14px}article h3{margin:0 0 12px;font-weight:750}
+figure{margin:0}figcaption{padding:6px 0}figure img{border-radius:5px}
+@media(max-width:620px){section{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style>
+td,th{text-align:right;padding:6px 10px}th:first-child,td:first-child{text-align:left}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%}tr{border-bottom:1px solid #35393b}
+tr.active{background:#27423d}td button{background:none;border:0;color:#9ddfcd;font:inherit;cursor:pointer}
+select{margin:5px 0 12px}#pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:16px}
+#pairs article{margin:0;padding:8px 0}#pairs section{grid-template-columns:1fr 1fr}figure img{aspect-ratio:1}small{font-size:13px}
+</style>
+<nav><a href="/">Gallery</a><a href="keeper1250.html">Keeper votes</a><a href="blind1250.html">Policy comparison</a><a href="trends.html?step=1250">Image trends</a></nav>
+<h1>Learning from keeper corrections</h1>
+<p>Step 1250 · 280 ranked sets · 1,227 strict preferences · 453 ties</p>
+<p>Both nonlinear TIPS heads could fit all 19 corrections. Neither transferred more than four to unseen families. Combined TIPS and SigLIP2 had the lowest overall validation loss, but fixed only one held-out ranking.</p>
+<h2>What changed after nine corrections?</h2>
+<p>Each trial holds out one keeper family. Compare the strict rankings correct before and after adding the nine other challenge sets. The last column counts margins that moved toward the keeper, even when the ordering stayed wrong.</p>
+<div class="scroll"><table><thead><tr><th>Model</th><th>Before</th><th>After</th><th>Improved margin</th></tr></thead><tbody id="controls"></tbody></table></div>
+<p>All counts are out of 19. Combined TIPS and SigLIP2 improved ordinary accuracy by 1.4 percentage points over TIPS. A paired bootstrap over ordinary sets gives an approximate 95% interval of −0.9 to +3.7 points. This does not account for model selection or refitting.</p>
+<h2>Compare reward heads</h2>
+<p>Fit and transfer count correct decisions on 19 strict keeper challenges. Fit includes those votes. Transfer excludes the entire keeper family and includes the other nine challenges. Ordinary accuracy covers 1,046 strict preferences outside the keeper surveys. Lower validation loss is better.</p>
+<label>Sort by <select id="sort"><option value="regular">Ordinary validation loss</option><option value="held">Challenge transfer</option><option value="fit">Challenge fit</option><option value="cv">Overall validation loss</option></select></label>
+<div class="scroll"><table><thead><tr><th>Model · setting</th><th>Fit</th><th>Transfer</th><th>Ordinary</th><th>Ordinary loss</th><th>All loss</th></tr></thead><tbody id="models"></tbody></table></div>
+<details><summary>Methods and limitations</summary>
+<p>All variants use the same weighted Bradley–Terry comparisons. Ten-fold validation groups original sets with related variations. Fit and transfer use separate fits. The one tied challenge pair contributes to training but is excluded from strict accuracy.</p>
+<p>Linear settings give the L2 coefficient. TIPS uses 448-pixel inputs, SigLIP2 and DINOv2 use 224. Pooled uses the pooling head or class token. Mean averages patch features. Combined models concatenate equally weighted normalized TIPS and mean features. Neural settings give Adam updates on centered TIPS features with a linear skip connection, averaging scores across three seeds. MLP uses 32 tanh units. Quadratic uses eight products of learned projections. Weight settings multiply the ten challenge sets’ influence at L2 0.125. Weight 0 omits their labels even for the fit column.</p>
+<p>These ten families were chosen because TIPS already misranked them. The two comparisons per family share an original. A different encoder may benefit simply from disagreeing with TIPS. These are exploratory results from a shared evaluation set.</p></details>
+<h2 id="caseTitle">Inspect the challenges</h2>
+<p>Choose a model in the table. The left image is the keeper you preferred. The right is its higher-scoring competitor under the original head. Positive margins favor the keeper. Raw margin scales vary across models.</p>
+<div id="pairs"></div>
+<script type="module">
+const {results,examples}=await (await fetch('headstudy1250/data.json')).json()
+const $=s=>document.querySelector(s), f=x=>x.toFixed(3)
+const count=(r,j)=>r.pairs.filter(p=>p[j]>0).length
+$('#controls').innerHTML=Object.entries(results).filter(([,r])=>r.control).map(([k,{control:c}])=>'<tr><td>'+k+'</td><td>'+c.before+'</td><td>'+c.after+'</td><td>'+c.improved+'</td></tr>').join('')
+let selected='TIPS-0.125'
+function show(){
+ const key=$('#sort').value
+ const metric=r=>key==='fit'?-count(r,1):key==='held'?-count(r,2):r[key][2]
+ $('#models').innerHTML=Object.entries(results).sort((a,b)=>metric(a[1])-metric(b[1])).map(([k,r])=>
+ '<tr class="'+(k===selected?'active':'')+'"><td><button>'+k+'</button></td><td>'+count(r,1)+'</td><td>'+count(r,2)+'</td><td>'+(100*r.regular[0]/r.regular[1]).toFixed(1)+'%</td><td>'+f(r.regular[2])+'</td><td>'+f(r.cv[2])+'</td></tr>').join('')
+ for(const b of document.querySelectorAll('td button'))b.onclick=()=>{selected=b.textContent;show();$('#caseTitle').scrollIntoView()}
+ $('#caseTitle').textContent='Challenges · '+selected
+ $('#pairs').innerHTML=examples.map(({group,keeper,other},i)=>{
+ const [,fit,held]=results[selected].pairs[i]
+ return '<article>Set '+group+'<section>'+[keeper,other].map((k,j)=>{
+ const url=k.replace('/','/detail/')+'.webp'
+ return '<figure><a href="'+url+'"><img loading="lazy" alt="'+(j?'Competitor':'Keeper')+'" src="'+url+'"></a></figure>'
+ }).join('')+'</section><small>Fit '+f(fit)+' · Held out <b style="color:'+(held>0?'#9ddfcd':'#ffb68e')+'">'+f(held)+'</b></small></article>'
+ }).join('')
+}
+$('#sort').onchange=show
+show()
+</script>

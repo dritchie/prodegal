@@ -1,0 +1,48 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Keeper retrieval · Step 750</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<style>
+h1{font-size:clamp(32px,5vw,52px);margin-bottom:12px}
+nav{display:flex;flex-wrap:wrap;gap:16px}nav a{font-size:14px}
+table{white-space:nowrap}.scroll{overflow:auto}
+td,th{padding:10px}tr:first-child{color:#abdcca}
+#sets article{padding-top:14px}article h3{margin:0 0 12px;font-weight:750}
+figure{margin:0}figcaption{padding:6px 0}figure img{border-radius:5px}
+@media(max-width:620px){section{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style>
+body{max-width:1120px}
+p{max-width:810px}
+section{grid-template-columns:1.3fr repeat(4,1fr);gap:12px}
+figure:first-child{margin-right:10px}
+figcaption{margin:7px 0}
+article h3{font-weight:500;margin-bottom:4px}
+#list article{padding:8px 0}
+#list article p{font-size:14px;margin:0 0 12px}
+select{max-width:100%;margin:4px}
+@media(max-width:650px){section{grid-template-columns:1fr 1fr}figure:first-child{grid-column:1/-1;max-width:250px;margin:auto}}
+</style>
+<nav><a href="/">Gallery</a><a href="adaptive750.html">Adaptive results</a><a href="blind750.html">Step 750 results</a><a href="keeper750.html">Keeper results</a></nav>
+<h1>Which keepers get overlooked?</h1>
+<p>10 of 28 keepers had weaker visual matches in the highest-scoring 10% of draws than in at least 90% of equally sized random samples. In five of those cases the model also failed to rank the keeper first in its original set.</p>
+<p><b>Retrieval audit only.</b> Each row starts with a keeper from an earlier ballot followed by its four closest available neighbors in the entire pool. The neighbors are 192 px evaluation thumbnails. Similarity is not a judgment of quality.</p>
+<details><summary>How to read these numbers</summary>
+<p>For each keeper we refit the current linear TIPS head leaving out its entire four-image set. The rank uses the original full renders. Pool percentiles use rollout renders to keep scoring consistent. Of 2,299 successful draws across the three checkpoint studies, 1,809 remained after excluding duplicates and all ballot hashes.</p>
+<p>Coverage measures mean cosine similarity to the five closest SigLIP matches in the top scoring decile. The reference uses 1,000 equally sized random samples without replacement within each sample. A low percentile signals weaker coverage than random. Near copies with cosine similarity at least 0.96 to the keeper are excluded. Thumbnails also exclude near copies of one another. These exploratory percentiles do not establish statistical significance or whether the retrieved work is beautiful.</p>
+<p>Generation coverage compares the five closest matches in equally sized samples of unreviewed epoch 10 and step 750 draws, averaged over 100 subsamples without using reward scores. Lower values mean less visual resemblance in the available draws.</p>
+</details>
+<label>Show <select id="mode"><option value="all">All keepers, least covered first</option><option value="weak">Weak coverage</option><option value="both">Weak coverage and missed favorite</option><option value="rank">Missed favorite</option></select></label>
+<span id="count"></span><div id="list"></div>
+<script type="module">
+const {rows}=await (await fetch('keepers750/data.json')).json()
+const el=id=>document.getElementById(id),pct=x=>(100*x).toFixed(1)+'%'
+function render(){
+ const mode=el('mode').value
+ const shown=rows.filter(r=>({all:true,weak:r.percentile<.1,both:r.percentile<.1&&r.rank>1,rank:r.rank>1})[mode])
+ el('count').textContent=shown.length+' keepers'
+ el('list').innerHTML=shown.map(r=>'<article><h3><a href="blind'+r.step+'.html#set-'+r.group+'">Step '+r.step+' · Set '+r.group+'</a> · Ranked '+r.rank+' of 4</h3><p>Top-decile coverage '+r.coverage.toFixed(3)+' · Random mean '+r.random.toFixed(3)+' · Matched or exceeded '+pct(r.percentile)+' of random pools</p><p>Generation coverage · Epoch 10 '+r.generation[0].toFixed(3)+' · Step 750 '+r.generation[1].toFixed(3)+'</p><section><figure><a href="'+r.src+'"><img alt="Keeper" loading="lazy" src="'+r.src+'"></a><figcaption><b>Your keeper</b><small>Score percentile '+pct(r.pct)+'</small></figcaption></figure>'+r.neighbors.map(n=>'<figure><img alt="Neighbor" loading="lazy" src="keepers750/'+n.src+'"><figcaption>Similarity '+n.similarity.toFixed(3)+'<small>Score percentile '+pct(n.pct)+' · '+(n.policy?'Step '+n.policy:'Epoch 10')+'</small></figcaption></figure>').join('')+'</section></article>').join('')
+}
+el('mode').onchange=render
+render()
+</script>

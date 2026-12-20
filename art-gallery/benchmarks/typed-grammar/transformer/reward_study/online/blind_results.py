@@ -11,6 +11,12 @@ study=('adaptive' if '--adaptive' in sys.argv else 'blind')+str(target)
 d=Path(f'online/{study}')
 out=root/f'online-{study}'
 read=lambda p:json.loads(p.read_text())
+if study in ('adaptive750','blind1000','blind1250'):
+    from mixed_results import process
+    import subprocess
+    print(process(target,read(Path.home()/f'Downloads/artwork-round-{study}-tiers-40.json')))
+    if target in (1000,1250):subprocess.run([sys.executable,'online/trends.py',str(target)],check=True)
+    raise SystemExit
 manifest=read(out/'groups.json')
 tiered=manifest[0].get('ranking')=='tiers'
 suffix='-tiers' if tiered else ''
