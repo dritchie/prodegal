@@ -1,0 +1,72 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Spatial preference models · Step 1250</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<style>
+h1{font-size:clamp(32px,5vw,52px);margin-bottom:12px}
+nav{display:flex;flex-wrap:wrap;gap:16px}nav a{font-size:14px}
+table{white-space:nowrap}.scroll{overflow:auto}
+td,th{padding:10px}tr:first-child{color:#abdcca}
+#sets article{padding-top:14px}article h3{margin:0 0 12px;font-weight:750}
+figure{margin:0}figcaption{padding:6px 0}figure img{border-radius:5px}
+@media(max-width:620px){section{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style>
+td,th{text-align:right;padding:7px 10px;border-bottom:1px solid #414548}td:first-child,th:first-child{text-align:left}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}select{max-width:100%;margin:6px 0 16px}
+summary{cursor:pointer;color:#9ddfcd}#examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(275px,1fr));gap:18px}
+#examples article{padding:10px 0;margin:2px 0}#examples section{grid-template-columns:1fr 1fr}figure img{aspect-ratio:1}small{font-size:13px}
+svg{width:100%;max-width:720px;background:#222628;border-radius:6px}svg text{fill:#ddd;font:13px system-ui}
+</style>
+<nav><a href="/">Gallery</a><a href="balanced1250.html">Balanced votes</a><a href="corrective1250.html">Corrective votes</a><a href="conflict1250.html">Gradient analysis</a><a href="#review">View pairs</a></nav>
+<h1>Can spatial comparisons recover missed keepers?</h1>
+<p>Step 1250 · 323 training sets · 10 reserved keeper families · 2 surveys</p>
+<p>Using all 196 patches recovered three strict comparisons over the pooled pair model. All three came from balanced sets 9, 13 and 17. The simpler SigLIP2 linear head already recovered sets 9 and 17. The full patch model’s loss increased across the complete reserved sets, and neither LoRA setting beat its frozen scalar control on strict keeper choices.</p>
+<p>In set 9, larger faceted shapes compete with fine mottling. Set 17 contrasts clearly separated radial motifs with smaller repeating ones. These cases suggest the model can sometimes use spatial structure. They do not establish a general preference for a particular density.</p>
+<h2>Fit and transfer</h2>
+<p>Fit and transfer count strict decisions between a keeper and a higher-scoring alternative. Fit uses training examples. Transfer uses reserved families. You preferred the keeper in 17 of those 20 decisions. “Picked keeper” counts how often the model chose that side, regardless of your vote.</p>
+<div class="scroll"><table><thead><tr><th>Model</th><th>Epoch</th><th>Fit</th><th>Transfer</th><th>Picked keeper</th><th>Ordinary</th><th>Ordinary loss</th><th>Reserved loss</th></tr></thead><tbody id="models"></tbody></table></div>
+<p>Ordinary accuracy covers 994 strict pairs in ten-fold grouped validation. Reserved loss covers all six comparisons in each of the 20 reserved sets, including ties. Lower loss is better. The same ten families appear in both surveys. The studies deliberately chose cases where earlier TIPS scores favored the alternative.</p>
+<h2>Training curves</h2>
+<label>Neural model <select id="model"></select></label>
+<p><b>Ordinary validation loss</b> and <strong>training loss</strong>. The marker shows the epoch with lowest ordinary loss. Reserved labels were excluded from all training and epoch selection.</p>
+<div id="plot"></div>
+<div class="scroll"><table><thead><tr><th>Epoch</th><th>Training loss</th><th>Ordinary loss</th><th>Fit</th><th>Transfer</th><th>Reserved loss</th></tr></thead><tbody id="curve"></tbody></table></div>
+<details><summary>Experimental design</summary>
+<p>All fits used both surveys and the same tier-derived Bradley–Terry comparisons. The 17 earlier sets related to reserved families were also excluded. Each neural row averages logits from three initializations. Epochs 1, 2, 4, 8 and 16 were considered. Ordinary results are used for selection, so they are exploratory. The three linear baselines use L2 0.125.</p>
+<p>TIPS uses 448-pixel inputs. SigLIP2 uses 224-pixel inputs. The pooled comparator and the spatial comparators share a global scoring path. A learned directional comparison is evaluated both ways and subtracted to preserve order symmetry. The spatial path compares each patch with a soft match in the other image and uses position information. The 7 × 7 version averages neighboring tokens. The 14 × 14 version keeps all 196.</p>
+<p>The scalar control and LoRA runs use mean-pooled SigLIP2 tokens. Low-rank updates adapt the last feed-forward output projection before final layer normalization, with rank 4 and learning rates 0.002 or 0.0002. The backbone up to that projection is frozen. This experiment does not test updating earlier blocks.</p></details>
+<h2 id="review">Reserved comparisons</h2>
+<p>The original keeper is on the left. A positive margin favors it. Select either image for the native 900 × 900 render. Margin scales differ across models.</p>
+<select id="view"></select> <select id="filter"><option value="strict">Strict choices</option><option value="miss">Disagreements</option><option value="tie">Ties</option><option value="all">All 30 pairs</option></select>
+<div id="examples"></div>
+<script type="module">
+const {models,pairs}=await (await fetch('spatial1250/data.json')).json()
+const labels={TIPS:'TIPS linear',SigLIP2:'SigLIP2 linear',Combined:'TIPS + SigLIP2',pair:'Pooled pair',spatial:'Spatial 7 × 7',fine:'Spatial 14 × 14',scalar:'Frozen scalar',lora:'LoRA',slow:'LoRA · lower rate'}
+const $=s=>document.querySelector(s),f=n=>n.toFixed(3),count=r=>r.hits+'/'+r.n,row=a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+for(const [k,name] of Object.entries(labels)){
+ const r=models[k]
+ $('#models').insertAdjacentHTML('beforeend',row([name,r.epoch??'—',count(r.fit),count(r.transfer),r.transfer.keeper+'/20',(100*r.ordinary.hits/r.ordinary.n).toFixed(1)+'%',f(r.ordinary.loss),f(r.reserved.loss)]))
+ if(r.curve)$('#model').add(new Option(name,k))
+ $('#view').add(new Option(name,k))
+}
+function chart(){
+ const r=models[$('#model').value],epochs=[1,2,4,8,16],x=i=>55+148*i
+ const max=Math.max(...r.curve.map(t=>t.ordinary.loss)),y=v=>205-180*v/max
+ const lines=['ordinary','train'].map((k,i)=>'<polyline fill="none" stroke-width="3" stroke="'+(i?'#ffb68e':'#9ddfcd')+'" points="'+r.curve.map((v,j)=>x(j)+','+y(v[k].loss)).join(' ')+'"/>').join('')
+ const mark=x(epochs.indexOf(r.epoch))
+ $('#plot').innerHTML='<svg viewBox="0 0 700 240" role="img" aria-label="Training and ordinary validation loss by epoch"><path stroke="#888" stroke-dasharray="3 4" d="M'+mark+' 12V210"/>'+[0,.25,.5,.75,1].map(v=>'<text x="8" y="'+(y(v*max)+4)+'">'+(v*max).toFixed(2)+'</text>').join('')+lines+epochs.map((v,i)=>'<text x="'+x(i)+'" y="229" text-anchor="middle">'+v+'</text>').join('')+'</svg>'
+ $('#curve').innerHTML=r.curve.map((v,i)=>row([epochs[i],f(v.train.loss),f(v.ordinary.loss),count(v.fit),count(v.transfer),f(v.reserved.loss)])).join('')
+}
+function review(){
+ const k=$('#view').value
+ $('#examples').innerHTML=pairs.map(p=>{
+ const m=p.margin[k],ok={all:true,strict:p.vote!==0,tie:p.vote===0,miss:p.vote*m<0}
+ if(!ok[$('#filter').value])return ''
+ return '<article>'+(p.ballot===1?'Corrective':'Balanced')+' · Set '+p.group+'<section>'+[p.keeper,p.alternative].map((u,i)=>'<figure><a href="'+u+'"><img loading="lazy" alt="'+(i?'Alternative':'Keeper')+'" src="'+u+'"></a><figcaption>'+(i?'Alternative':'Keeper')+'</figcaption></figure>').join('')+'</section><small>Your vote · '+['Alternative','Tie','Keeper'][1+p.vote]+'<br>Margin · '+(m>0?'+':'')+m.toFixed(2)+'</small></article>'
+ }).join('')
+}
+$('#model').value=$('#view').value='fine'
+$('#model').onchange=chart;$('#view').onchange=$('#filter').onchange=review
+chart();review()
+</script>

@@ -6,11 +6,12 @@ import numpy as np
 def pack():
     base=Path('online')
     root=Path('../../../../dist/graph-training/rloo')
-    folder=base/'headstudy1250'
-    h=np.load(base/'fresh1500/prior.npz')
+    corrective='corrective' in sys.argv
+    folder=base/('corrective1250' if corrective else 'headstudy1250')
+    h=np.load(folder/'full_features.npz' if corrective else base/'fresh1500/prior.npz')
     i=0
     with zipfile.ZipFile(folder/'inputs.zip','w') as archive:
-        for s in 'fresh00 blind250 blind500 blind750 adaptive750 keeper750 blind1000 keeper1000 blind1250 keeper1250'.split():
+        for s in ['corrective1250'] if corrective else 'fresh00 blind250 blind500 blind750 adaptive750 keeper750 blind1000 keeper1000 blind1250 keeper1250'.split():
             z=np.load(base/s/'full_features.npz')
             assert np.array_equal(h['x'][i:i+len(z['x'])],z['x'])
             for k,digest in zip(z['keys'],z['hashes'],strict=True):
@@ -25,7 +26,7 @@ def pack():
                     im.resize((224,224),method).save(buf,'WEBP',lossless=True,method=0)
                     archive.writestr(label+str(i),buf.getvalue())
                 i+=1
-    assert i==1280
+    assert i==(160 if corrective else 1280)
 
 def encode():
     import torch
@@ -38,7 +39,9 @@ def encode():
             assert size==224
             model.eval().cuda()
             chunks=[]
-            for start in range(0,1280,32):
+            count=len(z.namelist())//2
+            assert count in (160,1280)
+            for start in range(0,count,32):
                 x=np.stack([np.asarray(Image.open(io.BytesIO(z.read(name[0]+str(i)))).convert('RGB')) for i in range(start,start+32)])
                 x=torch.tensor(x,device='cuda',dtype=torch.float32)/255
                 if name=='DINOv2':

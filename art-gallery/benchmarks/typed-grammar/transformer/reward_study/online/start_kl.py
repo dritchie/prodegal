@@ -26,17 +26,8 @@ x=np.concatenate([np.load(f)['x'] for f in shards])[np.char.startswith(ids,'0-')
 assert len(x)>=4900
 print('epoch 10 calibration draws',len(x))
 np.save(d/'cal.npy',x/np.linalg.norm(x,axis=1,keepdims=True)@w)
-code=(base/'round.py').read_text()
-for old,new in [
- ('from rloo import','from kl_update import'),('limit=25','limit=250'),
- ('612701','816250'),('12000000+step','38000000+step'),
- ("cost=np.log2(r['generatedNodes']/stats['nodes'])","cost=max(0.,np.log2(r['generatedNodes']/32))"),
- ('if step in [0,10,20] or step>=limit:', 'if step%50==0 or step>=limit:'),
- ('                np.savez(out/', '            np.savez(out/'),
- ('                archive=torch.cat',"""                if step==0:assert abs(extra['kl'])<1e-5
-                archive=torch.cat""")]:
-    assert code.count(old)==1
-    code=code.replace(old,new)
+from kl_template import build
+code=build(base)
 if target>250:
     start=target-250
     # The old checkpoint RNG also generated the post-training audit draws.

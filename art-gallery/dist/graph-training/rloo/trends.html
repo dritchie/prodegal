@@ -24,7 +24,7 @@
 <details><summary>All operation families</summary><article id="operations"></article></details>
 <p id="replica"></p>
 <details><summary>How to read these measurements</summary>
-<p>All checkpoints use one frozen TIPS head from the current training round, before this ballot. Scores are raw linear outputs, before clipping, diversity or size rewards. Images are successful draws before any selection for style or score. Checkpoint samples are independent. Features overlap and these associations do not show causality.</p>
+<p id="method">All checkpoints use one frozen TIPS head from the current training round, before this ballot. Scores are raw linear outputs, before clipping, diversity or size rewards. Images are successful draws before any selection for style or score. Checkpoint samples are independent. Features overlap and these associations do not show causality.</p>
 <p>Contrast is the standard deviation of luma on a 0–1 scale. Chroma is mean RGB channel range. Active area counts 16-pixel tiles with luma standard deviation above 0.05. Flat means overall contrast below 0.025. Distance averages the five nearest SigLIP cosine distances within each sample. Style labels are estimates. Live nodes exclude disconnected instructions. Wiring counts distinct sequences of operations and references, ignoring parameter values.</p>
 </details>
 <dialog><nav><button id="back">←</button><button id="next">→</button><b id="label"></b><button id="close">Close</button></nav><section><div><img id="preview" alt="Selected artwork"><small id="caption"></small></div><div><b>Live graph · compact instructions</b><pre></pre></div></section></dialog>

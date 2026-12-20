@@ -6,15 +6,18 @@ from collections import Counter
 target=int(sys.argv[1])
 base=Path('online')
 root=Path('../../../../dist/graph-training/rloo')
-dest=root/'trends'/str(target)
+dual='--dual' in sys.argv
+def draws(step):
+    return base/f'dual{step or target}' if dual else base/f'blind{step or target}'
+dest=root/f'dual{target}'/'trends' if dual else root/'trends'/str(target)
 dest.mkdir(exist_ok=True,parents=True)
 read=lambda f:json.loads(f.read_text())
-w=np.load(base/f'blind{target}/head.npz')['weight']
+w=np.load(draws(target)/'head.npz')['weight']
 proto=np.load(next((base/'round1/rloo.rWm79o/styles').glob('*.npz')))
 txt=proto['text'].mean(1)
 txt/=np.linalg.norm(txt,axis=1,keepdims=True)
 def pool(step):
-    d=base/f'blind{step or target}'
+    d=draws(step)
     names=[];sig=[];tips=[];ids=[]
     for b in range(3):
         key=f'{step}-{b}'
@@ -83,7 +86,7 @@ def run():
     assert paths[-1]==target
     for step in paths:
         rows=pool(step)
-        d=base/f'blind{step or target}'
+        d=draws(step)
         for r in rows:
             im=measure(r,d)
             if step==target:
@@ -97,8 +100,9 @@ def run():
     # Repeat graph checks on the disjoint evaluation draws (no ballot selection).
     replica=replicate(target)
     data=dict(step=target,groups=groups,rows=rows,replica=replica,texture=attribution(pools))
-    if (root/f'online-blind{target}/results.json').exists():
-        votes=read(root/f'online-blind{target}/results.json')
+    results=root/(f'online-dual{target}' if dual else f'online-blind{target}')/'results.json'
+    if results.exists():
+        votes=read(results)
         labels={}
         for v in votes:
             for key,current in zip(v['images'],v['current']):
@@ -114,8 +118,8 @@ def run():
             if r['digest'] in labels:r['vote']=labels[r['digest']]
         # The unbiased audit uses only the first three batches, even if
         # additional batches were sampled to meet the adaptive quotas.
-        plan=read(base/f'blind{target}/plan.json')
-        expected=sum(int(f.split('-')[1])<3 for g in plan for f in g['files'] if f.startswith(f'{target}-'))
+        plan=read(draws(target)/'plan.json')
+        expected=len(set(labels)&{r['digest'] for r in rows}) if dual else sum(int(f.split('-')[1])<3 for g in plan for f in g['files'] if f.startswith(f'{target}-'))
         assert sum('vote' in r for r in rows)==expected
     (dest/'data.json').write_text(json.dumps(data,allow_nan=False))
     print('checkpoint, successful draws, unique wiring',[(s,g['n'],g['shapes']) for s,g in groups.items()])
@@ -125,7 +129,7 @@ def run():
         print(k,*[g['ops'].get(k,0) for g in groups.values()])
 
 def replicate(step):
-    for run in ([base/f'fresh{step}'] if step in (250,500,750,1000,1250) else base.glob('round*/online*.*')):
+    for run in ([draws(step)] if dual else [base/f'fresh{step}'] if step in (250,500,750,1000,1250) else base.glob('round*/online*.*')):
         if not (run/f'batch-{step+2}.json').exists():continue
         ids=[]; scores=[]; sizes=[]
         for i in range(step,step+3):

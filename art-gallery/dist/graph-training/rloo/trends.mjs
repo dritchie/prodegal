@@ -1,13 +1,15 @@
 const $=x=>document.querySelector(x)
 const step=Number(new URLSearchParams(location.search).get('step'))||1525
-const dir='trends/'+step+'/'
+const dual=new URLSearchParams(location.search).get('run')==='dual'
+const dir=dual?'dual'+step+'/trends/':'trends/'+step+'/'
 const {groups,rows,replica,texture}=await fetch(dir+'data.json',{cache:'no-store'}).then(r=>r.json())
+if(dual)document.querySelector('#method').textContent='The frozen ranking head combines normalized TIPS and SigLIP2 patch means. Both checkpoints use the same head.'
 $('h1').textContent+=' · Step '+step
 $('#intro').textContent=rows.length+' fresh renders ranked by the aesthetic head used for training. Select any image to inspect its graph. Use the arrow keys to compare adjacent ranks.'
 $('#notes').hidden=step!==1525
 $('#notes1775').hidden=step!==1775
 if(rows.some(r=>r.vote)){
- $('#votes').href='blind'+step+'.html'
+ $('#votes').href=dual?'dual'+step+'-results.html':'blind'+step+'.html'
  $('#votes').hidden=false
 }else{
  $('#intro').textContent+=' Viewing these draws can reveal the source of images on the blind ballot.'
@@ -17,6 +19,29 @@ const ops=Object.keys(groups[step].ops).sort()
 for(const k of ops)$('#op').add(new Option(k,k))
 rows.forEach((r,i)=>r.rank=i+1)
 let showing=[],index=0,limit=40
+let scoreText=(r,digits)=>r.score.toFixed(digits)
+if(dual&&step===500){
+ const {scores,setup,remember,format}=await import('./model-sort500.mjs')
+ const nav=$('#slice').parentNode
+ const label=document.createElement('label')
+ label.innerHTML='Sort by <select id="model" style="max-width:100%"></select>'
+ nav.prepend(label)
+ const model=$('#model')
+ setup(model)
+ const original=new Map(rows.map(r=>[r.name,r.score]))
+ function sortDraws(){
+  const idx=scores.labels.indexOf(model.value)
+  for(const r of rows)r.score=idx<0?original.get(r.name):scores.draws[r.name][idx]
+  rows.sort((a,b)=>b.score-a.score)
+  rows.forEach((r,i)=>r.rank=i+1)
+  scoreText=(r,digits)=>idx<0?r.score.toFixed(digits):format(r.score,idx)
+  $('#intro').textContent='383 unfiltered draws. '+(idx<0?'Raw scores from the training head.':'Keeper estimates use the full fit including step 500 votes. Some reviewed images may appear here.')+' The summary tables below use the original training head. Click any draw to inspect its graph.'
+  $('#votes').href='dual500-results.html?model='+model.value+'#review'
+  $('#votes').textContent='Step 500 votes'
+ }
+ model.onchange=()=>{remember(model);sortDraws();limit=40;render()}
+ sortDraws()
+}
 function render(){
  const slice=$('#slice').value,op=$('#op').value
  showing=rows.filter(r=>{
@@ -27,7 +52,7 @@ function render(){
  $('#count').textContent=showing.length+' draws · #1 is highest'
  $('main').replaceChildren(...showing.slice(0,limit).map((r,j)=>{
    const b=document.createElement('button')
-   b.innerHTML='<img alt="" src="'+dir+r.name+'.webp"><b>#'+r.rank+'</b> · '+r.score.toFixed(2)+'<small>'+r.nodes+' nodes'+(r.vote?' · Set '+r.vote.join(' · '):'')+'</small>'
+   b.innerHTML='<img alt="" src="'+dir+r.name+'.webp"><b>#'+r.rank+'</b> · '+scoreText(r,2)+'<small>'+r.nodes+' nodes'+(r.vote?' · Set '+r.vote.join(' · '):'')+'</small>'
    b.onclick=()=>inspect(j)
    return b
  }))
@@ -36,7 +61,7 @@ function render(){
 function inspect(j){
  index=(j+showing.length)%showing.length
  const r=showing[index]
- $('#label').textContent='#'+r.rank+' · '+r.score.toFixed(3)+' · '+r.nodes+' nodes'
+ $('#label').textContent='#'+r.rank+' · '+scoreText(r,3)+' · '+r.nodes+' nodes'
  $('#preview').src=dir+r.name+'.webp'
  $('#caption').textContent='Scored at 192 × 192.'+(r.detail?' ': ' No larger render available.')
  if(r.detail){
@@ -76,4 +101,14 @@ if(texture){
  <p>A linear model fitted on epoch-10 draws estimates the shift associated with changes in active area, detail spread and luminance contrast. All columns use means. Score changes are relative to epoch 10 using the same frozen training head.</p>
  <article><table><tr><th>Checkpoint</th><th>Active area</th><th>Spread</th><th>Score change</th><th>Texture estimate</th><th>Remainder</th></tr>${body}</table></article>
  <p>Spread measures how evenly local contrast is distributed. These are associations. The remainder can include other biases and does not measure aesthetic progress.</p></div><h2>Image and graph statistics</h2>`)
+}
+
+const requestedDraw=new URLSearchParams(location.search).get('draw')
+if(requestedDraw){
+ if(!showing.some(r=>r.name===requestedDraw)){
+  $('#slice').value='all'
+  render()
+ }
+ const position=showing.findIndex(r=>r.name===requestedDraw)
+ if(position>=0)inspect(position)
 }

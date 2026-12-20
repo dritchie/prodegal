@@ -1,0 +1,97 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Step 500 · Combined reward</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<style>
+h1{font-size:clamp(32px,5vw,52px);margin-bottom:12px}
+nav{display:flex;flex-wrap:wrap;gap:16px}nav a{font-size:14px}
+table{white-space:nowrap}.scroll{overflow:auto}
+td,th{padding:10px}tr:first-child{color:#abdcca}
+#sets article{padding-top:14px}article h3{margin:0 0 12px;font-weight:750}
+figure{margin:0}figcaption{padding:6px 0}figure img{border-radius:5px}
+@media(max-width:620px){section{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style>figure{min-width:0}figure img{display:block;aspect-ratio:1}figure.yes img{outline:2px solid #9ddfcd}article h3{margin-top:14px}select{max-width:100%}</style>
+<nav><a href="#review">Sort artwork ↓</a><a href="/">Gallery</a><a href="dual500.html">Training</a><a href="dual250-results.html">Step 250</a><a href="trends.html?step=500&run=dual">Unfiltered draws and graphs</a><a href="reg500.html">Regularization sweep</a></nav>
+<h1>Step 500 · A preference for texture</h1>
+<b>40 sets · 28 keepers · 149 strict comparisons</b>
+<p>You kept 13 of 15 historical keepers again. They won 41 direct comparisons, lost three and tied one. The frozen training head got 16 of the 44 decisive comparisons right. Challengers were selected using a separate fit that excluded each keeper’s family.</p>
+<div class="scroll"><table><tr><th>Set source</th><th>Frozen head correct</th><th>New images kept</th><th>Sets with none kept</th></tr>
+<tr><td>Keeper challenges</td><td>28 / 69</td><td>8 / 45</td><td>1 / 15</td></tr>
+<tr><td>Encoder disagreement</td><td>24 / 43</td><td>4 / 60</td><td>12 / 15</td></tr>
+<tr><td>Random within style</td><td>29 / 37</td><td>3 / 40</td><td>7 / 10</td></tr></table></div>
+<p>Five keepers were below the top tier. The random portion had one keeper at step 250 and three here. Ten sets per round give little precision. The other two sources deliberately seek out model errors.</p>
+<h2>What changed in unfiltered draws?</h2>
+<p>Across 383 successful draws per checkpoint, median active area rose from 48% to 67% since step 250. Median contrast rose from 0.091 to 0.115 and chroma from 0.050 to 0.060. The graphic style fell from 36 to 21 draws. Atmospheric images account for 22 of the bottom 40.</p>
+<p>Fine contours and flowing stripes recur near the top. In <a href="#set1">set 1</a> and <a href="#set39">set 39</a> you picked a stronger focal structure with quieter surrounding space over the two highest-scoring rollout images. Only one of 19 reviewed top-40 draws was kept. Selection favors challenging comparisons here.</p>
+<p>The top 40 have 18 graphs with multiple mappings versus seven in the bottom 40. TraceFlow appears in 20 versus 12, and deformation in 21 versus eight. Tiling fell from 81 to 73 draws overall, but the independent audit found 90 of 382. Distinct wiring stayed at 381 of 383. The pretrained baseline in this audit is a fresh sample.</p>
+<h2>Does the refit generalize?</h2>
+<p>420 training sets · 1,723 strict preferences · 86.4% training accuracy · 60.7% grouped five-fold accuracy. On just the latest sets, family-held-out predictions got 71 of 149 right.</p>
+<svg viewBox="0 0 720 215" style="width:100%;max-width:780px" role="img" aria-label="Training loss falls while validation loss rises after the first iteration"><g id="chart"></g></svg>
+<p><b>Training</b> and <strong>validation</strong> show mean weighted ranking loss across folds. Each fold holds out whole families. Completed folds retain their final value. Validation loss reaches its minimum early. Halving out-of-fold score differences lowers pooled loss from 0.705 to 0.670 while preserving every ranking. This suggests overconfidence, and rescaling alone cannot correct misrankings.</p>
+<p>On the 15 previously reserved sets the refit moves from 38 to 32 correct out of 66, while loss improves slightly from 0.739 to 0.731. All five historical keepers remain fourth. This repeatedly checked benchmark is diagnostic. The candidate head has not been used for RL.</p>
+<style>
+#controls{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px}#controls label{display:grid;gap:4px;min-width:0;color:#cacaca;font-size:14px}#controls select{width:100%;min-width:0;color:#fff}#controls select:disabled{opacity:.55}#sets section{row-gap:20px}#sets article{scroll-margin:12px}#hint{min-height:3em}
+</style>
+<h2 id="review">Sort the 160 reviewed artworks</h2>
+<div id="controls">
+<label>Model<select id="model"></select></label>
+<label>Order<select id="order"><option value="ballot">Original ballot</option><option value="high">Highest first</option><option value="low">Lowest first</option><option value="within">Highest within each set</option></select></label>
+<label>Predictions<select id="mode"><option value="held">Family held out</option><option value="fit">Full fit</option></select></label>
+<label>Show <select id="filter"><option value="">All sets</option><option value="keeper">Keeper challenges</option><option value="disagreement">Encoder disagreements</option><option value="random">Random draws</option></select></label>
+</div>
+<p id="hint"></p>
+<p>Green outlines mark your keepers. Letters preserve the original ballot position. Click an image for the native render. <a id="drawLink">Sort all 383 unfiltered draws ↗</a></p>
+<div id="sets"></div>
+<script type="module">
+import {scores,setup,format} from './model-sort500.mjs'
+fetch('dual500/votes.json').then(r=>r.json()).then(({sets,summary})=>{
+const curve=summary.curve
+const y=v=>180-(v-.45)*540
+const x=i=>50+640*i/(curve.length-1)
+document.querySelector('#chart').innerHTML=[.45,.5,.55,.6,.65,.7,.75].map(v=>'<path stroke="#444" d="M50 '+y(v)+'h640"/><text fill="#ddd" x="5" y="'+(y(v)+5)+'">'+v.toFixed(2)+'</text>').join('')+
+['#9ddfcd','#ffb68e'].map((c,k)=>'<polyline fill="none" stroke-width="3" stroke="'+c+'" points="'+curve.map((p,i)=>x(i)+','+y(p[k])).join(' ')+'"/>').join('')+
+'<text fill="#ddd" x="50" y="207">Iteration 0</text><text fill="#ddd" x="606" y="207">Iteration '+(curve.length-1)+'</text>'
+const el=id=>document.getElementById(id)
+const model=el('model'),order=el('order'),filter=el('filter'),mode=el('mode')
+setup(model)
+const params=new URLSearchParams(location.search)
+for(const control of [order,filter,mode]){
+ const value=params.get(control.id)
+ if([...control.options].some(o=>o.value===value))control.value=value
+}
+if(!params.has('order')&&model.value!=='original')order.value='high'
+function show(){
+ const idx=scores.labels.indexOf(model.value)
+ mode.disabled=idx<0
+ mode.options[0].textContent=idx<0?'Frozen before voting':'Family held out'
+ if(idx<0)mode.value='held'
+ el('hint').textContent=idx<0?'Raw training scores, frozen before these votes.':(mode.value==='held'?'Keeper estimates from five fits that excluded each artwork’s family. Different families may use different fits.':'Keeper estimates from models fitted with these votes. These scores can overstate predictive performance.')+' Percentages reflect the curated ballots.'
+ el('drawLink').href='trends.html?step=500&run=dual&model='+model.value
+ const url=new URL(location.href)
+ if(url.hash.startsWith('#set')&&order.value!=='ballot'&&order.value!=='within')url.hash='review'
+ for(const c of [order,filter,mode,model])url.searchParams.set(c.id,c.value)
+ history.replaceState(null,'',url)
+ const grouped=['ballot','within'].includes(order.value)
+ const groups=sets.map((s,i)=>{
+  const values=s.scores.map((v,j)=>idx<0?v:scores[mode.value][4*i+j][idx])
+  return s.images.map((img,j)=>({s,i,j,img,score:values[j],rank:1+values.filter(x=>x>values[j]).length}))
+ }).filter(g=>!filter.value||g[0].s.kind===filter.value)
+ function card({s,i,j,img,score,rank},pos){
+  const src=img.replace('/','/detail/')+'.webp'
+  const title=(grouped?'':'#'+(pos+1)+' · Set '+(i+1)+' ')+'ABCD'[j]
+  return '<figure class="'+(s.keep[j]?'yes':'')+'"><a target="_blank" href="'+src+'"><img loading="lazy" alt="'+title+'" src="'+src+'"></a><figcaption><b>'+title+'</b> · '+format(score,idx)+'<br>Tier '+s.tiers[j]+' · '+(s.keep[j]?'<b>Keep</b>':'Pass')+'<br>Set rank '+rank+(s.anchor[j]?'<br><strong>Historical keeper</strong>':'')+'</figcaption></figure>'
+ }
+ const desc=(a,b)=>b.score-a.score
+ el('sets').innerHTML=grouped?groups.map(g=>{
+  const {i,s}=g[0]
+  if(order.value==='within')g.sort(desc)
+  return '<article id="set'+(i+1)+'"><h3>Set '+(i+1)+' · '+s.kind+'</h3><section>'+g.map(card).join('')+'</section></article>'
+ }).join(''):'<section>'+groups.flat().sort(order.value==='high'?desc:(a,b)=>a.score-b.score).map(card).join('')+'</section>'
+}
+model.onchange=()=>{if(order.value==='ballot')order.value='high';show()}
+mode.onchange=order.onchange=filter.onchange=show
+show()
+el(location.hash.slice(1))?.scrollIntoView()
+})
+</script>

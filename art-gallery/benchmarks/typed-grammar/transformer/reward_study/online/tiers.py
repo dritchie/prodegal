@@ -19,10 +19,10 @@ def parse_tiers(ballot,manifest,study):
             continue
         if not isinstance(t,list) or len(t)!=4 or any(type(k)!=int or not 1<=k<=4 for k in t):
             raise ValueError('Expected four tier numbers in 1..4')
-        top=[j for j,k in enumerate(t) if k==min(t) and g['askKeep']]
+        top=[j for j,k in enumerate(t) if g['askKeep'] and (g.get('keeperScope')=='all' or k==min(t))]
         for j,a in zip(top,v['keepers'],strict=True):
             if a['image']!=g['images'][j] or (a['keep'] is not None and type(a['keep'])!=bool):
-                raise ValueError('Keeper answer must refer to a top-tier image')
+                raise ValueError('Keeper answer must refer to the requested image')
             if a['keep'] is not None:keepers.append((4*i+j,int(a['keep'])))
         group=[];y=[]
         for a,b in combinations(range(4),2):

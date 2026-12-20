@@ -1,0 +1,49 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Step 500 · Early stopping reward</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<style>
+h1{font-size:clamp(32px,5vw,52px);margin-bottom:12px}
+nav{display:flex;flex-wrap:wrap;gap:16px}nav a{font-size:14px}
+table{white-space:nowrap}.scroll{overflow:auto}
+td,th{padding:10px}tr:first-child{color:#abdcca}
+#sets article{padding-top:14px}article h3{margin:0 0 12px;font-weight:750}
+figure{margin:0}figcaption{padding:6px 0}figure img{border-radius:5px}
+@media(max-width:620px){section{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style>figure{min-width:0}figure img{display:block;aspect-ratio:1}figure.yes img{outline:2px solid #9ddfcd}article h3{margin-top:14px}select{max-width:100%}</style>
+<style>tbody tr:first-child{color:inherit}section{gap:10px}section img{width:100%}label{display:inline-block;margin:10px 0}td,th{font-variant-numeric:tabular-nums}</style>
+<nav><a href="/">Gallery</a><a href="dual500-results.html">Step 500 votes</a><a href="reg500.html">L2 sweep</a></nav>
+<h1>When should the reward head stop?</h1>
+<b>420 sets · 293 artwork families · 25 outer tests</b>
+<p>Early stopping reduced overconfidence. It also changed the ordering of images, improving accuracy on overlooked keepers while lowering accuracy elsewhere. None of the three fits recovered a keeper win on the separate reserved benchmark.</p>
+<h2>Test results</h2>
+<div class="scroll"><table><thead><tr><th>Model</th><th>Loss ↓</th><th>Calibrated ↓</th><th>All pairs</th><th>Keeper pairs</th><th>Other pairs</th></tr></thead><tbody></tbody></table></div>
+<p>Test performance averages five repetitions of grouped five-fold validation. Each outer test family was excluded from fitting, checkpoint selection and calibration. The other four folds rotated as validation sets. The selected update count minimized pooled inner validation loss. The head was then retrained for that many updates on the outer training families.</p>
+<p>Calibration fits a positive multiplier to inner validation margins. It leaves rankings unchanged. Against convergence, early L-BFGS changed calibrated loss by +0.0027 (95% interval −0.009 to +0.015) and keeper accuracy by +9.3 percentage points (+2.1 to +17.0). Intervals resample families with predictions fixed.</p>
+<p>Accuracy counts 1,723 strict decisions. The 163 keeper pairs span 32 families deliberately selected to challenge earlier models. Loss includes downweighted ties. All fits use normalized TIPS and SigLIP2 features and L2 = 0.125. AdamW used full batches, a learning rate of 0.02, decoupled decay of 0.01 and 120 updates.</p>
+<h2>Checkpoint selection</h2>
+<p>In the 25 outer fits, L-BFGS selected update one 23 times and update two twice. AdamW selected updates 3–28. The curves below use all 420 sets in grouped validation to choose the final offline candidates. The table above reports separate nested tests.</p>
+<label>Candidate <select><option value="1">Early L-BFGS</option><option value="2">Early AdamW</option></select></label>
+<svg viewBox="0 0 730 214" style="width:100%;display:block" aria-label="Validation loss by optimizer update"></svg>
+<p id="summary"></p>
+<h2>Highest scores on step 500 draws</h2>
+<p>Rescored on the same 383 rollout previews. Select a model above to compare its first eight picks with the converged fit. Click any image to inspect the corresponding graph in the unfiltered report.</p>
+<h3>Converged L-BFGS</h3><section id="base"></section>
+<h3 id="label"></h3><section id="candidate"></section>
+<p>On the 15 reserved sets, convergence got 32 of 66 decisive rankings right, early L-BFGS got 36 and early AdamW got 39. All three chose the challenger in every one of the 14 decisive keeper comparisons. You chose the keeper 11 times.</p>
+<script>
+fetch('early500/data.json').then(r=>r.json()).then(data=>{
+const el=s=>document.querySelector(s)
+el('tbody').innerHTML=data.map(r=>'<tr><td>'+r.name+'</td><td>'+r.loss.toFixed(4)+'</td><td>'+r.cal.toFixed(4)+'</td>'+[r.accuracy,r.hard,r.other].map(x=>'<td>'+x.toFixed(1)+'%</td>').join('')+'</tr>').join('')
+function images(r){return r.picks.slice(0,8).map(k=>'<a href="trends.html?step=500&run=dual&draw='+k+'"><img src="dual500/trends/'+k+'.webp" alt="Draw '+k+'"></a>').join('')}
+el('#base').innerHTML=images(data[0])
+function show(){
+const r=data[el('select').value],c=r.curve,x=i=>56+630*i/(c.length-1),y=v=>176-145*(v-.67)/.08
+el('svg').innerHTML=[.67,.69,.71,.73,.75].map(v=>'<path stroke="#444" d="M56 '+y(v)+' h630"/><text fill="#ddd" x="6" y="'+(y(v)+5)+'">'+v.toFixed(2)+'</text>').join('')+'<polyline stroke="#9ddfcd" stroke-width="3" fill="none" points="'+c.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/><circle r="6" fill="#ffb68e" cx="'+x(r.best-1)+'" cy="'+y(c[r.best-1])+'"/><text fill="#ddd" x="56" y="202">Update 1</text><text fill="#ddd" x="603" y="202">Update '+c.length+'</text>'
+el('#summary').textContent='Minimum validation loss '+c[r.best-1].toFixed(4)+' at update '+r.best+'. The selected fit shares '+r.picks.filter(k=>data[0].picks.includes(k)).length+' of 40 top picks with the converged model. Median active area is '+(100*r.active).toFixed(1)+'% versus 92.4% for convergence.'
+el('#candidate').innerHTML=images(r);el('#label').textContent=r.name
+}
+el('select').onchange=show;show()
+})
+</script>

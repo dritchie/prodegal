@@ -1,0 +1,55 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Step 500 · L2 sweep reward</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<style>
+h1{font-size:clamp(32px,5vw,52px);margin-bottom:12px}
+nav{display:flex;flex-wrap:wrap;gap:16px}nav a{font-size:14px}
+table{white-space:nowrap}.scroll{overflow:auto}
+td,th{padding:10px}tr:first-child{color:#abdcca}
+#sets article{padding-top:14px}article h3{margin:0 0 12px;font-weight:750}
+figure{margin:0}figcaption{padding:6px 0}figure img{border-radius:5px}
+@media(max-width:620px){section{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style>figure{min-width:0}figure img{display:block;aspect-ratio:1}figure.yes img{outline:2px solid #9ddfcd}article h3{margin-top:14px}select{max-width:100%}</style>
+<style>
+tbody tr:first-child{color:inherit}tbody tr.selected{background:#274542;color:#c4fff1}button{padding:6px 12px;border:1px solid #666;border-radius:5px;color:inherit;background:transparent;cursor:pointer}button:hover,button:focus-visible{border-color:#9ddfcd}table{font-variant-numeric:tabular-nums}section{gap:9px}section img{width:100%;aspect-ratio:1;border-radius:4px}h3{margin-bottom:8px}
+</style>
+<nav><a href="/">Gallery</a><a href="dual500-results.html">Step 500 votes</a><a href="trends.html?step=500&run=dual">Unfiltered draws</a><a href="early500.html">Early stopping</a></nav>
+<h1>Can stronger L2 recover overlooked keepers?</h1>
+<b>420 sets · 293 families · 1,723 strict pairs</b>
+<p>All 12 fits favored the challenger in every decisive reserved keeper comparison. You chose the keeper 11 times and the challenger three times. Stronger regularization mainly improved confidence calibration.</p>
+<h2>Compare the fits</h2>
+<p>Select a penalty to see which artwork moves into the top 40. The current penalty is 0.125. Lower loss is better. Accuracy excludes ties. Loss includes them at reduced weight.</p>
+<div class="scroll"><table><thead><tr><th>L2</th><th>Train loss</th><th>CV loss</th><th>Rescaled¹</th><th>All pairs</th><th>Keeper pairs</th><th>Other pairs</th><th>Reserved²</th></tr></thead><tbody></tbody></table></div>
+<p>¹ The original head’s out-of-fold margins are multiplied by a positive constant to match the spread of each fit’s strict margins. At L2 = 2, multiplying by 0.406 achieves almost the same loss with identical rankings. This is a diagnostic using the observed spreads. RL standardizes scores against epoch 10, canceling a simple rescaling.</p>
+<p>² Correct out of 66 strict pairs across the 15 previously reserved sets. The 14 direct keeper comparisons are a subset. These families and their earlier votes never entered fitting. This is a repeatedly inspected benchmark.</p>
+<h2>Which images move?</h2>
+<p id="detail"></p>
+<p id="diff"></p>
+<h3>Leaving the top 40</h3><section id="leaving"></section>
+<h3>Entering the top 40</h3><section id="entering"></section>
+<p>Both heads rescore the same 383 unfiltered step-500 rollout renders. At L2 = 2, bold stripes and concentric rings replace some low-contrast textures. Dense patterns remain common. These 192-pixel previews show score changes on existing draws. No policy was trained for this comparison.</p>
+<h2>How we tested</h2>
+<p>Five repetitions of five-fold validation hold out entire families, including every repeat of each image. Each fit starts at zero and uses the same normalized TIPS and SigLIP2 features and Bradley–Terry ranking loss. The previous report used the first split alone. Its baseline loss was 0.705 versus 0.723 averaged across splits.</p>
+<p>Keeper accuracy covers 163 decisive comparisons between historical keepers and high-scoring challengers from 32 training families. You preferred the keeper in 155. These intentionally difficult comparisons were selected using earlier models. They measure transfer to unseen families with similar selection bias. They do not estimate accuracy on random draws.</p>
+<p>Intervals use 5,000 paired family bootstrap samples with fixed predictions. They omit uncertainty from refitting and choosing among penalties.</p>
+<script>
+fetch('reg500/data.json').then(r=>r.json()).then(rows=>{
+const base=rows.find(r=>r.reg===.125)
+const tbody=document.querySelector('tbody')
+const pct=x=>x.toFixed(1)+'%'
+tbody.innerHTML=rows.map(r=>'<tr><td><button>'+r.reg+'</button></td>'+[r.train,r.loss,r.scale].map(x=>'<td>'+x.toFixed(4)+'</td>').join('')+[r.accuracy,r.hard,r.others].map(x=>'<td>'+pct(x)+'</td>').join('')+'<td>'+r.reserved+' / 66</td></tr>').join('')
+function images(id,a,b){
+ document.getElementById(id).innerHTML=a.filter(k=>!b.includes(k)).map(k=>'<img alt="Rollout '+k+'" src="dual500/trends/'+k+'.webp">').join('')||'No change'
+}
+function show(r){
+ Array.from(tbody.rows).forEach((tr,i)=>{tr.classList.toggle('selected',rows[i]===r);tr.querySelector('button').setAttribute('aria-pressed',String(rows[i]===r))})
+ document.querySelector('#detail').textContent='L2 = '+r.reg+' retains '+r.overlap+' of 40 images. Median active area is '+pct(r.active*100)+' versus '+pct(base.active*100)+' for the baseline.'
+ document.querySelector('#diff').textContent='Keeper accuracy changes by '+(r.hard-base.hard).toFixed(2)+' percentage points (95% interval '+r.ci.map(x=>(100*x).toFixed(1)).join(' to ')+'). Reserved loss is '+r.heldloss.toFixed(4)+'.'
+ images('leaving',base.picks40,r.picks40);images('entering',r.picks40,base.picks40)
+}
+tbody.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>show(rows[i]))
+show(rows.find(r=>r.reg===2))
+})
+</script>

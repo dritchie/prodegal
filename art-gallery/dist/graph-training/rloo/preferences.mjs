@@ -3,7 +3,7 @@ const requested=Number(new URLSearchParams(location.search).get('study'))
 const round=new URLSearchParams(location.search).get("round")
 const blind=/^(?:blind|adaptive|keeper)[1-9][0-9]*$/.test(round)
 const fresh=round==='fresh00'
-const corrective=round==='corrective1250'
+const corrective=round==='corrective1250'||round==='balanced1250'||round==='allkeep1250'||round==='dual250'||round==='dual500'||round==='dual750'
 const online=fresh||blind||corrective||/^[0-9]$/.test(round)
 const roundId=fresh||blind||corrective?round:'0'+round
 const revision=online?8:[1,3,4,5,6,7].includes(requested)?requested:2
@@ -52,6 +52,7 @@ if(tiered && corrective){
   document.title='Artwork comparisons · Keeper follow-up'
   $('#label').textContent='Keeper follow-up / '+groups.length+' sets'
 }
+const askAll=groups[0]?.keeperScope==='all'
 const study=originalStudy+(tiered?'-tiers-v1':'')
 $('progress').max=groups.length
 if(revision===3)groups.forEach((g,i)=>{
@@ -81,6 +82,21 @@ if(tiered){
   $('#alternatives small').textContent='Tie all four, or move on without a ranking.'
   $('details p').textContent='Press 1–4 to rank the highlighted artwork. Click an image to revisit it, or use its numbered buttons. J submits. I inspects. Use ← and → in detail view. Backspace reopens the last set.'
   $('#tips').textContent='Tiers are relative to this set. For example, 1 1 2 2 means A and B tie above C and D. E fills an all-equal ranking. You can answer the keeper question separately for each top image.'
+}
+if(askAll){
+  $('#label').textContent='Artwork comparisons / '+groups.length+' sets'
+  $('#prompt + p').textContent='1 is best. Ties are fine. Press J to decide which of the four you would keep.'
+  $('#tips').textContent='Rate A through D independently after ranking. Y keeps the image, N passes and S leaves it unanswered. You can keep any number, including none.'
+  $('#keep img').alt='Artwork under review'
+  $('#keep p').textContent='Decide independently of the tier. Skip leaves this answer blank.'
+  $('#keep img').style.cursor='zoom-in'
+  $('#keep img').onclick=()=>inspect(keepers.length)
+  const detail=document.createElement('button')
+  detail.className='back'
+  detail.textContent='Inspect details (I)'
+  detail.onclick=()=>inspect(keepers.length)
+  $('#keep').append(detail)
+  $('[data-reason=reject]').hidden=true
 }
 function assign(i,value){
   if(!ready)return
@@ -223,12 +239,12 @@ function submit(reason,answer){
   const extra=revision>=3?{group:votes.length+1,kind:groups[votes.length].kind,note:$('#note').value.trim()}:{}
   if(tiered){
     if(reason==='equal'){tiers.fill(1);update();return}
-    const top=reason||!groups[votes.length].askKeep?[]:[0,1,2,3].filter(i=>tiers[i]===Math.min(...tiers))
+    const top=reason||!groups[votes.length].askKeep?[]:[0,1,2,3].filter(i=>askAll||tiers[i]===Math.min(...tiers))
     if(answer)keepers.push({image:images[top[keepers.length]],keep:answer==='skip'?null:answer==='yes'})
     if(keepers.length<top.length){
       const i=top[keepers.length]
       keep.querySelector('img').src=buttons[i].firstElementChild.src
-      $('#question').textContent='Would you keep artwork '+letters[i]+'?'
+      $('#question').textContent='Would you keep artwork '+letters[i]+'?' + (askAll?' · '+(i+1)+'/4':'')
       keep.showModal()
       keep.querySelector('.back').focus()
       return
@@ -267,6 +283,7 @@ document.onkeydown=e=>{
     return
   }
   if(keep.open){
+    if(askAll&&key==='i'&&!e.repeat){e.preventDefault();inspect(keepers.length);return}
     const answer={y:'yes',n:'no',s:'skip'}[key]
     if(answer&&!e.repeat){
       e.preventDefault()
@@ -282,6 +299,7 @@ document.onkeydown=e=>{
     return
   }
   const reason={e:revision>=3?'equal':null,t:'similar',d:'mismatch',n:'reject',s:'skip'}[key]
+  if(askAll&&reason==='reject')return
   if(!reason&&!['1','2','3','4','Backspace'].includes(e.key))return
   e.preventDefault()
   if(e.repeat)return

@@ -1,0 +1,53 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Corrective survey · Step 1250</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<style>
+h1{font-size:clamp(32px,5vw,52px);margin-bottom:12px}
+nav{display:flex;flex-wrap:wrap;gap:16px}nav a{font-size:14px}
+table{white-space:nowrap}.scroll{overflow:auto}
+td,th{padding:10px}tr:first-child{color:#abdcca}
+#sets article{padding-top:14px}article h3{margin:0 0 12px;font-weight:750}
+figure{margin:0}figcaption{padding:6px 0}figure img{border-radius:5px}
+@media(max-width:620px){section{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style>section{gap:10px}figure img{aspect-ratio:1}table{border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid #404347;text-align:right}td:first-child,th:first-child{text-align:left}select{margin:6px 0;max-width:100%}h3{padding-top:10px}</style>
+<nav><a href="/">Gallery</a><a href="headstudy1250.html">Earlier head experiments</a><a href="keeper1250.html">First challenges</a><a href="blind1250.html">Blind results</a><a href="conflict1250.html">Gradient analysis</a></nav>
+<h1>Do keeper corrections transfer?</h1>
+<p>Step 1250 · 40 families · 30 for training and 10 reserved for evaluation</p>
+<p>On the reserved sets you preferred the original keeper 10 times, tied 8 times and chose the alternative twice. Standard TIPS training shifted 19 of 20 margins toward the keeper. All 20 still favored the alternative. Each family contributes two comparisons, so there are only ten independent groups.</p>
+<h2>Weighting the 30 new sets</h2>
+<p>Strict accuracy excludes ties. Challenge loss covers the two direct comparisons per reserved family, counting a tie as a half preference. Lower loss is better. Ordinary accuracy and loss use ten-fold validation on earlier non-keeper surveys, excluding reserved families and withholding related comparisons together.</p>
+<div class="scroll"><table><thead><tr><th>Weight</th><th>Reserved correct</th><th>Challenge loss</th><th>Ordinary correct</th><th>Ordinary loss</th></tr></thead><tbody></tbody></table></div>
+<h2>Explore the models</h2>
+<p>Before and after fits exclude all 17 earlier sets linked to the 10 reserved families. After fits add only the 30 training sets. This survey selected cases where the model favored the alternative. Accuracy here does not estimate performance on random draws.</p>
+<label>Model <select id="model"></select></label>
+<p id="metrics"></p>
+<details><summary>Model settings</summary><p>Linear models list L2. The weighted TIPS runs use L2 0.125. MLP and quadratic models list optimizer steps and average three seeds. The combined encoders concatenate normalized features. The model comparisons are exploratory because all 33 settings share the same small evaluation set.</p></details>
+<h2>Review the artwork</h2>
+<label>Show <select id="split"><option value="held">Reserved families</option><option value="train">Training families</option><option value="all">All sets</option></select></label>
+<p>Scores are shown before → after for the selected model. Click an image for the original 900 × 900 render.</p>
+<div id="sets"></div>
+<script type="module">
+const {models,rows,control}=await (await fetch('online-corrective1250/results.json')).json()
+const $=s=>document.querySelector(s),f=n=>n.toFixed(3)
+for(const [k,c] of Object.entries(control)){
+ const r=models[k>1?'Weight ×'+k:'TIPS 0.125'][k==0?0:1].evaluation
+ $('tbody').insertAdjacentHTML('beforeend','<tr>'+[k+'×',r.correct+' / 12',f(r.directLoss),c.hits+' / '+c.strict+' ('+(100*c.hits/c.strict).toFixed(1)+'%)',f(c.loss)].map(x=>'<td>'+x+'</td>').join('')+'</tr>')
+}
+for(const k in models)$('#model').add(new Option(k,k))
+function render(){
+ const m=models[$('#model').value],change=(key,field)=>m.map(r=>r[key][field]).join(' → ')
+ $('#metrics').textContent='Reserved correct '+change('evaluation','correct')+' out of 12. Training correct '+change('development','correct')+' out of 43. Reserved mean keeper margin '+m.map(r=>f(r.evaluation.margin)).join(' → ')+'.'
+ $('#sets').innerHTML=rows.map((r,j)=>{
+ const split=r.held?'held':'train'
+ if(!['all',split].includes($('#split').value))return ''
+ return '<article><h3>Set '+(j+1)+(r.held?' · Reserved':' · Training')+'</h3><section>'+r.images.map((key,i)=>{
+ const url=key.replace('/','/detail/')+'.webp',label={keeper:'Keeper',mutation:'Edit',high:'Alternative'}[r.kinds[i]]
+ return '<figure><a href="'+url+'"><img alt="'+label+'" loading="lazy" src="'+url+'"></a><figcaption>'+label+' · Tier '+r.tiers[i]+(r.kept.includes(key)?' · <b>Kept</b>':'')+'<small>'+m.map(q=>q.scores[j][i].toFixed(2)).join(' → ')+'</small></figcaption></figure>'
+ }).join('')+'</section></article>'
+ }).join('')
+}
+$('#model').onchange=$('#split').onchange=render
+render()
+</script>

@@ -1,0 +1,55 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Balanced comparisons · Step 1250</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<style>
+h1{font-size:clamp(32px,5vw,52px);margin-bottom:12px}
+nav{display:flex;flex-wrap:wrap;gap:16px}nav a{font-size:14px}
+table{white-space:nowrap}.scroll{overflow:auto}
+td,th{padding:10px}tr:first-child{color:#abdcca}
+#sets article{padding-top:14px}article h3{margin:0 0 12px;font-weight:750}
+figure{margin:0}figcaption{padding:6px 0}figure img{border-radius:5px}
+@media(max-width:620px){section{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style>section{gap:10px}figure img{aspect-ratio:1}table{border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid #404347;text-align:right}td:first-child,th:first-child{text-align:left}select{margin:6px 0;max-width:100%}h3{padding-top:12px}summary{color:#9ddfcd;cursor:pointer}</style>
+<nav><a href="/">Gallery</a><a href="corrective1250.html">Corrective results</a><a href="conflict1250.html">Gradient analysis</a><a href="#review">Review votes</a><a href="spatial1250.html">Spatial models</a></nav>
+<h1>Balanced comparisons · Step 1250</h1>
+<p>In 30 of 40 sets you ranked the keeper strictly above both neighbors. In the ten reserved sets, every fit still scored the higher-scoring neighbor above the keeper, including the seven times you preferred the keeper.</p>
+<table><tr><th>Keeper versus</th><th>Won</th><th>Tied</th><th>Lost</th></tr>
+<tr><td>Higher score</td><td>30</td><td>6</td><td>4</td></tr>
+<tr><td>Lower score</td><td>38</td><td>2</td><td>0</td></tr>
+<tr><td>Graph edit</td><td>8</td><td>30</td><td>2</td></tr></table>
+<h2>What changed after fitting?</h2>
+<p>Both surveys use the same 30 training families and ten reserved families. Corrective sets have two high-scoring alternatives. Balanced sets replace one with a low-scoring neighbor. Both include the original keeper and a graph edit.</p>
+<p>Lower loss is better. Each cell shows strict rankings correct followed by weighted loss including ties. Compare models within each column because the two ballots differ in difficulty.</p>
+<div class="scroll"><table><thead><tr><th>Training added</th><th>Ordinary</th><th>Corrective</th><th>Balanced</th></tr></thead><tbody id="models"></tbody></table></div>
+<p>The corrective fit had lower loss than the balanced fit in eight of ten families on each reserved ballot. On the balanced ballot the difference was small and uncertain. The ordinary gradient cosine changed from −0.57 for corrective sets to −0.25 for balanced sets. Less opposition came with a smaller correction.</p>
+<details><summary>How the comparison works</summary>
+<p>All fits use the linear TIPS head with L2 0.125. Prior omits both new surveys. Both adds all 60 development sets. Balanced ×2 doubles the balanced set weights. Without low drops all pairs involving the lower-scoring neighbor and restores each set’s total weight. This last check is exploratory.</p>
+<p>The ten reserved families and their historical judgments never enter fitting. Ordinary results use grouped ten-fold validation, withholding all new comparisons from each held-out family. Gradient cosines use predictions from prior fits excluding each family. The reserved ballots share keepers and are not independent replications. Active area measures the share of 16-pixel tiles with luminance standard deviation above 0.05 at 192 pixels.</p></details>
+<h2 id="review">Review the 40 sets</h2>
+<label>Fit <select id="model"></select></label>
+<label>Show <select id="split"><option value="held">Reserved</option><option value="train">Training</option><option value="all">All sets</option></select></label>
+<p>Neighbor labels reflect the original selection. Scores show the prior fit → selected fit. Click an image for the 900 × 900 render.</p>
+<div id="sets"></div>
+<script type="module">
+const {models,rows}=await (await fetch('online-balanced1250/results.json')).json()
+const $=s=>document.querySelector(s),f=n=>n.toFixed(2)
+for(const [k,r] of Object.entries(models)){
+ $('#model').add(new Option(k,k))
+ $('#models').insertAdjacentHTML('beforeend','<tr><td>'+k+'</td>'+['ordinary','corrective','balanced'].map(b=>'<td>'+r[b].correct+'/'+r[b].strict+' · '+r[b].loss.toFixed(3)+'</td>').join('')+'</tr>')
+}
+function render(){
+ const m=models[$('#model').value]
+ $('#sets').innerHTML=rows.map((r,j)=>{
+ if(!['all',r.held?'held':'train'].includes($('#split').value))return ''
+ return '<article><h3>Set '+(j+1)+(r.held?' · Reserved':' · Training')+'</h3><section>'+r.images.map((key,i)=>{
+ const url=key.replace('/','/detail/')+'.webp',label={keeper:'Keeper',mutation:'Edit',high:'Higher score',low:'Lower score'}[r.kinds[i]]
+ return '<figure><a href="'+url+'"><img alt="'+label+'" loading="lazy" src="'+url+'"></a><figcaption>'+label+' · Tier '+r.tiers[i]+(r.kept.includes(key)?' · <b>Kept</b>':'')+'<small>'+f(models.Prior.scores[j][i])+' → '+f(m.scores[j][i])+' · '+Math.round(100*r.area[i])+'% active</small></figcaption></figure>'
+ }).join('')+'</section></article>'
+ }).join('')
+}
+$('#model').value='Balanced'
+$('#model').onchange=$('#split').onchange=render
+render()
+</script>

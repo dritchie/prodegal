@@ -1,0 +1,52 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Keeper prediction · Step 500 reward</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<style>
+h1{font-size:clamp(32px,5vw,52px);margin-bottom:12px}
+nav{display:flex;flex-wrap:wrap;gap:16px}nav a{font-size:14px}
+table{white-space:nowrap}.scroll{overflow:auto}
+td,th{padding:10px}tr:first-child{color:#abdcca}
+#sets article{padding-top:14px}article h3{margin:0 0 12px;font-weight:750}
+figure{margin:0}figcaption{padding:6px 0}figure img{border-radius:5px}
+@media(max-width:620px){section{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style>figure{min-width:0}figure img{display:block;aspect-ratio:1}figure.yes img{outline:2px solid #9ddfcd}article h3{margin-top:14px}select{max-width:100%}</style>
+<style>tbody tr:first-child{color:inherit}section{gap:10px}section img{width:100%}label{display:inline-block;margin:10px 0}td,th{font-variant-numeric:tabular-nums}</style>
+<style>tbody tr.pick{background:#274542;color:#c4fff1}button{font:inherit;background:none;color:inherit;cursor:pointer;border:1px solid #696969;border-radius:5px;padding:5px 8px}table{font-variant-numeric:tabular-nums}figure img{display:block;aspect-ratio:1}section{margin-bottom:22px}</style>
+<nav><a href="/">Gallery</a><a href="dual750.html">Live training</a><a href="early500.html">Early stopping</a><a href="dual500-results.html">Votes</a></nav>
+<h1>Which images would you keep?</h1>
+<b>380 first-time images · 50 keepers · 330 passes</b>
+<p>The strongest standalone classifier by cross-validated AUC used explicit answers from all-image ballots plus six earlier surveys containing both yes and no answers. Its advantage over the current early-stopped ranker is uncertain. A converged ranker performed similarly, with different favorites.</p>
+<h2>Held-out predictions</h2>
+<p>Select a model to inspect its top draws. AUC measures how often a keeper outscores a pass. The within-set column uses the 83 yes–no pairs in the same comparison. The top 10% column shows the fraction kept among the 38 highest out-of-fold predictions per repeat. Lower log loss is better.</p>
+<div class="scroll"><table><thead><tr><th>Head</th><th>AUC</th><th>Within set</th><th>Top 10%</th><th>Log loss</th><th>Reserved AUC</th></tr></thead><tbody></tbody></table></div>
+<p id="delta"></p>
+<h2>What the scores favor</h2>
+<p id="overlap"></p>
+<h3 id="label"></h3><section id="model"></section>
+<h3>Current early-stopped ranker</h3><section id="current"></section>
+<p>Each row of results uses the same 383 step-500 rollout previews. Click an image to inspect its graph. The graph viewer displays the original training score. The images here use the newly fitted heads, without running RL.</p>
+<h2>How negatives were sourced</h2>
+<p>Fresh uses the 380 first-time images. Adding historical keepers includes 40 repeat answers, 36 positive. Mixed adds earlier top-tier votes from surveys with both answers, for 704 answers on 664 distinct images. All adds the one-sided surveys too. Repeated answers share one unit of training weight per image. Skips, lower ranks and unasked questions never become negative labels.</p>
+<p>Each classifier is a logistic regression on the same frozen TIPS and SigLIP2 features as the ranking heads. Five repetitions of five-fold validation hold out whole families, including repeated images. Inside each training split, four-fold predictions select classifier L2 by AUC and calibrate scores on first-time ballots. Blends average calibrated logits. Stacking learns their weights from inner predictions.</p>
+<p>Main AUC compares yes and no images scored by the same outer fit. The reserved column uses 55 first-time images with eight keepers from 15 previously reserved sets. Only 100 of the main images were sampled randomly within style and four were kept. Scores reflect the curated surveys and should not be read as gallery-wide keeper probabilities.</p>
+<script>
+const names=['Early ranker','Converged ranker','Fresh classifier','Fresh + repeats','Mixed classifier','All explicit labels','Early + fresh','Early + fresh, stacked','Early + mixed','Converged + mixed','Converged + fresh']
+const el=id=>document.getElementById(id), pct=x=>(100*x).toFixed(1)+'%'
+fetch('binary500/data.json').then(r=>r.json()).then(({results,labels})=>{
+const tbody=document.querySelector('tbody')
+tbody.innerHTML=results.map((r,i)=>'<tr><td><button>'+names[i]+'</button></td>'+[r.auc.toFixed(3),pct(r.within),pct(r.new[3]),r.new[2].toFixed(3),r.held[0].toFixed(3)].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')
+function gallery(r){return r.top.slice(0,8).map(k=>'<a href="trends.html?step=500&run=dual&model='+labels[results.indexOf(r)]+'&draw='+k+'"><img alt="Draw '+k+'" src="dual500/trends/'+k+'.webp"></a>').join('')}
+el('current').innerHTML=gallery(results[0])
+function select(i){
+ const r=results[i]
+ Array.from(tbody.rows).forEach((tr,j)=>{tr.classList.toggle('pick',i===j);tr.querySelector('button').setAttribute('aria-pressed',String(i===j))})
+ el('delta').textContent='AUC change versus the early ranker is '+(r.auc-results[0].auc).toFixed(3)+' (95% interval '+r.ci.map(x=>x.toFixed(3)).join(' to ')+'). Intervals use 3,000 paired family resamples with predictions fixed. They omit refitting and model selection.'
+ el('label').textContent=names[i]
+ el('overlap').textContent=r.top.filter(k=>results[0].top.includes(k)).length+' of 40 top draws overlap with the early ranker. Median active area is '+pct(r.area)+' versus '+pct(results[0].area)+'.'
+ el('model').innerHTML=gallery(r)
+}
+tbody.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>select(i));select(4)
+})
+</script>

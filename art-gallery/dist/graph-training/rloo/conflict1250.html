@@ -1,0 +1,69 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Preference gradients · Step 1250</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<style>
+h1{font-size:clamp(32px,5vw,52px);margin-bottom:12px}
+nav{display:flex;flex-wrap:wrap;gap:16px}nav a{font-size:14px}
+table{white-space:nowrap}.scroll{overflow:auto}
+td,th{padding:10px}tr:first-child{color:#abdcca}
+#sets article{padding-top:14px}article h3{margin:0 0 12px;font-weight:750}
+figure{margin:0}figcaption{padding:6px 0}figure img{border-radius:5px}
+@media(max-width:620px){section{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style>
+nav,section{gap:12px} summary{cursor:pointer;color:#9ddfcd}h3{margin:26px 0 8px}
+#bars>div{display:grid;grid-template-columns:minmax(100px,25%) 1fr 56px;align-items:center;gap:8px;margin:10px 0}
+.track{position:relative;background:linear-gradient(90deg,#30353a 49.7%,#aaa 49.7% 50.3%,#30353a 50.3%);height:16px}
+.track i{position:absolute;height:100%}#bars span{text-align:right;font-variant-numeric:tabular-nums}
+td,th{padding:6px 10px;text-align:right}td:first-child,th:first-child{text-align:left}
+figure img{aspect-ratio:1}#gallery{padding-top:12px}select{max-width:100%}article{padding-top:12px}
+</style>
+<nav><a href="/">Gallery</a><a href="corrective1250.html">Corrective votes</a><a href="headstudy1250.html">Head experiments</a><a href="#examples">Compare images</a><a href="balanced1250.html">Balanced results</a></nav>
+<h1>Where the judgments pull apart</h1>
+<p>Step 1250 · 230 ordinary sets · 30 corrective sets · 10 reserved families excluded</p>
+<p>Mean TIPS update directions have cosine <b>−0.57</b>. In 28 of 30 cases the correction opposes the average update from ordinary sets outside its family. Yet all 30 point toward their own original set’s update. Using the same image twice contributes to that alignment.</p>
+<h2>Which comparisons contribute?</h2>
+<p>Of the opposing dot product, 51.0% comes from keeper versus high-scoring draw and 47.6% from edit versus high-scoring draw. The other two pair types together contribute just 1.4%. This breakdown uses the actual tier weights.</p>
+<p>Keeping pair weights fixed and replacing every corrective target with a tie preserves 52% of the opposing dot product. Even a tie pushes back when the head strongly favors one image. The remaining 48% comes from the direction of your strict preferences.</p>
+<h2>What the preferred image has more of</h2>
+<label>Compare <select id="mode"><option value="diff">Winner minus loser, standardized</option><option value="projection">Share of conflict along a visual direction</option></select></label>
+<p id="legend"></p><div id="bars"></div>
+<p>The preferred image averaged 61% active area against 46% in ordinary pairs, and 66% against 83% in corrective pairs. The winners were fairly similar on this measure. The losing images changed substantially.</p>
+<p>Matching ordinary pairs to the corrective mix of lower and higher active area in 25-point bands predicts 55 wins for the busier image. You chose it 31 times in 96 strict corrective pairs with unequal area. Matching this one property cannot capture composition or how the candidates were selected.</p>
+<details><summary>Feature and gradient methods</summary>
+<p>For each set, sum the six weighted Bradley–Terry update vectors, each equal to target minus predicted probability times the difference of normalized image features. No L2 gradient is included. For each of ten folds, fit the earlier TIPS head on the other families, before adding corrective votes. Compare the two mean updates by cosine. Zero means perpendicular. Negative means one small update would increase the other loss on average at a shared parameter point.</p>
+<p>Using a single shared pre-survey head gives −0.66, and starting all scores at zero gives −0.66. The cross-fitted sign is negative in 96.3% of 3,000 joint family bootstrap resamples with predictions fixed. The earlier fit includes historical keeper surveys. The ordinary comparison excludes them. All 17 historical sets related to the 10 reserved families were excluded from training and analysis.</p>
+<p>Measurements use the 900-pixel ballot files resized to 192 pixels. Active area counts 16-pixel tiles with luminance standard deviation above 0.05. Spread measures how evenly local contrast is distributed. Edge strength uses mean gradient magnitude. Fine and coarse contrast measure local 2-pixel variation and variation of 8 × 8 block averages. Color variety uses opponent channels. Mirror similarity uses the stronger reflected correlation. No visual descriptor was added to the reward.</p>
+<p>Each visual direction is the sum of ordinary feature differences weighted by the corresponding descriptor difference. Project both mean gradients onto that direction and divide their dot product by the original dot product. Directions overlap. Projecting jointly onto all 13 directions captures 60% of the opposition, with a remaining cosine of −0.40. These are descriptive associations, not causal effects.</p></details>
+<h2>Does it depend on the model or the round?</h2>
+<div class="scroll"><table id="enc"></table><table id="rounds"></table></div>
+<p>Individual rounds are small. Step 1250’s near-zero cosine compares the remaining prediction errors. With every score initialized at zero, step 1250 still has a negative cosine.</p>
+<h2 id="examples">Follow the same keeper</h2>
+<p>Compare an earlier lower-ranked image with the keeper and its two new competitors. New ranks are relative to the keeper. The edit is omitted here. Click a thumbnail to inspect the native render.</p>
+<p>Median alignment with the keeper’s original set was +0.55. Subtract the repeated keeper’s direct contribution to both gradients, centered on the ordinary image mean, and the median drops to +0.06. This sensitivity check retains the original predicted probabilities.</p>
+<select id="choose"></select><div id="gallery"></div>
+<script type="module">
+const d=await (await fetch('conflict1250/data.json')).json(),$=s=>document.querySelector(s)
+const f=x=>x.toFixed(2),pct=x=>(x*100).toFixed(0)+'%'
+function bars(){
+ const proj=$('#mode').value==='projection'
+ $('#legend').innerHTML=proj?'Percentages overlap and must not be added.':'<b>Ordinary</b> · <span style="color:#ffb68e">Corrective</span>. Strict pairs only. Units are the root mean square difference in ordinary pairs. Left of center means less in the winner.'
+ $('#bars').innerHTML=Object.entries(d.features).map(([name,a])=>(proj?[a[2]]:a.slice(0,2)).map((v,j)=>'<div><label>'+(j?'':name)+'</label><div class="track"><i style="background:'+(j?'#ffb68e':'#9ddfcd')+';left:'+(50+Math.min(v,0)*85)+'%;width:'+Math.abs(v)*85+'%"></i></div><span>'+(proj?(100*v).toFixed(1)+'%':f(v))+'</span></div>').join('')).join('')
+}
+$('#mode').onchange=bars;bars()
+const table=(id,rows)=>$(id).innerHTML=rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')
+table('#enc',[['Encoder','Cosine','Opposed outside family'],...Object.entries(d.encoders).map(([k,[s,n]])=>[k==='Combined'?'TIPS + SigLIP2':k,f(s),n+' / 30'])])
+table('#rounds',[['Ordinary ballot','Sets','Cross-fitted cosine','Zero-score cosine'],...d.rounds.map(r=>[r.name,r.n,f(r.cos),f(r.start)])])
+for(const r of d.cases)$('#choose').add(new Option('Set '+r.group,r.group))
+function image(r,label){
+ if(!r)return '<figure>No strictly lower image in this set</figure>'
+ const src=r.src.replace('/','/detail/')+'.webp'
+ return '<figure><a href="'+src+'"><img src="'+src+'" alt="'+label+'"></a><figcaption>'+label+'<small>'+pct(r.area)+' active · '+f(r.contrast)+' contrast</small></figcaption></figure>'
+}
+function show(){
+ const r=d.cases.find(r=>r.group===Number($('#choose').value))
+ $('#gallery').innerHTML='<section>'+image(r.losers[0],'Earlier lower tier')+image(r.keeper,'Keeper')+r.high.map((a,i)=>image(a,['Ranked higher','Tied','Ranked lower'][r.pref[i]+1])).join('')+'</section><p>Set alignment '+f(r.cosine)+' · Without the shared keeper term '+f(r.removed)+'</p>'
+}
+$('#choose').value='6';$('#choose').onchange=show;show()
+</script>

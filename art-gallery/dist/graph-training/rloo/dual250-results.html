@@ -1,0 +1,49 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Step 250 · Combined reward</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<style>
+h1{font-size:clamp(32px,5vw,52px);margin-bottom:12px}
+nav{display:flex;flex-wrap:wrap;gap:16px}nav a{font-size:14px}
+table{white-space:nowrap}.scroll{overflow:auto}
+td,th{padding:10px}tr:first-child{color:#abdcca}
+#sets article{padding-top:14px}article h3{margin:0 0 12px;font-weight:750}
+figure{margin:0}figcaption{padding:6px 0}figure img{border-radius:5px}
+@media(max-width:620px){section{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style>figure{min-width:0}figure img{display:block;aspect-ratio:1}figure.yes img{outline:2px solid #9ddfcd}article h3{margin-top:14px}select{max-width:100%}</style>
+<nav><a href="/">Gallery</a><a href="dual250.html">Training</a><a href="trends.html?step=250&run=dual">Unfiltered draws and graphs</a></nav>
+<h1>Step 250 · What the head missed</h1>
+<b>40 sets · 36 keepers · 141 strict comparisons</b>
+<p>You kept 14 of 15 historical keepers again. They won 30 direct comparisons and tied 15. The training head agreed on 15 of the 30 wins. Each challenger was selected using a model that excluded the historical keeper’s family. The frozen training head had seen earlier examples from these families.</p>
+<div class="scroll"><table><tr><th>Set source</th><th>Frozen head correct</th><th>New images kept</th><th>Sets with none kept</th></tr>
+<tr><td>Keeper challenges</td><td>29 / 49</td><td>13 / 45</td><td>1 / 15</td></tr>
+<tr><td>Encoder disagreement</td><td>27 / 51</td><td>8 / 60</td><td>9 / 15</td></tr>
+<tr><td>Random within style</td><td>30 / 41</td><td>1 / 40</td><td>9 / 10</td></tr></table></div>
+<p>Only the last row samples without using aesthetic scores. The ballot has no random epoch 10 control. Keeper rates from the other two rows reflect deliberate selection.</p>
+<h2>Unfiltered draws</h2>
+<p>Both checkpoints rendered 383 of 384 draws with 381 distinct wiring patterns. Hyperbolic or wallpaper mappings fell from 88 to 81. Nearly flat images fell from 62 to 49. Atmospheric classifications fell from 146 to 118. These are early observations from one sample per checkpoint.</p>
+<p>The top 40 include 17 painterly draws and no graphic draws. Dark, textured swirls recur. The bottom 40 include 27 nearly flat images and 13 graphic draws. You placed the two highest scoring draws in the bottom tier in their respective sets. Open sets 39 and 19 to compare them at full resolution.</p>
+<h2>Candidate refit</h2>
+<p>Fitting on 380 sets gave 87.0% training accuracy and 63.1% in five-fold validation grouped by family. Weighted ranking loss was 0.468 in training and 0.684 in validation. The gap suggests overfitting. This linear fit runs to convergence, with no saved validation curve.</p>
+<p>On the 15 previously reserved sets, correct decisions rose from 36 to 38 of 66 and loss fell from 0.755 to 0.739. All five historical keepers still ranked fourth. These repeatedly checked sets are diagnostic. The refit has not been used for RL.</p>
+<h2>Review all 40 sets</h2>
+<label>Show <select id="filter"><option value="">All sets</option><option value="keeper">Keeper challenges</option><option value="disagreement">Encoder disagreements</option><option value="random">Random draws</option></select></label>
+<p>Green outlines indicate keepers. Model rank uses the frozen training head on the native review images. The unfiltered audit uses rollout renders, so the order can change with resolution.</p>
+<div id="sets"></div>
+<script>
+fetch('dual250/votes.json').then(r=>r.json()).then(({sets})=>{
+const filter=document.querySelector('#filter')
+function show(){
+document.querySelector('#sets').innerHTML=sets.map((s,i)=>{
+if(filter.value&&s.kind!==filter.value)return ''
+return '<article id="set'+(i+1)+'"><h3>Set '+(i+1)+' · '+s.kind+'</h3><section>'+s.images.map((img,j)=>{
+const src=img.replace('/','/detail/')+'.webp'
+return '<figure class="'+(s.keep[j]?'yes':'')+'"><a target="_blank" href="'+src+'"><img loading="lazy" alt="Artwork '+'ABCD'[j]+'" src="'+src+'"></a><figcaption>'+'ABCD'[j]+' · Tier '+s.tiers[j]+' · '+(s.keep[j]?'<b>Keep</b>':'Pass')+'<br>Model rank '+(1+s.scores.filter(v=>v>s.scores[j]).length)+(s.anchor[j]?'<br><strong>Historical keeper</strong>':'')+'</figcaption></figure>'
+}).join('')+'</section></article>'
+}).join('')
+}
+filter.onchange=show;show()
+document.getElementById(location.hash.slice(1))?.scrollIntoView()
+})
+</script>

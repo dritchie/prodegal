@@ -1,0 +1,41 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Joint keeper loss · Step 1250</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<style>
+h1{font-size:clamp(32px,5vw,52px);margin-bottom:12px}
+nav{display:flex;flex-wrap:wrap;gap:16px}nav a{font-size:14px}
+table{white-space:nowrap}.scroll{overflow:auto}
+td,th{padding:10px}tr:first-child{color:#abdcca}
+#sets article{padding-top:14px}article h3{margin:0 0 12px;font-weight:750}
+figure{margin:0}figcaption{padding:6px 0}figure img{border-radius:5px}
+@media(max-width:620px){section{grid-template-columns:repeat(2,1fr)}}
+</style>
+<nav><a href="/">Gallery</a><a href="spatial1250.html">Spatial models</a></nav>
+<h1>Does the keeper vote help?</h1>
+<b>Step 1250 · Offline evaluation</b>
+<p>Adding explicit keeper votes improves how often the models recognize a keeper among top-tier images. The harder question is whether they can also pick an overlooked keeper over a high-scoring challenger. Even the strongest result there is only <strong>10 of 20</strong>, with worse ranking loss.</p>
+<h2>Compare the fits</h2>
+<label>Frozen features <select id="encoder"><option>TIPS</option><option>SigLIP2</option><option>Combined</option></select></label>
+<div class="scroll"><table><thead><tr><th>Keeper supervision</th><th>Correct / 994</th><th>Rank loss ↓</th><th>95% Δ loss</th><th>Keeper AUC</th><th>Hard / 20</th><th>Held loss ↓</th></tr></thead><tbody id="models"></tbody></table></div>
+<p id="details"></p>
+<p>Ordinary rankings use 10-fold validation grouped by artwork family. Correct counts exclude ties. Loss includes weighted ties. Intervals compare loss against ranking alone using 10,000 paired resamples of 230 families with predictions fixed. These exploratory intervals omit refitting and multiple testing.</p>
+<p>Hard comparisons come from ten reserved families excluded along with their earlier appearances. You preferred the keeper in 17 of 20 decisive keeper–challenger pairs. Held loss covers every pairing in the 20 reserved follow-up sets, including ties.</p>
+<h2>Where the answers came from</h2>
+<p>Only top-tier images received the keeper question. Across 611 explicit answers, 530 images were unique. Repeated answers always agreed. Five surveys had only yes answers and one had only no answers, so a classifier could learn which survey an image resembles. No skipped or unasked question counted as a no.</p>
+<div class="scroll"><table><thead><tr><th>Survey before exclusions</th><th>Yes</th><th>No</th></tr></thead><tbody id="sources"></tbody></table></div>
+<p>Each linear model uses the same scalar for Bradley–Terry rankings and binary keeper loss with a fitted threshold. Multipliers scale each answer against a total ranking weight of five per set. Raw counts repeats, All weights each image once, Mixed also restricts binary training to the six surveys with both answers. Separate fits a threshold per mixed survey. Combined concatenates equally weighted TIPS and SigLIP2 features.</p>
+<script>
+const labels={rank:'Ranking only',raw:'Raw',all:'All',mixed:'Mixed',thresholds:'Separate'}
+fetch('joint1250/data.json').then(r=>r.json()).then(data=>{
+ const select=document.querySelector('#encoder')
+ const row=items=>'<tr>'+items.map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+ document.querySelector('#sources').innerHTML=data.counts.map(row).join('')
+ document.querySelector('#details').textContent='Keeper AUC compares explicit yes and no answers within the same survey and validation fold ('+data.matched+' pairs from 286 answers). It measures discrimination among top-tier images only.'
+ function show(){
+ document.querySelector('#models').innerHTML=data.results.filter(r=>r.name===select.value).map(r=>row([
+ labels[r.mode]+(r.weight?' × '+r.weight:''),r.ordinary.hits,r.ordinary.loss.toFixed(4),r.weight?r.ci.map(x=>x.toFixed(4)).join(' to '):'—',r.keeper.matched.toFixed(3),r.transfer.hits,r.held.loss.toFixed(4)])).join('')
+ }
+ select.onchange=show;show()
+})
+</script>

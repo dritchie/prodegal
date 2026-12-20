@@ -1,0 +1,49 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Independent keeper votes · Step 1250</title>
+<style>
+body{background:#1b1c1e;color:#f3efe7;margin:4vw auto;padding:0 16px;max-width:980px;font:16px/1.5 system-ui}a,b{color:#9ddfcd}h1,h2{font:42px Georgia}h2{font-size:29px}p,small{color:#c1c3c6;max-width:780px}section{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:14px}small,img{display:block;width:100%}strong{color:#ffb68e}article{margin:24px 0;border-top:1px solid #555}select{padding:8px;background:#292b2d;color:inherit;border-radius:6px;font:inherit}table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #444}th:first-child,td:first-child{text-align:left}
+</style>
+<style>
+h1{font-size:clamp(32px,5vw,52px);margin-bottom:12px}
+nav{display:flex;flex-wrap:wrap;gap:16px}nav a{font-size:14px}
+table{white-space:nowrap}.scroll{overflow:auto}
+td,th{padding:10px}tr:first-child{color:#abdcca}
+#sets article{padding-top:14px}article h3{margin:0 0 12px;font-weight:750}
+figure{margin:0}figcaption{padding:6px 0}figure img{border-radius:5px}
+@media(max-width:620px){section{grid-template-columns:repeat(2,1fr)}}
+</style>
+<style>figure{min-width:0}figure img{aspect-ratio:1;display:block;object-fit:contain}figure.yes img{outline:2px solid #9ddfcd}figcaption{font-size:13px}label{display:inline-block;margin:0 14px 8px 0}article h3{margin-top:16px}</style>
+<nav><a href="/">Gallery</a><a href="joint1250.html">Earlier keeper experiment</a><a href="balanced1250.html">Balanced comparisons</a></nav>
+<h1>Can keeper votes correct the ranking?</h1>
+<b>Step 1250 · 40 sets · 160 explicit answers</b>
+<p>All three models placed the historical keeper last in every reserved keeper set. You put it first or tied for first in four of five. In set 2 you agreed with the models and passed on the original keeper.</p>
+<h2>What you kept</h2>
+<div class="scroll"><table><thead><tr><th>Source</th><th>Images kept</th><th>Sets with none kept</th></tr></thead><tbody><tr><td>Overlooked keeper + challengers</td><td>27 / 60</td><td>1 / 15</td></tr><tr><td>Encoder disagreement</td><td>5 / 60</td><td>11 / 15</td></tr><tr><td>Random within style</td><td>2 / 40</td><td>9 / 10</td></tr></tbody></table></div>
+<p>10 of 34 keepers were below the top tier. You kept 13 of 15 historical keepers again and ranked them above challengers 37 times, below 3 times and tied 5 times. On decisive disagreement pairs the original SigLIP2 head matched 32 of 51 decisions and TIPS matched 19. These pairs were selected for opposite rankings and share images.</p>
+<h2>15 reserved sets</h2>
+<div class="scroll"><table><thead><tr><th>Keeper weight</th><th>Strict pairs</th><th>Rank loss ↓</th><th>Keeper vs challenger</th><th>Keeper AUC ↑</th><th>Binary loss ↓</th><th>Historical CV</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<p>All models share a linear score on normalized TIPS and SigLIP2 features. Training used 340 ranked sets, excluding reserved families and their earlier appearances. Each ranking has weight five, including downweighted ties. Binary loss uses only the 100 new training answers, with a learned threshold. Ranking alone fits only a threshold for binary evaluation after training.</p>
+<p>Each source contributes five reserved sets. Keeper AUC compares 12 yes answers with 48 no answers across the reserved sets. An AUC of 0.5 indicates chance ordering. Historical CV counts correct strict pairs in 228 ordinary sets using ten folds grouped by family. Active selection makes the reserved sets unusually hard. They cannot estimate the overall keeper rate.</p>
+<h2>Inspect the votes</h2>
+<label>Sets <select id="source"><option value="keeper">Overlooked keeper</option><option value="disagreement">Encoder disagreement</option><option value="random">Random</option><option value="">All</option></select></label>
+<label>Split <select id="split"><option value="held">Reserved</option><option value="train">Training</option><option value="">Both</option></select></label>
+<label>Model <select id="model"><option>Ranking alone</option><option>Keeper × 1</option><option>Keeper × 4</option></select></label>
+<p>Green outlines mark your keepers. Model rank 1 is highest. Open an image at native size by clicking it.</p>
+<div id="sets"></div>
+<script>
+const el=id=>document.getElementById(id)
+fetch('online-allkeep1250/results.json').then(r=>r.json()).then(({sets,results})=>{
+const count=a=>a.slice(0,2).join(' / ')
+el('metrics').innerHTML=results.map(r=>'<tr>'+[r.alpha?'× '+r.alpha:'Ranking alone',count(r.rank),r.rank[2],count(r.hard),r.auc,r.bce,count(r.ordinary)].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')
+function show(){
+const scores=results[el('model').selectedIndex].scores
+el('sets').innerHTML=sets.map((s,i)=>{
+if(el('source').value&&el('source').value!==s.kind||el('split').value&&s.held!==(el('split').value==='held'))return ''
+return '<article><h3>Set '+(i+1)+' · '+s.kind+' · '+(s.held?'Reserved':'Training')+'</h3><section>'+s.images.map((img,j)=>{
+const src=img.replace('/','/detail/')+'.webp'
+return '<figure class="'+(s.keep[j]?'yes':'')+'"><a target="_blank" href="'+src+'"><img loading="lazy" alt="Artwork '+'ABCD'[j]+'" src="'+src+'"></a><figcaption>'+'ABCD'[j]+' · Tier '+s.tiers[j]+' · '+(s.keep[j]?'<b>Keep</b>':'Pass')+'<br>Model rank '+(1+scores[i].filter(v=>v>scores[i][j]).length)+(s.anchor[j]?'<br><strong>Historical keeper</strong>':'')+'</figcaption></figure>'
+}).join('')+'</section></article>'
+}).join('')
+}
+document.querySelectorAll('select').forEach(e=>e.onchange=show);show()
+})
+</script>
