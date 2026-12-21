@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id)
-const study='epoch10-keepers-v1'
+const blind=new URLSearchParams(location.search).get('review')==='250'
+const study=blind?'keeper-blind250-v2':'epoch10-keepers-v1'
 const stored=JSON.parse(localStorage.getItem(study)||'{}')
 let returnY=0,restore=true,only=false,paused=!!stored.paused,busy=false,locked=false,waiting=false,training='idle'
 let items=[],current=null,version=0,online=false,shownReport=false
@@ -14,7 +15,7 @@ const post=async(path,data)=>{
  if(!response.ok)throw Error(result.message)
  return result
 }
-const source=(id,small=false)=>'live/'+id+(small?'-s':'')+'.webp'
+const source=(id,small=false)=>blind?'live/blind250-v2/'+items[id].file+'.webp':'live/'+id+(small?'-s':'')+'.webp'
 const pool=()=>only?items.filter(r=>kept.has(r.id)):items
 const viewer=$('viewer')
 history.scrollRestoration='manual'
@@ -42,6 +43,10 @@ $('top').onclick=()=>scrollTo(0,0)
 function counts(){
  $('counts').innerHTML='<b>'+kept.size+' kept</b> · '+viewed.size+' viewed'
  $('download').disabled=!viewed.size||!items.length
+ if(blind){
+  $('status').textContent=(items.length-viewed.size)+' remaining'
+  $('nextUnseen').disabled=items.length===viewed.size
+ }
  $('evaluate').disabled=!online||locked&&training!=='failed'
 }
 function seen(id){
@@ -112,7 +117,7 @@ function paint(reset=false){
   moved()
  }
  $('available').textContent=a.length+' '+(only?'keepers':'draws ready')
- $('message').textContent=only?(a.length?'':'Star an image to see it here.'):locked?'':paused?'Generation paused.':a.length<demand()?'Generating more artwork…':'Scroll down to load more'
+ $('message').textContent=blind?'':only?(a.length?'':'Star an image to see it here.'):locked?'':paused?'Generation paused.':a.length<demand()?'Generating more artwork…':'Scroll down to load more'
  counts()
 }
 function controls(){
@@ -192,7 +197,7 @@ function ballot(){
 $('download').onclick=()=>{
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([JSON.stringify(ballot())],{type:'application/json'}))
- a.download='epoch10-keepers-'+viewed.size+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+ a.download=(blind?'keeper-blind250-':'epoch10-keepers-')+viewed.size+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 $('evaluate').onclick=()=>{
  $('plan').textContent=kept.size+' keepers and '+(viewed.size-kept.size)+' passes. '+(kept.size<125?'I recommend collecting about 125 keepers for a more informative test.':'')
@@ -215,6 +220,7 @@ async function report(){
  shownReport=true
 }
 async function poll(){
+ if(blind)return
  if(busy||document.hidden)return
  busy=true
  try{
@@ -235,10 +241,31 @@ async function poll(){
  finally{busy=false}
 }
 document.addEventListener('visibilitychange',()=>{
+ if(blind){if(!document.hidden)recheck();return}
  if(!document.hidden){recheck();poll();return}
  // Flush the last viewed count before the browser suspends timers.
  navigator.sendBeacon('http://localhost:8787/more',JSON.stringify({
   study,offset:items.length,through:paused||locked?0:1,viewed:viewed.size
  }))
 })
-paint();poll();setInterval(poll,1800)
+if(blind){
+ paused=true
+ document.title='Blind keeper review · 250'
+ document.querySelector('.eyebrow').textContent='Epoch 10 / Step 250'
+ document.querySelector('h1').textContent='Blind keeper review'
+ $('evaluate').hidden=$('pause').hidden=true
+ $('download').classList.add('accent')
+ $('intro').firstChild.textContent='Two equally sized samples, shuffled together. Click an image to inspect it. Click ☆ or press '
+ $('info').querySelector('h2').textContent='A blind comparison'
+ const paragraphs=$('info').querySelectorAll('p')
+ paragraphs[0].textContent='Half of these random draws come from pretraining and half from step 250. Every image is rendered at 900 × 900. No predicted scores were used to select them.'
+ paragraphs[2].textContent='Use Next unseen to find skipped images. When none remain, export votes and share the file. Your selections are saved separately from the original keeper study.'
+ paragraphs[1].textContent=paragraphs[1].textContent.split('The local generator')[0]
+ const next=document.createElement('button')
+ next.id='nextUnseen';next.textContent='Next unseen'
+ next.onclick=()=>{filter(false);const row=items.find(r=>!viewed.has(r.id));if(row)inspect(row.id)}
+ $('pause').before(next)
+ $('status').textContent='Loading…'
+ items=await fetch('live/blind250-v2/manifest.json',{cache:'no-store'}).then(r=>r.json())
+ paint()
+}else{paint();poll();setInterval(poll,1800)}

@@ -7,6 +7,11 @@ root=Path('../../../../dist/graph-training/rloo')
 import sys
 target=int(sys.argv[1]) if len(sys.argv)>1 else 275
 assert target>0
+if '--keeper' in sys.argv:
+    from keeper_e10_blind import freeze
+    assert int(sys.argv[1])==250
+    freeze(voted=True)
+    raise SystemExit
 if '--dual' in sys.argv:
     assert int(sys.argv[1]) in (250,500,750)
     from dual_review import freeze

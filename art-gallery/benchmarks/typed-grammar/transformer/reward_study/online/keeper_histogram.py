@@ -1,0 +1,31 @@
+"""Incrementally mirror generated node counts for the two keeper training segments."""
+import json,sys,subprocess,time,traceback
+from keeper_e10_draw import out
+from keeper_e10_render import save
+from pathlib import Path
+
+def extract(start):
+    for step in range(start,500):
+        root=Path('runs/keeper-e10.v2'+('-500' if step>=250 else ''))
+        path=root/f'batch-{step}.json'
+        if not path.exists():break
+        rows=json.loads(path.read_text())['rows']
+        print(json.dumps(sorted(r['generatedNodes'] for r in rows if r['stage']=='rendered')))
+
+if __name__=='__main__':
+    import inspect
+    path=out/'node-counts.json'
+    counts=json.loads(path.read_text()) if path.exists() else []
+    while len(counts)<500:
+        try:
+            code='import json\nfrom pathlib import Path\n'+inspect.getsource(extract)+f'\nextract({len(counts)})\n'
+            raw=subprocess.check_output([sys.executable,'../../../title-lora/cuda/remote.py','cd ~/prodegal && python3 -'],input=code.encode(),timeout=100)
+            rows=json.loads((out/'rl500.json').read_text())['rows']
+            for row,line in zip(rows[len(counts):500],raw.splitlines()):
+                values=json.loads(line)
+                assert len(values)==row['rendered'] and abs(sum(values)/len(values)-row['generatedNodes'])<1e-6
+                counts.append(values)
+            save(path,counts)
+            print(time.ctime(),len(counts),flush=True)
+        except Exception:traceback.print_exc()
+        if len(counts)<500:time.sleep(45)

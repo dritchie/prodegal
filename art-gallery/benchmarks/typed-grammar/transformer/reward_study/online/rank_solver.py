@@ -1,9 +1,12 @@
 """L-BFGS for regularized binary cross entropy, including tier ties."""
 import numpy as np
 
-def solve(z,y,w,reg,observe=None):
+def solve(z,y,w,reg,observe=None,loss_grad=None):
     def fg(u):
         p=z@u
+        if loss_grad is not None:
+            loss,grad=loss_grad(p,y)
+            return w@loss+.5*(reg*u)@u,z.T@(w*grad)+reg*u
         return w@(np.logaddexp(0,p)-p*y)+.5*(reg*u)@u,z.T@(w*(np.exp(-np.logaddexp(0,-p))-y))+reg*u
     u=np.zeros(z.shape[1])
     f,g=fg(u);hist=[]

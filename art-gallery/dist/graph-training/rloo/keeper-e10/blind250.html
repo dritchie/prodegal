@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blind keeper review · Step 250</title>
+<style>
+body{margin:4vw auto;padding:0 3%;max-width:1600px;background:#141516;color:#eeeae2;font:16px/1.5 system-ui}
+a,strong{color:#c4ecbd}h1,h2{font:normal clamp(28px,4vw,48px) Georgia;margin:24px 0 8px}h2{font-size:24px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:3vw}p{max-width:80ch;color:#ccc}
+section div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr));gap:14px 8px}
+img{width:100%;aspect-ratio:1;display:block;margin-bottom:5px}section a{font-size:13px;text-decoration:none;color:#bbb}
+select{background:#292a2b;color:inherit;font:inherit;padding:8px;border-radius:5px;max-width:100%}
+</style>
+<a href="../trends.html?step=250&amp;run=keeper">Image and graph trends →</a>
+<h1>Blind keeper review</h1>
+<p>You kept 7 more images from step 250. The difference was +1.84 percentage points, with a 95% confidence interval from −1.44 to +5.18 points (Newcombe interval).</p>
+<select aria-label="Show draws"><option>Keepers · highest score first</option><option>Keepers · lowest score first</option><option>Passes · highest score first</option><option>All · ballot order</option></select>
+<p>Each tile shows its ballot number and predicted keeper probability at rollout resolution. Click to open the original 900 × 900 image.</p>
+<main></main>
+<script type="module">
+const rows=await fetch('live/blind250-v2/results.json').then(r=>r.json())
+const menu=document.querySelector('select')
+const pct=n=>(n*100).toFixed(2)+'%'
+function paint(){
+ const mode=menu.selectedIndex
+ document.querySelector('main').innerHTML=[0,250].map(step=>{
+  const group=rows.filter(r=>r.policy===step)
+  const kept=group.filter(r=>r.keep).length
+  const visible=group.filter(r=>mode===3||r.keep===(mode!==2))
+  if(mode!==3)visible.sort((a,b)=>mode===1?a.score-b.score:b.score-a.score)
+  return `<section><h2>${step?'Step 250':'Epoch 10'}</h2><strong>${kept} / ${group.length} kept · ${pct(kept/group.length)}</strong><p>Predicted ${pct(group.reduce((s,r)=>s+r.score,0)/group.length)}</p><div>${visible.map(r=>{
+   const url='live/blind250-v2/'+r.file+'.webp'
+   return `<a href="${url}" target="_blank"><img loading="lazy" src="${url}" alt="Draw ${r.number}">#${r.number} · ${pct(r.score)} ${r.keep?'<strong>★</strong>':''}</a>`
+  }).join('')}</div></section>`
+ }).join('')
+}
+menu.onchange=paint
+paint()
+</script></html>

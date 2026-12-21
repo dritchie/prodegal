@@ -1,0 +1,29 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>Keeper classifier · Loss comparison</title>
+<style>
+body{background:#141516;color:#eeeae2;font:16px/1.55 system-ui;margin:4vw auto;max-width:1180px;padding:0 4%}
+h1,h2{font:normal 38px Georgia}h2{font-size:25px}p{max-width:80ch;color:#cbcaca}a,b{color:#c4ecbd}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}td,th{text-align:right;white-space:nowrap;padding:8px;border-bottom:1px solid #404040}td:first-child,th:first-child{text-align:left}div{overflow:auto}tbody tr:hover{background:#303334}select{font:inherit;color:inherit;background:#232625;padding:8px}
+</style>
+<a href="blind250.html">Blind keeper review</a> · <a href="results.html">Original holdout</a>
+<h1>Keeper classifier losses</h1>
+<p>Each linear head used the same 142 keepers and 3,167 passes. Four-fold validation selected the L2 penalty separately by log loss. Both evaluation sets stayed out of training and selection.</p>
+<select aria-label="Evaluation sample"><option>Original holdout</option><option>Blind review · combined</option><option>Blind review · epoch 10</option><option>Blind review · step 250</option></select>
+<p id="sample"></p><div><table><thead><tr><th>Loss</th><th>L2</th><th>CV loss</th><th>Log loss ↓</th><th>AUC ↑</th><th>AP ↑</th><th>P@5% ↑</th><th>P@10% ↑</th><th>Bottom half</th><th>Expected</th><th>Peak</th></tr></thead><tbody></tbody></table></div>
+<p>AP is average precision. P@5% and P@10% show the keeper rate among the highest-ranked draws. Bottom half counts keepers ranked below the median. Expected sums predicted probabilities and peak shows the highest probability.</p>
+<h2>How to interpret the scores</h2>
+<p>Multipliers weight positive examples in binary cross-entropy. We subtract the log weight from each logit before scoring. Focal loss uses γ = 2 with equal class weights. We convert focal outputs to probabilities using the ratio of the two class loss derivatives. Neither correction guarantees calibration on new draws.</p>
+<p>The original holdout uses features from 900 × 900 renders. Blind-review scores use the 192 × 192 features available to RL. You judged 900 × 900 images in both studies.</p>
+<script type=module>
+const data=await fetch('live/loss-study.json').then(r=>r.json())
+const menu=document.querySelector('select'),pct=x=>(100*x).toFixed(1)+'%'
+function paint(){
+ const i=menu.selectedIndex,t=data[0].tests[i]
+ document.querySelector('#sample').textContent=t.yes+' keepers among '+t.count+' images · '+pct(t.yes/t.count)+' base rate'
+ document.querySelector('tbody').innerHTML=data.map(m=>{
+ const r=m.tests[i]
+ return '<tr>'+[m.name,m.best.reg,m.best.loss.toFixed(4),r.loss.toFixed(4),r.auc.toFixed(3),pct(r.ap),pct(r.top5/Math.round(t.count/20)),pct(r.top/r.topN),r.bottom,r.expected.toFixed(1),pct(r.peak)].map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+ }).join('')
+}
+menu.onchange=paint
+paint()
+</script></html>

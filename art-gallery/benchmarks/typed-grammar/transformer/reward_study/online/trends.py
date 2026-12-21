@@ -6,13 +6,21 @@ from collections import Counter
 target=int(sys.argv[1])
 base=Path('online')
 root=Path('../../../../dist/graph-training/rloo')
+keeper='--keeper' in sys.argv
 dual='--dual' in sys.argv
+if keeper:assert target==250 and not dual
 def draws(step):
+    if keeper:return base/'keeper_e10_live/eval2'
     return base/f'dual{step or target}' if dual else base/f'blind{step or target}'
 dest=root/f'dual{target}'/'trends' if dual else root/'trends'/str(target)
+if keeper:dest=root/'keeper-e10/live/trends250'
 dest.mkdir(exist_ok=True,parents=True)
 read=lambda f:json.loads(f.read_text())
-w=np.load(draws(target)/'head.npz')['weight']
+head=np.load(base/'keeper_e10_live/rl2/head.npz' if keeper else draws(target)/'head.npz')
+w=head['weight']
+def score(x):
+    v=float(x@w)
+    return float(1/(1+np.exp(-v-head['bias']))) if keeper else v
 proto=np.load(next((base/'round1/rloo.rWm79o/styles').glob('*.npz')))
 txt=proto['text'].mean(1)
 txt/=np.linalg.norm(txt,axis=1,keepdims=True)
@@ -40,7 +48,7 @@ def pool(step):
         for r in refs:depth.append(1+max([depth[j] for j in r],default=0))
         # Topology ignores parameters but retains operation order and wiring.
         shape=' '.join(o+str(r) for o,r in zip(raw,refs))
-        a.append(dict(name=name,score=float(tips[i]@w),code=code,ops=sorted(set(ops)),shape=shape,nodes=len(lines),depth=depth[-1],
+        a.append(dict(name=name,score=score(tips[i]),code=code,ops=sorted(set(ops)),shape=shape,nodes=len(lines),depth=depth[-1],
             shared=int(any(v>1 for v in Counter(j for row in refs for j in row).values())),
             layers=ops.count('layer'),maps=sum(o.startswith('map_') for o in ops),
             style=int((sig[i]@txt.T).argmax()),nn=float(np.partition(dist[i],4)[:5].mean())))
@@ -92,6 +100,7 @@ def run():
             if step==target:
                 (dest/(r['name']+'.webp')).write_bytes((d/(r['name']+'.webp')).read_bytes())
                 r['detail']=(dest/'detail'/(r['name']+'.webp')).exists()
+                if keeper:r['detail']=(dest.parent/'blind250-v2'/(r['digest']+'.webp')).exists()
         pools[step]=rows
         groups[str(step)]=summarize(rows)
     groups['top']=summarize(rows[:40])
@@ -101,7 +110,13 @@ def run():
     replica=replicate(target)
     data=dict(step=target,groups=groups,rows=rows,replica=replica,texture=attribution(pools))
     results=root/(f'online-dual{target}' if dual else f'online-blind{target}')/'results.json'
-    if results.exists():
+    if keeper:
+        results=draws(target)/'votes-map.json'
+        if results.exists():
+            labels=read(results)
+            for r in rows:
+                if r['name'] in labels:r['vote']=labels[r['name']]
+    elif results.exists():
         votes=read(results)
         labels={}
         for v in votes:
@@ -129,7 +144,7 @@ def run():
         print(k,*[g['ops'].get(k,0) for g in groups.values()])
 
 def replicate(step):
-    for run in ([draws(step)] if dual else [base/f'fresh{step}'] if step in (250,500,750,1000,1250) else base.glob('round*/online*.*')):
+    for run in ([draws(step)] if dual or keeper else [base/f'fresh{step}'] if step in (250,500,750,1000,1250) else base.glob('round*/online*.*')):
         if not (run/f'batch-{step+2}.json').exists():continue
         ids=[]; scores=[]; sizes=[]
         for i in range(step,step+3):
@@ -140,7 +155,7 @@ def replicate(step):
                 row=b['rows'][k]
                 ids.append(b['ids'][k])
                 sizes.append(row['nodes'])
-                scores.append(float(z['tips'][j]@w))
+                scores.append(score(z['tips'][j]))
                 assert abs(scores[-1]-row['tips'])<.001
         if not ids:continue
         codes=json.loads(subprocess.check_output(['node','online/trend_decode.mjs'],input=json.dumps(ids).encode()))

@@ -1,16 +1,24 @@
 const $=x=>document.querySelector(x)
 const step=Number(new URLSearchParams(location.search).get('step'))||1525
 const dual=new URLSearchParams(location.search).get('run')==='dual'
-const dir=dual?'dual'+step+'/trends/':'trends/'+step+'/'
+const keeper=new URLSearchParams(location.search).get('run')==='keeper'
+const dir=keeper?'keeper-e10/live/trends'+step+'/':dual?'dual'+step+'/trends/':'trends/'+step+'/'
 const {groups,rows,replica,texture}=await fetch(dir+'data.json',{cache:'no-store'}).then(r=>r.json())
+if(keeper)document.querySelector('#method').textContent='The same frozen keeper classifier scores both policies at rollout resolution. Scores are probabilities. The extremes each contain 40 draws.'
 if(dual)document.querySelector('#method').textContent='The frozen ranking head combines normalized TIPS and SigLIP2 patch means. Both checkpoints use the same head.'
 $('h1').textContent+=' · Step '+step
 $('#intro').textContent=rows.length+' fresh renders ranked by the aesthetic head used for training. Select any image to inspect its graph. Use the arrow keys to compare adjacent ranks.'
+$('#keeper250').hidden=!(keeper&&step===250)
 $('#notes').hidden=step!==1525
 $('#notes1775').hidden=step!==1775
 if(rows.some(r=>r.vote)){
  $('#votes').href=dual?'dual'+step+'-results.html':'blind'+step+'.html'
- $('#votes').hidden=false
+ $('#votes').hidden=keeper
+ if(keeper){
+  $('#slice').length=4
+  $('#slice').add(new Option('Passes','pass'))
+  $('#intro').textContent+=' Vote numbers refer to the shuffled keeper review.'
+ }
 }else{
  $('#intro').textContent+=' Viewing these draws can reveal the source of images on the blind ballot.'
  $('#slice').length=3
@@ -19,7 +27,7 @@ const ops=Object.keys(groups[step].ops).sort()
 for(const k of ops)$('#op').add(new Option(k,k))
 rows.forEach((r,i)=>r.rank=i+1)
 let showing=[],index=0,limit=40
-let scoreText=(r,digits)=>r.score.toFixed(digits)
+let scoreText=(r,digits)=>keeper?(100*r.score).toFixed(2)+'%':r.score.toFixed(digits)
 if(dual&&step===500){
  const {scores,setup,remember,format}=await import('./model-sort500.mjs')
  const nav=$('#slice').parentNode
@@ -46,7 +54,7 @@ function render(){
  const slice=$('#slice').value,op=$('#op').value
  showing=rows.filter(r=>{
   const vote=r.vote?.[1]
-  return (slice==='all'||slice==='high'&&r.rank<=40||slice==='low'&&r.rank>rows.length-40||slice==='kept'&&vote==='Kept'||slice==='favorite'&&['Favorite','Kept'].includes(vote)||slice==='rejected'&&vote==='reject')&&(!op||op==='mapped'&&r.tiled||op==='other'&&!r.tiled||r.ops.includes(op))
+  return (slice==='all'||slice==='pass'&&vote==='Pass'||slice==='high'&&r.rank<=40||slice==='low'&&r.rank>rows.length-40||slice==='kept'&&vote==='Kept'||slice==='favorite'&&['Favorite','Kept'].includes(vote)||slice==='rejected'&&vote==='reject')&&(!op||op==='mapped'&&r.tiled||op==='other'&&!r.tiled||r.ops.includes(op))
  })
  if(slice==='low')showing.reverse()
  $('#count').textContent=showing.length+' draws · #1 is highest'
@@ -66,8 +74,8 @@ function inspect(j){
  $('#caption').textContent='Scored at 192 × 192.'+(r.detail?' ': ' No larger render available.')
  if(r.detail){
   const a=document.createElement('a')
-  a.href=dir+'detail/'+r.name+'.webp'
-  a.textContent='Open 768 × 768 replay'
+  a.href=keeper?'keeper-e10/live/blind250-v2/'+r.digest+'.webp':dir+'detail/'+r.name+'.webp'
+  a.textContent=keeper?'Open 900 × 900 replay':'Open 768 × 768 replay'
   $('#caption').append(a)
  }
  $('pre').textContent=r.code
@@ -81,7 +89,7 @@ $('#more').onclick=()=>{limit+=40;render()}
 $('#op').onchange=$('#slice').onchange=()=>{limit=40;render()}
 if(location.hash==='#low')$('#slice').value='low'
 render()
-const labels={n:'Draws',score:'Raw aesthetic score',nodes:'Live nodes',depth:'Longest path',shapes:'Distinct wiring',multi:'Multiple layer nodes',shared:'Reused node',tiled:'Hyperbolic or wallpaper',both:'Hyperbolic and relief',stack:'Multiple maps',map_hyperbolic:'Hyperbolic',map_wallpaper:'Wallpaper',relief:'Relief',applyPalette:'Palette operation',composite:'Composite',fluid:'Fluid',reaction:'Reaction',branches:'Branches',light:'Mean luma',contrast:'Contrast',chroma:'Chroma',edge:'Luma gradient',active:'Active area',flat:'Flat',nn:'Neighbor distance'}
+const labels={n:'Draws',score:keeper?'Median keeper probability':'Raw aesthetic score',nodes:'Live nodes',depth:'Longest path',shapes:'Distinct wiring',multi:'Multiple layer nodes',shared:'Reused node',tiled:'Hyperbolic or wallpaper',both:'Hyperbolic and relief',stack:'Multiple maps',map_hyperbolic:'Hyperbolic',map_wallpaper:'Wallpaper',relief:'Relief',applyPalette:'Palette operation',composite:'Composite',fluid:'Fluid',reaction:'Reaction',branches:'Branches',light:'Mean luma',contrast:'Contrast',chroma:'Chroma',edge:'Luma gradient',active:'Active area',flat:'Flat',nn:'Neighbor distance'}
 const columns=Object.keys(groups)
 function table(keys){
  const names=['Sculptural','Painterly','Illustrative','Graphic','Atmospheric']

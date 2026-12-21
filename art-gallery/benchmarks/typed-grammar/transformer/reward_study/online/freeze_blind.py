@@ -3,6 +3,11 @@ import json,sys,hashlib
 from pathlib import Path
 import numpy as np
 step=int(sys.argv[1])
+if '--keeper' in sys.argv:
+    from keeper_e10_blind import freeze
+    assert int(sys.argv[1])==250
+    freeze(voted=False)
+    raise SystemExit
 if '--dual' in sys.argv:
     assert int(sys.argv[1]) in (250,500,750)
     from dual_review import freeze
