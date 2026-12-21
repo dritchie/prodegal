@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Keeper study · Epoch 10</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141516;color:#f5f2ea;font:15px/1.45 system-ui,sans-serif;--accent:#c4ecbd;--edge:#414344;--muted:#b3b6b5;--tile:132px}
+main,header,footer{padding:0 clamp(14px,3vw,60px)}header,nav,footer,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding-top:20px;padding-bottom:12px}
+h1,h2,p{margin:0}h1,h2{font:normal 32px/1.2 Georgia,serif}h2{font-size:26px}p,small{color:var(--muted)}b,a{color:var(--accent)}a{text-decoration:none}a:hover{text-decoration:underline}
+button,select,.button{background:#202223;color:inherit;border:1px solid var(--edge);border-radius:7px;padding:8px 13px;cursor:pointer;font:inherit;white-space:nowrap}
+button:hover,select:hover,.button:hover{background:#343638}button:disabled{opacity:.42;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.accent,button[aria-pressed=true]{background:var(--accent);color:#19251b;border-color:transparent}.accent:hover{background:#e0f6da}
+.push{margin-left:auto}.eyebrow{font:600 11px/1.4 system-ui;letter-spacing:.15em;text-transform:uppercase;color:var(--accent)}
+nav{position:sticky;top:0;z-index:2;background:#141516f7;border-bottom:1px solid #383939;padding:12px 0;margin:6px 0 14px;font-size:14px}
+#status{color:var(--muted);font-size:13px}#status:before{content:"";background:var(--accent);display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px}
+#grid,#results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(var(--tile),100%),1fr));gap:7px}
+.tile{scroll-margin-top:104px;position:relative;aspect-ratio:1;min-width:0;background:#222425;border-radius:4px}
+.open,.open img{display:block;width:100%;height:100%;padding:0;border:none;border-radius:4px}.open img{object-fit:contain;aspect-ratio:1}
+.star{position:absolute;right:5px;bottom:5px;padding:0;width:30px;height:30px;border-radius:50%;background:#0a0c0ed9;color:white;border:1px solid #ffffff50;font-size:19px;line-height:1}
+.tile.kept .open{outline:3px solid var(--accent);outline-offset:-3px;overflow:hidden}.tile.kept:after{content:'';position:absolute;inset:0;border:3px solid var(--accent);border-radius:4px;pointer-events:none}
+footer{padding-top:18px;padding-bottom:30px}#message{padding:18px 0}dialog{background:#202223;color:inherit;border:1px solid var(--edge);padding:24px;width:min(94vw,540px);border-radius:12px}
+dialog::backdrop{background:#090a0bf7}dialog p{margin:14px 0}kbd{font:12px system-ui;background:#ffffff12;border:1px solid #ffffff2b;padding:1px 5px;border-radius:4px;color:inherit}
+#viewer{width:fit-content;max-width:100vw;max-height:100dvh;padding:0;background:#101112;border:none;overflow:auto}
+#stage{width:min(900px,96vw,calc(100dvh - 82px));height:min(900px,96vw,calc(100dvh - 82px));overflow:auto;display:grid;background:#17191b}
+#full{width:100%;cursor:zoom-in;display:block}#stage.actual #full{width:900px;max-width:none;cursor:zoom-out}
+#viewer .line{padding:10px 4px;justify-content:center;font-size:14px;gap:6px}#viewer button{padding:7px 11px}
+#position{font-variant-numeric:tabular-nums;color:#ccc}#intro{padding-bottom:5px}#counts{font-variant-numeric:tabular-nums}#results{margin:15px 0}#results img{width:100%}#results a.yes{outline:3px solid var(--accent)}
+[hidden]{display:none!important}
+@media(max-width:760px){body{--tile:102px;font-size:14px}header{padding-top:14px;gap:8px}h1{font-size:26px}nav{gap:6px}nav .push{margin-left:0}button,select{padding:7px 9px}#status{width:100%}#grid{gap:5px}kbd{display:none}#viewer button{padding:6px 9px}#viewer .line{font-size:12px}#stage{width:min(96vw,calc(100dvh - 100px));height:min(96vw,calc(100dvh - 100px))}}
+</style>
+<header><div><div class="eyebrow">Epoch 10 &nbsp; / &nbsp; Random draws</div><h1>Keeper study</h1></div>
+<a class="push" href="/">Gallery ↗</a><button id="download">Export votes</button><button id="evaluate" class="accent">Train &amp; validate</button></header>
+<main>
+<p id="intro">Scroll for more. Click an image to inspect it. Click ☆ or press <kbd>K</kbd> in detail view to keep it. Viewed images left unmarked count as passes. <a href="#help" id="about">How it works</a></p>
+<nav><button id="all" aria-pressed="true">All draws</button><button id="saved" aria-pressed="false">★ Keepers</button><span id="counts"></span>
+<span class="push" id="status" role="status">Connecting…</span>
+<select aria-label="Thumbnail size" id="size"><option value="94">Small</option><option value="132" selected>Medium</option><option value="194">Large</option></select>
+<button id="pause">Pause</button></nav>
+<div id="grid"></div><p id="message" role="status"></p>
+<div id="report" hidden><h2>Holdout results</h2><p id="metrics"></p><p><a style="color:#c4ecbd" href="results.html">Explore holdout rankings and errors →</a></p><div id="results"></div></div>
+</main>
+<footer><span id="available"></span><button class="push" id="top">Back to top ↑</button></footer>
+<dialog id="viewer" aria-label="Inspect artwork"><div id="stage"><img id="full" alt="Full-resolution artwork"></div><div class="line"><span id="position"></span><button id="back" aria-label="Previous artwork">←</button><button id="forward" aria-label="Next artwork">→</button><button id="keep">☆ Keep <kbd>K</kbd></button><button id="zoom">1:1</button><button id="close">Close <kbd>Esc</kbd></button></div></dialog>
+<dialog id="info"><h2>A fresh sample</h2>
+<p>Opening this gallery asks Endymion for seeded, temperature-one draws from the epoch-10 model. The gallery renders them locally at 900 × 900, in draw order. Failed renders and identical files are skipped. No aesthetic filter or historical votes are used.</p>
+<p>An image counts once at least 60% of its thumbnail has been visible for half a second, or when you inspect or keep it. Scrolling past quickly leaves it unlabeled. The local generator fills a buffer of 200 unseen images, even with the tab hidden. Only visible images count as viewed. Pause stops new work after in-flight renders finish. Closing the page preserves your progress and lets the current buffer finish.</p>
+<p>Try for around 125 keepers. That should leave roughly 25 for testing. Review your stars, then use Train &amp; validate to freeze your ballot. You can export a backup at any time.</p>
+<form method="dialog"><button>Got it</button></form></dialog>
+<dialog id="confirm"><h2>Freeze this ballot?</h2><p id="plan"></p><p>Around one fifth of artwork families will be held out for testing. The classifier uses only this study. After submission the votes are locked. RL training stays off.</p><div class="line"><button id="cancel">Keep browsing</button><button id="submit" class="accent">Freeze &amp; train</button></div></dialog>
+<script type="module" src="gallery.mjs?v=buffer1"></script></html>

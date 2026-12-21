@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keeper study · Holdout</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:4vw;max-width:1540px;background:#141516;color:#eeeae2;font:15px/1.5 system-ui}
+a,.keep{color:#c4ecbd}h1,h2{font:normal clamp(32px,5vw,64px) Georgia;margin:24px 0 8px}h2{font-size:30px}
+p{color:#bdbdb9;max-width:78ch}section{display:flex;gap:4vw;flex-wrap:wrap;border-block:1px solid #444;padding:20px 0;margin:24px 0}
+b{display:block;font-size:26px;font-weight:500}select{background:#252728;color:inherit;padding:10px;border:1px solid #666;border-radius:6px;font:inherit;max-width:100%}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(145px,43%),1fr));gap:18px 10px;margin-top:16px}
+#grid a{color:#aaa;text-decoration:none;font:13px system-ui}img{width:100%;aspect-ratio:1;display:block;margin-bottom:6px}span{float:right}
+table{width:min(100%,660px);font-variant-numeric:tabular-nums;text-align:right;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #393a3b;padding:6px 1px}th:first-child,td:first-child{text-align:left}
+</style>
+<a href="./">← Epoch 10 study</a>
+<h1>Keeper predictions</h1>
+<p id="intro">Loading held-out draws…</p>
+<section id="stats"></section>
+<h2>How many keepers surface first?</h2>
+<table><thead><tr><th>Reviewed</th><th>Kept</th><th>Precision</th><th>Recall</th><th>Lift</th></tr></thead><tbody></tbody></table>
+<p id="loss"></p>
+<h2>Inspect the ranking</h2>
+<p>Each tile shows its overall rank, your vote and the estimated chance of a keeper. Open any draw at 900 × 900.</p>
+<select aria-label="Ranking filter"><option>All draws · highest first</option><option>Passes · highest first</option><option>Keepers · lowest first</option><option>Keepers · highest first</option></select>
+<div id="grid"></div>
+<script type="module">
+const $=s=>document.querySelector(s), pct=x=>(100*x).toFixed(1)+'%'
+async function show(){
+ const response=await fetch('live/results.json',{cache:'no-store'})
+ if(!response.ok)throw Error()
+ const {training,test,constantLoss,held,cv,reg}=await response.json()
+ const base=test.yes/test.count
+ $('#intro').textContent='The classifier learned from '+training.count+' draws including '+training.yes+' keepers. These '+test.count+' unseen draws come from separate graph families. Both image encoders stayed frozen.'
+ $('#stats').innerHTML=[['Keeper rate',pct(base)],['Average precision',pct(test.ap)],['ROC AUC',test.auc.toFixed(3)],['Top tenth',test.top+' / '+test.topN]].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')
+ for(const n of new Set([10,25,50,test.topN,Math.round(test.count/4),test.count])){
+  const hits=held.slice(0,n).filter(x=>x.keep).length
+  const row=$('tbody').insertRow()
+  for(const v of [n,hits,pct(hits/n),pct(hits/test.yes),(hits/n/base).toFixed(1)+'×'])row.insertCell().textContent=v
+ }
+ $('#loss').textContent='Log loss (lower is better) · '+[['Train',training.loss],['Four-fold validation',cv.find(c=>c.reg===reg).loss],['Holdout',test.loss],['Constant baseline',constantLoss]].map(([k,v])=>k+' '+v.toFixed(4)).join(' · ')+'. Validation selected the L2 penalty ('+reg+').'
+ function draw(){
+  const mode=$('select').selectedIndex
+  const rows=held.map((x,i)=>({...x,rank:i+1})).filter(x=>!mode||x.keep===(mode!==1))
+  if(mode===2)rows.reverse()
+  $('#grid').innerHTML=rows.map(x=>`<a href="live/${x.id}.webp" target="_blank"><img loading="lazy" src="live/${x.id}.webp" alt="Draw ${x.id+1}"><span>${pct(1/(1+Math.exp(-x.score)))}</span>#${x.rank} ${x.keep?'<strong class="keep">Keep</strong>':'Pass'}</a>`).join('')
+ }
+ $('select').onchange=draw
+ draw()
+}
+show().catch(()=>$('#intro').textContent='Results unavailable. Check training status in the study.')
+</script></html>

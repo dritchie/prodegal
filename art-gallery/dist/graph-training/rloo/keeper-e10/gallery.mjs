@@ -1,0 +1,244 @@
+const $=id=>document.getElementById(id)
+const study='epoch10-keepers-v1'
+const stored=JSON.parse(localStorage.getItem(study)||'{}')
+let returnY=0,restore=true,only=false,paused=!!stored.paused,busy=false,locked=false,waiting=false,training='idle'
+let items=[],current=null,version=0,online=false,shownReport=false
+const viewed=new Set(stored.viewed),kept=new Set(stored.keepers)
+const save=()=>{
+ try{localStorage.setItem(study,JSON.stringify({viewed:[...viewed],keepers:[...kept],paused,size:$('size').value}))}
+ catch{$('message').textContent='Browser storage unavailable. Export a backup before leaving.'}
+}
+const post=async(path,data)=>{
+ const response=await fetch('http://localhost:8787/'+path,{method:'POST',body:JSON.stringify(data),signal:AbortSignal.timeout(12000)})
+ const result=await response.json()
+ if(!response.ok)throw Error(result.message)
+ return result
+}
+const source=(id,small=false)=>'live/'+id+(small?'-s':'')+'.webp'
+const pool=()=>only?items.filter(r=>kept.has(r.id)):items
+const viewer=$('viewer')
+history.scrollRestoration='manual'
+const scrollKey=study+'-scroll'
+function demand(){
+ const grid=$('grid'),sample=grid.firstElementChild
+ const gap=parseFloat(getComputedStyle(grid).columnGap)
+ const width=sample?.offsetWidth||Number($('size').value)
+ const cols=Math.max(1,Math.floor((grid.clientWidth+gap+1)/(width+gap)))
+ const rows=Math.ceil((innerHeight-grid.getBoundingClientRect().top)/(width+gap))
+ const end=viewer.open?items.findIndex(r=>r.id===current)+1:cols*Math.max(rows,1)
+ return end+Math.max(24,cols*3)
+}
+let timer
+function moved(){
+ clearTimeout(timer)
+ timer=setTimeout(()=>{
+  if(!only&&!viewer.open&&!restore)sessionStorage.setItem(scrollKey,String(scrollY))
+  if(!only&&!paused&&!locked&&items.length<demand())poll()
+ },120)
+}
+addEventListener('scroll',moved,{passive:true})
+addEventListener('resize',moved)
+$('top').onclick=()=>scrollTo(0,0)
+function counts(){
+ $('counts').innerHTML='<b>'+kept.size+' kept</b> · '+viewed.size+' viewed'
+ $('download').disabled=!viewed.size||!items.length
+ $('evaluate').disabled=!online||locked&&training!=='failed'
+}
+function seen(id){
+ if(locked||viewed.has(id))return
+ viewed.add(id);save();counts()
+}
+const timers=new Map()
+const observer=new IntersectionObserver(entries=>{
+ for(const e of entries){
+  const img=e.target
+  clearTimeout(timers.get(img));timers.delete(img)
+  if(e.intersectionRatio<.6)continue
+  timers.set(img,setTimeout(()=>{
+   if(img.isConnected&&img.naturalWidth&&!document.hidden&&!document.querySelector('dialog[open]'))seen(Number(img.dataset.id))
+  },500))
+ }
+},{threshold:[0,.6,1]})
+function recheck(){
+ observer.disconnect()
+ for(const t of timers.values())clearTimeout(t)
+ timers.clear()
+ for(const img of document.querySelectorAll('.open img'))if(img.naturalWidth)observer.observe(img)
+}
+function decorate(tile,id){
+ const on=kept.has(id)
+ tile.classList.toggle('kept',on)
+ const star=tile.querySelector('.star')
+ star.textContent=on?'★':'☆';star.setAttribute('aria-pressed',on);star.disabled=locked
+}
+function toggle(id){
+ if(locked)return
+ seen(id)
+ if(kept.has(id))kept.delete(id);else kept.add(id)
+ const tile=$('tile'+id)
+ if(tile)decorate(tile,id)
+ save();counts()
+ if(viewer.open)controls()
+ else if(only)paint(true)
+}
+function tile(r){
+ const box=document.createElement('div')
+ box.className='tile';box.id='tile'+r.id
+ box.innerHTML='<button class="open"><img alt="Inspect draw '+(r.id+1)+'" data-id="'+r.id+'"></button><button class="star" aria-label="Keep draw '+(r.id+1)+'"></button>'
+ const img=box.querySelector('img')
+ img.loading='lazy';img.decoding='async'
+ img.onload=()=>{if(img.isConnected)observer.observe(img)}
+ img.src=source(r.id,true)
+ box.firstChild.onclick=()=>inspect(r.id)
+ box.lastChild.onclick=()=>toggle(r.id)
+ decorate(box,r.id)
+ return box
+}
+function paint(reset=false){
+ const a=pool()
+ const grid=$('grid')
+ if(reset){grid.replaceChildren();recheck()}
+ const n=grid.children.length
+ if(n<a.length){
+  const frag=document.createDocumentFragment()
+  for(const row of a.slice(n))frag.append(tile(row))
+  grid.append(frag)
+ }
+ if(restore&&items.length){
+  restore=false
+  const y=Number(sessionStorage.getItem(scrollKey))
+  if(y>0)scrollTo(0,y)
+  else if(stored.page>0)grid.children[stored.page*96]?.scrollIntoView()
+  moved()
+ }
+ $('available').textContent=a.length+' '+(only?'keepers':'draws ready')
+ $('message').textContent=only?(a.length?'':'Star an image to see it here.'):locked?'':paused?'Generation paused.':a.length<demand()?'Generating more artwork…':'Scroll down to load more'
+ counts()
+}
+function controls(){
+ const a=pool(),i=a.findIndex(r=>r.id===current),on=kept.has(current)
+ $('keep').innerHTML=(on?'★ Kept':'☆ Keep')+' <kbd>K</kbd>'
+ $('keep').setAttribute('aria-pressed',on)
+ $('keep').disabled=locked||!$('full').naturalWidth
+ $('position').textContent=waiting?'Waiting…':'#'+(current+1)
+ $('back').disabled=i<=0
+ $('forward').disabled=i===a.length-1&&(only||paused||locked)
+}
+function inspect(id){
+ current=id;waiting=false
+ const v=++version
+ $('stage').classList.remove('actual');$('zoom').textContent='1:1'
+ if(!viewer.open)viewer.showModal()
+ const img=$('full')
+ img.style.visibility='hidden';img.src=source(id)
+ controls()
+ img.decode().then(()=>{
+  if(v!==version||!viewer.open)return
+  if(img.naturalWidth!==900||img.naturalHeight!==900)throw Error('Wrong size')
+  img.style.visibility='visible';seen(id);controls()
+ }).catch(()=>{if(v===version)$('position').textContent='Could not load'})
+ if(!only&&id>=items.at(-1).id-20)poll()
+}
+function step(n){
+ const a=pool(),i=a.findIndex(r=>r.id===current)
+ const row=i<0?(n>0?a.find(r=>r.id>current):a.filter(r=>r.id<current).at(-1)):a[i+n]
+ if(row)inspect(row.id)
+ else if(n>0&&!only&&!paused&&!locked){waiting=true;controls();poll()}
+}
+$('full').onclick=$('zoom').onclick=()=>{
+ const actual=$('stage').classList.toggle('actual')
+ $('zoom').textContent=actual?'Fit':'1:1'
+}
+$('back').onclick=()=>step(-1)
+$('forward').onclick=()=>step(1)
+$('close').onclick=()=>viewer.close()
+viewer.onclose=()=>{
+ version++;waiting=false
+ const i=pool().findIndex(r=>r.id===current)
+ paint(only);recheck();save()
+ if(i>=0)$('tile'+current)?.scrollIntoView({block:'nearest'})
+ current=null;poll()
+}
+document.addEventListener('keydown',e=>{
+ if(!viewer.open||e.metaKey||e.altKey||e.ctrlKey)return
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
+ if(e.key.toLowerCase()==='k'&&!e.repeat){e.preventDefault();if(!$('keep').disabled)toggle(current)}
+})
+function filter(value){
+ if(only===value)return
+ if(value)returnY=scrollY
+ only=value
+ $('all').setAttribute('aria-pressed',!only);$('saved').setAttribute('aria-pressed',only)
+ paint(true);scrollTo(0,value?0:returnY);poll()
+}
+$('all').onclick=()=>filter(false)
+$('saved').onclick=()=>filter(true)
+$('pause').textContent=paused?'Resume':'Pause'
+$('pause').onclick=()=>{
+ paused=!paused;save();$('pause').textContent=paused?'Resume':'Pause'
+ if(paused) navigator.sendBeacon('http://localhost:8787/more',JSON.stringify({study,offset:items.length,through:0}))
+ poll()
+}
+$('size').value=stored.size||(innerWidth<700?'94':'132')
+$('size').onchange=()=>{document.body.style.setProperty('--tile',$('size').value+'px');save();recheck()}
+$('size').onchange()
+$('about').onclick=e=>{e.preventDefault();$('info').showModal()}
+for(const id of ['info','confirm'])$(id).onclose=recheck
+function ballot(){
+ const rows=items.filter(r=>viewed.has(r.id))
+ if(rows.length!==viewed.size)throw Error('Wait for your saved draws to reload')
+ return {study,viewed:rows.map(r=>r.id),hashes:rows.map(r=>r.sha),keepers:rows.filter(r=>kept.has(r.id)).map(r=>r.id)}
+}
+$('download').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(ballot())],{type:'application/json'}))
+ a.download='epoch10-keepers-'+viewed.size+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+$('evaluate').onclick=()=>{
+ $('plan').textContent=kept.size+' keepers and '+(viewed.size-kept.size)+' passes. '+(kept.size<125?'I recommend collecting about 125 keepers for a more informative test.':'')
+ $('submit').disabled=kept.size<5||viewed.size-kept.size<5
+ $('confirm').showModal()
+}
+$('cancel').onclick=()=>$('confirm').close()
+$('submit').onclick=async()=>{
+ $('submit').disabled=true
+ try{const state=await post('train',ballot());locked=true;training=state.status;$('confirm').close();paint(true);poll()}
+ catch(e){$('plan').textContent=e.message;$('submit').disabled=false}
+}
+async function report(){
+ const r=await fetch('live/results.json',{cache:'no-store'}).then(r=>r.json())
+ const t=r.test
+ $('report').hidden=false
+ $('metrics').textContent=t.yes+' keepers among '+t.count+' held-out images · AUC '+t.auc.toFixed(3)+' · Average precision '+t.ap.toFixed(3)+' · Baseline '+(t.yes/t.count).toFixed(3)+' · Top decile '+t.top+'/'+t.topN+' kept. Held-out draws in predicted order follow.'
+ $('results').innerHTML=r.held.map(x=>'<a class="'+(x.keep?'yes':'')+'" href="'+source(x.id)+'" target="_blank"><img loading="lazy" src="'+source(x.id,true)+'" alt="Draw '+(x.id+1)+'"></a>').join('')
+ $('evaluate').textContent='Results ↓';$('evaluate').disabled=false;$('evaluate').onclick=()=>$('report').scrollIntoView()
+ shownReport=true
+}
+async function poll(){
+ if(busy||document.hidden)return
+ busy=true
+ try{
+  const stop=paused||locked
+  const through=stop?0:only?1:demand()
+  const r=await post('more',{study,offset:items.length,through,viewed:viewed.size})
+  online=true
+  items.push(...r.items)
+  training=r.training.status;locked=training!=='idle'
+  $('pause').disabled=locked
+  const remaining=Math.max(0,items.length-viewed.size)
+  $('status').textContent=locked?r.training.message:(paused?'Paused':r.status==='Ready'?'Ready':r.status)+' · '+remaining+' unseen'
+  if(waiting&&viewer.open&&items.at(-1).id>current)step(1)
+  paint()
+  if(training==='done'&&!shownReport)await report()
+  if(shownReport)$('evaluate').disabled=false
+ }catch(e){online=false;$('status').textContent='Reconnecting to local generator…';counts()}
+ finally{busy=false}
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden){recheck();poll();return}
+ // Flush the last viewed count before the browser suspends timers.
+ navigator.sendBeacon('http://localhost:8787/more',JSON.stringify({
+  study,offset:items.length,through:paused||locked?0:1,viewed:viewed.size
+ }))
+})
+paint();poll();setInterval(poll,1800)
