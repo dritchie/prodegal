@@ -1,0 +1,44 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>RL render resolution</title>
+<style>
+body{background:#141516;color:#eeeae2;font:16px/1.55 system-ui;margin:4vw auto;max-width:1180px;padding:0 4%}
+h1,h2{font:normal 38px Georgia}h2{font-size:26px}p{max-width:85ch;color:#cbcaca}a,b{color:#c4ecbd}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}td,th{text-align:right;white-space:nowrap;padding:8px;border-bottom:1px solid #404040}td:first-child,th:first-child{text-align:left}div{overflow:auto}tbody tr:hover{background:#303334}select{font:inherit;color:inherit;background:#232625;padding:8px;max-width:100%}
+#images{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:14px}img{display:block;width:100%}
+</style>
+<a href="training.html">Training dashboard</a>
+<h1>How much detail does the reward need?</h1>
+<p>Matched graphs from the step 750 blind review. The CUDA renderer draws each size directly. The reference is the original 900 × 900 gallery render. TIPS sees 448 × 448 pixels and SigLIP2 sees 224 × 224 at every size.</p>
+<select id="group" aria-label="Sample"></select> <select id="model" aria-label="Classifier"></select>
+<h2 id="title"></h2>
+<div><table><thead><tr><th>Size</th><th>Rank ρ ↑</th><th>Mean error ↓</th><th>Overlap ↑</th><th>ROC AUC ↑</th><th>Avg precision ↑</th><th>Log loss ↓</th><th>Kept in top 10%</th></tr></thead><tbody id="results"></tbody></table></div>
+<p>The first three metrics compare predictions with the 900 px reference using Spearman rank correlation, mean absolute probability difference in percentage points, and shared images in the top tenth. The other metrics compare predictions with human votes. The reference also changes renderer, so score differences include implementation differences.</p>
+<h2>Endymion throughput</h2>
+<div><table><thead><tr><th>Size</th><th>Rendered</th><th>Render s</th><th>Encode s</th><th>Images/s</th><th>Est. update</th><th>Est. 500 updates</th></tr></thead><tbody id="speed"></tbody></table></div>
+<p>Times per 128 graphs include graph preparation, rendering, pixel transfer and both encoders after warmup. Estimated update time adds the measured difference from 192 px to the mean duration over updates 501–750. Assumes unchanged sampling, optimization and graph mix. One timing pass per size.</p>
+<h2>Matched examples</h2>
+<select id="example" aria-label="Example"></select>
+<p>Same display width for comparison. Open a tile to see the source pixels.</p><div id="images"></div>
+<script type=module>
+const {timing,groups,examples}=await fetch('live/resolution.json',{cache:'no-store'}).then(r=>r.json())
+const el=id=>document.getElementById(id),row=values=>'<tr>'+values.map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+for(const name in groups)el('group').add(new Option(name))
+for(const name in groups.All)el('model').add(new Option(name))
+function paint(){
+ const data=groups[el('group').value][el('model').value]
+ el('title').textContent=data[900].yes+' keepers among '+data[900].count+' images'
+ el('results').innerHTML=Object.entries(data).map(([n,m])=>row([n,m.rho.toFixed(3),(100*m.mae).toFixed(2),m.overlap+'/'+m.topN,m.auc.toFixed(3),(100*m.ap).toFixed(1)+'%',m.loss.toFixed(4),m.top])).join('')
+}
+el('group').onchange=el('model').onchange=paint
+paint()
+el('speed').innerHTML=Object.entries(timing).map(([n,t])=>row([n,t.count,t.render.toFixed(2),t.encode.toFixed(2),t.rate.toFixed(2),t.seconds.toFixed(1)+' s',t.hours.toFixed(2)+' h'])).join('')
+examples.forEach((x,i)=>el('example').add(new Option('Ballot #'+(i+1),i)))
+function show(){
+ const i=el('example').selectedIndex
+ el('images').innerHTML=[...Object.keys(timing),'900'].map(n=>{
+ const src=n==='900'?'live/blind750-v2/'+examples[i]+'.webp':'live/example-'+n+'-'+i+'.webp'
+ return '<a target="_blank" href="'+src+'">'+n+' px<img alt="Rendered at '+n+' pixels" src="'+src+'"></a>'
+ }).join('')
+}
+el('example').onchange=show
+show()
+</script></html>

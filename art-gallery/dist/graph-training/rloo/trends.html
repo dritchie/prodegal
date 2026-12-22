@@ -19,6 +19,24 @@
 <main></main>
 <button id="more">Show more</button>
 <h2>What changed?</h2>
+<div id="keeper1000" hidden>
+<p><b>You kept 34 of 382 step-1000 images and 22 of 382 pretrained images.</b> The difference was +3.14 percentage points (95% interval −0.59 to +6.94). This round used 384 px for scoring and 900 px for voting. Earlier rounds scored at 192 px, so changes in scores across that boundary can reflect resolution.</p>
+<p><b>Texture still attracts high scores.</b> The highest 40 include metallic rosettes, repeated motifs and rippled surfaces. Some have clear focal points, others have busy textures that compete for attention. You kept 11 of the highest 40 and one of the lowest 40. The top group has a median of 71 live nodes versus 36.5 in the bottom group.</p>
+<p><b>Relief is spreading.</b> It appears in 221 of 382 graphs, up from 201 at step 750 and 129 of 384 pretrained draws. You kept 24 with relief and 10 without. Hyperbolic or wallpaper maps held near 31%. You kept 7 of 118 mapped images versus 27 of 264 others. Only one of 52 wallpaper draws was a keeper. All 382 graph wirings were distinct.</p>
+<p><b>Dark draws persist.</b> At 900 px, 35 step-1000 and 36 pretrained ballot images had at least 99% of pixels below 32/255 grayscale. You kept two of these, both from step 1000. This threshold can also catch intentional low-key compositions.</p>
+</div>
+<div id="keeper750" hidden>
+<p><b>More relief, similar graph size.</b> Relief lighting occurs in 53% of step-750 graphs, up from 48% at step 500 and 38% in this round’s fresh pretrained sample. Median live nodes rose from 51 to 53 since step 500. All 382 wirings are distinct.</p>
+<p><b>Repeated geometry is still worth watching.</b> Hyperbolic or wallpaper maps appear in 31% of draws, about the same as at step 500. They occur in 14 of the highest 40 versus 9 of the lowest 40. An independent evaluation showed a stronger skew at 21 versus 10. Regular motifs can convey rhythm but some of the dense radial patterns compete with the focal point.</p>
+<p><b>Color range recovered.</b> Median chroma rose from 0.039 to 0.051, close to this round’s pretrained control. High scores include warm metallic textures and strong red or teal accents. Some lose structure in deep shadows or blurred edges. Ten of the lowest 40 are nearly flat, and some spare silhouettes and line drawings also score poorly.</p>
+<p>Mean predicted keeper probability was 6.24% on this sample and 5.28% in the independent evaluation. The classifier saw 192 × 192 renders. Your review uses 900 × 900 images.</p>
+</div>
+<div id="keeper500" hidden>
+<p><b>Median graph size held steady.</b> Step 500 had 51 live nodes versus 52 at step 250 and 35 in the fresh epoch 10 sample. The fraction with multiple layer nodes rose from 51% at pretraining to 63% and then 68%. All 383 step-500 graphs had distinct wiring. Median distance to nearby images stayed close to 0.09.</p>
+<p><b>Repeated geometry deserves attention.</b> Hyperbolic mapping rose from 13% to 16% to 20%. Its combination with relief doubled from 22 to 44 draws. Wallpaper stayed near 15%. In the independent step-500 sample, 13 of the top 40 and 16 of the bottom 40 used either mapping. Mapping alone does not reliably separate the extremes.</p>
+<p><b>Look for the tradeoff between rhythm and clarity.</b> The highest scores include intricate radial structures and fine luminous contours. Some are so dark that local highlights obscure the overall form. Median chroma fell from 0.050 at pretraining to 0.039 at step 500. The bottom 40 include 12 nearly flat images and a few sparse line compositions. The classifier may undervalue restraint.</p>
+<p>The frozen classifier predicted 5.35% keepers here and 4.45% on a separate step-500 sample. Both estimates use rollout-resolution features. The epoch 10 control is fresh, so its statistics differ from the previous report.</p>
+</div>
 <div id="keeper250" hidden>
 <p><b>Graphs grew despite the size penalty.</b> Median live nodes rose from 38 to 52 and median depth rose from 13 to 14. Growth was slower in the training batches with the combined reward. The first and last 50 updates averaged 50.8 and 54.3 generated nodes, compared with about 51 and 59 in the classifier-only run. One run per condition leaves the size of that effect uncertain.</p>
 <p><b>High scores often go to dark, textured compositions.</b> Radial shapes, strong edges and repeated motifs give the best examples a clear focal point. Some high scorers have murky shadows or disconnected highlights. The bottom 40 include 16 nearly flat images, plus scattered noise and a few restrained line drawings. Low contrast may be working against quieter designs.</p>

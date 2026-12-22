@@ -8,7 +8,9 @@ def solve(z,y,w,reg,observe=None,loss_grad=None):
             loss,grad=loss_grad(p,y)
             return w@loss+.5*(reg*u)@u,z.T@(w*grad)+reg*u
         return w@(np.logaddexp(0,p)-p*y)+.5*(reg*u)@u,z.T@(w*(np.exp(-np.logaddexp(0,-p))-y))+reg*u
-    u=np.zeros(z.shape[1])
+    return minimize(fg,np.zeros(z.shape[1]),observe)
+
+def minimize(fg,u,observe=None):
     f,g=fg(u);hist=[]
     for it in range(1000):
         if observe is not None:observe(it,u)

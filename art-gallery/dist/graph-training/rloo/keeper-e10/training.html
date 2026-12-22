@@ -22,11 +22,11 @@ h2{font-weight:500}
 #slider{display:block;width:100%;margin:12px 0;accent-color:#f6a69e;cursor:pointer}
 #latest{background:transparent;border:1px solid #64686b;color:#eeeae2;border-radius:6px;padding:5px 12px;cursor:pointer}
 </style>
-<a href="results.html">← Classifier validation</a>
+<a href="results.html">← Classifier validation</a> · <a href="versions.html">Reward model comparisons</a> · <a href="moe.html">Expert benchmark</a>
 <h1>Keeper RL · Run 2</h1>
-<b id="status">Loading…</b><progress max="500" value="0"></progress>
+<b id="status">Loading…</b><progress max="1000" value="0"></progress>
 <p id="summary"></p>
-<small>Score is the mean predicted keeper probability at 192 × 192. Reward combines the standardized keeper score, diversity bonus and node penalty. Starting at update 251, the standardized keeper score is unclipped. KL per token is monitored only.</small>
+<small>Score is the mean predicted keeper probability at 192 × 192 through update 750 and 384 × 384 thereafter. Both reward scales were recalibrated at the switch. Reward combines the standardized keeper score, diversity bonus and node penalty. Starting at update 251, the standardized keeper score is unclipped. KL per token is monitored only.</small>
 <p id="parts"></p><p id="sync"></p><h2>Training history</h2>
 <p>Variety measures mean cosine distance to the five closest images in the rolling SigLIP archive. Higher values mean less visual similarity. The reward uses a scaled, clipped version.</p>
 <div class="legend"><small>Thin line · each update &nbsp; / &nbsp; Bold line · trailing 10-update mean</small><b id="cursor"></b></div>
@@ -138,10 +138,17 @@ refreshCounts()
 setInterval(refreshCounts,15000)
 async function refresh(){
  try{
- const {rows,updated,complete}=await fetch('live/rl500.json',{cache:'no-store'}).then(r=>r.json())
+ const {rows,updated,complete}=await fetch('live/rl1000.json',{cache:'no-store'}).then(r=>r.json())
  const steps=rows.filter(x=>x.grad!=null),recent=steps.slice(-10)
  $('progress').value=steps.length
- $('#status').textContent=steps.length+' / 500 updates'+(complete?' · Evaluation complete':steps.length===500?' · Evaluating':'')
+ $('#status').textContent=steps.length+' / 1000 updates'+(complete?' · Evaluation complete':steps.length===750?' · Recalibrating at 384 px':steps.length===1000?' · Evaluating':'')
+ if(steps.length===750){
+  const response=await fetch('live/calibration384.json',{cache:'no-store'})
+  if(response.ok){
+   const {count,total,running}=await response.json()
+   $('#status').textContent='750 / 1000 updates · '+(!running?'Worker stopped — check logs':count>=total?'Starting training at 384 px':'Rescoring draws at 384 px · '+count+' / '+total+' batches')
+  }
+ }
  const avg=k=>recent.reduce((s,x)=>s+x[k],0)/recent.length
  $('#summary').textContent='Last '+recent.length+' updates · '+avg('seconds').toFixed(1)+' s/update · '+(100*avg('quality')).toFixed(2)+'% mean prediction'
  $('#parts').textContent='Mean reward = '+avg('aesthetic').toFixed(3)+' keeper + ('+avg('diversity').toFixed(3)+') diversity − '+avg('penalty').toFixed(3)+' node cost = '+avg('reward').toFixed(3)

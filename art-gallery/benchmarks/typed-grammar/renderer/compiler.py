@@ -89,8 +89,8 @@ class Compiler:
         self.chemistry = None
         self.lines = []
 
-    def pixels(self, g):
-        return self.add("rgb", None, self.art(g, 192, False), kernel=ops.rgb)
+    def pixels(self, g, resolution=192):
+        return self.add("rgb", None, self.art(g, resolution, False), kernel=ops.rgb)
 
     def field(self, s, n):
         if isinstance(s, (int, float)):

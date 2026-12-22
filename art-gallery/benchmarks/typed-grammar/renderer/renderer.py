@@ -108,12 +108,15 @@ def _initialize_process():
 
 class Renderer:
     def __init__(
-        self, device="cpu", microbatch=16, *, cpu_workers=0, cpu_backend="auto", trace=None
+        self, device="cpu", microbatch=16, *, cpu_workers=0, cpu_backend="auto", trace=None, resolution=N
     ):
         if cpu_backend not in ("auto", "thread", "process"):
             raise ValueError("cpu_backend must be 'auto', 'thread' or 'process'")
         if microbatch < 1:
             raise ValueError("positive microbatch required")
+        if type(resolution) is not int or resolution < 192:
+            raise ValueError("resolution must be an integer >= 192")
+        self.resolution = resolution
         self.device, self.microbatch = device, microbatch
         self.trace = trace
         self.pool = None
@@ -194,12 +197,12 @@ class Renderer:
         roots = []
         for index, g in enumerate(graphs):
             dag.owner = offset + index
-            roots.append(Compiler(dag).pixels(g))
+            roots.append(Compiler(dag).pixels(g, self.resolution))
         return Execution(dag, roots, incremental)
 
     def _pixels(self, images):
         if not images:
-            return torch.empty((0, 3, N, N), dtype=torch.uint8, device=self.device)
+            return torch.empty((0, 3, self.resolution, self.resolution), dtype=torch.uint8, device=self.device)
         return torch.stack(images).permute(0, 3, 1, 2).contiguous()
 
     def render_batches(self, batches):

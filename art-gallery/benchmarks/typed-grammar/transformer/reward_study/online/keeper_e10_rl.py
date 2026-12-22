@@ -10,9 +10,9 @@ from rl_policy import load,sample,BATCH
 from rloo import update,LR
 from probe_extract import net
 out=Path(__file__).resolve().parent
-resume=out.name=='keeper-e10.v2-500'
-start=250 if resume else 0
-limit=start+250
+start,limit={'keeper-e10.v2':(0,250),'keeper-e10.v2-500':(250,500),
+             'keeper-e10.v2-1000':(500,1000),'keeper-e10.v3-1000':(750,1000)}[out.name]
+resume=start>0
 class Online(rr.Scorer):
     def __init__(self):
         self.tips,size=net('TIPS')
@@ -22,8 +22,8 @@ class Online(rr.Scorer):
         self.bias=float(head['bias'])
         self.w=torch.tensor(head['weight'],dtype=torch.float32,device='cuda')
         self.siglip=SiglipVisionModel.from_pretrained(rr.SIGLIP,local_files_only=True).eval().cuda()
-        self.renderer=rr.Worker()
-        self.decoder=subprocess.Popen(['node',rr.HERE/'evaluate.mjs','rollout'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
+        self.renderer=rr.Worker(384) if start==750 else rr.Worker()
+        self.decoder=subprocess.Popen(['node',(out.parent.parent/'src/rloo.rWm79o' if start==750 else rr.HERE)/'evaluate.mjs','rollout'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
     @torch.inference_mode()
     def score(self,ids,start):
         print(json.dumps([dict(temp=1,index=start+i,ids=t) for i,t in enumerate(ids)]),file=self.decoder.stdin,flush=True)
@@ -53,7 +53,7 @@ def run():
     ref=copy.deepcopy(model).requires_grad_(False)
     opt=torch.optim.AdamW(model.parameters(),lr=LR,weight_decay=0.,fused=True)
     assert not (out/'metrics.jsonl').exists()
-    reference=torch.load('runs/rloo.rWm79o/reference.pt',map_location='cpu',weights_only=True)
+    reference=torch.load(out/'reference.pt' if start==750 else 'runs/rloo.rWm79o/reference.pt',map_location='cpu',weights_only=True)
     archive=reference['archive']
     stats=reference['stats']
     cal=np.load(out/'cal.npy')
@@ -61,11 +61,13 @@ def run():
     keeper_mean,keeper_sd=cal.mean(),cal.std()
     print('Keeper and distance calibration',cal.mean(),cal.std(),stats['dmean'],stats['dsd'],flush=True)
     if resume:
-        state=torch.load(out.parent/'keeper-e10.v2/policy-250.pt',map_location='cpu',weights_only=True)
+        previous='keeper-e10.v2' if start==250 else f'keeper-e10.v2-{start}'
+        if start==750:previous="keeper-e10.v2-1000"
+        state=torch.load(out.parent/previous/f'policy-{start}.pt',map_location='cpu',weights_only=True)
         assert state['step']==start and state['optimizer']['state']
         model.load_state_dict(state['model'])
         opt.load_state_dict(state['optimizer'])
-        archive=state['archive']
+        if start!=750:archive=state['archive']
         assert len(archive)==rr.ARCHIVE
         print('Restored',start,len(opt.state),archive.shape,flush=True)
         del state
@@ -76,7 +78,7 @@ def run():
             if (out/'STOP').exists():break
             tick=time.monotonic()
             ids=sample(model,cfg,vocab,BATCH)
-            rows,valid,v,t,pix=sc.score(ids,91000000+(step+3*int(resume))*BATCH)
+            rows,valid,v,t,pix=sc.score(ids,91000000+(step+3*(start//250))*BATCH)
             distances=rr.distance(v,archive)
             for i,dist in zip(valid,distances.tolist(),strict=True):
                 r=rows[i]

@@ -15,18 +15,45 @@ select{background:#292a2b;color:inherit;font:inherit;padding:8px;border-radius:5
 <p>Each tile shows its ballot number and predicted keeper probability at rollout resolution. Click to open the original 900 × 900 image.</p>
 <main></main>
 <script type="module">
-const rows=await fetch('live/blind250-v2/results.json').then(r=>r.json())
+const stepNumber=Number(new URLSearchParams(location.search).get('step'))||250
+const dir='live/blind'+stepNumber+'-v2/'
+if(stepNumber===500){
+ document.title='Blind keeper review · Step 500'
+ document.querySelector('a').href='../trends.html?step=500&run=keeper'
+ document.querySelector('p').textContent='You kept 10 more images from step 500. The difference was +2.61 percentage points, with a 95% confidence interval from −0.52 to +5.85 points (Newcombe interval).'
+}
+if(stepNumber>=750){
+ document.title='Blind keeper review · Step '+stepNumber
+ document.querySelector('a').href='../trends.html?step='+stepNumber+'&run=keeper'
+ document.querySelector('p').textContent=stepNumber===750?'You kept 6 more images from step 750. The difference was +1.57 percentage points, with a 95% confidence interval from −1.59 to +4.81 points (Newcombe interval).':stepNumber===1000?'You kept 34 of 382 step-1000 images and 22 of 382 pretrained images. The difference was +3.14 percentage points (95% Newcombe interval −0.59 to +6.94).':'Review results for step '+stepNumber
+}
+const rows=await fetch(dir+'results.json').then(r=>r.json())
 const menu=document.querySelector('select')
+if(stepNumber>=750){
+ const scores=await fetch(dir+'models.json').then(r=>r.json())
+ const model=document.createElement('select'),res=document.createElement('select')
+ model.setAttribute('aria-label','Classifier')
+ res.setAttribute('aria-label','Render resolution for scoring')
+ for(const name of scores.names)model.add(new Option(name))
+ res.add(new Option(stepNumber>=1000?'Rollout · 384 px':'Rollout · 192 px','rollout'))
+ res.add(new Option('Native · 900 px','native'))
+ menu.after(' ',model,' ',res)
+ document.querySelectorAll('p')[1].textContent='Select a frozen model and render resolution to compare rankings. Tiles show ballot number and predicted keeper probability. Click to open the 900 × 900 original.'
+ model.onchange=res.onchange=()=>{
+  for(const r of rows)r.score=scores[res.value][model.selectedIndex][r.number-1]
+  paint()
+ }
+}
 const pct=n=>(n*100).toFixed(2)+'%'
 function paint(){
  const mode=menu.selectedIndex
- document.querySelector('main').innerHTML=[0,250].map(step=>{
+ document.querySelector('main').innerHTML=[0,stepNumber].map(step=>{
   const group=rows.filter(r=>r.policy===step)
   const kept=group.filter(r=>r.keep).length
   const visible=group.filter(r=>mode===3||r.keep===(mode!==2))
   if(mode!==3)visible.sort((a,b)=>mode===1?a.score-b.score:b.score-a.score)
-  return `<section><h2>${step?'Step 250':'Epoch 10'}</h2><strong>${kept} / ${group.length} kept · ${pct(kept/group.length)}</strong><p>Predicted ${pct(group.reduce((s,r)=>s+r.score,0)/group.length)}</p><div>${visible.map(r=>{
-   const url='live/blind250-v2/'+r.file+'.webp'
+  return `<section><h2>${step?'Step '+step:'Epoch 10'}</h2><strong>${kept} / ${group.length} kept · ${pct(kept/group.length)}</strong><p>Predicted ${pct(group.reduce((s,r)=>s+r.score,0)/group.length)}</p><div>${visible.map(r=>{
+   const url=dir+r.file+'.webp'
    return `<a href="${url}" target="_blank"><img loading="lazy" src="${url}" alt="Draw ${r.number}">#${r.number} · ${pct(r.score)} ${r.keep?'<strong>★</strong>':''}</a>`
   }).join('')}</div></section>`
  }).join('')

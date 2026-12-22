@@ -9,7 +9,7 @@ target=int(sys.argv[1]) if len(sys.argv)>1 else 275
 assert target>0
 if '--keeper' in sys.argv:
     from keeper_e10_blind import freeze
-    assert int(sys.argv[1])==250
+    assert int(sys.argv[1])>0
     freeze(voted=True)
     raise SystemExit
 if '--dual' in sys.argv:

@@ -1,0 +1,25 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>Keeper models by training round</title>
+<style>
+body{background:#141516;color:#eeeae2;font:16px/1.55 system-ui;margin:4vw auto;max-width:1180px;padding:0 4%}
+h1,h2{font:normal 38px Georgia}h2{font-size:24px}p{max-width:84ch;color:#cbcaca}a,b{color:#c4ecbd}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}td,th{text-align:right;white-space:nowrap;padding:9px;border-bottom:1px solid #404040}td:first-child,th:first-child{text-align:left}div{overflow:auto}tbody tr:hover{background:#303334}select{font:inherit;color:inherit;background:#232625;padding:8px;max-width:100%}
+</style>
+<a href="training.html">Training dashboard</a> · <a href="retro.html">Step 500 retrospective</a>
+<h1>Reward models by round</h1>
+<p><b>R0 linear</b> supplies the aesthetic reward. R0 uses original judgments, R1 adds the step 250 review and R2 adds step 500. Each review includes pretrained controls. Later versions are named for the last review used in training.</p>
+<p>The permanent holdout compares every version. Each blind review shows only models trained on earlier judgments. Rounds 250 and 500 were reconstructed retrospectively. Subsequent predictions are saved before voting.</p>
+<select aria-label="Evaluation group"></select><h2></h2>
+<div><table><thead><tr><th>Model</th><th>Log loss ↓</th><th>AUC ↑</th><th>Avg precision ↑</th><th>Top 5%</th><th>Top 10%</th><th>Expected keepers</th><th>Brier ↓</th></tr></thead><tbody></tbody></table></div>
+<p>Rollout uses training renders (192 × 192 through step 750, then 384 × 384). Native uses the 900 × 900 images you judged. Top columns show keepers found among the highest-ranked draws. Expected keepers sums the predictions.</p>
+<script type=module>
+const data=await fetch('live/versions.json',{cache:'no-store'}).then(r=>r.json())
+const $=s=>document.querySelector(s),menu=$('select')
+for(const key in data)menu.add(new Option(key,key))
+function paint(){
+ const group=data[menu.value],m=Object.values(group)[0]
+ $('h2').textContent=m.yes+' keepers among '+m.count+' draws'
+ $('tbody').innerHTML=Object.entries(group).map(([name,x])=>'<tr>'+[name,x.loss.toFixed(5),x.auc.toFixed(4),(100*x.ap).toFixed(2)+'%',x.top5+'/'+Math.round(x.count/20),x.top+'/'+x.topN,x.expected.toFixed(1),x.brier.toFixed(5)].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
+}
+menu.onchange=paint
+paint()
+</script></html>

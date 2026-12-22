@@ -1,0 +1,34 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>Keeper study · Learning from earlier votes</title>
+<style>
+body{background:#141516;color:#eeeae2;font:16px/1.55 system-ui;margin:4vw auto;max-width:1180px;padding:0 4%}
+h1,h2{font:normal 40px Georgia}h2{font-size:26px;margin-bottom:0}p{max-width:85ch;color:#cbcaca}a,b{color:#c4ecbd}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}td,th{text-align:right;white-space:nowrap;padding:9px;border-bottom:1px solid #404040}td:first-child,th:first-child{text-align:left}div{overflow:auto}tbody tr:hover{background:#303334}select{font:inherit;color:inherit;background:#232625;padding:8px;max-width:100%}
+</style>
+<a href="moe.html">Expert benchmark</a> · <a href="blind250.html?step=500">Step 500 votes</a>
+<h1>Did earlier votes improve predictions?</h1>
+<p><b>R0</b> learned from 3,309 original draws with 142 keepers. <b>R1</b> added 757 step-250 review draws with 41 keepers, including pretrained controls. Four passes shared a graph family with the permanent holdout and one repeated a training image. We excluded those five.</p>
+<p>All four models train on native renders. Rollout features come from the 192 × 192 renderer used during RL. Native features come from the 900 × 900 images you reviewed. The step-500 votes were reserved for evaluation.</p>
+<select id="group" aria-label="Evaluation group"></select>
+<h2 id="title"></h2>
+<div><table><thead><tr><th>Model</th><th>Log loss ↓</th><th>ROC AUC ↑</th><th>Avg precision ↑</th><th>Top 5%</th><th>Top 10%</th><th>Expected keepers</th><th>Brier ↓</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<p>Top columns count actual keepers among the highest-ranked draws. Expected keepers sums the predicted probabilities.</p>
+<h2>Change in log loss across samples</h2>
+<p>Negative favors R1. Parentheses show 95% paired bootstrap intervals from 4,000 resamples of graph families. They measure evaluation uncertainty for these fixed fits. Unseen families excludes step-500 draws with training overlap by graph family or image hash.</p>
+<div><table><thead><tr><th>Sample</th><th>Draws</th><th>Linear · R1 − R0</th><th>Experts · R1 − R0</th></tr></thead><tbody id="changes"></tbody></table></div>
+<script type=module>
+const data=await fetch('live/retro.json',{cache:'no-store'}).then(r=>r.json())
+const el=id=>document.getElementById(id),menu=el('group')
+const names=['Linear R0','Linear R1','Experts R0','Experts R1']
+const row=items=>'<tr>'+items.map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+for(const key in data)menu.add(new Option(key,key))
+menu.value='Rollout · All'
+function paint(){
+ const rows=data[menu.value],m=rows[0]
+ el('title').textContent=m.yes+' keepers among '+m.count+' draws'
+ el('metrics').innerHTML=rows.map((x,i)=>row([names[i],x.loss.toFixed(5),x.auc.toFixed(4),(100*x.ap).toFixed(2)+'%',x.top5+'/'+Math.round(x.count/20),x.top+'/'+x.topN,x.expected.toFixed(1),x.brier.toFixed(5)])).join('')
+}
+const delta=x=>x.delta.toFixed(5)+' ('+x.ci.map(t=>t.toFixed(5)).join(' to ')+')'
+el('changes').innerHTML=Object.entries(data).map(([k,m])=>row([k,m[0].count,delta(m[1]),delta(m[3])])).join('')
+menu.onchange=paint
+paint()
+</script></html>

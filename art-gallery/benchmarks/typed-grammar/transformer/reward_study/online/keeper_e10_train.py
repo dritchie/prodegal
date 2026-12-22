@@ -24,6 +24,9 @@ def families(ids):
         if n//64 not in batches:
             batches[n//64]=json.loads(gzip.decompress((d/f'{n//64}.json.gz').read_bytes()))['rows']
         seq.append(batches[n//64][n%64]['ids'])
+    return sequence_families(seq)
+
+def sequence_families(seq):
     codes=json.loads(subprocess.check_output(['node','online/trend_decode.mjs'],input=json.dumps(seq).encode()))
     # Identical live operation order and wiring stay together, regardless of parameters.
     def topology(code):

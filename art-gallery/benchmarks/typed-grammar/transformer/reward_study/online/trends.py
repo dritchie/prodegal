@@ -8,12 +8,12 @@ base=Path('online')
 root=Path('../../../../dist/graph-training/rloo')
 keeper='--keeper' in sys.argv
 dual='--dual' in sys.argv
-if keeper:assert target==250 and not dual
+if keeper:assert target>0 and not dual
 def draws(step):
-    if keeper:return base/'keeper_e10_live/eval2'
+    if keeper:return base/'keeper_e10_live'/('eval2' if (step or target)==250 else f'eval{step or target}')
     return base/f'dual{step or target}' if dual else base/f'blind{step or target}'
 dest=root/f'dual{target}'/'trends' if dual else root/'trends'/str(target)
-if keeper:dest=root/'keeper-e10/live/trends250'
+if keeper:dest=root/f'keeper-e10/live/trends{target}'
 dest.mkdir(exist_ok=True,parents=True)
 read=lambda f:json.loads(f.read_text())
 head=np.load(base/'keeper_e10_live/rl2/head.npz' if keeper else draws(target)/'head.npz')
@@ -57,7 +57,9 @@ from texture import texture,attribution
 def measure(r,d):
     im=Image.open(d/(r['name']+'.webp')).convert('RGB')
     r['spread']=float(texture(im)[1])
-    x=np.asarray(im,dtype=np.float32)/255
+    # Match historical descriptor scale while retaining the original for hashes and display.
+    metric=im.resize((192,192),Image.Resampling.BOX) if im.size==(384,384) else im
+    x=np.asarray(metric,dtype=np.float32)/255
     y=x@np.array([.2126,.7152,.0722],dtype=np.float32)
     chroma=x.max(2)-x.min(2)
     edge=np.hypot(*np.gradient(y))
@@ -91,6 +93,10 @@ def run():
     paths=[0]+[s for s in (1025,1275) if s<target]
     paths+=sorted(int(f.name[5:]) for f in base.glob('blind[0-9]*') if f.name[5:].isdigit() and 1525<=int(f.name[5:])<=target)
     if target in (250,500,750,1000,1250):paths=list(range(0,target+1,250))
+    if keeper:
+        paths=[0]+sorted(int(f.parent.name[4:]) for f in (base/'keeper_e10_live').glob('eval*/predictions.json')
+                         if f.parent.name!='eval2' and f.parent.name[4:].isdigit() and 0<int(f.parent.name[4:])<=target)
+        if target>=250 and (draws(250)/'predictions.json').exists():paths.insert(1,250)
     assert paths[-1]==target
     for step in paths:
         rows=pool(step)
@@ -100,7 +106,7 @@ def run():
             if step==target:
                 (dest/(r['name']+'.webp')).write_bytes((d/(r['name']+'.webp')).read_bytes())
                 r['detail']=(dest/'detail'/(r['name']+'.webp')).exists()
-                if keeper:r['detail']=(dest.parent/'blind250-v2'/(r['digest']+'.webp')).exists()
+                if keeper:r['detail']=(dest.parent/f'blind{target}-v2'/(r['digest']+'.webp')).exists()
         pools[step]=rows
         groups[str(step)]=summarize(rows)
     groups['top']=summarize(rows[:40])

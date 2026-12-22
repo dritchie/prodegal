@@ -2,6 +2,8 @@
 import numpy as np
 
 def texture(rgb):
+    if np.shape(rgb)==(384,384,3):
+        rgb=np.asarray(rgb).reshape(192,2,192,2,3).mean((1,3))
     y=(np.asarray(rgb,dtype=float)/255)@np.array([.2126,.7152,.0722])
     rms=y.reshape(12,16,12,16).std((1,3)).ravel()
     spread=rms.sum()**2/(144*(rms@rms)) if rms.max()>1e-6 else 0.

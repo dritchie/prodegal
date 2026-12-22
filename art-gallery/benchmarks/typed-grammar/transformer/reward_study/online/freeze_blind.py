@@ -5,7 +5,7 @@ import numpy as np
 step=int(sys.argv[1])
 if '--keeper' in sys.argv:
     from keeper_e10_blind import freeze
-    assert int(sys.argv[1])==250
+    assert int(sys.argv[1])>0
     freeze(voted=False)
     raise SystemExit
 if '--dual' in sys.argv:

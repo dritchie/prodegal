@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 
-def worker():
+def worker(resolution=192):
     sys.path.insert(0,str(Path(__file__).resolve().parent/'benchmarks/typed-grammar/renderer'))
     import torch
     import fused
@@ -16,7 +16,7 @@ def worker():
     from renderer import Renderer
     torch.set_num_threads(1)
     assert structures.native_workers_enabled() and hasattr(fused.lib,'noise_field')
-    with Renderer('cuda',cpu_workers=4) as renderer:
+    with Renderer('cuda',cpu_workers=4,resolution=resolution) as renderer:
         while True:
             try:
                 graphs=pickle.load(sys.stdin.buffer)
@@ -25,7 +25,7 @@ def worker():
             try:
                 batches=(renderer.prepare(graphs[i:i+8]) for i in range(0,len(graphs),8))
                 images=torch.cat(list(renderer.render_batches(batches)))
-                assert images.shape==(len(graphs),3,192,192)
+                assert images.shape==(len(graphs),3,resolution,resolution)
                 result=images.permute(0,2,3,1).contiguous().cpu().numpy()
             except Exception as exc:
                 result=repr(exc)[:220]
@@ -37,6 +37,9 @@ def worker():
 
 class Worker:
     proc=None
+
+    def __init__(self,resolution=192):
+        self.resolution=resolution
 
     def close(self):
         if self.proc:
@@ -51,7 +54,7 @@ class Worker:
 
     def request(self,group):
         if self.proc is None:
-            self.proc=subprocess.Popen([sys.executable,__file__],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
+            self.proc=subprocess.Popen([sys.executable,__file__,str(self.resolution)],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
         try:
             pickle.dump([g for i,g in group],self.proc.stdin,protocol=5)
             self.proc.stdin.flush()
@@ -84,4 +87,4 @@ class Worker:
 
 
 if __name__=='__main__':
-    worker()
+    worker(int(sys.argv[1]) if len(sys.argv)>1 else 192)

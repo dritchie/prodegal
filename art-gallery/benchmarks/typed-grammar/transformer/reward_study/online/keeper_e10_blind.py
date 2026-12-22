@@ -4,14 +4,16 @@ import numpy as np, hashlib
 from PIL import Image
 from concurrent.futures import ThreadPoolExecutor
 import random
-base=d/'eval2'
-dest=out/'blind250-v2'
+target=int(sys.argv[1]) if len(sys.argv)>1 else 250
+assert target>0
+base=d/('eval2' if target==250 else f'eval{target}')
+dest=out/f'blind{target}-v2'
 def prepare():
     if (base/'predictions.json').exists():return
     dest.mkdir(exist_ok=True)
-    rng=random.Random(714195)
+    rng=random.Random(714195+target-250)
     pools=[]
-    for step in (0,250):
+    for step in (0,target):
         pool=[]
         for b in range(3):
             key=f'{step}-{b}'
@@ -35,7 +37,7 @@ def prepare():
     # Reuse identical native renders from the earlier pretrained control pool.
     import shutil
     prior={r['index']:r['graph'] for f in (d/'eval').glob('graphs-*.json') for r in json.loads(f.read_text()) if 'graph' in r}
-    for x in pools[0]:
+    for x in (pools[0] if target==250 else []):
         old=out/'blind250'/(x['digest']+'.webp')
         if old.exists() and prior.get(x['index'])==x['graph']:
             with Image.open(old) as im:
@@ -78,9 +80,9 @@ def freeze(voted):
             if r['sha'] not in seen:
                 unique.append(r)
                 seen.add(r['sha'])
-        quota=min(sum(r['policy']==step for r in unique) for step in (0,250))
+        quota=min(sum(r['policy']==step for r in unique) for step in (0,target))
         assert quota>=350
-        remaining={0:quota,250:quota}
+        remaining={0:quota,target:quota}
         plan=[]
         for r in unique:
             if remaining[r['policy']]:
@@ -90,9 +92,9 @@ def freeze(voted):
         save(base/'plan.json',plan)
         save(dest/'manifest.json',public)
     assert len(set(r['sha'] for r in plan))==len(plan)
-    assert sum(r['policy']==250 for r in plan)*2==len(plan)
+    assert sum(r['policy']==target for r in plan)*2==len(plan)
     scores={}
-    for policy in [0,250]:
+    for policy in [0,target]:
         for batch in range(3):
             with np.load(base/f'{policy}-{batch}.npz') as z:
                 prob=1/(1+np.exp(-(z['tips']@head['weight']+head['bias'])))
@@ -110,8 +112,8 @@ def freeze(voted):
     if not voted and not frozen.exists():save(frozen,preds)
     assert json.loads(frozen.read_text())==preds
     if voted:
-        v=json.loads((Path.home()/f'Downloads/keeper-blind250-{len(plan)}.json').read_text())
-        assert v['study']=='keeper-blind250-v2'
+        v=json.loads((Path.home()/f'Downloads/keeper-blind{target}-{len(plan)}.json').read_text())
+        assert v['study']==f'keeper-blind{target}-v2'
         assert v['viewed']==list(range(len(public))) and v['hashes']==[r['sha'] for r in plan]
         kept=set(v['keepers'])
         assert len(kept)==len(v['keepers']) and kept<=set(v['viewed'])
@@ -119,7 +121,14 @@ def freeze(voted):
         save(base/'votes.json',v)
         save(dest/'results.json',[dict(number=i+1,file=r['digest'],policy=r['policy'],
              score=r['score'],keep=i in kept) for i,r in enumerate(preds)])
-        for k in [0,250]:
+        for k in [0,target]:
             use=[i for i,r in enumerate(plan) if r['policy']==k]
             print(k,'kept',len(kept.intersection(use)),'out of',len(use),'expected',sum(preds[i]['score'] for i in use))
-    sp.run([sys.executable,'online/trends.py','250','--keeper'],check=True)
+    from keeper_versions import benchmark as compare_versions,build,publish
+    compare_versions(target,voted)
+    from keeper_moe import benchmark
+    benchmark(target,voted)
+    sp.run([sys.executable,'online/trends.py',str(target),'--keeper'],check=True)
+    if voted and target>500:
+        build(target)
+        publish()

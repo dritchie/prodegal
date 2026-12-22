@@ -1,0 +1,40 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<title>Keeper models · Expert benchmark</title>
+<style>
+body{background:#141516;color:#eeeae2;font:16px/1.55 system-ui;margin:4vw auto;max-width:1200px;padding:0 4%}
+h1,h2{font:normal 38px Georgia}h2{font-size:26px}p{max-width:84ch;color:#cbcaca}a,b{color:#c4ecbd}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}td,th{text-align:right;white-space:nowrap;padding:8px;border-bottom:1px solid #404040}td:first-child,th:first-child{text-align:left}div{overflow:auto}tbody tr:hover{background:#303334}select{font:inherit;color:inherit;background:#232625;padding:8px}
+</style>
+<a href="training.html">Training dashboard</a> · <a href="losses.html">Loss comparison</a>
+<h1>Do specialists find more keepers?</h1>
+<p id="summary"></p>
+<p>The production linear head and the experimental mixture trained on the same 3,309 draws, including 142 keepers. Only the linear head supplied RL rewards. The original holdout uses native renders. Blind reviews use 192 × 192 rollout features and human judgments at 900 × 900.</p>
+<select aria-label="Comparison metric"><option value="ap">Average precision ↑</option><option value="auc">ROC AUC ↑</option><option value="loss">Log loss ↓</option><option value="brier">Brier score ↓</option><option value="top">Keepers in top 10% ↑</option><option value="expected">Predicted keeper count</option></select>
+<h2>By evaluation sample</h2><div id="samples"></div>
+<h2>By estimated style</h2>
+<p>All blind draws grouped by the existing style classifier. These labels are approximate and never supervise the router. Small keeper counts make these comparisons exploratory.</p>
+<div id="styles"></div>
+<p>Overlap counts shared images in the two top tenths. The final column always shows the 95% paired bootstrap interval for mixture minus linear log loss, resampling images 2,000 times. Negative values favor the mixture. Intervals exclude training uncertainty.</p>
+<h2>What did the router learn?</h2>
+<p id="router"></p>
+<p>Each model combines a shared linear predictor with softly weighted linear adjustments on 16 principal components. The router learns from keeper labels. We average logits across three random starts. Four-fold cross-validation groups graph families and fits PCA inside each training fold. To require genuine variation, we exclude routers with mean per-expert routing standard deviation at or below 0.05. The remaining model with lowest validation log loss is frozen.</p>
+<details><summary>Validation sweep</summary><div id="grid"></div></details>
+<script type=module>
+const {cv,results,styles}=await fetch('live/moe.json',{cache:'no-store'}).then(r=>r.json())
+const $=s=>document.querySelector(s),pct=x=>(x*100).toFixed(1)+'%'
+const all=results['All blind draws']
+$('#summary').textContent='Across '+all.linear.count+' blind draws, the linear model surfaced '+all.linear.top+' keepers in its top '+all.linear.topN+' picks. The mixture surfaced '+all.moe.top+'.'
+$('#router').textContent='Mean weight on the highest-weighted expert was '+pct(all.confidence)+'. Average traffic by expert for each random start was '+all.usage.map(row=>row.map(pct).join(' / ')).join(' · ')+'. Expert identities can switch between runs.'
+function table(labels,rows){
+ return '<table><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+function paint(){
+ const key=$('select').value
+ const fmt=m=>key==='ap'?pct(m[key]):m[key].toFixed(key==='top'?0:key==='expected'?1:5)
+ for(const [id,data] of [['#samples',results],['#styles',styles]]){
+  $(id).innerHTML=table(['Group','Kept / seen','Linear','Mixture','Overlap','95% interval · Δ loss'],Object.entries(data).map(([name,r])=>[name,r.linear.yes+' / '+r.linear.count,fmt(r.linear),fmt(r.moe),r.overlap+' / '+r.linear.topN,r.ci.map(x=>x.toFixed(5)).join(' to ')]))
+ }
+}
+$('#grid').innerHTML=table(['Experts','Expert L2','Router L2','Routing SD','Log loss','AP'],cv.results.map((m,i)=>[...(i?cv.grid[i-1]:['Linear','—','—']),cv.routing[i].toFixed(4),m.loss.toFixed(6)+(i===cv.best?' ✓':''),pct(m.ap)]))
+$('select').onchange=paint
+paint()
+</script></html>

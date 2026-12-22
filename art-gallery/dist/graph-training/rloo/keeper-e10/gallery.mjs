@@ -1,6 +1,7 @@
 const $=id=>document.getElementById(id)
-const blind=new URLSearchParams(location.search).get('review')==='250'
-const study=blind?'keeper-blind250-v2':'epoch10-keepers-v1'
+const review=new URLSearchParams(location.search).get('review')
+const blind=/^[1-9][0-9]*$/.test(review)
+const study=blind?'keeper-blind'+review+'-v2':'epoch10-keepers-v1'
 const stored=JSON.parse(localStorage.getItem(study)||'{}')
 let returnY=0,restore=true,only=false,paused=!!stored.paused,busy=false,locked=false,waiting=false,training='idle'
 let items=[],current=null,version=0,online=false,shownReport=false
@@ -15,7 +16,7 @@ const post=async(path,data)=>{
  if(!response.ok)throw Error(result.message)
  return result
 }
-const source=(id,small=false)=>blind?'live/blind250-v2/'+items[id].file+'.webp':'live/'+id+(small?'-s':'')+'.webp'
+const source=(id,small=false)=>blind?'live/blind'+review+'-v2/'+items[id].file+'.webp':'live/'+id+(small?'-s':'')+'.webp'
 const pool=()=>only?items.filter(r=>kept.has(r.id)):items
 const viewer=$('viewer')
 history.scrollRestoration='manual'
@@ -197,7 +198,7 @@ function ballot(){
 $('download').onclick=()=>{
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([JSON.stringify(ballot())],{type:'application/json'}))
- a.download=(blind?'keeper-blind250-':'epoch10-keepers-')+viewed.size+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+ a.download=(blind?'keeper-blind'+review+'-':'epoch10-keepers-')+viewed.size+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 $('evaluate').onclick=()=>{
  $('plan').textContent=kept.size+' keepers and '+(viewed.size-kept.size)+' passes. '+(kept.size<125?'I recommend collecting about 125 keepers for a more informative test.':'')
@@ -250,15 +251,15 @@ document.addEventListener('visibilitychange',()=>{
 })
 if(blind){
  paused=true
- document.title='Blind keeper review · 250'
- document.querySelector('.eyebrow').textContent='Epoch 10 / Step 250'
+ document.title='Blind keeper review · '+review
+ document.querySelector('.eyebrow').textContent='Epoch 10 / Step '+review
  document.querySelector('h1').textContent='Blind keeper review'
  $('evaluate').hidden=$('pause').hidden=true
  $('download').classList.add('accent')
  $('intro').firstChild.textContent='Two equally sized samples, shuffled together. Click an image to inspect it. Click ☆ or press '
  $('info').querySelector('h2').textContent='A blind comparison'
  const paragraphs=$('info').querySelectorAll('p')
- paragraphs[0].textContent='Half of these random draws come from pretraining and half from step 250. Every image is rendered at 900 × 900. No predicted scores were used to select them.'
+ paragraphs[0].textContent='Half of these random draws come from pretraining and half from step '+review+'. Every image is rendered at 900 × 900. No predicted scores were used to select them.'
  paragraphs[2].textContent='Use Next unseen to find skipped images. When none remain, export votes and share the file. Your selections are saved separately from the original keeper study.'
  paragraphs[1].textContent=paragraphs[1].textContent.split('The local generator')[0]
  const next=document.createElement('button')
@@ -266,6 +267,6 @@ if(blind){
  next.onclick=()=>{filter(false);const row=items.find(r=>!viewed.has(r.id));if(row)inspect(row.id)}
  $('pause').before(next)
  $('status').textContent='Loading…'
- items=await fetch('live/blind250-v2/manifest.json',{cache:'no-store'}).then(r=>r.json())
+ items=await fetch('live/blind'+review+'-v2/manifest.json',{cache:'no-store'}).then(r=>r.json())
  paint()
 }else{paint();poll();setInterval(poll,1800)}

@@ -8,12 +8,16 @@ if(keeper)document.querySelector('#method').textContent='The same frozen keeper 
 if(dual)document.querySelector('#method').textContent='The frozen ranking head combines normalized TIPS and SigLIP2 patch means. Both checkpoints use the same head.'
 $('h1').textContent+=' · Step '+step
 $('#intro').textContent=rows.length+' fresh renders ranked by the aesthetic head used for training. Select any image to inspect its graph. Use the arrow keys to compare adjacent ranks.'
+$('#keeper1000').hidden=!(keeper&&step===1000)
+$('#keeper750').hidden=!(keeper&&step===750)
+$('#keeper500').hidden=!(keeper&&step===500)
 $('#keeper250').hidden=!(keeper&&step===250)
 $('#notes').hidden=step!==1525
 $('#notes1775').hidden=step!==1775
 if(rows.some(r=>r.vote)){
  $('#votes').href=dual?'dual'+step+'-results.html':'blind'+step+'.html'
- $('#votes').hidden=keeper
+ $('#votes').hidden=false
+ if(keeper)$('#votes').href='keeper-e10/blind250.html?step='+step
  if(keeper){
   $('#slice').length=4
   $('#slice').add(new Option('Passes','pass'))
@@ -71,10 +75,10 @@ function inspect(j){
  const r=showing[index]
  $('#label').textContent='#'+r.rank+' · '+scoreText(r,3)+' · '+r.nodes+' nodes'
  $('#preview').src=dir+r.name+'.webp'
- $('#caption').textContent='Scored at 192 × 192.'+(r.detail?' ': ' No larger render available.')
+ $('#caption').textContent=(keeper&&step>=1000?'Scored at 384 × 384.':'Scored at 192 × 192.')+(r.detail?' ': ' No larger render available.')
  if(r.detail){
   const a=document.createElement('a')
-  a.href=keeper?'keeper-e10/live/blind250-v2/'+r.digest+'.webp':dir+'detail/'+r.name+'.webp'
+  a.href=keeper?'keeper-e10/live/blind'+step+'-v2/'+r.digest+'.webp':dir+'detail/'+r.name+'.webp'
   a.textContent=keeper?'Open 900 × 900 replay':'Open 768 × 768 replay'
   $('#caption').append(a)
  }
