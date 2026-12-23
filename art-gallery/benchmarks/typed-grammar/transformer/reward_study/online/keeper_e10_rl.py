@@ -10,8 +10,13 @@ from rl_policy import load,sample,BATCH
 from rloo import update,LR
 from probe_extract import net
 out=Path(__file__).resolve().parent
-start,limit={'keeper-e10.v2':(0,250),'keeper-e10.v2-500':(250,500),
-             'keeper-e10.v2-1000':(500,1000),'keeper-e10.v3-1000':(750,1000)}[out.name]
+if out.name.startswith('keeper-e10.v3-'):
+    limit=int(out.name.split('-')[-1])
+    assert limit>=1000 and limit%250==0
+    start=limit-250
+else:
+    start,limit={'keeper-e10.v2':(0,250),'keeper-e10.v2-500':(250,500),
+             'keeper-e10.v2-1000':(500,1000)}[out.name]
 resume=start>0
 class Online(rr.Scorer):
     def __init__(self):
@@ -22,8 +27,8 @@ class Online(rr.Scorer):
         self.bias=float(head['bias'])
         self.w=torch.tensor(head['weight'],dtype=torch.float32,device='cuda')
         self.siglip=SiglipVisionModel.from_pretrained(rr.SIGLIP,local_files_only=True).eval().cuda()
-        self.renderer=rr.Worker(384) if start==750 else rr.Worker()
-        self.decoder=subprocess.Popen(['node',(out.parent.parent/'src/rloo.rWm79o' if start==750 else rr.HERE)/'evaluate.mjs','rollout'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
+        self.renderer=rr.Worker(384) if start>=750 else rr.Worker()
+        self.decoder=subprocess.Popen(['node',(out.parent.parent/'src/rloo.rWm79o' if start>=750 else rr.HERE)/'evaluate.mjs','rollout'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
     @torch.inference_mode()
     def score(self,ids,start):
         print(json.dumps([dict(temp=1,index=start+i,ids=t) for i,t in enumerate(ids)]),file=self.decoder.stdin,flush=True)
@@ -53,7 +58,7 @@ def run():
     ref=copy.deepcopy(model).requires_grad_(False)
     opt=torch.optim.AdamW(model.parameters(),lr=LR,weight_decay=0.,fused=True)
     assert not (out/'metrics.jsonl').exists()
-    reference=torch.load(out/'reference.pt' if start==750 else 'runs/rloo.rWm79o/reference.pt',map_location='cpu',weights_only=True)
+    reference=torch.load(out/'reference.pt' if start>=750 else 'runs/rloo.rWm79o/reference.pt',map_location='cpu',weights_only=True)
     archive=reference['archive']
     stats=reference['stats']
     cal=np.load(out/'cal.npy')
@@ -63,6 +68,7 @@ def run():
     if resume:
         previous='keeper-e10.v2' if start==250 else f'keeper-e10.v2-{start}'
         if start==750:previous="keeper-e10.v2-1000"
+        if start>=1000:previous=f"keeper-e10.v3-{start}"
         state=torch.load(out.parent/previous/f'policy-{start}.pt',map_location='cpu',weights_only=True)
         assert state['step']==start and state['optimizer']['state']
         model.load_state_dict(state['model'])
@@ -75,7 +81,7 @@ def run():
     try:
         torch.manual_seed(951250+start)
         for step in range(start,limit+3):
-            if (out/'STOP').exists():break
+            if (out/'STOP').exists() or (out.parent/'keeper-continuous'/'STOP').exists():break
             tick=time.monotonic()
             ids=sample(model,cfg,vocab,BATCH)
             rows,valid,v,t,pix=sc.score(ids,91000000+(step+3*(start//250))*BATCH)
@@ -96,7 +102,7 @@ def run():
                 archive=torch.cat([archive,v])[-rr.ARCHIVE:].clone()
                 if step==start or (step+1)%5==0:
                     rr.save(dict(model=model.state_dict(),step=step+1,config=dict(model=cfg),
-                                 optimizer=opt.state_dict(),archive=archive,rng=torch.cuda.get_rng_state()),out/f'policy-{step+1}.pt')
+                                 optimizer=opt.state_dict(),archive=archive,rng=torch.cuda.get_rng_state()),out/(f'policy-{step+1}.pt' if step+1==limit or limit<=1250 else 'rolling.pt'))
             if step%50==0 or step>=limit:
                 n=len(valid) if step>=limit else 12
                 for i in valid[:n]:Image.fromarray(pix[i]).save(out/f'{step}-{i}.webp',lossless=True,method=1)

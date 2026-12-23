@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keeper checkpoint review</title>
+<style>
+body{background:#141517;color:#f1eee6;font:16px/1.55 system-ui;margin:4vw auto;padding:0 4vw;max-width:1400px}
+a,summary{color:#a7dabe}nav{display:flex;gap:2em}h1{font:normal clamp(32px,5vw,62px) Georgia;margin:24px 0}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+b{font-size:24px;display:block}p,small,figcaption{color:#c1c3c7}figure{margin:0}img{display:block;width:100%}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,244px),1fr));gap:24px 12px;margin-top:20px}
+select,button{font:inherit;color:inherit;background:#25272b;padding:.55em;border:1px solid #555;border-radius:6px}
+pre{font-size:12px;max-height:320px;overflow:auto}details,figure{min-width:0}summary{cursor:pointer}table{width:100%;text-align:right}th:first-child,td:first-child{text-align:left}
+</style>
+<nav><a href="training.html">Training dashboard</a><a href="versions.html">Rated benchmarks</a></nav>
+<h1>Checkpoint review</h1>
+<p id="intro">Loading evaluation…</p><section></section>
+<details><summary>Frozen classifier predictions</summary><p>All models scored the same draws. Overlap counts how many of each model’s top 40 also appear in R0’s top 40. These draws have no human ratings.</p>
+<table><thead><tr><th>Classifier</th><th>Mean prediction</th><th>Overlap</th></tr></thead><tbody></tbody></table></details>
+<h2>Unfiltered draws</h2>
+<select aria-label="Ranking"><option>Highest 40</option><option>Lowest 40</option><option>All draws</option></select>
+<main></main>
+<script type="module">
+const $=q=>document.querySelector(q),step=Number(new URLSearchParams(location.search).get('step')),floor=new URLSearchParams(location.search).get('run')==='floor',dpp=new URLSearchParams(location.search).get('run')==='dpp',dir='live/'+(floor?'floor-':dpp?'dpp-':'')+'audit'+step+'/'
+const response=await fetch(dir+'data.json')
+if(!response.ok){$('#intro').textContent='This checkpoint has no completed report yet.';throw Error(response.status)}
+const {groups,models,rows}=await response.json(),g=groups.all,pct=x=>(100*x).toFixed(1)+'%'
+$('h1').textContent+=(dpp?' · DPP · ':' · ')+step
+const comparison=floor?await fetch('live/floor-comparison.json').then(r=>r.json()):null
+const net=floor?comparison.net:dpp?(await fetch('live/dpp-comparison.json').then(r=>r.json())).net:null
+if(dpp||floor){
+ $('nav').innerHTML='<a href="training.html?run=dpp">DPP training</a><a href="dpp-results.html">Trial comparison</a>'
+ $('select[aria-label]').add(new Option('Highest 40 by DPP reward'))
+ $('select[aria-label]').add(new Option('Lowest 40 by DPP reward'))
+}
+$('#intro').textContent=rows.length+' independent evaluation images at 384 × 384. Rank numbers show R0 keeper probability order. These images are separate from blind reviews.'
+if(floor){
+ $('h1').textContent='Floor DPP · Independent audit · 1250'
+ $('nav').innerHTML='<a href="training.html?run=floor">Floor training</a>'
+ const div=document.createElement('div')
+ $('section').after(div)
+ const table=(labels,entries,format)=>'<div style="overflow:auto"><table style="min-width:830px"><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+entries.map(([label,values])=>'<tr><td>'+label+'</td>'+values.map((v,i)=>'<td>'+format(v,i)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+ div.innerHTML='<h2>Independent draws</h2><p>Each sample uses the through-1000 linear classifier. Epoch 10 uses an earlier control sample. Start is the shared step-1000 checkpoint. The two step-1250 branches also differ in classifier and feature centering. These are descriptive scores, not measured keeper rates.</p><select id="slice"><option>All</option><option>Highest 40</option><option>Lowest 40</option></select><div id="samples"></div><h2>Training batches</h2><p>Each row averages 50 updates. Seven measures sevenfold disks. Distance uses five SigLIP neighbors in each batch, so its reference set is smaller than in the independent draws.</p>'+table(['Run · end step','Disk','Seven','Hyperbolic','Wallpaper','Relief','Cross relief','Advection','Bloom','Distance'],Object.entries(comparison.blocks).flatMap(([k,v])=>v.map((a,i)=>[k+' · '+(1050+i*50),a])),(v,i)=>i===8?v.toFixed(4):pct(v))
+ const samples=()=>$('#samples').innerHTML=table(['Sample','Count','Score','Distance','Nodes','Flat','Chroma','Contrast','Edge','Relief','Hyperbolic','Wallpaper','Bloom'],Object.entries(comparison.stats).map(([k,v])=>[k,v[$('#slice').selectedIndex]]),(v,i)=>i===0?v:i===3?v.toFixed(1):i===2?v.toFixed(4):[5,6,7].includes(i)?v.toFixed(3):pct(v))
+ $('#slice').onchange=samples
+ samples()
+ for(const el of [$('#intro'),$('details p')])el.textContent=el.textContent.replace('R0','through-1000 linear')
+}
+for(const [label,value] of Object.entries({'Mean prediction':pct(g.meanScore),'Median live nodes':g.nodes,'Distinct wirings':g.shapes,'Relief lighting':pct((g.ops.relief||0)/g.n),'Hyperbolic or wallpaper':pct(g.tiled/g.n),'Nearly black':pct(g.black/g.n)})){
+ const p=document.createElement('p'); p.textContent=label; const b=document.createElement('b'); b.textContent=value;p.append(b);$('section').append(p)
+}
+for(const [name,m] of Object.entries(models)){
+ const tr=$('details tbody').insertRow();for(const value of [name,pct(m.mean),m.overlap+' / 40'])tr.insertCell().textContent=value
+}
+function draw(){
+ const mode=$('select[aria-label]').selectedIndex;$('main').replaceChildren()
+ const rewards=net?rows.slice().sort((a,b)=>net[b.name]-net[a.name]):[]
+ for(const r of mode===3?rewards.slice(0,40):mode===4?rewards.slice(-40).reverse():mode===0?rows.slice(0,40):mode===1?rows.slice(-40).reverse():rows){
+ const f=document.createElement('figure')
+ f.innerHTML='<a target="_blank"><img loading="lazy"></a><figcaption></figcaption><details><summary>Graph</summary><pre></pre></details>'
+ f.querySelector('a').href=f.querySelector('img').src=dir+r.name+'.webp'
+ f.querySelector('figcaption').textContent='#'+(rows.indexOf(r)+1)+' · '+pct(r.score)+' · '+r.nodes+' nodes'+(net?' · net '+net[r.name].toFixed(2):'')
+ f.querySelector('pre').textContent=r.code;$('main').append(f)
+ }}
+$('select[aria-label]').onchange=draw;draw()
+</script></html>

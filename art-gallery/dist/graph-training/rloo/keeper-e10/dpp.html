@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Collection rewards · Keeper study</title>
+<style>
+:root{color-scheme:dark;background:#141517;color:#f3eee3;font:16px/1.55 system-ui}body{max-width:1190px;margin:4vw auto;padding:0 4vw 10vh}h1,h2{font:normal clamp(32px,5vw,58px)/1.13 Georgia;margin:.6em 0}h2{font-size:32px;margin-top:1.4em}p{max-width:78ch;color:#c9c7c4}a,b{color:#b8e6d3}small,summary{color:#bdc0c4}select{background:#26282a;color:inherit;font:inherit;padding:.45em;border:1px solid #505354;border-radius:6px}summary{cursor:pointer}nav,header{display:flex;align-items:center;gap:1.3em;flex-wrap:wrap}section{overflow:auto}table{width:100%;font:14px/1.5 system-ui;font-variant-numeric:tabular-nums;border-collapse:collapse}td,th{padding:.65em;text-align:right;white-space:nowrap;border-bottom:1px solid #38393a}td:first-child,th:first-child{text-align:left}tr.selected{background:#263833}
+#plot{min-width:610px}svg{display:block;width:100%}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(194px,1fr));gap:20px 12px;margin-top:1em}main a{text-decoration:none;color:inherit;font-size:14px}img{width:100%;display:block;margin-bottom:6px}em{font-style:normal;color:#f4c485}header{margin:1.5em 0}label{display:grid;gap:4px;color:#bbb}
+</style>
+<nav><a href="overnight.html">Overnight study</a><a href="blind250.html?step=2500">Step 2500 votes</a></nav>
+<h1>When does another disk help?</h1>
+<p>A replay of fresh 128-image collections. The original keeper classifier stays fixed. Only the feature space, quality weighting and strength of the DPP change. No model was trained on this replay.</p>
+<header><label>Feature space<select id="space"></select></label>
+<label>Quality weight<select id="power"><option value="1">Linear</option><option value="2">Squared</option></select></label>
+<label>Scale λ<select id="scale"><option>0.1</option><option selected>1</option><option>10</option><option>100</option></select></label></header>
+<h2>Incentive to generate a disk</h2>
+<p>Each point compares the average marginal reward for a disk graph with that for another graph, in standard deviations. Above zero favors disks. The same 382 step-2500 candidates are tested against 64 sets of 127 other images at each mixture. Only the reference sets change.</p>
+<div id="legend"></div><section><div id="plot"></div></section>
+<small>Share of reference graphs containing a hyperbolic disk. The classifier and DPP receive no graph labels. Curves describe these samples and do not predict a final trained frequency.</small>
+<h2>How well do the scores rank your keepers?</h2>
+<p>Average precision (AP) uses your previous blind votes. Rankings use the mean reward across 64 random contexts drawn from that checkpoint. The last three columns refer to step 2500. Neither the node penalty nor any additional diversity bonus enters the DPP.</p>
+<section id="ranking"></section>
+<h2>What changes in the ranking?</h2>
+<header><select id="order" aria-label="Ranking"><option>Largest gains</option><option>Largest drops</option><option>Highest DPP rewards</option><option>Highest R0 scores</option></select>
+<select id="subset" aria-label="Votes"><option>All 382 draws</option><option>Keepers</option><option>Passes</option></select></header>
+<small>Step 2500 · Ballot number and rank from R0 → DPP. Click to inspect the native 900 px artwork.</small>
+<main></main>
+<h2>Expected collection utility</h2>
+<p>Each cell averages log determinant per image over 64 batches sampled without replacement within a batch. Compare checkpoints across a row. Different embedding spaces have different scales.</p>
+<section id="history"></section>
+<details><summary>Calculation and limitations</summary>
+<p>Q is the original R0 probability from 384 px renders. Set w = (Q / 0.1)<sup>power / 2</sup>. K is the Gram matrix of unit features. Combined spaces concatenate two unit vectors with equal weight and normalize. Collection utility is log det M, where M = I + λ diag(w) K diag(w). Removing item i costs −log (M⁻¹)ᵢᵢ. Candidate scores use the equivalent Schur complement for adding one item.</p>
+<p>The existing reward comparison uses R0 and the original five-neighbor bonus against the actual 4096-image archive, without node cost. Each DPP uses only its fresh batch. The two surveys have 34 and 29 keepers respectively. Repeated contexts reduce simulation noise but provide no additional votes. This exploratory sweep reuses labels and cannot establish the effect of RL training.</p></details>
+<script type="module">
+const $=s=>document.querySelector(s), {steps,mix}=await fetch('live/dpp/data.json').then(r=>r.json()),a=steps[2500],b=steps[1000]
+const names=Object.keys(a.models).filter(k=>k.endsWith(' / 1')).map(k=>k.split(' / ')[0])
+for(const n of names)$('#space').add(new Option(n))
+$('#space').value='DINOv2 patches'
+const colors=['#efaa6d','#9b9fa8','#c2a6ea','#9ce3c1','#bbc386','#f79fbc','#7cc4fb']
+function table(id,cols,rows){
+ $(id).innerHTML='<table><thead><tr>'+cols.map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr class="'+(r[0]===$('#space').value?'selected':'')+'">'+r.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+const f=x=>x.toFixed(3),gap=([x,y,s])=>(x-y)/s
+function draw(){
+ const name=$('#space').value,model=(n,d=a)=>d.models[n+' / '+$('#power').value][$('#scale').selectedIndex]
+ const X=p=>60+790*p,Y=g=>246-330*g
+ const show=[...new Set(['DINOv2 patches','TIPS patches','TIPS + DINOv2',name])]
+ $('#legend').innerHTML=show.map(n=>'<span style="margin-right:18px;color:'+colors[names.indexOf(n)]+'">● '+n+'</span>').join('')
+ $('#plot').innerHTML='<svg viewBox="0 0 900 361" aria-label="Reward advantage by disk prevalence">'+[-.2,-.1,0,.1,.2,.3,.4,.5,.6].map(g=>'<path d="M60 '+Y(g)+'H850" stroke="'+(g?'#343639':'#ddd')+'"/><text x="9" y="'+(Y(g)+5)+'" fill="#bbb">'+g.toFixed(1)+'</text>').join('')+mix.map(p=>'<text x="'+X(p)+'" y="348" text-anchor="middle" fill="#bbb">'+Math.round(100*p)+'%</text>').join('')+show.map(n=>{
+ const c=colors[names.indexOf(n)],v=model(n).curve.map(gap)
+ return '<polyline stroke="'+c+'" stroke-width="'+(n===name?4:2)+'" fill="none" points="'+v.map((g,i)=>X(mix[i])+','+Y(g)).join(' ')+'"/>'+v.map((g,i)=>'<circle fill="'+c+'" r="4" cx="'+X(mix[i])+'" cy="'+Y(g)+'"><title>'+n+' '+f(g)+'</title></circle>').join('')
+ }).join('')+'</svg>'
+ table('#ranking',['Features','AP 1000','AP 2500','Kept / top 40','Disks / top 40','Gap at 50%'],[['R0 alone',f(b.baseline.ap),f(a.baseline.ap),a.baseline.kept,a.baseline.disks,f(a.baseline.gap)],['R0 + archive bonus','—',f(a.old.ap),a.old.kept,a.old.disks,'—'],...names.map(n=>{const r=model(n);return [n,f(model(n,b).ap),f(r.ap),r.kept,r.disks,f(gap(r.curve[3]))]})])
+ table('#history',['Features',...Object.keys(steps)],names.map(n=>[n,...Object.values(steps).map(d=>f(model(n,d).utility))]))
+ const rows=a.ballot.map((x,i)=>({...x,s:model(name).scores[i]}))
+ for(const k of ['quality','s'])rows.sort((a,b)=>b[k]-a[k]).forEach((r,i)=>r[k+'Rank']=i+1)
+ const mode=$('#order').selectedIndex,sub=$('#subset').selectedIndex
+ const value=r=>[r.sRank-r.qualityRank,r.qualityRank-r.sRank,r.sRank,r.qualityRank][mode]
+ $('main').innerHTML=rows.sort((a,b)=>value(a)-value(b)).filter(r=>!sub||r.keep===(sub===1)).slice(0,20).map(r=>{
+ const url='live/blind2500-v2/'+r.file+'.webp'
+ return '<a target="_blank" href="'+url+'"><img loading="lazy" src="'+url+'" alt="Ballot '+r.num+'">#'+r.num+' · '+r.qualityRank+' → '+r.sRank+(r.keep?' <b>★</b>':'')+(r.disk?' <em>disk</em>':'')+'</a>'
+ }).join('')
+}
+document.querySelectorAll('select').forEach(el=>el.onchange=draw);draw()
+</script></html>

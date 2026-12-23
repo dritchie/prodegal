@@ -5,6 +5,9 @@ from keeper_e10_train import fit
 root=d/'versions'
 root.mkdir(exist_ok=True)
 r2=root/'R2'
+# The DPP branch restarted from 1000 after the archive run reached 2500.
+def review_order(step):
+    return 2501 if step==1250 else step
 def build(through=500):
     folder=r2 if through==500 else root/f'through-{through}'
     if (folder/'model.npz').exists() and (folder/'cv.json').exists():return
@@ -26,7 +29,8 @@ def build(through=500):
         for i in v['viewed']:
             if i//64 not in batches:batches[i//64]=json.loads(gzip.decompress((d/f'{i//64}.json.gz').read_bytes()))['rows']
             seq.append(batches[i//64][i%64]['ids'])
-        steps=[250,500]+sorted(int(f.stem.split('-')[1]) for f in root.glob('review-*.json') if 500<int(f.stem.split('-')[1])<=through)
+        reviews=[int(f.stem.split('-')[1]) for f in root.glob('review-*.json')]
+        steps=[250,500]+sorted((s for s in reviews if 500<review_order(s)<=review_order(through)),key=review_order)
         assert steps[-1]==through
         for step in steps:
             rows=list(records(step))
@@ -68,9 +72,9 @@ def versions(step):
     yield 'R0',d/'keeper.npz',cache/'model.npz'
     if step>250:yield 'R1',d/'retro/linear.npz',d/'retro/model.npz'
     if step>500:yield 'R2',r2/'linear.npz',r2/'model.npz'
-    for folder in sorted(root.glob('through-*'),key=lambda p:int(p.name.split('-')[1])):
-        if int(folder.name.split('-')[1])<step and (folder/'model.npz').exists():
-            yield folder.name,folder/'linear.npz',folder/'model.npz'
+    for folder in sorted(root.glob('through-*'),key=lambda p:review_order(int(p.name.split('-')[1]))):
+        if review_order(int(folder.name.split('-')[1]))<review_order(step) and (folder/'model.npz').exists():
+            yield ('DPP through-1250' if folder.name=='through-1250' else folder.name),folder/'linear.npz',folder/'model.npz'
 
 def scores(x,step):
     result={}

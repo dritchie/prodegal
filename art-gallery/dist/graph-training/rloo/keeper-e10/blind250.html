@@ -16,7 +16,8 @@ select{background:#292a2b;color:inherit;font:inherit;padding:8px;border-radius:5
 <main></main>
 <script type="module">
 const stepNumber=Number(new URLSearchParams(location.search).get('step'))||250
-const dir='live/blind'+stepNumber+'-v2/'
+const floor=new URLSearchParams(location.search).get('run')==='floor'
+const dir='live/blind'+(floor?'-floor1250':stepNumber)+'-v2/'
 if(stepNumber===500){
  document.title='Blind keeper review · Step 500'
  document.querySelector('a').href='../trends.html?step=500&run=keeper'
@@ -25,10 +26,15 @@ if(stepNumber===500){
 if(stepNumber>=750){
  document.title='Blind keeper review · Step '+stepNumber
  document.querySelector('a').href='../trends.html?step='+stepNumber+'&run=keeper'
- document.querySelector('p').textContent=stepNumber===750?'You kept 6 more images from step 750. The difference was +1.57 percentage points, with a 95% confidence interval from −1.59 to +4.81 points (Newcombe interval).':stepNumber===1000?'You kept 34 of 382 step-1000 images and 22 of 382 pretrained images. The difference was +3.14 percentage points (95% Newcombe interval −0.59 to +6.94).':'Review results for step '+stepNumber
+ document.querySelector('p').textContent=stepNumber===750?'You kept 6 more images from step 750. The difference was +1.57 percentage points, with a 95% confidence interval from −1.59 to +4.81 points (Newcombe interval).':stepNumber===1000?'You kept 34 of 382 step-1000 images and 22 of 382 pretrained images. The difference was +3.14 percentage points (95% Newcombe interval −0.59 to +6.94).':stepNumber===2500?'You kept 29 of 382 step-2500 images and 15 of 382 pretrained images. The difference was +3.66 percentage points (95% Newcombe interval +0.34 to +7.12).':stepNumber===1250?'DPP trial. You kept 30 of 380 trained images and 17 of 380 pretrained images. Difference +3.42 percentage points (95% Newcombe interval −0.04 to +6.98).':'Review results for step '+stepNumber
 }
 const rows=await fetch(dir+'results.json').then(r=>r.json())
 const menu=document.querySelector('select')
+const family=document.createElement('select')
+family.setAttribute('aria-label','Graph family')
+for (const label of ['All graphs','Hyperbolic disk','No hyperbolic disk','Hyperbolic disk p=7','No hyperbolic mapping'])family.add(new Option(label))
+if(rows.every(r=>typeof r.disk==='boolean'))menu.after(' ',family)
+family.onchange=paint
 if(stepNumber>=750){
  const scores=await fetch(dir+'models.json').then(r=>r.json())
  const model=document.createElement('select'),res=document.createElement('select')
@@ -36,9 +42,19 @@ if(stepNumber>=750){
  res.setAttribute('aria-label','Render resolution for scoring')
  for(const name of scores.names)model.add(new Option(name))
  res.add(new Option(stepNumber>=1000?'Rollout · 384 px':'Rollout · 192 px','rollout'))
- res.add(new Option('Native · 900 px','native'))
+ if(!floor)res.add(new Option('Native · 900 px','native'))
  menu.after(' ',model,' ',res)
  document.querySelectorAll('p')[1].textContent='Select a frozen model and render resolution to compare rankings. Tiles show ballot number and predicted keeper probability. Click to open the 900 × 900 original.'
+ if(floor){
+  document.title=document.querySelector('h1').textContent='Floor DPP · Step 1250'
+  document.querySelector('a').href='../trends.html?step=1250&run=floor'
+  document.querySelector('p').textContent='34 vs 14 keepers in 381 draws each. Difference +5.25 percentage points (95% Newcombe interval +1.81 to +8.85).'
+  document.querySelectorAll('p')[1].textContent='All heads were frozen before review. Predictions use 384 px renders. Click any image to inspect the 900 px original.'
+  model.value='through-1000 linear'
+  const panel=document.createElement('details')
+  panel.innerHTML='<summary>Compare all 12 classifiers</summary><p>Average precision (AP) and area under the ROC curve (AUC) favor higher values. Lower log loss is better. Expected keepers and loss refer to the Floor sample.</p><div style="overflow:auto"><table style="text-align:right;border-spacing:16px 5px"><tr><th>Head</th><th>Floor AP</th><th>Epoch 10 AP</th><th>Pooled AP</th><th>Floor AUC</th><th>Loss</th><th>Expected</th></tr>'+scores.stats.map(([t,e,a],i)=>'<tr><td>'+scores.names[i]+'</td>'+[t.ap,e.ap,a.ap,t.auc,t.loss,t.expected].map(x=>'<td>'+x.toFixed(3)+'</td>').join('')+'</tr>').join('')+'</table></div>'
+  document.querySelector('main').before(panel)
+ }
  model.onchange=res.onchange=()=>{
   for(const r of rows)r.score=scores[res.value][model.selectedIndex][r.number-1]
   paint()
@@ -48,7 +64,8 @@ const pct=n=>(n*100).toFixed(2)+'%'
 function paint(){
  const mode=menu.selectedIndex
  document.querySelector('main').innerHTML=[0,stepNumber].map(step=>{
-  const group=rows.filter(r=>r.policy===step)
+  const group=rows.filter(r=>r.policy===step && [true,r.disk,!r.disk,r.seven,!r.hyper][family.selectedIndex])
+  if(!group.length)return '<section>No matching draws</section>'
   const kept=group.filter(r=>r.keep).length
   const visible=group.filter(r=>mode===3||r.keep===(mode!==2))
   if(mode!==3)visible.sort((a,b)=>mode===1?a.score-b.score:b.score-a.score)

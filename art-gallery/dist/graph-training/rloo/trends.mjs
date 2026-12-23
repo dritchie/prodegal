@@ -1,13 +1,17 @@
 const $=x=>document.querySelector(x)
 const step=Number(new URLSearchParams(location.search).get('step'))||1525
 const dual=new URLSearchParams(location.search).get('run')==='dual'
-const keeper=new URLSearchParams(location.search).get('run')==='keeper'
-const dir=keeper?'keeper-e10/live/trends'+step+'/':dual?'dual'+step+'/trends/':'trends/'+step+'/'
+const floor=new URLSearchParams(location.search).get('run')==='floor'
+const id=floor?'-floor1250':step
+const keeper=floor||new URLSearchParams(location.search).get('run')==='keeper'
+const dir=keeper?'keeper-e10/live/trends'+id+'/':dual?'dual'+step+'/trends/':'trends/'+step+'/'
 const {groups,rows,replica,texture}=await fetch(dir+'data.json',{cache:'no-store'}).then(r=>r.json())
 if(keeper)document.querySelector('#method').textContent='The same frozen keeper classifier scores both policies at rollout resolution. Scores are probabilities. The extremes each contain 40 draws.'
 if(dual)document.querySelector('#method').textContent='The frozen ranking head combines normalized TIPS and SigLIP2 patch means. Both checkpoints use the same head.'
 $('h1').textContent+=' · Step '+step
 $('#intro').textContent=rows.length+' fresh renders ranked by the aesthetic head used for training. Select any image to inspect its graph. Use the arrow keys to compare adjacent ranks.'
+$('#keeper1250').hidden=!(keeper&&!floor&&step===1250)
+$('#keeper2500').hidden=!(keeper&&step===2500)
 $('#keeper1000').hidden=!(keeper&&step===1000)
 $('#keeper750').hidden=!(keeper&&step===750)
 $('#keeper500').hidden=!(keeper&&step===500)
@@ -17,7 +21,12 @@ $('#notes1775').hidden=step!==1775
 if(rows.some(r=>r.vote)){
  $('#votes').href=dual?'dual'+step+'-results.html':'blind'+step+'.html'
  $('#votes').hidden=false
- if(keeper)$('#votes').href='keeper-e10/blind250.html?step='+step
+ if(keeper)$('#votes').href='keeper-e10/blind250.html?step='+step+(floor?'&run=floor':'')
+ if(floor){
+  $('h1').textContent='Floor DPP · Step 1250'
+  $('#keeper1250').hidden=false
+  $('#keeper1250').innerHTML='<p><b>34 of 381 kept vs 14 of 381 pretrained.</b> The through-1000 linear head predicted 24.7 and 14.8. The table includes every valid draw, including two trained draws outside the balanced ballot.</p><p>Of the 381 rated Floor images, you kept 5 of 33 disks and 29 of 348 others. You kept 19 of 223 with relief and 15 of 158 without. Ballot #261 scored just 0.19% and was a keeper.</p><a href="keeper-e10/audit.html?step=1250&run=floor">Independent audit and training comparison</a>'
+ }
  if(keeper){
   $('#slice').length=4
   $('#slice').add(new Option('Passes','pass'))
@@ -78,7 +87,7 @@ function inspect(j){
  $('#caption').textContent=(keeper&&step>=1000?'Scored at 384 × 384.':'Scored at 192 × 192.')+(r.detail?' ': ' No larger render available.')
  if(r.detail){
   const a=document.createElement('a')
-  a.href=keeper?'keeper-e10/live/blind'+step+'-v2/'+r.digest+'.webp':dir+'detail/'+r.name+'.webp'
+  a.href=keeper?'keeper-e10/live/blind'+id+'-v2/'+r.digest+'.webp':dir+'detail/'+r.name+'.webp'
   a.textContent=keeper?'Open 900 × 900 replay':'Open 768 × 768 replay'
   $('#caption').append(a)
  }

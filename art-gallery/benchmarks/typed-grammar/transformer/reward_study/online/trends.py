@@ -9,14 +9,19 @@ root=Path('../../../../dist/graph-training/rloo')
 keeper='--keeper' in sys.argv
 dual='--dual' in sys.argv
 if keeper:assert target>0 and not dual
+floor='--floor' in sys.argv
 def draws(step):
+    if floor and step in (0,target):return base/'keeper_e10_live/eval-floor1250'
     if keeper:return base/'keeper_e10_live'/('eval2' if (step or target)==250 else f'eval{step or target}')
     return base/f'dual{step or target}' if dual else base/f'blind{step or target}'
 dest=root/f'dual{target}'/'trends' if dual else root/'trends'/str(target)
 if keeper:dest=root/f'keeper-e10/live/trends{target}'
+if floor:dest=root/'keeper-e10/live/trends-floor1250'
+if '--audit' in sys.argv:dest=root/f'keeper-e10/live/audit{target}'
 dest.mkdir(exist_ok=True,parents=True)
 read=lambda f:json.loads(f.read_text())
 head=np.load(base/'keeper_e10_live/rl2/head.npz' if keeper else draws(target)/'head.npz')
+if '--floor' in sys.argv:head=np.load(base/'keeper_e10_live/versions/through-1000/linear.npz')
 w=head['weight']
 def score(x):
     v=float(x@w)
@@ -24,13 +29,18 @@ def score(x):
 proto=np.load(next((base/'round1/rloo.rWm79o/styles').glob('*.npz')))
 txt=proto['text'].mean(1)
 txt/=np.linalg.norm(txt,axis=1,keepdims=True)
-def pool(step):
+def pool(step,audit=None):
     d=draws(step)
     names=[];sig=[];tips=[];ids=[]
     for b in range(3):
-        key=f'{step}-{b}'
-        z=np.load(d/(key+'.npz'))
-        seq=read(d/(key+'.json'))['ids']
+        if audit:
+            key=str(step+b)
+            z=np.load(audit/f'features-{key}.npz')
+            seq=read(audit/f'batch-{key}.json')['ids']
+        else:
+            key=f'{step}-{b}'
+            z=np.load(d/(key+'.npz'))
+            seq=read(d/(key+'.json'))['ids']
         names.extend(f'{key}-{i}' for i in z['valid'])
         ids.extend(seq[i] for i in z['valid'])
         sig.extend(z['sig']);tips.extend(z['tips'])
@@ -97,6 +107,8 @@ def run():
         paths=[0]+sorted(int(f.parent.name[4:]) for f in (base/'keeper_e10_live').glob('eval*/predictions.json')
                          if f.parent.name!='eval2' and f.parent.name[4:].isdigit() and 0<int(f.parent.name[4:])<=target)
         if target>=250 and (draws(250)/'predictions.json').exists():paths.insert(1,250)
+    if keeper and target==2500:paths=[s for s in paths if s!=1250]
+    if floor:paths=[0,1000,target]
     assert paths[-1]==target
     for step in paths:
         rows=pool(step)
@@ -106,14 +118,14 @@ def run():
             if step==target:
                 (dest/(r['name']+'.webp')).write_bytes((d/(r['name']+'.webp')).read_bytes())
                 r['detail']=(dest/'detail'/(r['name']+'.webp')).exists()
-                if keeper:r['detail']=(dest.parent/f'blind{target}-v2'/(r['digest']+'.webp')).exists()
+                if keeper:r['detail']=(dest.parent/('blind-floor1250-v2' if floor else f'blind{target}-v2')/(r['digest']+'.webp')).exists()
         pools[step]=rows
         groups[str(step)]=summarize(rows)
     groups['top']=summarize(rows[:40])
     groups['bottom']=summarize(rows[-40:])
     for r in rows:del r['shape']
     # Repeat graph checks on the disjoint evaluation draws (no ballot selection).
-    replica=replicate(target)
+    replica=None if floor else replicate(target)
     data=dict(step=target,groups=groups,rows=rows,replica=replica,texture=attribution(pools))
     results=root/(f'online-dual{target}' if dual else f'online-blind{target}')/'results.json'
     if keeper:

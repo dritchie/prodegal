@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keeper study · Steps 1000–2500</title>
+<style>
+:root{background:#141517;color:#f1eee6;font:16px/1.5 system-ui;color-scheme:dark}body{max-width:1320px;margin:4vw auto;padding:0 4vw 12vh}a{color:#a7dabe}nav{display:flex;gap:24px;flex-wrap:wrap}
+h1,h2{font:normal clamp(32px,5vw,60px) Georgia;margin:.5em 0}h2{font-size:32px;margin-top:1.3em}p{max-width:78ch;color:#c9c8c4}
+table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse;font-size:14px}th,td{text-align:right;padding:.6em;border-bottom:1px solid #383a3e;white-space:nowrap}th:first-child,td:first-child{text-align:left}article{overflow:auto}
+select{background:#25272b;padding:8px;color:inherit;border:1px solid #505050;font:inherit;border-radius:6px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:2vw}figure{margin:0;min-width:0}img{width:100%;display:block}figcaption{padding:.8em 0}
+small{display:block;color:#bbb;margin:.6em 0}#filter{margin:.5em 0}strong{color:white}svg{width:100%;display:block}aside{display:flex;gap:20px;flex-wrap:wrap}button{cursor:pointer;border:0;border-radius:4px;padding:.5em .8em;font:inherit}
+@media(max-width:650px){section{grid-template-columns:1fr}}
+</style>
+<nav><a href="training.html">Training history</a><a href="./?review=2500">Blind review</a><a href="versions.html">Rated benchmarks</a></nav>
+<h1>How the policy changed overnight</h1>
+<p>Steps 1000–2500 · Each checkpoint has 381–383 independent, unfiltered draws rendered at 384 px. No survey images are shown. Scores are predictions from the original keeper classifier, not observed keeper rates.</p>
+<h2>More disks and relief, fewer flow fields</h2>
+<aside id="key"></aside>
+<div id="plot"></div>
+<article id="metrics"></article>
+<small>Disk counts any hyperbolic disk in the graph, including intermediate operations. Active area is the median fraction of tiles with luminance standard deviation above 0.05 at 192 px. Nearly black means ≥99% of pixels below 32/255 grayscale.</small>
+<p><strong>One setting accounts for most of the shift.</strong> At step 1000, 7 of 383 graphs used a hyperbolic disk with p = 7. At step 2500, 150 of 383 used it, including 27 of the highest 40 and 10 of the lowest 40. A graph may contain multiple mappings. The setting does not guarantee a visible disk.</p>
+<p><strong>The mix explains part of the score increase.</strong> Group the draws by whether they use hyperbolic mapping, cross-relief, both or neither. If the four groups kept their step-1000 frequencies but received their step-2500 mean scores, the overall prediction would rise from 6.4% to 11.7%. The actual step-2500 mean was 14.9%. Other changes within each group could also reflect learned shortcuts.</p>
+<h2>Inspect the extremes</h2>
+<select id="filter" aria-label="Score range"><option value="top">Highest 16</option><option value="bottom">Lowest 16</option></select>
+<section></section>
+<p>The highest scores increasingly favor radial motifs, glossy highlights and dense embossed surfaces. Some have a clear center and rhythm. Others have so much repetition that highlights obscure the underlying form. The lowest scores still include faint marks on flat backgrounds, along with spare compositions that might merit a second look.</p>
+<h2>Why the diversity penalty hasn't stopped the shift</h2>
+<article><table><thead><tr><th>Step 2500</th><th>Draws</th><th>Prediction</th><th>Aesthetic reward</th><th>Variety bonus</th><th>Node cost</th><th>Net reward</th></tr></thead>
+<tbody><tr><td>Hyperbolic disk p = 7</td><td>150</td><td>19.3%</td><td>2.63</td><td>−0.37</td><td>0.09</td><td>2.17</td></tr>
+<tr><td>All other draws</td><td>233</td><td>12.0%</td><td>1.38</td><td>−0.05</td><td>0.08</td><td>1.24</td></tr></tbody></table></article>
+<p>The difference in variety bonus cancels about a quarter of the difference in aesthetic reward. Even after both adjustments, the disk group earns 0.93 more reward on average. These are group averages from the same independent evaluation. Other graph features also differ between groups.</p>
+<h2>Training by 250-update interval</h2>
+<article id="train"></article>
+<small>Variety is the mean distance to five close neighbors in the rolling archive. The bonus is standardized and clipped. KL is per token. Nodes are generated counts before dead-code removal.</small>
+<h2>How much do the classifiers agree?</h2>
+<article id="models"></article>
+<p>Each classifier scores the same independent step-2500 draws. Overlap counts shared picks with R0 linear among each model’s highest 40. The classifiers share features and much of their training data. Agreement alone cannot establish a gain in aesthetic quality.</p>
+<script type="module">
+const $=q=>document.querySelector(q),steps=[1000,1250,1500,1750,2000,2250,2500]
+const data=await Promise.all(steps.map(n=>fetch('live/audit'+n+'/data.json').then(r=>r.json())))
+const pct=x=>(100*x).toFixed(1)+'%',fmt=x=>x.toFixed(3)
+function table(q,labels,rows){$(q).innerHTML='<table><thead><tr>'+labels.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(k=>'<td>'+k+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+const link=n=>'<a href="audit.html?step='+n+'">'+n+'</a>'
+const series=data.map(({groups:{all:g},rows,step})=>[g.ops.relief/g.n,rows.filter(r=>/map_hyperbolic\(\d+,disk,/.test(r.code)).length/g.n,g.ops.cross_relief/g.n,g.ops.advect/g.n,rows.filter(r=>/map_hyperbolic\(\d+,disk,7\)/.test(r.code)).length/g.n])
+const colors=['#a7dabe','#f6aa76','#bdabff','#81c6f4']
+$('#key').innerHTML=['Relief','Hyperbolic disk','Cross-relief','Advection'].map((k,i)=>'<span style="color:'+colors[i]+'">● '+k+'</span>').join('')
+$('#plot').innerHTML='<svg viewBox="0 0 860 200" role="img" aria-label="Graph operation frequency by step">'+[0,25,50,75,100].map(v=>'<path d="M54 '+(165-1.5*v)+'h780" stroke="#393939"/><text fill="#bbb" x="0" y="'+(170-1.5*v)+'">'+v+'%</text>').join('')+steps.map((n,i)=>'<text x="'+(54+i*130)+'" y="193" fill="#bbb" text-anchor="middle">'+n+'</text>').join('')+colors.map((c,i)=>'<polyline fill="none" stroke="'+c+'" stroke-width="3" points="'+series.map((s,j)=>[54+130*j,165-150*s[i]].join(',')).join(' ')+'"/>').join('')+'</svg>'
+table('#metrics',['Step','Mean score','Disk','Disk p=7','Relief','Cross-relief','Advection','Active area','Nearly black','Distinct wirings'],data.map(({step,groups:{all:g}},i)=>[link(step),pct(g.meanScore),...[1,4,0,2,3].map(j=>pct(series[i][j])),pct(g.active),pct(g.black/g.n),g.shapes+'/'+g.n]))
+for(const n of [1000,2500]){
+ const f=document.createElement('figure')
+ f.innerHTML='<figcaption>Step <select aria-label="Compare checkpoint">'+steps.map(x=>'<option>'+x+'</option>').join('')+'</select></figcaption><a><img alt="Evaluation examples"></a>'
+ const s=f.querySelector('select');s.value=n
+ function draw(){f.querySelector('img').src='live/audit'+s.value+'/'+$('#filter').value+'.jpg';f.querySelector('a').href='audit.html?step='+s.value}
+ s.onchange=draw;$('#filter').addEventListener('change',draw);draw();$('section').append(f)
+}
+table('#train',['Through','Score','Reward','Variety','Bonus','Nodes','KL','Rendered','Sec / update'],data.map(({step,training:t})=>[step,pct(t.quality[2]),fmt(t.reward[2]),t.distance[2].toFixed(4),fmt(t.diversity[2]),t.generatedNodes[2].toFixed(1),t.kl[2].toFixed(4),pct(t.rendered[2]/128),t.seconds[2].toFixed(1)]))
+table('#models',['Model','Mean predicted keeper rate','Overlap with R0'],Object.entries(data.at(-1).models).map(([k,v])=>[k,pct(v.mean),v.overlap+' / 40']))
+</script></html>

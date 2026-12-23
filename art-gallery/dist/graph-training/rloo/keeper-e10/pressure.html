@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Repetition and reward · DPP trial</title>
+<style>
+:root{color-scheme:dark;background:#141517;color:#f3eee3;font:16px/1.55 system-ui}body{max-width:1100px;margin:4vw auto;padding:0 4vw 10vh}h1,h2{font:normal clamp(34px,5vw,55px) Georgia;margin:.65em 0}h2{font-size:29px}p{max-width:78ch;color:#c9c7c4}a{color:#b8e6d3}nav{display:flex;gap:18px;flex-wrap:wrap}section{overflow:auto}table{width:100%;font:14px/1.5 system-ui;font-variant-numeric:tabular-nums;border-collapse:collapse}td,th{padding:.6em;text-align:right;white-space:nowrap;border-bottom:1px solid #38393a}td:first-child,th:first-child{text-align:left}select{background:#292a2b;color:inherit;padding:.5em;border:1px solid #555;border-radius:6px;font:inherit}svg{min-width:600px;width:100%}small{color:#bbb}b{color:white}
+</style>
+<nav><a href="blind250.html?step=1250">Your votes</a><a href="dpp-results.html">Training comparison</a><a href="versions.html?step=1250">Classifiers</a></nav>
+<h1>When does repetition cost more?</h1>
+<p>Above zero, adding a hyperbolic disk earns more reward on average than adding another kind of graph. Below zero, other graphs earn more. The disk label is used to construct and evaluate the test. Neither reward sees it.</p>
+<nav><select aria-label="Checkpoint" id="step"><option value="1250">DPP · 1250</option><option value="2500">Archive · 2500</option><option value="1000">Shared start · 1000</option></select><select id="head" aria-label="Classifier"><option>R0 linear</option><option>through-1000 linear</option></select></nav>
+<nav style="margin-top:14px"><label>Comparison <select id="type"><option>Single determinant</option><option>Pairwise cost</option></select></label><label>Similarity ρ <select id="rho"><option>0.5</option><option selected>0.9</option><option>0.99</option></select></label><label>Quality β <select id="beta"><option>0.025</option><option>0.05</option><option>0.1</option><option>0.2</option><option selected>0.4</option><option>1</option></select></label></nav>
+<h2>Disk advantage in standard deviations</h2>
+<div id="key"></div><section id="chart"></section>
+<small>Fraction of the 127 reference images containing a disk. Each point averages 48 reference collections. Candidates stay fixed. The node cost is omitted throughout.</small>
+<h2>What happens to keeper rankings?</h2>
+<section id="table"></section>
+<p>AP is average precision against your votes. Rankings average the reward over 48 fresh contexts with the checkpoint’s natural mix. Reusing images limits precision. These are exploratory replays, not new votes or training results.</p>
+<h2>How the scores work</h2>
+<p>The fixed-size version scores one determinant, log det(D [(1 − ρ)I + ρK] D). K is the Gram matrix of normalized DINOv2 patch means. D has entries (1 + Q/0.1)<sup>β/2</sup>. The centered variant subtracts the step-1000 feature mean before normalizing again. No separate pairwise penalty enters either fixed-size version.</p>
+<p>Current DPP uses the marginal log determinant with DINOv2 patch features, λ = 1, and linear R0 quality weight when R0 is selected. Lowering the exponent on quality compresses the difference between high and low predictions. The optional pairwise comparison keeps that exponent at 1 and subtracts a cost for each visually similar pair in the collection.</p>
+<p>For each candidate, the cost is the selected coefficient times the average squared positive cosine similarity to the 127 other images. Features are centered using the mean normalized DINOv2 embedding from the step-1000 evaluation, then normalized again. No running archive or user exposure history is used.</p>
+<script type="module">
+const $=s=>document.querySelector(s),[d,p,k,c]=await Promise.all(['density','pressure','kernels','centered'].map(x=>fetch('live/dpp/'+x+'.json').then(r=>r.json())))
+function paint(){
+ const s=$('#step').value
+ if(s==='1000')$('#head').selectedIndex=0
+ $('#head').disabled=s==='1000'
+ const h=$('#head').value
+ let rows=d[s].filter(x=>x.head===h&&x.method==='centered'&&[0,4,8,12,16].includes(x.weight)).map(x=>({...x,name:x.weight?'Pair cost × '+x.weight:'Current DPP'}))
+ const test=p[s].find(x=>x.head===h&&x.power===.5)
+ rows.push({...test,name:'Quality exponent ½'})
+ const single=$('#type').selectedIndex===0
+ $('#rho').disabled=$('#beta').disabled=!single
+ if(single){
+ const sub=k[s].filter(x=>x.head===h&&x.rho===Number($('#rho').value)&&x.beta===Number($('#beta').value))
+ rows=[rows[0],{...c[s].find(x=>x.head===h&&x.power===1),name:'Current DPP centered'},...sub.map(x=>({...x,name:x.centered?'Fixed-size centered':'Fixed-size uncentered'}))]
+ }
+ const colors=['#ffc982','#8ec1ef','#85e0ba','#fc9a57','#f18b94','#c6a4f8']
+ $('#key').innerHTML=rows.map((x,i)=>'<span style="color:'+colors[i]+';margin-right:16px">● '+x.name+'</span>').join('')
+ const Y=y=>170-184*y
+ $('#chart').innerHTML='<svg viewBox="0 0 840 355" aria-label="Response to rising disk prevalence">'+[-.75,-.5,-.25,0,.25,.5,.75].map(v=>'<path stroke="'+(v?'#3b3b3b':'white')+'" d="M68 '+Y(v)+'h740"/><text x="4" y="'+(Y(v)+5)+'" fill="#bbb">'+v+'</text>').join('')+test.mix.slice(0,6).map((v,i)=>'<text x="'+(68+148*i)+'" text-anchor="middle" y="342" fill="#bbb">'+Math.round(v*100)+'%</text>').join('')+rows.map((x,i)=>'<polyline stroke="'+colors[i]+'" stroke-width="3" fill="none" points="'+x.gaps.slice(0,6).map((v,j)=>[68+148*j,Y(v)].join(',')).join(' ')+'"/>').join('')+'</svg>'
+ $('#table').innerHTML='<table><tr><th>Reward</th><th>Gap at 10%</th><th>Gap at 25%</th><th>AP</th><th>Keepers / top 40</th><th>Disks / top 40</th></tr>'+rows.map(x=>'<tr>'+[x.name,x.gaps[2].toFixed(2),x.gaps[5].toFixed(2),x.ap.toFixed(3),x.kept,x.disks].map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</table>'
+}
+document.querySelectorAll('select').forEach(el=>el.onchange=paint);paint()
+</script></html>

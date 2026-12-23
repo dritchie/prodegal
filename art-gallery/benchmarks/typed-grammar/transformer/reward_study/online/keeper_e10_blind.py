@@ -8,6 +8,11 @@ target=int(sys.argv[1]) if len(sys.argv)>1 else 250
 assert target>0
 base=d/('eval2' if target==250 else f'eval{target}')
 dest=out/f'blind{target}-v2'
+floor='--floor' in sys.argv
+if floor:
+    assert target==1250
+    base=d/'eval-floor1250'
+    dest=out/'blind-floor1250-v2'
 def prepare():
     if (base/'predictions.json').exists():return
     dest.mkdir(exist_ok=True)
@@ -70,6 +75,7 @@ def freeze(voted):
     head=np.load(d/'rl2/head.npz')
     ref=np.load(d/'keeper.npz')
     for k in ('weight','bias'):np.testing.assert_array_equal(head[k],ref[k])
+    if floor:head=np.load(d/'versions/through-1000/linear.npz')
     plan=json.loads((base/'plan.json').read_text())
     public=json.loads((dest/'manifest.json').read_text())
     # Identical draws stay in the unfiltered analysis. Show one copy in review.
@@ -112,18 +118,44 @@ def freeze(voted):
     if not voted and not frozen.exists():save(frozen,preds)
     assert json.loads(frozen.read_text())==preds
     if voted:
-        v=json.loads((Path.home()/f'Downloads/keeper-blind{target}-{len(plan)}.json').read_text())
-        assert v['study']==f'keeper-blind{target}-v2'
+        study='keeper-blind-floor1250' if floor else f'keeper-blind{target}'
+        v=json.loads((Path.home()/f'Downloads/{study}-{len(plan)}.json').read_text())
+        assert v['study']==f'{study}-v2'
         assert v['viewed']==list(range(len(public))) and v['hashes']==[r['sha'] for r in plan]
         kept=set(v['keepers'])
         assert len(kept)==len(v['keepers']) and kept<=set(v['viewed'])
         save(base/'votes-map.json',{r['name']:[i+1,'Kept' if i in kept else 'Pass'] for i,r in enumerate(plan)})
         save(base/'votes.json',v)
-        save(dest/'results.json',[dict(number=i+1,file=r['digest'],policy=r['policy'],
+        import re, trends
+        flags={}
+        for step in (0,target):
+            for x in trends.pool(step):
+                flags[x['name']]=dict(disk=bool(re.search(r'map_hyperbolic\(\d+,disk,',x['code'])),
+                    seven=bool(re.search(r'map_hyperbolic\(\d+,disk,7\)',x['code'])),hyper='map_hyperbolic' in x['ops'])
+        save(dest/'results.json',[dict(number=i+1,file=r['digest'],policy=r['policy'],**flags[r['name']],
              score=r['score'],keep=i in kept) for i,r in enumerate(preds)])
         for k in [0,target]:
             use=[i for i,r in enumerate(plan) if r['policy']==k]
             print(k,'kept',len(kept.intersection(use)),'out of',len(use),'expected',sum(preds[i]['score'] for i in use))
+    if floor:
+        from keeper_versions import scores as all_scores
+        features={}
+        for policy in (0,target):
+            for b in range(3):
+                z=np.load(base/f'{policy}-{b}.npz')
+                features.update({f'{policy}-{b}-{i}':x for i,x in zip(z['valid'],z['tips'])})
+        file=base/'floor-scores.npz'
+        if not voted and not file.exists():
+            models=all_scores(np.array([features[r['name']] for r in plan],float),target)
+            np.savez(file,names=list(models),logits=np.stack(list(models.values())),hashes=[r['sha'] for r in plan])
+        z=np.load(file)
+        assert list(z['hashes'])==[r['sha'] for r in plan]
+        if voted:
+            from keeper_losses import evaluate
+            for name,vv in zip(z['names'],z['logits']):
+                print(name,evaluate(np.isin(np.arange(len(plan)),list(kept)).astype(float),vv))
+            sp.run([sys.executable,'online/trends.py',str(target),'--keeper','--floor'],check=True)
+        return
     from keeper_versions import benchmark as compare_versions,build,publish
     compare_versions(target,voted)
     from keeper_moe import benchmark

@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id)
 const review=new URLSearchParams(location.search).get('review')
-const blind=/^[1-9][0-9]*$/.test(review)
+const blind=review==="-floor1250"||/^[1-9][0-9]*$/.test(review)
 const study=blind?'keeper-blind'+review+'-v2':'epoch10-keepers-v1'
 const stored=JSON.parse(localStorage.getItem(study)||'{}')
 let returnY=0,restore=true,only=false,paused=!!stored.paused,busy=false,locked=false,waiting=false,training='idle'
@@ -251,15 +251,16 @@ document.addEventListener('visibilitychange',()=>{
 })
 if(blind){
  paused=true
- document.title='Blind keeper review · '+review
- document.querySelector('.eyebrow').textContent='Epoch 10 / Step '+review
+ const label=review==='-floor1250'?'1250 (Floor)':review
+ document.title='Blind keeper review · '+label
+ document.querySelector('.eyebrow').textContent='Epoch 10 / Step '+label
  document.querySelector('h1').textContent='Blind keeper review'
  $('evaluate').hidden=$('pause').hidden=true
  $('download').classList.add('accent')
  $('intro').firstChild.textContent='Two equally sized samples, shuffled together. Click an image to inspect it. Click ☆ or press '
  $('info').querySelector('h2').textContent='A blind comparison'
  const paragraphs=$('info').querySelectorAll('p')
- paragraphs[0].textContent='Half of these random draws come from pretraining and half from step '+review+'. Every image is rendered at 900 × 900. No predicted scores were used to select them.'
+ paragraphs[0].textContent='Half of these random draws come from pretraining and half from step '+label+'. Every image is rendered at 900 × 900. No predicted scores were used to select them.'
  paragraphs[2].textContent='Use Next unseen to find skipped images. When none remain, export votes and share the file. Your selections are saved separately from the original keeper study.'
  paragraphs[1].textContent=paragraphs[1].textContent.split('The local generator')[0]
  const next=document.createElement('button')

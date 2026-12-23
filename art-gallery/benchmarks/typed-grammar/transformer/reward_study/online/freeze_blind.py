@@ -3,6 +3,10 @@ import json,sys,hashlib
 from pathlib import Path
 import numpy as np
 step=int(sys.argv[1])
+if '--audit' in sys.argv:
+    from keeper_checkpoint_audit import freeze
+    freeze()
+    raise SystemExit
 if '--keeper' in sys.argv:
     from keeper_e10_blind import freeze
     assert int(sys.argv[1])>0

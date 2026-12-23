@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DPP trial · Step 1250</title>
+<style>
+:root{color-scheme:dark;background:#141517;color:#f3eee3;font:16px/1.55 system-ui}body{max-width:1200px;margin:4vw auto;padding:0 4vw 8vh}h1,h2{font:normal clamp(36px,5vw,56px) Georgia;margin:.6em 0}h2{font-size:30px;margin-top:1.4em}p{max-width:78ch;color:#c9c7c4}a{color:#b8e6d3}nav{display:flex;gap:20px;flex-wrap:wrap}section{overflow:auto}table{width:100%;font:14px/1.5 system-ui;font-variant-numeric:tabular-nums;border-collapse:collapse}td,th{padding:.6em;text-align:right;white-space:nowrap;border-bottom:1px solid #38393a}td:first-child,th:first-child{text-align:left}main{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:1em}img{width:100%;display:block;margin-top:10px}select{background:#292a2b;color:inherit;padding:.5em;border:1px solid #555;font:inherit;border-radius:6px}small{color:#bbb}@media(max-width:680px){main{grid-template-columns:1fr}}
+</style>
+<nav><a href="training.html?run=dpp">DPP dashboard</a><a href="audit.html?step=1250&run=dpp">Inspect DPP draws</a><a href="dpp.html">Offline replay</a></nav>
+<h1>Two paths from step 1000</h1>
+<p>After 250 updates, the two runs are close on score, variety and graph size. Both started with the same policy, optimizer and R0 classifier. The trial replaced the rolling archive bonus with DINOv2 collection rewards and raised the node cost from 0.10 to 0.125 per doubling above 32.</p>
+<h2>Across all training draws</h2>
+<section id="overall"></section>
+<p>Variety uses the same five nearest SigLIP neighbors within each batch for both runs. The original dashboard used a 4,096-image archive. Absolute reward values are on different scales.</p>
+<h2>How disk frequency changed</h2>
+<section id="blocks"></section>
+<p>Replaying the archive method on the DPP trial’s own draws gave the same sign of training advantage for 92.3% of samples on average. The average disk advantage fell from 0.38 to 0.35 within-batch standard deviations. Disk membership is measured from graph operations and never used by either reward.</p>
+<h2>Unfiltered evaluation draws</h2>
+<p>These are independent samples, separate from the blind survey. Click a sheet to inspect individual graphs. The DPP viewer also offers sorting by net reward.</p>
+<select aria-label="Examples"><option value="top">Highest 16 by R0</option><option value="bottom">Lowest 16 by R0</option></select><main></main>
+<p>The DPP run’s high scores include dark rosettes, turbulent fields and repeating embossed textures. Some highlights define a clear focal point, while others compete across the frame. The low end contains blank fields, isolated fragments and faint line work. R0 and the net DPP reward shared 31 of their top 40.</p>
+<section id="eval"></section>
+<p>Utility is the mean regularized log determinant per image across 64 random 128-image collections. Equal weights remove the quality term. The same images appear in multiple collections, so these are descriptive averages, not 64 independent trials.</p>
+<script type="module">
+const $=s=>document.querySelector(s),load=f=>fetch('live/'+f+'.json').then(r=>r.json()),a=await load('dpp-comparison')
+const runs=['Archive','DPP'],names=['Start',...runs],dirs=['audit1000','audit1250','dpp-audit1250']
+const g=await Promise.all(dirs.map(d=>load(d+'/data')))
+const pct=x=>(100*x).toFixed(2)+'%',f=x=>x.toFixed(5)
+function table(q,h,rows){$(q).innerHTML='<table><thead><tr>'+h.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+table('#overall',['Run','Rendered','R0','Variety','Nodes','KL / token','Relief','Cross-relief','Wallpaper','s/update'],runs.map(k=>{const x=a[k][0];return [k,x.n,pct(x.quality),f(x.distance),x.generatedNodes.toFixed(2),f(x.kl),pct(x.relief),pct(x.cross),pct(x.wallpaper),x.seconds.toFixed(1)]}))
+table('#blocks',['Updates','Archive · disk','DPP · disk','Archive · p=7','DPP · p=7','Archive · variety','DPP · variety'],[1,2,3,4,5].map(i=>[951+50*i+'–'+(1000+50*i),...['disk','seven','distance'].flatMap(k=>runs.map(r=>(k==='distance'?f:pct)(a[r][i][k])))]))
+function render(){$('main').innerHTML=dirs.map((d,i)=>'<a href="audit.html?step='+(i?1250:1000)+(i===2?'&run=dpp':'')+'">'+names[i]+' · '+(i?1250:1000)+'<img alt="Evaluation sample" src="live/'+d+'/'+$('select').value+'.jpg"></a>').join('')}
+$('select').onchange=render;render()
+table('#eval',['Run','Draws','R0','Disks','p=7','Nearly black','Active area','DINO distance','Utility','Equal weights'],names.map((name,i)=>{const x=g[i].groups.all,t=a[name+'Draws'];return [name,x.n,pct(x.meanScore),t.disk,t.seven,x.black,pct(x.active),f(t.dinoNN),f(t.utility),f(t.equalWeight)]}))
+</script></html>

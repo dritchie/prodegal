@@ -1,0 +1,28 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Quality and repetition · Keeper study</title>
+<style>
+body{background:#151619;color:#efece3;font:16px/1.55 system-ui;margin:4vw auto;padding:0 4vw 10vh;max-width:1120px}h1,h2{font:normal 2.3rem Georgia}a,small{color:#9adbc9}select,button{font:inherit;color:inherit;background:#26292e;padding:.4em;border:1px solid #555;border-radius:5px;cursor:pointer}table{width:100%;border-collapse:collapse;font:14px monospace;text-align:right;white-space:nowrap}td,th{padding:7px;border-bottom:1px solid #36383d}td:first-child,th:first-child{text-align:left}tbody tr{cursor:pointer}tr.active,tr:hover{background:#27453e}.bad{color:#ffac91}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;font-size:13px}img{width:100%;aspect-ratio:1}p{max-width:84ch;color:#cbc9c4}#scroll{overflow:auto;max-height:470px}th{position:sticky;top:0;background:#282b30}svg{width:100%;max-width:760px;display:block}button{padding:2px 6px;font-size:13px}
+</style>
+<a href=pressure.html>Earlier replay</a> · <a href="blind250.html?step=1250">Ballots</a>
+<h1>Quality and repetition</h1>
+<p>Choose a checkpoint and classifier, then select a row to compare its reward with the fixed determinant. Each point averages 48 collections of 127 independent audit draws. A negative gap means hyperbolic disks earn less than other candidates, in within-collection standard deviations. Disk labels enter the analysis only.</p>
+<select id=pool></select> <label>Quality scale <select id=beta><option>0.4</option><option>0.2</option></select></label>
+<div id=chart></div>
+<p>In random collections, AP measures average precision against your votes. K/40 counts keepers among the top 40, B/40 counts bottom-quartile classifier scores there. Crowd compares the effect of removing the lowest versus highest scoring quarter of neighbors on top-quartile candidates. Reversal measures how often increasing predicted quality alone lowers reward.</p>
+<div id=scroll><table><thead><tr><th>Form</th><th>0%</th><th>10%</th><th>25%</th><th>AP</th><th>K/40</th><th>B/40</th><th>Crowd</th><th>Reversal</th></tr></thead><tbody id=rows></tbody></table></div>
+<p>All use centered DINOv2 except Original (raw, β = γ = 1). With u = β log(1 + Q/0.1), the off-diagonal similarities are scaled by √(hᵢhⱼ). Fixed uses h = 0.9, Exp uses 1 − exp(−γu), Saturating uses 0.9Q/(Q + τ), and Floor uses 1 − (1 − f)exp(−u).</p>
+<div id=examples></div>
+<script>
+const $=id=>document.getElementById(id),pct=x=>(100*x).toFixed(1)+'%',label=t=>t.mode+' '+({Exp:'γ ',Floor:'f ',Saturating:'τ '}[t.mode]||'')+(['Fixed','Original'].includes(t.mode)?'':t.arg)
+let data
+function render(index){
+ const g=data[$('pool').value],ts=g.tests.filter(t=>t.beta==+$('beta').value||t.mode=='Original'),fixed=ts[1],t=ts[index]||fixed
+ $('rows').innerHTML=ts.map((v,i)=>'<tr class="'+(v===t?'active':'')+'"><td><button>'+label(v)+'</button></td>'+[v.gaps[0],v.gaps[2],v.gaps[5],v.ap].map(x=>'<td>'+x.toFixed(3)+'</td>').join('')+'<td>'+v.kept+'</td><td>'+v.bottom+'</td><td>'+pct(v.low/v.high)+'</td><td class="'+(v.rev>.01?'bad':'')+'">'+pct(v.rev)+'</td></tr>').join('')
+ Array.from($('rows').children).forEach((r,i)=>r.onclick=()=>render(i))
+ const x=v=>62+630*v/g.mix.at(-1),lim=Math.max(.5,...[t,fixed,ts[0]].flatMap(a=>a.gaps.map(Math.abs))),y=v=>112-90*v/lim
+ $('chart').innerHTML='<svg viewBox="0 0 730 245" fill="#ccc" font-size="14">'+[-lim,0,lim].map(n=>'<path stroke="#555" d="M55 '+y(n)+'H705"/><text y="'+(y(n)+4)+'">'+n.toFixed(2)+'</text>').join('')+g.mix.map(n=>'<text y="232" x="'+x(n)+'" text-anchor="middle">'+Math.round(n*100)+'%</text>').join('')+[ts[0],fixed,t].map((v,i)=>'<polyline fill="none" stroke="'+['#999','#ecb665','#9adbc9'][i]+'" stroke-width="3" points="'+v.gaps.map((n,j)=>x(g.mix[j])+','+y(n)).join(' ')+'"/>').join('')+'</svg><span style="color:#999">Original</span> · <span style="color:#ecb665">Fixed</span> · <small>'+label(t)+'</small>'
+ const rank=v=>{let r=[];v.scores.map((_,i)=>i).sort((a,b)=>v.scores[b]-v.scores[a]).forEach((j,i)=>r[j]=i+1);return r},a=rank(fixed),b=rank(t),ids=g.rows.map((_,i)=>i)
+ $('examples').innerHTML='<h2>'+label(t)+' · '+g.rows.filter(r=>r[1]).length+' keepers in '+ids.length+' draws</h2><p>Fixed rank → selected rank, averaged rewards in random collections. Open any image at native size.</p>'+['Highest rewards','Largest rises','Largest falls'].map((name,j)=>{const key=i=>[b[i],b[i]-a[i],a[i]-b[i]][j];return j&&t===fixed?'':'<h3>'+name+'</h3><div class=grid>'+ids.sort((i,k)=>key(i)-key(k)).slice(0,6).map(i=>{let [hash,kept,q]=g.rows[i],url='live/blind'+$('pool').value.split(' ')[0]+'-v2/'+hash+'.webp';return '<div><a target=_blank href="'+url+'"><img src="'+url+'"></a>'+a[i]+' → '+b[i]+' · '+(kept?'<small>Kept</small>':'Pass')+'<br>Q '+pct(q)+'</div>'}).join('')+'</div>'}).join('')
+}
+fetch('live/dpp/coupling.json').then(r=>r.json()).then(d=>{data=d;$('pool').innerHTML=Object.keys(d).map(n=>'<option>'+n+'</option>').join('');$('pool').selectedIndex=4;$('pool').onchange=$('beta').onchange=()=>render(+( $("beta").value)==0.4?18:1);render(+( $("beta").value)==0.4?18:1)})
+</script></html>
