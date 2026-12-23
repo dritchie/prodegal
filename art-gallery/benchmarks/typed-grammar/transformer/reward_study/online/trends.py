@@ -11,12 +11,12 @@ dual='--dual' in sys.argv
 if keeper:assert target>0 and not dual
 floor='--floor' in sys.argv
 def draws(step):
-    if floor and step in (0,target):return base/'keeper_e10_live/eval-floor1250'
+    if floor and step in (0,1250,1500,target):return base/f'keeper_e10_live/eval-floor{step or target}'
     if keeper:return base/'keeper_e10_live'/('eval2' if (step or target)==250 else f'eval{step or target}')
     return base/f'dual{step or target}' if dual else base/f'blind{step or target}'
 dest=root/f'dual{target}'/'trends' if dual else root/'trends'/str(target)
 if keeper:dest=root/f'keeper-e10/live/trends{target}'
-if floor:dest=root/'keeper-e10/live/trends-floor1250'
+if floor:dest=root/f'keeper-e10/live/trends-floor{target}'
 if '--audit' in sys.argv:dest=root/f'keeper-e10/live/audit{target}'
 dest.mkdir(exist_ok=True,parents=True)
 read=lambda f:json.loads(f.read_text())
@@ -108,7 +108,7 @@ def run():
                          if f.parent.name!='eval2' and f.parent.name[4:].isdigit() and 0<int(f.parent.name[4:])<=target)
         if target>=250 and (draws(250)/'predictions.json').exists():paths.insert(1,250)
     if keeper and target==2500:paths=[s for s in paths if s!=1250]
-    if floor:paths=[0,1000,target]
+    if floor:paths=[0,1000]+list(range(1250,target+1,250))
     assert paths[-1]==target
     for step in paths:
         rows=pool(step)
@@ -118,7 +118,7 @@ def run():
             if step==target:
                 (dest/(r['name']+'.webp')).write_bytes((d/(r['name']+'.webp')).read_bytes())
                 r['detail']=(dest/'detail'/(r['name']+'.webp')).exists()
-                if keeper:r['detail']=(dest.parent/('blind-floor1250-v2' if floor else f'blind{target}-v2')/(r['digest']+'.webp')).exists()
+                if keeper:r['detail']=(dest.parent/(f'blind-floor{target}-v2' if floor else f'blind{target}-v2')/(r['digest']+'.webp')).exists()
         pools[step]=rows
         groups[str(step)]=summarize(rows)
     groups['top']=summarize(rows[:40])

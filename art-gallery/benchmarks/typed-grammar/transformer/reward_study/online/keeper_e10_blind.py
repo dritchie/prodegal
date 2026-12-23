@@ -10,9 +10,9 @@ base=d/('eval2' if target==250 else f'eval{target}')
 dest=out/f'blind{target}-v2'
 floor='--floor' in sys.argv
 if floor:
-    assert target==1250
-    base=d/'eval-floor1250'
-    dest=out/'blind-floor1250-v2'
+    assert target in (1250,1500,1750)
+    base=d/f'eval-floor{target}'
+    dest=out/f'blind-floor{target}-v2'
 def prepare():
     if (base/'predictions.json').exists():return
     dest.mkdir(exist_ok=True)
@@ -118,7 +118,7 @@ def freeze(voted):
     if not voted and not frozen.exists():save(frozen,preds)
     assert json.loads(frozen.read_text())==preds
     if voted:
-        study='keeper-blind-floor1250' if floor else f'keeper-blind{target}'
+        study=f'keeper-blind-floor{target}' if floor else f'keeper-blind{target}'
         v=json.loads((Path.home()/f'Downloads/{study}-{len(plan)}.json').read_text())
         assert v['study']==f'{study}-v2'
         assert v['viewed']==list(range(len(public))) and v['hashes']==[r['sha'] for r in plan]
@@ -138,7 +138,7 @@ def freeze(voted):
             use=[i for i,r in enumerate(plan) if r['policy']==k]
             print(k,'kept',len(kept.intersection(use)),'out of',len(use),'expected',sum(preds[i]['score'] for i in use))
     if floor:
-        from keeper_versions import scores as all_scores
+        from keeper_versions import floor_scores as all_scores
         features={}
         for policy in (0,target):
             for b in range(3):

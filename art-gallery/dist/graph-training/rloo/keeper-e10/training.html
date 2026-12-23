@@ -43,14 +43,14 @@ h2{font-weight:500}
 <script type="module">
 const $=s=>document.querySelector(s)
 const branch=new URLSearchParams(location.search).get('run')
-const dpp=['floor','dpp'].includes(branch)
+const dpp=['floor','floor1500','floor1750','dpp'].includes(branch)
 const offset=dpp?1000:0
 if(dpp){
  document.title=$('h1').textContent='Keeper RL · DINOv2 DPP'
  $('#summary + small').textContent='Steps 1001–1250 from the original step-1000 checkpoint. Score is the frozen R0 probability at 384 px. Reward is 7.2143 × marginal DPP gain minus 0.125 per doubling above 32 generated nodes. KL is monitored only.'
- if(branch==='floor'){
+ if(branch.startsWith('floor')){
   document.title=$('h1').textContent='Keeper RL · Floor DPP'
-  $('#summary + small').textContent='Steps 1001–1250 from the original step-1000 checkpoint. Score uses the through-1000 linear keeper classifier at 384 px. Centered DINOv2, floor 0.7, β 0.4. Reward is 8.0732 × marginal gain minus 0.125 per doubling above 32 generated nodes. KL is monitored only.'
+  $('#summary + small').textContent='Steps 1001–'+(branch.slice(5)||1250)+' from the original step-1000 checkpoint. Score uses the through-1000 linear keeper classifier at 384 px. Centered DINOv2, floor 0.7, β 0.4. Reward is 8.0732 × marginal gain minus 0.125 per doubling above 32 generated nodes. KL is monitored only.'
  }
  $('#variety').textContent='Collection utility is log determinant per rendered image. Variety measures distance to the five nearest SigLIP neighbors within each batch. This diagnostic uses a smaller reference set than the original run and does not enter the reward.'
  $('#histogram .legend small').textContent='Update 1001'

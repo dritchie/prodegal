@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id)
 const review=new URLSearchParams(location.search).get('review')
-const blind=review==="-floor1250"||/^[1-9][0-9]*$/.test(review)
+const blind=/^-floor(1250|1500|1750)$/.test(review)||/^[1-9][0-9]*$/.test(review)
 const study=blind?'keeper-blind'+review+'-v2':'epoch10-keepers-v1'
 const stored=JSON.parse(localStorage.getItem(study)||'{}')
 let returnY=0,restore=true,only=false,paused=!!stored.paused,busy=false,locked=false,waiting=false,training='idle'
@@ -251,7 +251,7 @@ document.addEventListener('visibilitychange',()=>{
 })
 if(blind){
  paused=true
- const label=review==='-floor1250'?'1250 (Floor)':review
+ const label=review.startsWith('-floor')?review.slice(6)+' (Floor)':review
  document.title='Blind keeper review · '+label
  document.querySelector('.eyebrow').textContent='Epoch 10 / Step '+label
  document.querySelector('h1').textContent='Blind keeper review'

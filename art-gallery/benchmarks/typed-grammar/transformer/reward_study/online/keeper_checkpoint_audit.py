@@ -18,7 +18,7 @@ folder.mkdir(exist_ok=True)
 def freeze():
     if (folder/'scores.npz').exists():return
     if not (folder/'downloaded').exists():
-        files=' '.join(f'batch-{i}.json features-{i}.npz {i}-*.webp' for i in range(step,step+3))
+        files=' '.join(f'batch-{i}.json features-{i}.npz {i}-[0-9].webp {i}-[0-9][0-9].webp {i}-[0-9][0-9][0-9].webp' for i in range(step,step+3))
         run=f'keeper-{branch}' if dpp else 'keeper-e10.v3'
         cmd=f'cd ~/prodegal/runs/{run}-{step} && test -s policy-{step}.pt && test "$(wc -l < metrics.jsonl)" = 253 && tar cf - {files}'
         with subprocess.Popen([sys.executable,'../../../title-lora/cuda/remote.py',cmd],stdout=subprocess.PIPE) as p:
@@ -32,7 +32,7 @@ def freeze():
         rows.extend(batch[j] for j in f['valid'])
         names.extend(f'{i}-{j}' for j in f['valid'])
         features.extend(f['tips'])
-    predictions=scores(np.asarray(features,float),step if dpp or step!=1250 else 1001)
+    predictions=scores(np.asarray(features,float),1250 if floor else step if dpp or step!=1250 else 1001)
     if floor:predictions={'through-1000 linear':predictions['through-1000 linear'],**predictions}
     p=sigmoid(np.stack(list(predictions.values())))
     np.testing.assert_allclose(p[0],[r['quality'] for r in rows],atol=1e-5)
@@ -56,7 +56,8 @@ def report():
     for name,p in zip(z['models'],z['p']):
         stats[str(name)]=dict(mean=float(p.mean()),overlap=len(set(p.argsort()[-40:])&set(z['p'][0].argsort()[-40:])))
     metrics=t.read(out/'continuous.json')['rows'][step-250:step]
-    if dpp:metrics=t.read(out/f'{branch}-run.json')['rows']
+    if floor and step>=1500:metrics=t.read(out/f'floor{step}-run.json')['rows'][-250:]
+    elif dpp:metrics=t.read(out/f'{branch}-run.json')['rows']
     assert len(metrics)==250
     keys='quality reward aesthetic diversity distance penalty generatedNodes nodes waste kl grad seconds rendered'.split()
     if dpp:keys=[k for k in keys if k not in ('aesthetic','diversity')]+['gain','utility']

@@ -1,0 +1,39 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Floor DPP · Reward replay</title>
+<style>
+body{background:#151619;color:#eeeae2;font:16px/1.55 system-ui;max-width:1100px;margin:4vw auto;padding:0 4vw 10vh}a,strong{color:#9adbc9}h1,h2{font:normal 2.4rem Georgia}h2{font-size:1.8rem}p{max-width:84ch;color:#cac9c5}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{border-bottom:1px solid #393b3d;padding:7px}th:first-child,td:first-child{text-align:left}th{color:#bbb}select{font:inherit;color:inherit;background:#25272a;border:1px solid #666;padding:7px;margin:4px}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:16px;font-size:13px}img{display:block;width:100%}.scroll{overflow:auto;max-height:455px}th{background:#202124;position:sticky;top:0}tr:hover{background:#223532}svg{display:block;max-width:760px}small{color:#bbb}
+</style>
+<a href=floor-heads.html>Classifier tests</a> · <a href="audit.html?step=1750&run=floor">Step 1750 audit</a>
+<h1>Changing the keeper classifier</h1>
+<p>Replay of 31,896 rendered graphs from 250 training batches, steps 1501–1750. The production linear head uses votes through 1000. Both new heads use votes through Floor 1750. The DPP, node cost and optimizer inputs other than the reward are held fixed. No policy updates were run.</p>
+<div id=summary></div>
+<h2>What changes in training?</h2>
+<p>Gap is the mean policy advantage for graphs with a feature minus those without it, divided by the standard deviation of advantages. Top share counts the feature among the best 13 advantages in each batch. Features overlap. Rows are ordered by change in gap from production to MoE, excluding features below 2% or above 98% prevalence.</p>
+<div id=features></div>
+<h2>How quickly does repetition matter?</h2>
+<select id=family aria-label="Graph feature"></select>
+<div id=chart></div>
+<p>Horizontal axis shows the share of the selected feature among 127 neighbors. Vertical axis shows the standardized net reward gap for 382 fixed step-1750 audit candidates. Each point averages 48 draws from the step-1250 and 1500 audits. Negative values favor other graphs. A feature can span many different appearances, so its frequency need not predict visual redundancy.</p>
+<h2>Which images change rank?</h2>
+<p>Net reward in the original three independent audit batches, including node cost. Ranks pool all 382 images. Open an image to inspect its 384 px scoring render. These samples have no keeper votes.</p>
+<select id=model aria-label="New head"><option value=2>Floor MoE</option><option value=1>Floor linear</option></select>
+<select id=order aria-label="Sort order"><option>Largest rises</option><option>Largest falls</option><option>Highest new reward</option><option>Lowest new reward</option><option>Highest production reward</option><option>Largest MoE vs linear differences</option></select>
+<div id=grid></div>
+<script type=module>
+const $=id=>document.getElementById(id),pct=v=>(100*v).toFixed(1)+'%',fmt=v=>v.toFixed(3)
+const [a,b]=await Promise.all(['replay','pressure'].map(n=>fetch('live/floor-'+n+'.json').then(r=>r.json())))
+const heads=['Production','Floor linear','Floor MoE'],colors=['#eac079','#97baf9','#75dfb8']
+const table=(h,rows)=>'<div class=scroll><table><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+$('summary').innerHTML=table(['Classifier','Mean score','Advantage SD','Top overlap vs production','Mean nodes in top','Sign changes'],a.summary.map(([q,sd,g,c,t,n,s],i)=>[heads[i],pct(q),fmt(sd),pct(t),n.toFixed(1),pct(s)]))
+$('features').innerHTML=table(['Operation','Overall','Gap · prod','Linear','MoE','Top · prod','Linear','MoE'],a.stats.map(([k,f,p,l,m,...s])=>[k,pct(f),fmt(p),fmt(l),fmt(m),...s.map(pct)]))
+for(const k in b.curves)$('family').add(new Option(k,k))
+function draw(){
+ const {mixes,gaps}=b.curves[$('family').value],x=f=>65+630*f/mixes.at(-1),y=g=>160-300*g
+ $('chart').innerHTML='<svg viewBox="0 0 750 350" fill="#ccc" font-size="14">'+[-.4,-.2,0,.2,.4].map(n=>'<path stroke="'+(n?'#444':'#aaa')+'" d="M60 '+y(n)+'H706"/><text y="'+(y(n)+5)+'">'+n.toFixed(1)+'</text>').join('')+mixes.map(f=>'<text x="'+x(f)+'" y="319" text-anchor="middle">'+Math.round(100*f)+'%</text>').join('')+gaps.map((g,i)=>'<polyline fill="none" stroke="'+colors[i]+'" stroke-width="3" points="'+g.map((n,j)=>x(mixes[j])+','+y(n)).join(' ')+'"/>').join('')+'</svg>'+table(['Head',...mixes.map(f=>pct(f))],gaps.map((g,i)=>['<span style="color:'+colors[i]+'">'+heads[i]+'</span>',...g.map(fmt)]))
+}
+const ids=b.names.map((_,i)=>i),r=b.net.map(s=>{const v=[];[...ids].sort((i,j)=>s[j]-s[i]).forEach((k,i)=>v[k]=i+1);return v})
+function show(){
+ const m=+$('model').value,sort=i=>[r[m][i]-r[0][i],r[0][i]-r[m][i],r[m][i],-r[m][i],r[0][i],-Math.abs(r[1][i]-r[2][i])][$('order').selectedIndex]
+ $('grid').innerHTML=[...ids].sort((i,j)=>sort(i)-sort(j)).map(i=>{const url='live/floor-audit1750/'+b.names[i]+'.webp';return '<div><a target=_blank href="'+url+'"><img loading=lazy src="'+url+'"></a>Rank '+r[0][i]+' → '+r[m][i]+'<br><small>Score '+pct(b.p[0][i])+' → '+pct(b.p[m][i])+'</small></div>'}).join('')
+}
+$('family').onchange=draw;$('order').onchange=$('model').onchange=show;draw();show()
+</script></html>

@@ -2,7 +2,7 @@ const $=x=>document.querySelector(x)
 const step=Number(new URLSearchParams(location.search).get('step'))||1525
 const dual=new URLSearchParams(location.search).get('run')==='dual'
 const floor=new URLSearchParams(location.search).get('run')==='floor'
-const id=floor?'-floor1250':step
+const id=floor?'-floor'+step:step
 const keeper=floor||new URLSearchParams(location.search).get('run')==='keeper'
 const dir=keeper?'keeper-e10/live/trends'+id+'/':dual?'dual'+step+'/trends/':'trends/'+step+'/'
 const {groups,rows,replica,texture}=await fetch(dir+'data.json',{cache:'no-store'}).then(r=>r.json())
@@ -23,9 +23,9 @@ if(rows.some(r=>r.vote)){
  $('#votes').hidden=false
  if(keeper)$('#votes').href='keeper-e10/blind250.html?step='+step+(floor?'&run=floor':'')
  if(floor){
-  $('h1').textContent='Floor DPP · Step 1250'
+  $('h1').textContent='Floor DPP · Step '+step
   $('#keeper1250').hidden=false
-  $('#keeper1250').innerHTML='<p><b>34 of 381 kept vs 14 of 381 pretrained.</b> The through-1000 linear head predicted 24.7 and 14.8. The table includes every valid draw, including two trained draws outside the balanced ballot.</p><p>Of the 381 rated Floor images, you kept 5 of 33 disks and 29 of 348 others. You kept 19 of 223 with relief and 15 of 158 without. Ballot #261 scored just 0.19% and was a keeper.</p><a href="keeper-e10/audit.html?step=1250&run=floor">Independent audit and training comparison</a>'
+  $('#keeper1250').innerHTML=step===1750?'<p><b>59 of 381 Floor draws kept vs 27 of 381 pretrained.</b> The classifier predicted 28.7 and 17.8. You kept 16 of its top 40 and none of its bottom 40. The table includes one extra Floor draw outside the balanced ballot.</p><p>Among rated graphs, you kept 28 of 127 with relief alone, 20 of 137 with both relief and cross relief, 3 of 30 with cross relief alone, and 8 of 87 with neither. Four of 38 disks were keepers. These are associations within this sample.</p><p>Across the three Floor ballots, average precision on trained draws rose by 0.040 on average when switching from the through-1000 linear classifier to through-2500 linear. The exploratory 95% paired bootstrap interval was +0.013 to +0.067 (5,000 resamples within rounds, equal weight per round).</p><a href="keeper-e10/audit.html?step=1750&run=floor">Independent audit and training comparison</a>':step===1500?'<p><b>57 of 382 kept vs 30 of 382 pretrained.</b> The through-1000 classifier predicted 26.7 and 14.6. The top 40 included 19 keepers and the bottom 40 had none.</p><p>Cross relief appeared in 169 of 382 rated graphs. You kept 26 with it (15.4%) and 31 without (14.6%). Five of 38 hyperbolic disks were keepers.</p><a href="keeper-e10/audit.html?step=1500&run=floor">Independent audit and training comparison</a>':'<p><b>34 of 381 kept vs 14 of 381 pretrained.</b> The through-1000 linear head predicted 24.7 and 14.8. The table includes every valid draw, including two trained draws outside the balanced ballot.</p><p>Of the 381 rated Floor images, you kept 5 of 33 disks and 29 of 348 others. You kept 19 of 223 with relief and 15 of 158 without. Ballot #261 scored just 0.19% and was a keeper.</p><a href="keeper-e10/audit.html?step=1250&run=floor">Independent audit and training comparison</a>'
  }
  if(keeper){
   $('#slice').length=4

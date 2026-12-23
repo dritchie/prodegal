@@ -8,8 +8,11 @@ r2=root/'R2'
 # The DPP branch restarted from 1000 after the archive run reached 2500.
 def review_order(step):
     return 2501 if step==1250 else step
-def build(through=500):
+def build(through=500, floor_steps=()):
     folder=r2 if through==500 else root/f'through-{through}'
+    if floor_steps:
+        assert through==1250 and tuple(floor_steps)==tuple(range(1250,floor_steps[-1]+1,250))
+        folder=root/f'floor-{floor_steps[-1]}'
     if (folder/'model.npz').exists() and (folder/'cv.json').exists():return
     folder.mkdir(exist_ok=True)
     a=np.load(d/'split.npz')
@@ -39,6 +42,13 @@ def build(through=500):
                 extra=np.vstack([extra,native(step,read(d/f'eval{step}/predictions.json'))])
                 labels=np.r_[labels,[r[2] for r in rows]]
                 hashes=np.r_[hashes,[r[4] for r in rows]]
+        for step in floor_steps:
+            rows=list(records(step, floor=True))
+            seq.extend(r[0] for r in rows)
+            hashes=np.r_[hashes,[r[4] for r in rows]]
+            labels=np.r_[labels,[r[2] for r in rows]]
+            native_floor=features(12,12+len(rows),f'review-features--floor{step}',[r[5] for r in rows],[r[4] for r in rows])
+            extra=np.vstack([extra,native_floor])
         family=sequence_families(seq)
     f=family[len(x):]
     assignment=dict(zip(family,a['fold']))
@@ -142,3 +152,14 @@ def benchmark(step,voted):
             groups[f'{step} · {resolution} · {label}']=summarize(y[mask],dict(zip(z['names'],z[resolution][:,mask])))
     save(root/f'review-{step}.json',groups)
     publish()
+
+def floor_scores(x, target):
+    """Include only prior ballots, ordered by branch chronology."""
+    result=scores(x,1250)
+    for label,path in [('Original DPP 1250',root/'through-1250')]+[
+            (f'Floor {s}',root/f'floor-{s}') for s in range(1250,target,250)]:
+        with np.load(path/'linear.npz') as a:
+            result[label+' linear']=x@a['weight']+a['bias']
+        with np.load(path/'model.npz') as m:
+            result[label+' MoE']=predict(x,m)[0]
+    return result

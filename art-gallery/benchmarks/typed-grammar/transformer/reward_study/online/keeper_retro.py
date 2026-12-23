@@ -5,8 +5,9 @@ from keeper_moe import train_grid,predict,cache
 from keeper_losses import sigmoid,evaluate
 dest=d/'retro'
 dest.mkdir(exist_ok=True)
-def records(step):
+def records(step, floor=False):
     folder=d/('eval2' if step==250 else f'eval{step}')
+    if floor:folder=d/f'eval-floor{step}'
     rows=read(folder/'predictions.json')
     votes=read(folder/'votes.json')
     assert votes['hashes']==[r['sha'] for r in rows]
@@ -24,7 +25,7 @@ def records(step):
         key,n=r['name'].rsplit('-',1)
         digest,t=features[r['name']]
         assert digest==r['digest']
-        yield batches[key][int(n)],t,j in votes['keepers'],r['policy'],r['sha'],f"blind{step}-v2/{digest}"
+        yield batches[key][int(n)],t,j in votes['keepers'],r['policy'],r['sha'],f"blind-floor{step}-v2/{digest}" if floor else f"blind{step}-v2/{digest}"
 
 def setup():
     a=np.load(d/'split.npz')

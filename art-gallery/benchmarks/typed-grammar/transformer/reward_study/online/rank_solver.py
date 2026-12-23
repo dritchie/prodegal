@@ -10,9 +10,9 @@ def solve(z,y,w,reg,observe=None,loss_grad=None):
         return w@(np.logaddexp(0,p)-p*y)+.5*(reg*u)@u,z.T@(w*(np.exp(-np.logaddexp(0,-p))-y))+reg*u
     return minimize(fg,np.zeros(z.shape[1]),observe)
 
-def minimize(fg,u,observe=None):
+def minimize(fg,u,observe=None,max_iter=1000):
     f,g=fg(u);hist=[]
-    for it in range(1000):
+    for it in range(max_iter):
         if observe is not None:observe(it,u)
         if np.linalg.norm(g)<1e-5:return u
         p=g.copy();alphas=[]

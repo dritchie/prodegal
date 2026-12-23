@@ -41,7 +41,7 @@ def objective(u,x,z,y,k,reg,gate_reg):
 def train(x,z,y,w,k,reg,gate_reg,seed):
     a=np.random.default_rng(seed).normal(0,.4,(2,z.shape[1],k))
     a[1]=0
-    u=minimize(lambda u:objective(u,x,z,y,k,reg,gate_reg),np.r_[w,a.ravel()])
+    u=minimize(lambda u:objective(u,x,z,y,k,reg,gate_reg),np.r_[w,a.ravel()],max_iter=4000)
     return u[:len(w)],u[len(w):].reshape(a.shape)
 
 def design(x,c,v):

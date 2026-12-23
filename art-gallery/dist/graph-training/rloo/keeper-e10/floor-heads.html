@@ -1,0 +1,32 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Keeper classifiers · Floor DPP</title>
+<style>
+body{max-width:1100px;padding:4vw;margin:auto;background:#151619;color:#eeeae2;font:16px/1.55 system-ui}h1,h2{font:normal 2.4rem Georgia}h2{font-size:1.75rem}a,strong{color:#94dec8}p{max-width:83ch;color:#ccc9c4}select{background:#25282b;color:inherit;font:inherit;padding:.5em;border:1px solid #565555;border-radius:6px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}td,th{padding:.55em;border-bottom:1px solid #37383c}th{font-weight:500;color:#c2c3c5}td:first-child,th:first-child{text-align:left}div{overflow:auto}tr.latest{background:#213430}small{color:#c3c3c3}
+</style>
+<a href="blind250.html?step=1750&run=floor">Step 1750 votes</a> · <a href="training.html?run=floor1750">Training</a>
+<h1>Do later votes help?</h1>
+<p>Each table tests predictions on a later ballot. Training includes keepers and passes from both policies. Each successive fit adds the indicated ballot to all previous training data. Original DPP 1250 follows the archive run through 2500. The Floor branch follows Original DPP.</p>
+<p><strong>On the step-1750 Floor draws,</strong> the MoE trained through Floor 1500 raised AP from .380 for production to .464. The original DPP MoE already reached .460. The smaller differences between recent heads remain uncertain. All of them substantially underestimated the 59 keepers.</p>
+<label>Evaluate on <select id="subset"><option>Floor draws</option><option>Pretrained draws</option><option>Both policies</option></select></label>
+<p>Higher average precision (AP) and AUC indicate better ranking. Lower log loss indicates better probability estimates. Expected is the sum of predicted keeper probabilities. Green rows include the latest eligible Floor ballot.</p>
+<main></main>
+<h2>Training sets</h2><div id="fits"></div>
+<p>Training uses the native 900 px images resized for TIPS and SigLIP. Predictions use the 384 px rollout features. Exact duplicate image hashes are excluded from added training data. Evaluation excludes any image hash seen in an earlier ballot or the initial study. This removed five pretrained controls across the three reviews. Cross-validation groups identical live graph wiring. The original 835-image holdout stays separate.</p>
+<p>This is a retrospective comparison. The original DPP and new Floor heads were evaluated after votes were known, using the existing fitting recipe and only earlier judgments. Intervals show the paired change in AP relative to Original DPP with the same architecture, the production through-1000 linear head, and the linear head trained on the same data (3,000 bootstrap samples within each Floor ballot). They do not account for variation across future models or surveys.</p>
+<script type=module>
+const {results,counts}=await fetch('live/floor-heads.json').then(r=>r.json())
+const sel=document.querySelector('select')
+const table=(cols,rows)=>'<div><table><thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'
+const row=(items,latest=false)=>'<tr class="'+(latest?'latest':'')+'">'+items.map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+function display(){
+ const i=sel.selectedIndex
+ document.querySelector('main').innerHTML=Object.entries(results).reverse().map(([step,g])=>{
+ const a=Object.values(g)[0][i],best=Math.max(...Object.values(g).map(v=>v[i].ap))
+ return '<h2>Step '+step+' · '+a.yes+' of '+a.count+' kept</h2>'+table(['Training through','AP','AUC','Log loss','Expected','Top 10% kept',...(i?[]:['95% ΔAP vs DPP','vs production','MoE vs linear'])],Object.entries(g).map(([name,v])=>{
+ const m=v[i],ap=m.ap.toFixed(3)
+ return row([name,m.ap===best?'<strong>'+ap+'</strong>':ap,m.auc.toFixed(3),m.loss.toFixed(4),m.expected.toFixed(1),m.top+' / '+m.topN,...(i?[]:[3,4,5].map(j=>v[j]?v[j].map(x=>x.toFixed(3)).join(' to '):'—'))],name.startsWith('Floor '+(step-250))) }))
+ }).join('')
+}
+sel.onchange=display;display()
+document.querySelector('#fits').innerHTML=table(['Floor through','Training images','Keepers','Linear L2','Experts'],Object.entries(counts).map(([step,a])=>row([step,a[0],a[1],a[2],a[3][0]])))
+</script></html>
