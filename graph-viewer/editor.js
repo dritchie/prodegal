@@ -43,9 +43,14 @@ export function editProgram(program,node,changes){
  }check(next);validateProgram(next);return next;
 }
 export class EditorHistory{
- constructor(program){this.program=buildGraph(program).program;this.undoStack=[];this.redoStack=[];this.savedJSON=JSON.stringify(this.program);}
- commit(node,changes){const next=editProgram(this.program,node,changes);if(JSON.stringify(next)===JSON.stringify(this.program))return false;buildGraph(next);this.undoStack.push(this.program);if(this.undoStack.length>100)this.undoStack.shift();this.redoStack=[];this.program=next;return true;}
- undo(){if(!this.undoStack.length)return false;this.redoStack.push(this.program);this.program=this.undoStack.pop();return true;}
- redo(){if(!this.redoStack.length)return false;this.undoStack.push(this.program);this.program=this.redoStack.pop();return true;}
- export(){return encodePrograms(this.program);}
+ constructor(program,edits=[]){this.edits=edits;this.program=buildGraph(program).program;this.undoStack=[];this.redoStack=[];this.savedJSON=this.signature();}
+ signature(){return JSON.stringify([this.program,this.edits]);}
+ snapshot(){return {program:this.program,edits:this.edits};}
+ commit(node,changes){const next=editProgram(this.program,node,changes);if(JSON.stringify(next)===JSON.stringify(this.program))return false;const graph=buildGraph(next);
+  for(const e of this.edits)if(!graph.nodes.some(n=>nodeKey(n)===e.to)||e.source&&!graph.nodes.some(n=>nodeKey(n)===e.from))throw Error('This parameter would change the identity of a rewired node.');
+  return this.replace(next,this.edits);}
+ replace(next,edits){this.undoStack.push(this.snapshot());this.edits=edits;if(this.undoStack.length>100)this.undoStack.shift();this.redoStack=[];this.program=next;return true;}
+ undo(){if(!this.undoStack.length)return false;this.redoStack.push(this.snapshot());Object.assign(this,this.undoStack.pop());return true;}
+ redo(){if(!this.redoStack.length)return false;this.undoStack.push(this.snapshot());Object.assign(this,this.redoStack.pop());return true;}
+ export(result=this.program){return encodePrograms(result);}
 }

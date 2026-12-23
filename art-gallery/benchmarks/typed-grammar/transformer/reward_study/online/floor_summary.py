@@ -9,10 +9,11 @@ out=Path('../../../../dist/graph-training/rloo/keeper-e10/live')
 read=t.read
 result={}
 step=t.target
-assert t.floor and step>=1250 and (step%250==0 or "--paused" in sys.argv)
+assert t.floor and step>=1250 and (step%250==0 or (step>3620 and (step-3620)%250==0) or "--paused" in sys.argv)
 samples=[('Epoch 10','eval1000'),('Start','audit1000'),('Original DPP','dpp-audit1250'),('Floor 1250','floor-audit1250')]
-for end in range(1500,step+1,250):samples.append((f'Floor {end}',f'floor-audit{end}'))
-if step%250:samples.append((f'Floor {step}',f'floor-audit{step}'))
+ends=list(range(1500,min(3500,step)+1,250))+list(range(3870,step+1,250))
+for end in sorted(ends+([3620] if step>=3620 else [])):samples.append((f'Floor {end}',f'floor-audit{end}'))
+if step%250 and step<3620:samples.append((f'Floor {step}',f'floor-audit{step}'))
 for label,folder in samples:
     path=d/folder
     if label=='Epoch 10':
@@ -36,7 +37,7 @@ for label,folder in samples:
     print(label,np.round(result[label][0],4))
 a=read(d/'dpp/matched.json')+read(d/'dpp/floor-matched.json')
 assert len(a)==750
-for end in range(1500,step+1,250):
+for end in ends:
     extra=read(d/f'dpp/floor{end}-matched.json')
     assert [r['step'] for r in extra]==list(range(end-250,end))
     a+=extra

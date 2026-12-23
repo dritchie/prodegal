@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blind comparison · 1750 and 3620</title>
+<style>
+body{background:#141618;color:#edece6;font:16px/1.55 system-ui;margin:4vw auto;padding:0 3vw;max-width:1400px}h1,h2{font:normal clamp(25px,3vw,44px) Georgia}h2{font-size:26px}a,b,strong{color:#a5e4c5}p{max-width:82ch;color:#c2c7cb}select,summary{cursor:pointer}select{padding:8px;background:#25282b;color:inherit;font:inherit;border:1px solid #555;border-radius:6px}main{display:grid;grid-template-columns:1fr 1fr;gap:3vw}section,article{min-width:0}section>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,165px),1fr));gap:18px 8px}img{width:100%;aspect-ratio:1;display:block}article{font-size:14px;color:#ccc}pre,details{overflow:auto}pre{max-height:240px}table{width:100%;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:6px;border-bottom:1px solid #35383a}td:first-child,th:first-child{text-align:left}details{margin:15px 0}nav{display:flex;flex-wrap:wrap;gap:10px}small{color:#a5e4c5;letter-spacing:2px}
+</style>
+<small>FLOOR DPP · 1,500 BLIND DRAWS</small>
+<h1>Step 1750 vs step 3620</h1>
+<p id="summary"></p>
+<p>The Floor 1750 MoE guided training between these checkpoints. It predicted 61 and 91 keepers. You kept 30 and 27 of its top 75 respectively, and 39 and 56 of the remaining 675. The apparent gain came outside the top tenth. These subgroup comparisons are exploratory.</p>
+<details open><summary>Graph and image trends</summary><div id="trends"></div></details>
+<details><summary>All 22 frozen classifiers</summary><p>Each pair of columns shows step 1750 followed by 3620. AP is average precision. Lower log loss is better. Each model used the same ballot and 384 px rollout features.</p><div id="models"></div></details>
+<nav><select aria-label="Classifier" id="head"></select><select aria-label="View" id="view"><option>Keepers · highest first</option><option>Keepers · lowest first</option><option>Passes · highest first</option><option>All · highest first</option><option>All · lowest first</option><option>Ballot order</option></select><select aria-label="Subset" id="subset"></select></nav>
+<main></main>
+<script type="module">
+const dir='live/blind-direct1750-3620-v2/',{rows,models,interval,fisher}=await fetch(dir+'results.json').then(r=>r.json()),$=id=>document.getElementById(id)
+$('summary').textContent='You kept 69 of 750 (9.20%) at 1750 and 83 of 750 (11.07%) at 3620. Difference +1.87 percentage points, 95% Newcombe interval '+interval.map(v=>(100*v).toFixed(2)).join(' to ')+' points. Two-sided Fisher p = '+fisher.toFixed(3)+'.'
+const table=(labels,data)=>'<table><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+data.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>'
+const sets=[1750,3620].map(s=>rows.filter(x=>x.policy===s)),filters={'All graphs':()=>true,'≤32 nodes':x=>x.nodes<=32,'33–64 nodes':x=>x.nodes>32&&x.nodes<=64,'65+ nodes':x=>x.nodes>64,'Both relief types':x=>['relief','cross_relief'].every(k=>x.ops.includes(k))}
+for(const k of ['relief','cross_relief','bloom','grain','map_hyperbolic','map_wallpaper']) filters[k]=x=>x.ops.includes(k)
+const avg=(g,f)=>g.reduce((a,x)=>a+f(x),0)/g.length,stat=g=>g.filter(x=>x.keep).length+' / '+g.length+' · '+(100*avg(g,x=>x.keep)).toFixed(1)+'%'
+$('trends').innerHTML=table(['Group or mean','1750','3620'],[...Object.entries(filters).map(([k,f])=>[k,...sets.map(g=>stat(g.filter(f)))]),...['nodes','depth','chroma','contrast','edge','nn'].map(k=>[k,...sets.map(g=>avg(g,x=>x[k]).toFixed(4))])])
+$('models').innerHTML=table(['Head','Expected','Expected','AP','AP','AUC','AUC','Loss','Loss'],models.map(m=>[m.name,...['expected','ap','auc','loss'].flatMap(k=>m.stats.slice(0,2).map(s=>s[k].toFixed(k==='expected'?1:4)))]))
+models.forEach(m=>$('head').add(new Option(m.name)));$('head').value='Floor 1750 MoE'
+Object.keys(filters).forEach(k=>$('subset').add(new Option(k)))
+function draw(){
+ const mode=$('view').selectedIndex,score=x=>models[$('head').selectedIndex].scores[x.number-1]
+ document.querySelector('main').innerHTML=sets.map(group=>{
+ const g=group.filter(filters[$('subset').value]),shown=g.filter(x=>mode>=3||x.keep===(mode<2))
+ if(mode!==5)shown.sort((a,b)=>(score(b)-score(a))*([1,4].includes(mode)?-1:1))
+ return '<section><h2>Step '+group[0].policy+'</h2><b>'+stat(g)+' kept</b><p>Predicted '+(100*avg(g,score)).toFixed(2)+'%</p><div>'+shown.map(x=>{
+ const url=dir+x.file+'.webp'
+ return '<article><a target="_blank" href="'+url+'"><img loading="lazy" src="'+url+'" alt="Ballot '+x.number+'"></a>#'+x.number+' · '+(100*score(x)).toFixed(2)+'% '+(x.keep?'<b>★</b>':'')+'<details><summary>'+x.nodes+' nodes</summary><pre>'+x.code.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</pre></details></article>'
+ }).join('')+'</div></section>'
+ }).join('')
+}
+document.querySelectorAll('select').forEach(el=>el.onchange=draw);draw()
+</script></html>

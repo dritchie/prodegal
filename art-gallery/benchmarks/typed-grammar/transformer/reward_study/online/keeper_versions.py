@@ -9,11 +9,14 @@ r2=root/'R2'
 FLOOR_REVIEWS=(1250,1500,1750,3620)
 def review_order(step):
     return 2501 if step==1250 else step
-def build(through=500, floor_steps=()):
+def build(through=500, floor_steps=(), direct=False):
     folder=r2 if through==500 else root/f'through-{through}'
     if floor_steps:
         assert through==1250 and tuple(floor_steps)==FLOOR_REVIEWS[:len(floor_steps)]
         folder=root/f'floor-{floor_steps[-1]}'
+    if direct:
+        assert tuple(floor_steps)==FLOOR_REVIEWS
+        folder=root/'direct1750-3620'
     if (folder/'model.npz').exists() and (folder/'cv.json').exists():return
     folder.mkdir(exist_ok=True)
     a=np.load(d/'split.npz')
@@ -50,6 +53,19 @@ def build(through=500, floor_steps=()):
             labels=np.r_[labels,[r[2] for r in rows]]
             native_floor=features(12,12+len(rows),f'review-features--floor{step}',[r[5] for r in rows],[r[4] for r in rows])
             extra=np.vstack([extra,native_floor])
+        if direct:
+            base=d/'direct1750-3620'
+            plan=read(base/'plan.json')
+            votes=read(base/'votes.json')
+            assert votes['hashes']==[r['sha'] for r in plan] and votes['viewed']==list(range(1500))
+            keys=['blind-direct1750-3620-v2/'+r['digest'] for r in plan]
+            batches={p.stem:read(p)['ids'] for p in base.glob('*-3?.json')}
+            for r in plan:
+                k,i=r['name'].rsplit('-',1)
+                seq.append(batches[k][int(i)])
+            hashes=np.r_[hashes,votes['hashes']]
+            labels=np.r_[labels,np.isin(np.arange(len(plan)),votes['keepers'])]
+            extra=np.vstack([extra,features(12,12+len(plan),'review-features--direct1750-3620',keys,votes['hashes'])])
         family=sequence_families(seq)
     f=family[len(x):]
     assignment=dict(zip(family,a['fold']))

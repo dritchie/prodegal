@@ -35,6 +35,31 @@ def audit(end):
         sp.run(['node','online/dpp_compare.mjs',str(end)],check=True)
     sp.run([sys.executable,'online/floor_summary.py',str(end),'--floor','--keeper'],check=True)
     print('Audit complete',end,flush=True)
+def direct_follow():
+    lock=(root/'direct-monitor.lock').open('a')
+    fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    # Keep the old partial block intact. Only updates up to the saved state carry over.
+    for suffix in ('run','nodes'):
+        data=read(out/f'floor3750-{suffix}.json')
+        if suffix=='run':
+            data.update(limit=3620,rows=data['rows'][:2620])
+            assert data['rows'][-1]['batch']==3619
+        else:data=data[:2620]
+        save(out/f'floor3620-{suffix}.json',data)
+    while True:
+        try:
+            state=sp.check_output(remote+['cd ~/prodegal/runs/keeper-direct-loop && cat current && (kill -0 $(cat pid) 2>/dev/null && echo live || echo stopped)'],timeout=100).split()
+            end=int(state[0])
+            assert end in range(3870,5621,250)
+            for n in range(3870,end,250):
+                path=out/f'floor{n}-run.json'
+                if not path.exists() or not read(path)['complete']:snapshot(n)
+            ready=snapshot(end)
+            for n in range(3870,end+1,250):
+                if (n<end or ready) and not (out/f'floor{n}-comparison.json').exists():audit(n)
+            if state[1]==b'stopped':break
+        except Exception:traceback.print_exc()
+        time.sleep(35)
 def follow():
     lock=(root/'floor-monitor.lock').open('a')
     fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -52,4 +77,4 @@ def follow():
                     audit(n)
         except Exception:traceback.print_exc()
         time.sleep(35)
-if __name__=='__main__':follow()
+if __name__=='__main__':direct_follow() if '--direct' in sys.argv else follow()

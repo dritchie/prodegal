@@ -86,3 +86,18 @@ alternating-order fresh-worker CPU trials of the Warped Cells node sequence at
 with identical pixel hashes and about 2.8 MB retained. These are Node rendering
 measurements, excluding browser/UI scheduling. `preview-cache-test.mjs` checks
 parity, edits, backend/size changes, unused parents, chemistry, and eviction.
+
+## In-place rewiring
+
+Open `/graph-editor/?example=Ink` and click the Hatching → Apply Palette edge.
+Drag between rows to assign a channel. Click a wire and press Delete to remove
+that mapping, or press Delete immediately after opening the bundle to remove
+all its mappings. Escape or a background click collapses the nodes. Drag
+between compact ports to fill free inputs, or pick the two ports in sequence.
+If all inputs are occupied, the nodes open for explicit assignment.
+
+The standalone draft retains the starting recipe and wiring overrides, including
+unused nodes and incomplete connections. Example links have a separate draft
+for the named example. Artwork export contains the executable recipe only.
+Errors reachable from Output block export. Some inferred inputs, including
+independent channels on legacy binary hybrids, cannot yet be compiled.

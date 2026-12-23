@@ -42,6 +42,7 @@ if(floor){
  const samples=()=>$('#samples').innerHTML=table(['Sample','Count','Score','Distance','Nodes','Flat','Chroma','Contrast','Edge','Relief','Hyperbolic','Wallpaper','Bloom',...(step>=1500?['Cross relief']:[])],Object.entries(comparison.stats).map(([k,v])=>[k,v[$('#slice').selectedIndex]]),(v,i)=>i===0?v:i===3?v.toFixed(1):i===2?v.toFixed(4):[5,6,7].includes(i)?v.toFixed(3):pct(v))
  $('#slice').onchange=samples
  samples()
+ if(step>3620)div.querySelector('p').textContent='The MoE trained through the direct comparison rescores all independent draws. Training switched to this head after 3620. Earlier checkpoints include a historical epoch-10 control and separate step-1250 branches.'
  if(step===3620){
   div.insertAdjacentHTML('afterbegin',`
    <h2>Overnight review · paused</h2>
@@ -62,7 +63,7 @@ if(floor){
  if(step===1500){
   div.insertAdjacentHTML('afterbegin','<h2>What changed since 1250?</h2><p>Cross relief increased in every 50-update block, from 33% to 43% across the Floor run. It appears in 26 of the 40 highest scoring draws here. In the earlier 1250 ballot you kept 8 of 130 with cross relief and 26 of 251 without. These overlapping graph features do not establish a cause.</p><p>Nearly black draws fell from 23 of 382 to 9 of 383. Several high-ranked images still have very faint subjects on dark backgrounds. Others have strong contours and bright, metallic highlights that can obscure the underlying structure.</p><p>Disk frequency varies across samples. The audit rose from 6.0% to 12.8%, while the much larger final 50 training batches stayed at about 9%.</p>')
  }
- for(const el of [$('#intro'),$('details p')])el.textContent=el.textContent.replace('R0',step>=2000?'Floor 1750 MoE':'through-1000 linear')
+ for(const el of [$('#intro'),$('details p')])el.textContent=el.textContent.replace('R0',step>3620?'Direct MoE':step>=2000?'Floor 1750 MoE':'through-1000 linear')
 }
 for(const [label,value] of Object.entries({'Mean prediction':pct(g.meanScore),'Median live nodes':g.nodes,'Distinct wirings':g.shapes,'Relief lighting':pct((g.ops.relief||0)/g.n),'Hyperbolic or wallpaper':pct(g.tiled/g.n),'Nearly black':pct(g.black/g.n)})){
  const p=document.createElement('p'); p.textContent=label; const b=document.createElement('b'); b.textContent=value;p.append(b);$('section').append(p)

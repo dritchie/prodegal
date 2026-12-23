@@ -7,6 +7,10 @@ root=Path('../../../../dist/graph-training/rloo')
 import sys
 target=int(sys.argv[1]) if len(sys.argv)>1 else 275
 assert target>0
+if '--direct' in sys.argv:
+    from direct_results import run
+    run(True)
+    raise SystemExit
 if '--audit' in sys.argv:
     from keeper_checkpoint_audit import report
     report()

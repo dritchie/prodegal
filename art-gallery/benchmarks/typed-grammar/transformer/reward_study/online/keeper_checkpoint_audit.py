@@ -8,7 +8,7 @@ from keeper_e10_render import save
 step=t.target
 paused='--paused' in sys.argv
 if paused:assert t.floor and step>1750 and step%250
-assert t.keeper and step>=1000 and (paused or step%250==0)
+assert t.keeper and step>=1000 and (paused or step%250==0 or (t.floor and step>3620 and (step-3620)%250==0))
 floor='--floor' in sys.argv
 dpp='--dpp' in sys.argv or floor
 branch='floor' if floor else 'dpp'
@@ -38,8 +38,17 @@ def freeze():
     predictions=scores(np.asarray(features,float),1250 if floor else step if dpp or step!=1250 else 1001)
     if floor and step>=2000:
         from keeper_versions import floor_scores
-        predictions=floor_scores(np.asarray(features,float),2000)
-        predictions={'Floor 1750 MoE':predictions['Floor 1750 MoE'],**predictions}
+        x=np.asarray(features,float)
+        predictions=floor_scores(x,step if step>3620 else 2000)
+        primary='Floor 1750 MoE'
+        if step>3620:
+            from keeper_versions import root,predict
+            model_dir=root/'direct1750-3620'
+            linear=np.load(model_dir/'linear.npz')
+            predictions['Direct linear']=x@linear['weight']+linear['bias']
+            primary='Direct MoE'
+            predictions[primary]=predict(x,np.load(model_dir/'model.npz'))[0]
+        predictions={primary:predictions[primary],**predictions}
     elif floor:predictions={'through-1000 linear':predictions['through-1000 linear'],**predictions}
     p=sigmoid(np.stack(list(predictions.values())))
     np.testing.assert_allclose(p[0],[r['quality'] for r in rows],atol=1e-5)

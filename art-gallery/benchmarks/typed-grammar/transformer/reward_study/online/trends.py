@@ -25,7 +25,7 @@ if '--floor' in sys.argv:head=np.load(base/'keeper_e10_live/versions/through-100
 moe=None
 if floor and target>=2000:
     from floor_live_moe import probabilities
-    moe=dict(np.load(base/'keeper_e10_live/versions/floor-1750/model.npz'))
+    moe=dict(np.load(base/'keeper_e10_live/versions'/('direct1750-3620' if target>3620 else 'floor-1750')/'model.npz'))
 w=head['weight']
 def score(x):
     if moe is not None:return float(probabilities(np.asarray(x)[None,:],moe)[0])
