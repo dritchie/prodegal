@@ -1,6 +1,7 @@
 const $=id=>document.getElementById(id)
 const review=new URLSearchParams(location.search).get('review')
-const blind=/^-floor(1250|1500|1750)$/.test(review)||/^[1-9][0-9]*$/.test(review)
+const direct=review==="-direct1750-3620"
+const blind=direct||/^-floor(1250|1500|1750|3620)$/.test(review)||/^[1-9][0-9]*$/.test(review)
 const study=blind?'keeper-blind'+review+'-v2':'epoch10-keepers-v1'
 const stored=JSON.parse(localStorage.getItem(study)||'{}')
 let returnY=0,restore=true,only=false,paused=!!stored.paused,busy=false,locked=false,waiting=false,training='idle'
@@ -251,9 +252,9 @@ document.addEventListener('visibilitychange',()=>{
 })
 if(blind){
  paused=true
- const label=review.startsWith('-floor')?review.slice(6)+' (Floor)':review
+ const label=direct?'1750 vs 3620':review.startsWith('-floor')?review.slice(6)+' (Floor)':review
  document.title='Blind keeper review · '+label
- document.querySelector('.eyebrow').textContent='Epoch 10 / Step '+label
+ document.querySelector('.eyebrow').textContent=direct?'Step 1750 / Step 3620':'Epoch 10 / Step '+label
  document.querySelector('h1').textContent='Blind keeper review'
  $('evaluate').hidden=$('pause').hidden=true
  $('download').classList.add('accent')
@@ -261,6 +262,7 @@ if(blind){
  $('info').querySelector('h2').textContent='A blind comparison'
  const paragraphs=$('info').querySelectorAll('p')
  paragraphs[0].textContent='Half of these random draws come from pretraining and half from step '+label+'. Every image is rendered at 900 × 900. No predicted scores were used to select them.'
+ if(direct)paragraphs[0].textContent='750 fresh draws from each checkpoint, shuffled together. Each image is rendered at 900 × 900. No predicted scores were used for selection.'
  paragraphs[2].textContent='Use Next unseen to find skipped images. When none remain, export votes and share the file. Your selections are saved separately from the original keeper study.'
  paragraphs[1].textContent=paragraphs[1].textContent.split('The local generator')[0]
  const next=document.createElement('button')

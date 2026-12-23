@@ -6,12 +6,13 @@ root=d/'versions'
 root.mkdir(exist_ok=True)
 r2=root/'R2'
 # The DPP branch restarted from 1000 after the archive run reached 2500.
+FLOOR_REVIEWS=(1250,1500,1750,3620)
 def review_order(step):
     return 2501 if step==1250 else step
 def build(through=500, floor_steps=()):
     folder=r2 if through==500 else root/f'through-{through}'
     if floor_steps:
-        assert through==1250 and tuple(floor_steps)==tuple(range(1250,floor_steps[-1]+1,250))
+        assert through==1250 and tuple(floor_steps)==FLOOR_REVIEWS[:len(floor_steps)]
         folder=root/f'floor-{floor_steps[-1]}'
     if (folder/'model.npz').exists() and (folder/'cv.json').exists():return
     folder.mkdir(exist_ok=True)
@@ -157,7 +158,7 @@ def floor_scores(x, target):
     """Include only prior ballots, ordered by branch chronology."""
     result=scores(x,1250)
     for label,path in [('Original DPP 1250',root/'through-1250')]+[
-            (f'Floor {s}',root/f'floor-{s}') for s in range(1250,target,250)]:
+            (f'Floor {s}',root/f'floor-{s}') for s in FLOOR_REVIEWS if s<target]:
         with np.load(path/'linear.npz') as a:
             result[label+' linear']=x@a['weight']+a['bias']
         with np.load(path/'model.npz') as m:

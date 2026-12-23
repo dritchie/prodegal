@@ -10,7 +10,7 @@ base=d/('eval2' if target==250 else f'eval{target}')
 dest=out/f'blind{target}-v2'
 floor='--floor' in sys.argv
 if floor:
-    assert target in (1250,1500,1750)
+    assert target in (1250,1500,1750,3620)
     base=d/f'eval-floor{target}'
     dest=out/f'blind-floor{target}-v2'
 def prepare():
@@ -76,6 +76,9 @@ def freeze(voted):
     ref=np.load(d/'keeper.npz')
     for k in ('weight','bias'):np.testing.assert_array_equal(head[k],ref[k])
     if floor:head=np.load(d/'versions/through-1000/linear.npz')
+    if floor and target>=2000:
+        from floor_live_moe import probabilities
+        head=dict(np.load(d/'versions/floor-1750/model.npz'))
     plan=json.loads((base/'plan.json').read_text())
     public=json.loads((dest/'manifest.json').read_text())
     # Identical draws stay in the unfiltered analysis. Show one copy in review.
@@ -103,7 +106,7 @@ def freeze(voted):
     for policy in [0,target]:
         for batch in range(3):
             with np.load(base/f'{policy}-{batch}.npz') as z:
-                prob=1/(1+np.exp(-(z['tips']@head['weight']+head['bias'])))
+                prob=probabilities(z['tips'],head) if floor and target>=2000 else 1/(1+np.exp(-(z['tips']@head['weight']+head['bias'])))
                 for i,h,v in zip(z['valid'],z['hashes'],prob,strict=True):
                     scores[f'{policy}-{batch}-{i}']=(str(h),float(v))
     preds=[]

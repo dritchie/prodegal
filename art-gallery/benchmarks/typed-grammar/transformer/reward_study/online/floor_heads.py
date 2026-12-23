@@ -15,7 +15,7 @@ def run():
     prior=set(read(d/'votes.json')['hashes'])
     for old in [250,500,750,1000,2500,1250]:
         prior.update(r[4] for r in records(old))
-    for step in [1250,1500,1750]:
+    for step in [1250,1500,1750,3620]:
         rows=list(records(step,floor=True))
         x=np.array([r[1] for r in rows],float)
         y=np.array([r[2] for r in rows],float)
@@ -36,14 +36,14 @@ def run():
             if name.startswith('Floor'):
                 ref=models['Original DPP 1250 '+name.split()[-1]]
                 stats.append(uncertainty(y[mask],ref[mask],v[mask]))
-                stats.append(uncertainty(y[mask],models['through-1000 linear'][mask],v[mask]))
+                stats.append(uncertainty(y[mask],models["Floor 1750 MoE" if step==3620 else "through-1000 linear"][mask],v[mask]))
                 if name.endswith('MoE'):
                     stats.append(uncertainty(y[mask],models[name.replace('MoE','linear')][mask],v[mask]))
             group[name]=stats
             print(step,name,*np.round([stats[0][k] for k in ['ap','auc','loss','expected']]+[stats[2]['ap']],4),stats[3:] or '')
         results[str(step)]=group
     counts={}
-    for step in [1250,1500,1750]:
+    for step in [1250,1500,1750,3620]:
         path=root/f'floor-{step}'
         if not (path/'cv.json').exists():continue
         a=np.load(path/'split.npz')

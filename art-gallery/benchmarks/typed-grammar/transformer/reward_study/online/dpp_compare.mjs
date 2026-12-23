@@ -6,8 +6,10 @@ import {tokenizer} from '../../../tokens/tokenizer.mjs'
 import {eliminateDeadCode} from '../../eliminate.mjs'
 const tok=tokenizer(JSON.parse(readFileSync('../../../../dist/graph-tokens/vocab.json')))
 const path='online/keeper_e10_live/dpp/',rows=[]
+const end=Number(process.argv[2]||0)
+const prefix=end?'floor'+end+'-':''
 const patterns={disk:/=map_hyperbolic\(\d+,disk,/,seven:/=map_hyperbolic\(\d+,disk,7\)/,hyper:/=map_hyperbolic\(/,relief:/=relief\d*\(/,cross:/=cross_relief\(/,wallpaper:/=map_wallpaper\(/,flow:/=advect\d*\(/,bloom:/=bloom\d*\(/}
-for await(const line of createInterface({input:createReadStream(path+'matched.gz').pipe(createGunzip())})){
+for await(const line of createInterface({input:createReadStream(path+prefix+'matched.gz').pipe(createGunzip())})){
  const [run,step,distance,seq]=JSON.parse(line)
  const r={run,step,distance,n:seq.length,isDisk:[]}
  for(const key in patterns)r[key]=0
@@ -19,5 +21,5 @@ for await(const line of createInterface({input:createReadStream(path+'matched.gz
  rows.push(r)
  if(rows.length%50===0)console.log(rows.length)
 }
-if(rows.length!==500)throw Error('Incomplete export')
-writeFileSync(path+'matched.json',JSON.stringify(rows))
+if(rows.length!==(end?250:500))throw Error('Incomplete export')
+writeFileSync(path+prefix+'matched.json',JSON.stringify(rows))

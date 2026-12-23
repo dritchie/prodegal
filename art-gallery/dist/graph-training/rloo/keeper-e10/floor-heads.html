@@ -3,16 +3,26 @@
 <style>
 body{max-width:1100px;padding:4vw;margin:auto;background:#151619;color:#eeeae2;font:16px/1.55 system-ui}h1,h2{font:normal 2.4rem Georgia}h2{font-size:1.75rem}a,strong{color:#94dec8}p{max-width:83ch;color:#ccc9c4}select{background:#25282b;color:inherit;font:inherit;padding:.5em;border:1px solid #565555;border-radius:6px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}td,th{padding:.55em;border-bottom:1px solid #37383c}th{font-weight:500;color:#c2c3c5}td:first-child,th:first-child{text-align:left}div{overflow:auto}tr.latest{background:#213430}small{color:#c3c3c3}
 </style>
-<a href="blind250.html?step=1750&run=floor">Step 1750 votes</a> · <a href="training.html?run=floor1750">Training</a>
-<h1>Do later votes help?</h1>
+<a href="blind250.html?step=3620&run=floor">Step 3620 votes</a> · <a href="training.html?run=floorlive">Training</a>
+<h1>Keeper model review · 3620</h1>
+<p><a href="#audit">Checkpoint scores</a> · <a href="#errors">Prediction errors</a> · <a href="#hold">Original holdout</a> · <a href="#forward">Forward tests</a></p>
+<p>At step 3620 you kept 53 of 380 trained draws and 36 of 380 controls. At 1750 you kept 59 of 381 and 27 of 381. The frozen through-1000 linear head predicted 28.7 trained keepers at 1750 and 46.5 at 3620. Its estimates rose while the observed count fell slightly.</p>
+<h2 id="audit">Same renders, four classifiers</h2>
+<p>Each row uses independent unfiltered draws, separate from the ballot. All heads use the same 384 px features. Scores estimate keeper probability. Only the 1750 MoE drove updates after 1750.</p><div id="means"></div><p id="change"></p>
+<h2 id="errors">Where did votes differ at similar scores?</h2>
+<p>Within each of ten score bands, compare keeper rates with and without a feature. Gaps are in percentage points, weighted toward bands with both groups. Positive means more keepers with the feature. Higher means above that round’s median. NN is distance to the five closest SigLIP neighbors.</p>
+<label>Analysis <select id="analysis"><option value="current">Production MoE · step 3620</option><option value="change">Change over time · common through-1000 linear head</option></select></label>
+<p>The change compares 3620 with the mean of the three prior surveys. Each screen uses 5,000 within-band vote shuffles. The adjusted column compares each result with the largest standardized effect across all features under shuffled votes. These exploratory checks cannot isolate causation. Features can co-occur.</p>
+<details open><summary>Largest standardized differences</summary><div id="effects"></div></details>
+<h2 id="hold">Original 835-image holdout</h2><p>These 36 keepers and 799 passes come from epoch 10. This measures retention on the original distribution. A later ballot is needed to test the refit on fresh policy draws.</p><div id="tests"></div>
+<h2 id="forward">Forward tests</h2>
 <p>Each table tests predictions on a later ballot. Training includes keepers and passes from both policies. Each successive fit adds the indicated ballot to all previous training data. Original DPP 1250 follows the archive run through 2500. The Floor branch follows Original DPP.</p>
-<p><strong>On the step-1750 Floor draws,</strong> the MoE trained through Floor 1500 raised AP from .380 for production to .464. The original DPP MoE already reached .460. The smaller differences between recent heads remain uncertain. All of them substantially underestimated the 59 keepers.</p>
 <label>Evaluate on <select id="subset"><option>Floor draws</option><option>Pretrained draws</option><option>Both policies</option></select></label>
 <p>Higher average precision (AP) and AUC indicate better ranking. Lower log loss indicates better probability estimates. Expected is the sum of predicted keeper probabilities. Green rows include the latest eligible Floor ballot.</p>
 <main></main>
 <h2>Training sets</h2><div id="fits"></div>
-<p>Training uses the native 900 px images resized for TIPS and SigLIP. Predictions use the 384 px rollout features. Exact duplicate image hashes are excluded from added training data. Evaluation excludes any image hash seen in an earlier ballot or the initial study. This removed five pretrained controls across the three reviews. Cross-validation groups identical live graph wiring. The original 835-image holdout stays separate.</p>
-<p>This is a retrospective comparison. The original DPP and new Floor heads were evaluated after votes were known, using the existing fitting recipe and only earlier judgments. Intervals show the paired change in AP relative to Original DPP with the same architecture, the production through-1000 linear head, and the linear head trained on the same data (3,000 bootstrap samples within each Floor ballot). They do not account for variation across future models or surveys.</p>
+<p>Training uses the native 900 px images resized for TIPS and SigLIP. Predictions use the 384 px rollout features. Exact duplicate image hashes are excluded from added training data. Evaluation excludes any image hash seen in an earlier ballot or the initial study.  Cross-validation groups identical live graph wiring. The original 835-image holdout stays separate.</p>
+<p>This is a retrospective comparison. The original DPP and new Floor heads were evaluated after votes were known, using the existing fitting recipe and only earlier judgments. Intervals show the paired change in AP relative to Original DPP with the same architecture, the production head for each round, and the linear head trained on the same data (3,000 bootstrap samples within each Floor ballot). They do not account for variation across future models or surveys.</p>
 <script type=module>
 const {results,counts}=await fetch('live/floor-heads.json').then(r=>r.json())
 const sel=document.querySelector('select')
@@ -24,9 +34,19 @@ function display(){
  const a=Object.values(g)[0][i],best=Math.max(...Object.values(g).map(v=>v[i].ap))
  return '<h2>Step '+step+' · '+a.yes+' of '+a.count+' kept</h2>'+table(['Training through','AP','AUC','Log loss','Expected','Top 10% kept',...(i?[]:['95% ΔAP vs DPP','vs production','MoE vs linear'])],Object.entries(g).map(([name,v])=>{
  const m=v[i],ap=m.ap.toFixed(3)
- return row([name,m.ap===best?'<strong>'+ap+'</strong>':ap,m.auc.toFixed(3),m.loss.toFixed(4),m.expected.toFixed(1),m.top+' / '+m.topN,...(i?[]:[3,4,5].map(j=>v[j]?v[j].map(x=>x.toFixed(3)).join(' to '):'—'))],name.startsWith('Floor '+(step-250))) }))
+ return row([name,m.ap===best?'<strong>'+ap+'</strong>':ap,m.auc.toFixed(3),m.loss.toFixed(4),m.expected.toFixed(1),m.top+' / '+m.topN,...(i?[]:[3,4,5].map(j=>v[j]?v[j].map(x=>x.toFixed(3)).join(' to '):'—'))],name.startsWith('Floor '+(step==3620?1750:step-250))) }))
  }).join('')
 }
 sel.onchange=display;display()
 document.querySelector('#fits').innerHTML=table(['Floor through','Training images','Keepers','Linear L2','Experts'],Object.entries(counts).map(([step,a])=>row([step,a[0],a[1],a[2],a[3][0]])))
+const {hold,means,interval,agreement}=await fetch('live/floor-rescore3620.json').then(r=>r.json())
+const pct=x=>(100*x).toFixed(2)+'%', pp=x=>(100*x).toFixed(2)
+const heads=Object.keys(hold)
+document.querySelector('#means').innerHTML=table(['Step','Draws',...heads,'MoE rank correlation','Top 40 shared'],['Epoch 10',...Object.keys(means).filter(k=>k!=='Epoch 10')].map(k=>row([k,means[k][0],...means[k].slice(1).map(pct),agreement[k][0].toFixed(3),agreement[k][1]],['1750','3620'].includes(k))))
+document.querySelector('#change').textContent='1750 to 3620, mean MoE score increased by '+pp(means[3620][2]-means[1750][2])+' points before refitting and '+pp(means[3620][4]-means[1750][4])+' after. The 95% bootstrap interval for the change in that gain is '+interval[4].map(pp).join(' to ')+' points. This captures sampling uncertainty for fixed models.'
+document.querySelector('#tests').innerHTML=table(['Head','AP','AUC','Log loss','Expected'],heads.map(k=>row([k,...['ap','auc','loss','expected'].map(m=>hold[k][m].toFixed(4))])))
+const e=await fetch('live/floor-errors3620.json').then(r=>r.json()), pick=document.querySelector('#analysis')
+pick.onchange=()=>{const now=pick.value==='current'
+document.querySelector('#effects').innerHTML=table(['Feature',...(now?['3620']:['1250','1500','1750','3620','Change']),'P','Adjusted P'],e[pick.value].map(([k,...v])=>row([k,...v.slice(0,now?1:5).map(pp),...v.slice(-2).map(x=>x.toFixed(3))])))}
+pick.onchange()
 </script></html>

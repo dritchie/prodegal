@@ -33,14 +33,28 @@ if(dpp||floor){
 $('#intro').textContent=rows.length+' independent evaluation images at 384 × 384. Rank numbers show R0 keeper probability order. These images are separate from blind reviews.'
 if(floor){
  $('h1').textContent='Floor DPP · Independent audit · '+step
- $('nav').innerHTML='<a href="training.html?run=floor'+(step>=1500?step:"")+'">Floor training</a>'
+ $('nav').innerHTML='<a href="training.html?run=floor'+(step>=2000?"live":step>=1500?step:"")+'">Floor training</a>'
  const div=document.createElement('div')
  $('section').after(div)
  const table=(labels,entries,format)=>'<div style="overflow:auto"><table style="min-width:830px"><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+entries.map(([label,values])=>'<tr><td>'+label+'</td>'+values.map((v,i)=>'<td>'+format(v,i)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
  div.innerHTML='<h2>Independent draws</h2><p>Each sample uses the through-1000 linear classifier. Epoch 10 uses an earlier control sample. Start is the shared step-1000 checkpoint. The two step-1250 branches also differ in classifier and feature centering. These are descriptive scores, not measured keeper rates.</p><select id="slice"><option>All</option><option>Highest 40</option><option>Lowest 40</option></select><div id="samples"></div><h2>Training batches</h2><p>Each row averages 50 updates. Seven measures sevenfold disks. Distance uses five SigLIP neighbors in each batch, so its reference set is smaller than in the independent draws.</p>'+table(['Run · end step','Disk','Seven','Hyperbolic','Wallpaper','Relief','Cross relief','Advection','Bloom','Distance'],Object.entries(comparison.blocks).flatMap(([k,v])=>v.map((a,i)=>[k+' · '+(1050+i*50),a])),(v,i)=>i===8?v.toFixed(4):pct(v))
+ if(step>=2000)div.querySelector('p').textContent='The through-1750 MoE rescores all independent samples, including a historical epoch-10 control. The training head switched after step 1750. Original DPP and Floor 1250 are separate branches. No human judgments enter this audit.'
  const samples=()=>$('#samples').innerHTML=table(['Sample','Count','Score','Distance','Nodes','Flat','Chroma','Contrast','Edge','Relief','Hyperbolic','Wallpaper','Bloom',...(step>=1500?['Cross relief']:[])],Object.entries(comparison.stats).map(([k,v])=>[k,v[$('#slice').selectedIndex]]),(v,i)=>i===0?v:i===3?v.toFixed(1):i===2?v.toFixed(4):[5,6,7].includes(i)?v.toFixed(3):pct(v))
  $('#slice').onchange=samples
  samples()
+ if(step===3620){
+  div.insertAdjacentHTML('afterbegin',`
+   <h2>Overnight review · paused</h2>
+   <p>Training stopped after 3,622 updates. This independent sample comes from the last saved policy at 3,620. The blind survey uses separate draws. The four-expert keeper classifier stayed fixed after 1,750. Its predictions still need a human check.</p>
+   <h3>Smaller graphs, higher scores, similar visual distances</h3>
+   <p>Comparing updates 1,751–1,800 with 3,573–3,622, mean training score rose from 8.28% to 12.60%, mean reward from −3.064 to −2.692 and generated nodes fell from 63.8 to 53.7. Mean node cost fell from 0.109 to 0.084. Per-token KL rose from 0.0058 to 0.0143. The five-neighbor distance moved from 0.1171 to 0.1179. The table below uses larger pools, so compare distances within each series.</p>
+   <p>Of 239,616 attempted training renders after 1,750, 238,777 succeeded. All 383 successful audit draws at 3,620 have distinct image hashes and distinct wirings. Thirteen are nearly black, the same count as at 1,750.</p>
+   <h3>One surface treatment, many different compositions</h3>
+   <p>Relief or cross relief occurs in 82.5% of this sample, including 36 of the highest 40 and 30 of the lowest 40. Rings, ridges and glints recur even when the underlying geometry differs. Some images use these to define a focal point. In others, the texture competes with it. Dark fields and faint fragments dominate the bottom ranks, alongside a few simple silhouettes.</p>
+   <p>Pooling 1,750 and 2,000 against 3,500 and 3,620, bloom rose from 32% to 45%, grain from 34% to 47% and vignette from 43% to 53%. Compositing fell from 84% to 71%. These are graph occurrences, and an operation can be visually subtle.</p>
+   <section>${[2000,3620].map(n=>['top','bottom'].map(k=>`<figure><a href="live/floor-audit${n}/${k}.jpg"><img src="live/floor-audit${n}/${k}.jpg" alt="${k} sixteen at ${n}"></a><figcaption>Step ${n} · ${k} 16 by keeper score</figcaption></figure>`).join('')).join('')}</section>
+   <p>At 3,620 the matching linear head shares 37 of the MoE’s top 40. The original linear model shares 24. Agreement among current heads cannot establish that the increased scores translate into more keepers.</p>`)
+ }
  if(step===1750){
   const old=(await fetch('live/blind-floor1500-v2/results.json').then(r=>r.json())).find(r=>r.number===696)
   div.insertAdjacentHTML('afterbegin','<h2>What changed since 1500?</h2><p>In the final 50 training batches, mean prediction rose from 7.33% to 7.87%. In independent samples it fell from 8.62% to 7.71%. These are different draws, and neither comparison measures human preferences.</p><p>Cross relief rose from 42.6% to 47.0% in training. It occurs in 28 of the top 40 and 12 of the bottom 40 here. At step 1500 you kept 15.4% with it and 14.6% without. Disks stayed near 9% in training but occupy 10 of these top 40 positions, up from three.</p><p>The second-ranked draw resembles a disk you passed on at step 1500. Strong symmetry and dense detail return with little separation between foreground and background. The two images differ in their central motif.</p><div style="display:flex;gap:1rem;max-width:580px"><figure><img src="'+dir+rows[1].name+'.webp"><figcaption>1750 · Independent draw #2</figcaption></figure><figure><img src="live/blind-floor1500-v2/'+old.file+'.webp"><figcaption>1500 · Ballot #696 · Pass</figcaption></figure></div>')
@@ -48,7 +62,7 @@ if(floor){
  if(step===1500){
   div.insertAdjacentHTML('afterbegin','<h2>What changed since 1250?</h2><p>Cross relief increased in every 50-update block, from 33% to 43% across the Floor run. It appears in 26 of the 40 highest scoring draws here. In the earlier 1250 ballot you kept 8 of 130 with cross relief and 26 of 251 without. These overlapping graph features do not establish a cause.</p><p>Nearly black draws fell from 23 of 382 to 9 of 383. Several high-ranked images still have very faint subjects on dark backgrounds. Others have strong contours and bright, metallic highlights that can obscure the underlying structure.</p><p>Disk frequency varies across samples. The audit rose from 6.0% to 12.8%, while the much larger final 50 training batches stayed at about 9%.</p>')
  }
- for(const el of [$('#intro'),$('details p')])el.textContent=el.textContent.replace('R0','through-1000 linear')
+ for(const el of [$('#intro'),$('details p')])el.textContent=el.textContent.replace('R0',step>=2000?'Floor 1750 MoE':'through-1000 linear')
 }
 for(const [label,value] of Object.entries({'Mean prediction':pct(g.meanScore),'Median live nodes':g.nodes,'Distinct wirings':g.shapes,'Relief lighting':pct((g.ops.relief||0)/g.n),'Hyperbolic or wallpaper':pct(g.tiled/g.n),'Nearly black':pct(g.black/g.n)})){
  const p=document.createElement('p'); p.textContent=label; const b=document.createElement('b'); b.textContent=value;p.append(b);$('section').append(p)

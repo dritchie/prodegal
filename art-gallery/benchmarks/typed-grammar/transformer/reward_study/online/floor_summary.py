@@ -1,5 +1,5 @@
 """Matched, disjoint Floor audit. No pending review data."""
-import json
+import json,sys
 from pathlib import Path
 import numpy as np
 import trends as t
@@ -9,9 +9,10 @@ out=Path('../../../../dist/graph-training/rloo/keeper-e10/live')
 read=t.read
 result={}
 step=t.target
-assert t.floor and step in (1250,1500,1750)
+assert t.floor and step>=1250 and (step%250==0 or "--paused" in sys.argv)
 samples=[('Epoch 10','eval1000'),('Start','audit1000'),('Original DPP','dpp-audit1250'),('Floor 1250','floor-audit1250')]
 for end in range(1500,step+1,250):samples.append((f'Floor {end}',f'floor-audit{end}'))
+if step%250:samples.append((f'Floor {step}',f'floor-audit{step}'))
 for label,folder in samples:
     path=d/folder
     if label=='Epoch 10':
@@ -22,7 +23,7 @@ for label,folder in samples:
     else:
         rows=read(out/folder/'data.json')['rows']
         pred={}
-        start=int(folder[-4:])
+        start=int(folder.split('audit')[-1])
         for i in range(start,start+3):
             z=np.load(path/f'features-{i}.npz')
             scores=[t.score(x) for x in z['tips']]

@@ -3,11 +3,11 @@ import json,subprocess,sys,time,traceback
 from keeper_e10_draw import out
 from keeper_e10_render import save
 branch='floor' if '--floor' in sys.argv else 'dpp'
-limit=1750 if '--1750' in sys.argv else 1500 if '--1500' in sys.argv else 1250
+limit=2000 if '--2000' in sys.argv else 1750 if '--1750' in sys.argv else 1500 if '--1500' in sys.argv else 1250
 prefix=branch
 prior=[];prior_counts=[]
 if limit>1250:
-    prev='floor1500' if limit==1750 else 'floor'
+    prev=f'floor{limit-250}' if limit>=1750 else 'floor'
     assert branch=='floor'
     prior=json.loads((out/f'{prev}-run.json').read_text())['rows']
     prior_counts=json.loads((out/f'{prev}-nodes.json').read_text())
