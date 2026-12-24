@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grammar studies · 01</title>
+<style>
+*{box-sizing:border-box}body{background:#151617;color:#f6f4ec;font:15px/1.5 system-ui;margin:0;padding:0 3vw 40px}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}header{padding:32px 0 18px}
+h1,h2{font:normal 40px Georgia;margin:4px 0}h2{font-size:30px;margin:32px 0 12px}p{max-width:78ch;color:#cecfc9}
+small,label,figcaption{color:#bcbbb5}small{letter-spacing:.14em}button,select,input,a{color:inherit;font:inherit}a{color:#d8eeaa}
+button,select,input{background:#252728;border:1px solid #494948;padding:7px 13px;border-radius:7px;cursor:pointer}
+button:hover,[aria-pressed=true]{background:#d8eeaa;color:#162113}input{cursor:text;max-width:100%}
+nav{position:sticky;top:0;background:#151617;z-index:1;padding:12px 0;border-top:1px solid #3b3c39}
+#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--sz,190px)),1fr));gap:12px}
+#tiles button{border:0;padding:0;background:none;color:inherit;text-align:left}img{width:100%;display:block;aspect-ratio:1;object-fit:contain}#tiles button:hover img{outline:2px solid #d8eeaa}
+figcaption{margin:5px 0 7px;font:12px monospace}dialog{border:0;background:#151617;color:inherit;width:100vw;max-width:none;height:100dvh;max-height:none;padding:16px;margin:0}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr);gap:14px}
+body:has(dialog[open]){overflow:hidden}
+#stage{display:grid;grid-template-columns:1fr minmax(305px,29%);min-height:0;gap:18px}
+#view{overflow:auto;display:grid;background:#101010;min-width:0;cursor:zoom-in}
+#view img{height:100%;min-height:0;max-height:calc(100dvh - 100px);margin:auto}
+#view.zoom img{width:900px;height:900px;max-height:none;cursor:zoom-out}
+aside{overflow:auto;padding-right:8px}summary{cursor:pointer;padding:8px 0}details{border-top:1px solid #393a38}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:#cbcec5}b{color:#d8eeaa}
+#report{max-width:1020px;margin:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px;border-bottom:1px solid #373938}
+th:first-child,td:first-child{text-align:left}section{overflow:auto}#inventory{max-height:62vh}th{position:sticky;top:0;background:#222425}
+@media(max-width:740px){#stage{grid-template-columns:100%;grid-template-rows:minmax(0,60%) auto}#view img{max-height:50vh}h1{font-size:32px}#tiles{--sz:135px}}
+</style>
+<header><div><small>PRODEGAL &nbsp; / &nbsp; PRETRAINING PILOT</small><h1>Grammar studies</h1></div><div class="row"><button id="gallery" aria-pressed="true">300 draws</button><button id="analysis">Distribution report</button><a href="../graph-language/">Language</a></div></header>
+<main id="browse">
+<nav><div class="row"><select id="group" aria-label="Sample group"><option value="">All draws</option><option>Ordinary</option><option>Targeted</option></select><input id="filter" placeholder="Find an operation" aria-label="Find an operation"><span id="count"></span></div><label>Tile size <input type="range" min="115" max="440" value="190" id="size"></label></nav>
+<div id="tiles">Loading native renders…</div></main>
+<main id="report" hidden></main>
+<dialog id="detail"><div class="row"><span id="title"></span><div class="row"><button id="prev">←</button><button id="next">→</button><button id="zoom">1:1</button><button id="close">Close</button></div></div>
+<div id="stage"><div id="view"><img id="art" alt="Selected artwork"></div><aside id="info"></aside></div></dialog>
+<script type="module" src="viewer.js"></script></html>

@@ -10,7 +10,7 @@ import paint
 import solvers
 import spatial
 import structures
-from graph import Graph, channel, combine, first_flow
+from graph import Graph, channel, combine, first_flow, stage_channel, stage_velocity
 from kernels import f, grid, norm, resize, source
 from renderer import BINARY, LEAVES, UNARY
 
@@ -104,9 +104,7 @@ class Compiler:
 
             def read(b):
                 k = s["channel"]
-                if not bound_parent and k == "density" and k not in b:
-                    k = "luminance"
-                return channel(b, k)
+                return channel(b, k) if bound_parent else stage_channel(b, k)
 
             return self.add("channel", read, bundle)
         key = (signature(s), n)
@@ -136,7 +134,11 @@ class Compiler:
                 if s.get("artwork")
                 else self.parents.get(s.get("parent"), self.binding)
             )
-            return self.add("vectorChannel", lambda b: (resize(b["u"], 96), resize(b["v"], 96)), b)
+            def read_velocity(bundle):
+                u, v = stage_velocity(bundle)
+                return resize(u, 96), resize(v, 96)
+
+            return self.add("vectorChannel", read_velocity, b)
         if op in ("gradient", "curl", "directionField", "vector"):
             deps = [
                 self.field(s[k], 192 if op == "directionField" else 96)

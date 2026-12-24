@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Artwork language · Conformance</title>
+<style>
+body{max-width:1080px;margin:auto;background:#f6f5ef;color:#153e38;font:16px/1.52 system-ui;padding:0 4% 48px}
+header{background:#143630;color:white;padding:30px 5%;border-radius:0 0 20px 20px} header a{color:#bcede2}
+small{letter-spacing:.12em;color:#bcede2}h1,h2{font:normal clamp(32px,5vw,56px)/1.1 Georgia;margin:16px 0}h2{font-size:32px;margin-top:38px}
+a{color:#11685a}nav{display:flex;flex-wrap:wrap;gap:16px;margin:20px 0}p{max-width:78ch}
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px}
+canvas{width:100%;display:block;border-radius:6px}figure{margin:0}figcaption{font-size:14px;margin-top:5px}
+input{font:inherit;padding:12px;width:100%;box-sizing:border-box;border:1px solid #85a39c;border-radius:8px}
+summary{cursor:pointer;padding:10px 0;font-weight:600}summary span{font-weight:400;color:#506c65;margin-left:15px}
+details{border-bottom:1px solid #c9d5cf;overflow-wrap:anywhere}details[open]{padding:0 12px;background:white}table{border-collapse:collapse;font-size:14px;width:100%;text-align:left}td,th{border-bottom:1px solid #c9d5cf;padding:7px;overflow-wrap:anywhere}section{overflow:auto}code{font-size:14px}
+</style>
+<header><small>REFERENCE IMPLEMENTATION &nbsp; / &nbsp; V2</small>
+<h1>Artwork language</h1><div id="summary">Loading checks…</div></header>
+<nav><a href="#fixtures">Render examples</a><a href="#schema">Specification</a><a href="#tests">Test results</a><a href="data.json">JSON evidence</a><a href="../graph-coverage/">Epoch 10 audit</a></nav>
+<p id="counts"></p>
+<p><strong id="match"></strong> The reference grammar checks port types, channel choices and numeric domains without a training corpus. Whole-graph validation follows decoding. These checks cover the active editor and targeted engine features. They do not certify every possible graph or a future training tokenizer.</p>
+<div id="replay"></div>
+<h2 id="fixtures">Render examples</h2>
+<p>JavaScript replays at diagnostic resolution. The examples include a nearly blank growth result to illustrate why execution alone cannot establish that a graph is visually interesting.</p>
+<div id="grid"></div>
+<h2 id="schema">Instruction reference</h2>
+<p>Each form has named inputs and outputs. Optional inputs carry a question mark. Defaults come from editor presets and renderer settings. Inactive controls can become relevant when inputs or settings change. Bounds are in engine units. Extremely large finite endpoints denote open-ended editor ranges.</p>
+<input id="query" placeholder="Search forms and parameter names" aria-label="Search forms">
+<div id="forms"></div>
+<h2 id="tests">Paired render checks</h2>
+<p>Mean absolute differences use 8-bit RGB values over every pixel at 192 × 192. A zero changed-pixel count means exact agreement at this resolution. A flat output can still pass. The suite includes boundary tests at the token level separately from these renders.</p>
+<input id="test" placeholder="Search fixtures" aria-label="Search fixtures">
+<section id="results"></section>
+<script type="module">
+import {renderPixels} from '../engine.js'
+const el=k=>document.getElementById(k),fmt=JSON.stringify
+const table=(keys,rows)=>'<table><thead><tr>'+keys.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+const {spec,checks,values,controls,results,examples,size}=await fetch('data.json').then(r=>r.json())
+el('summary').textContent=checks.editor+' editor nodes  ·  '+Object.keys(spec.forms).length+' instruction forms  ·  '+results.length+' JS and CUDA render pairs'
+el('counts').textContent=values+' token round trips across '+controls+' parameter slots. The nominal connection matrix checked '+checks.legal.toLocaleString()+' compatible and '+checks.excluded.toLocaleString()+' incompatible port pairs. Separate tests checked scalar ranges, long references, shared branches and '+checks.palettes+' palettes from both gallery samplers.'
+el('match').textContent=results.filter(x=>!x.changed).length+' of '+results.length+' renders match pixel for pixel. Differences are listed first below.'
+fetch('replay.json').then(r=>r.ok?r.json():null).then(d=>{
+ if(!d)return
+ el('replay').innerHTML='<h2>CUDA replay after the channel fix</h2><p>All '+d.total+' original attempts executed, including 374 at 900 × 900 and 500 at 192 × 192. All '+d.gallery+' published gallery images retained identical RGB pixels.</p><details><summary>Previously failing native draws · comparison with JavaScript</summary><p>These whole-program differences are separate from the isolated channel tests below. IDs refer to the original candidate pool.</p>'+table(['Candidate','Mean RGB error','Peak error','Pixels changed'],d.checks.sort((a,b)=>b.mae-a.mae).map(x=>[x.id,x.mae.toFixed(4),x.peak,x.changed]))+'</details>'
+})
+const ports=(p,opts=[])=>Object.entries(p).map(([k,v])=>k+(opts.includes(k)?'?':'')+' ('+v+')').join(', ')||'—'
+function show(){
+ const q=el('query').value.toLowerCase()
+ el('forms').innerHTML=Object.entries(spec.forms).filter(([k,f])=>[k,...Object.keys(f.params)].join(' ').toLowerCase().includes(q)).map(([k,f])=>
+ '<details><summary>'+k+'<span>'+ports(f.inputs,f.optional)+' → '+ports(f.outputs)+'</span></summary>'+
+ table(['Parameter','Domain','Default','Active at defaults'],Object.entries(f.params).map(([name,d])=>[name,'<code>'+fmt(d)+'</code>',fmt(f.defaults[name])??'implicit',f.active.includes(name)?'Yes':'No']))+'</details>').join('')||'No matches'
+}
+function tests(){
+ const q=el('test').value.toLowerCase()
+ el('results').innerHTML=table(['Fixture','Mean RGB error','Peak error','Pixels changed'],results.filter(x=>x.name.toLowerCase().includes(q)).sort((a,b)=>b.mae-a.mae).map(x=>[x.name,x.mae.toFixed(5),x.max,x.changed]))
+}
+show();tests();el('test').oninput=tests;el('query').oninput=show
+for(const {name,program} of examples){
+ const fig=document.createElement('figure'),c=document.createElement('canvas'),caption=document.createElement('figcaption')
+ c.width=c.height=size;caption.textContent=name;fig.append(c,caption);el('grid').append(fig)
+ c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(renderPixels(program,size)),size,size),0,0)
+}
+</script></html>

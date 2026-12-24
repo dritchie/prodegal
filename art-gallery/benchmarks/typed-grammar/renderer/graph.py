@@ -27,6 +27,33 @@ def gradient(a):
     )
 
 
+def stage_velocity(b):
+    """Match engine.js stageBundle without mutating a shared DAG input."""
+    if "u" in b and "v" in b:
+        return b["u"], b["v"]
+    height = b["height"] if "height" in b else channel(b, "luminance")
+    dx, dy = gradient(height)
+    return (b["u"] if "u" in b else f(dy * 30),
+            b["v"] if "v" in b else f(-dx * 30))
+
+
+def stage_channel(b, key):
+    # Image-only stages need not carry a simulation bundle. Derive missing
+    # fields on demand from the current stage, after any spatial transforms.
+    if key in b:
+        return b[key]
+    if key in ("chemA", "chemB", "coverage"):
+        return torch.full_like(b["color"][..., 0], 0 if key == "chemB" else 1)
+    if key in ("density", "height"):
+        return channel(b, "luminance")
+    if key in ("speed", "vorticity", "orientation"):
+        u, v = stage_velocity(b)
+        b = dict(b, u=u, v=v)
+    if key in ("normalX", "normalY", "age", "region", "thickness", "tangent") and "height" not in b:
+        b = dict(b, height=channel(b, "luminance"))
+    return channel(b, key)
+
+
 def channel(b, key):
     if key in b:
         return b[key]
@@ -114,9 +141,7 @@ class Graph:
         if s["op"] == "channel":
             if s.get("parent") in self.parents:
                 return channel(self.parents[s["parent"]], s["channel"])
-            if s["channel"] == "density" and "density" not in self.binding:
-                return channel(self.binding, "luminance")
-            return channel(self.binding, s["channel"])
+            return stage_channel(self.binding, s["channel"])
         key = (n, json.dumps(s, sort_keys=True))
         if key not in self.cache:
             self.cache[key] = f(self.scalar(s, n))
@@ -162,7 +187,8 @@ class Graph:
                 if s.get("artwork")
                 else self.parents.get(s.get("parent"), self.binding)
             )
-            return resize(b["u"], 96), resize(b["v"], 96)
+            u, v = stage_velocity(b)
+            return resize(u, 96), resize(v, 96)
         if op == "vector":
             return tuple(f((self.field(s[k], 96) - 0.5) * 2 * m) for k in ("x", "y"))
         if op in ("add", "vectorAdd"):
