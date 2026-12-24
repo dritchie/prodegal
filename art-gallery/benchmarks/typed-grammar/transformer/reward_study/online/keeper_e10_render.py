@@ -6,7 +6,7 @@ def save(path,value):
     temp=path.with_suffix('.part')
     temp.write_text(json.dumps(value,separators=(',',':')))
     temp.replace(path)
-def render(n,row):
+def render(n,row,*,d=d,out=out,thumbnail=True):
     cache=d/f'render-{n}.json'
     if cache.exists():return json.loads(cache.read_text())
     info=dict(id=n,status=row['stage'])
@@ -17,7 +17,7 @@ def render(n,row):
             im=Image.frombytes('RGBA',(900,900),raw).convert('RGB')
             name=f'{n}.webp'
             im.save(out/name,'WEBP',lossless=True,method=1)
-            im.resize((240,240),Image.Resampling.LANCZOS).save(out/f'{n}-s.webp','WEBP',quality=90,method=2)
+            if thumbnail:im.resize((240,240),Image.Resampling.LANCZOS).save(out/f'{n}-s.webp','WEBP',quality=90,method=2)
             info.update(status='ok',sha=hashlib.sha256((out/name).read_bytes()).hexdigest())
         except (sp.SubprocessError,ValueError,AssertionError) as exc:
             info.update(status='failed',error=str(exc)[:200])

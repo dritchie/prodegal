@@ -112,3 +112,10 @@ The final decision for this corpus uses exact RGB equality at 192×192, supersed
 Run python3 filter-status.py locally to mirror the counters and discarded RGB values into the ignored graph-render/data directory. Serve art-gallery/dist and open /graph-render/. The mirror reconnects after SSH interruptions and can be restarted independently.
 
 Run bash refill192.sh concurrently in the same remote directory. It replays committed reports using the frozen src tree. Each discard or failure creates one new ordinary draw or one draw with the original target. The producer writes groups of 1,000 per stratum and flushes smaller tails at the end of each pass. Each refill192/part-*.request records parent IDs and targets. Both jobs resume independently. The filter reads the original million first, then replacement shards in ID order until exactly one million renders survive. Use the target field for splits because replacement shards can be shorter and ordinary shards can follow targeted ones.
+
+## Supplementary keeper gallery
+
+Serve art-gallery/dist on localhost:5173. From benchmarks/typed-grammar/transformer/reward_study run
+`~/opt/miniconda3/bin/python3 online/grammar_keepers.py` with Node on PATH and the usual Endymion SSH connection available. Open http://localhost:5173/graph-training/rloo/keeper-e10/?review=grammar in one tab. The local service on port 8789 runs independently of the browser and resumes from disk.
+
+The service fetches checksum-checked accepted shards on demand, renders lossless 900×900 WebPs and fills up to 200 unseen slots. Keep online/grammar_live (shards, manifest, votes, render records) and dist/graph-training/rloo/keeper-e10/grammar-live (images) together. Both directories are local and ignored. Back them up before cleaning generated files. Use the study ID and original graph ID together when joining votes, and check the image SHA-256 against the manifest. Only viewed IDs have labels. This is a separate corpus sample with no classifier training attached.
