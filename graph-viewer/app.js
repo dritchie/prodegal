@@ -1,6 +1,7 @@
 import {channelLabel,describe,portLabel} from './field-types.js';
 import {connections} from './connections.js';
-import {wire,deleteNode} from './wiring.js';
+import {nodeMenu} from './node-menu.js';
+import {wire,deleteNode,addNode} from './wiring.js';
 import {EditorHistory,nodeKey} from './editor.js?v=warp-distance-1';
 import {parameterControl,groupParameterRows} from './parameter-controls.js?v=warp-distance-1';
 import {nodeDescription} from './help.js?v=warp-distance-1';
@@ -36,7 +37,37 @@ const wiring=connections(graph,()=>model,buttons,async(edits,pair)=>{
  history.replace(history.program,edits);
  persist();
  if(await load(history.program,{editing:true}))wiring.open(pair.source,pair.target);
-});
+},(...args)=>menu.open(...args));
+const menu=nodeMenu(graph,()=>model,async(record,context,point,strict)=>{
+ if(model.nodes.length>=1500){$('#message').textContent='Graph size limit reached.';return;}
+ cancelAnimationFrame(editFrame);
+ const rect=world.getBoundingClientRect();
+ const x=(point.x-rect.left)/view.k,y=(point.y-rect.top)/view.k;
+ const inserting=context.source&&context.target;
+ const width=280,height=Math.max(106,48+Math.ceil(title(record.op).length/13)*28);
+ const left=x-(inserting||!context.source&&!context.target?width/2:context.target?width:0);
+ // Short edges usually have less than a node's width between their endpoints.
+ // Find the closest open row without moving either endpoint.
+ let top=y-height/2;
+ if(inserting){
+  const clear=t=>model.nodes.every(n=>left+width+16<n.x||left>n.x+n.width+16||t+height+16<n.y||t>n.y+n.height+16);
+  for(let step=1;!clear(top);step++){
+   const offset=Math.ceil(step/2)*(height+32);
+   top=y-height/2+(step%2?offset:-offset);
+  }
+ }
+ record.position={x:left,y:top};
+ const {edits,changes}=addNode(model,record,context,strict);
+ history.replace(history.program,edits);persist();
+ if(await load(history.program,{editing:true,selectId:record.target})){
+  if(!inserting&&changes.length){
+   const {source,target}=changes[0];
+   const a=model.byId.get(source),b=model.byId.get(target);
+   if(changes.length>1||b.sockets.length>1||a.outputs.length>1)wiring.open(source,target);
+  }
+  graph.focus({preventScroll:true});
+ }
+},()=>wiring.close());
 function removeSelected(){
  if(!model||selected===model.root||drag||!model.byId.has(selected))return;
  cancelAnimationFrame(editFrame);
@@ -154,7 +185,8 @@ function computeLayout(next){
   current.postMessage(layoutInput(next));
  });
 }
-async function load(program,{editing=false,restoreHistory=null}={}){
+async function load(program,{editing=false,restoreHistory=null,selectId=null}={}){
+ menu.hide();
  const oldModel=model,oldSelected=model?.nodes.find(n=>n.id===selected),oldOutput=$('#preview-channel').value,oldView={...view},oldScroll=$('#preview-panel').scrollTop;
  if(!editing)sectionState.clear();
  const request=++loadRequest;
@@ -163,7 +195,7 @@ async function load(program,{editing=false,restoreHistory=null}={}){
  const next=wire(buildGraph(program),edits);
  try{validateProgram(next.result);}catch(error){const root=next.byId.get(next.root);root.issue=error.message;root.blocked=true;}
  if(next.nodes.length>1500)throw new Error('This graph is too large to display.');
- if(editing&&oldModel){const previous=new Map(oldModel.nodes.map(n=>[nodeKey(n),n]));for(const n of next.nodes){const old=previous.get(nodeKey(n))??history.removedPositions?.get(nodeKey(n));Object.assign(n,old?{x:old.x,y:old.y,initialPosition:old.initialPosition}:{x:oldSelected?.x??30,y:(oldSelected?.y??30)+next.nodes.indexOf(n)*10,initialPosition:{x:30,y:30}});}next.width=oldModel.width;next.height=oldModel.height;for(const e of next.connections){const old=oldModel.connections.find(x=>x.source===e.source&&x.target===e.target);if(old)e.route=old.route;}}
+ if(editing&&oldModel){const previous=new Map(oldModel.nodes.map(n=>[nodeKey(n),n]));for(const n of next.nodes){const old=previous.get(nodeKey(n))??history.removedPositions?.get(nodeKey(n))??(n.added?n:null);Object.assign(n,old?{x:old.x,y:old.y,initialPosition:old.initialPosition}:{x:oldSelected?.x??30,y:(oldSelected?.y??30)+next.nodes.indexOf(n)*10,initialPosition:{x:30,y:30}});}next.width=oldModel.width;next.height=oldModel.height;for(const e of next.connections){const old=oldModel.connections.find(x=>x.source===e.source&&x.target===e.target);if(old)e.route=old.route;}}
  else{$('#message').textContent='Arranging…';$('#layout').disabled=true;applyLayout(next,await computeLayout(next));}if(request!==loadRequest)return;
  if(!editing){history=restoreHistory??new EditorHistory(next.program,edits);initialValues=history.initialValues??=new Map();if(documentKey==='draft'&&!restoreHistory)history.savedJSON=null;documents.set(documentKey,history);}else history.program=next.program;updateHistory();
  if(drag){const pointer=drag.pointer;drag=null;graph.classList.remove('dragging');if(graph.hasPointerCapture(pointer))graph.releasePointerCapture(pointer);}clearTimeout(renderTimer);stopWorker();model=next;updateHistory();cache.clear();lastResult=null;updateBackend();buttons.clear();$('#nodes').replaceChildren();$('#links').replaceChildren();
@@ -178,7 +210,7 @@ async function load(program,{editing=false,restoreHistory=null}={}){
  const message=$('#message');
  message.textContent=[errors.length&&errors.length+' error'+(errors.length===1?'':'s'),unused.length&&unused.length+' unused'].filter(Boolean).join(' · ');
 
- view=editing?oldView:{x:28,y:Math.max(30,(graph.clientHeight-model.height*.85)/2),k:.85};transform();const selection=editing?model.nodes.find(n=>nodeKey(n)===nodeKey(oldSelected??{})):null;select(selection?.id??model.root,editing?oldOutput:null);if(editing)$('#preview-panel').scrollTop=oldScroll;return true;
+ view=editing?oldView:{x:28,y:Math.max(30,(graph.clientHeight-model.height*.85)/2),k:.85};transform();const selection=editing?model.nodes.find(n=>nodeKey(n)===nodeKey(oldSelected??{})):null;select(selectId??selection?.id??model.root,editing&&!selectId?oldOutput:null);if(editing)$('#preview-panel').scrollTop=selectId?0:oldScroll;return true;
  }catch(error){if(request===loadRequest)$('#message').textContent=error.message;return false;}
  finally{if(request===loadRequest)$('#layout').disabled=false;}
 }
@@ -193,7 +225,23 @@ $('#open').onclick=()=>$('#file').click();
 async function openFile(file){if(galleryMode||!file)return;try{if(file.size>5e6)throw new Error('Choose a JSON file smaller than 5 MB.');const data=JSON.parse(await file.text());const program=renameOperations(data.genome??data.g??data);documentKey='file:'+file.name+':'+Date.now();if(!await load(program))return;const option=new Option(file.name,documentKey);$('#examples').add(option);$('#examples').value=documentKey;}catch(error){$('#message').textContent=error.message;}finally{$('#file').value='';}}
 $('#file').onchange=e=>openFile(e.target.files[0]);
 graph.ondragover=e=>e.preventDefault();graph.ondrop=e=>{e.preventDefault();openFile(e.dataTransfer.files[0]);};
-$('#layout').onclick=()=>{wiring.close();for(const n of model.nodes){Object.assign(n,n.initialPosition);positionNode(n);}updateLinks();};
+$('#layout').onclick=async()=>{
+ if(!model)return;
+ const current=model,revision=loadRequest,button=$('#layout');
+ button.disabled=true;
+ try{
+  const result=await computeLayout(current);
+  if(revision!==loadRequest||current!==model)return;
+  wiring.close();
+  applyLayout(current,result);
+  for(const n of current.nodes)positionNode(n);
+  updateLinks();
+ }catch(error){
+  if(revision===loadRequest)$('#message').textContent=error.message;
+ }finally{
+  if(revision===loadRequest)button.disabled=false;
+ }
+};
 $('#fit').onclick=fit;$('#plus').onclick=()=>zoom(1.2);$('#minus').onclick=()=>zoom(1/1.2);
 graph.addEventListener('wheel',e=>{e.preventDefault();if(drag)return;const rect=graph.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-rect.left,e.clientY-rect.top);},{passive:false});
 graph.tabIndex=-1;

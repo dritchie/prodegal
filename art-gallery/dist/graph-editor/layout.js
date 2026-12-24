@@ -37,7 +37,17 @@ export function applyLayout(model,result){
 export function connectionPoints(edge,lookup){
  const a=lookup.get(edge.source),b=lookup.get(edge.target),start={x:a.x+a.width,y:a.y+a.height/2},end={x:b.x,y:b.y+b.height/2};
  const original=edge.route;
- if(!original)return [start,end];
+ if(!original){
+  // A newly inserted node may occupy a neighboring row. Leave from the
+  // right and return to the left instead of drawing through both nodes.
+  if(end.x<=start.x){
+   const y=Math.abs(start.y-end.y)>(a.height+b.height)/2
+    ?(start.y+end.y)/2+Math.sign(start.y-end.y)*Math.min(8,(Math.abs(start.y-end.y)-(a.height+b.height)/2)/4)
+    :Math.min(a.y,b.y)-32;
+   return [start,{x:start.x+24,y:start.y},{x:start.x+24,y},{x:end.x-24,y},{x:end.x-24,y:end.y},end];
+  }
+  return [start,end];
+ }
  if(start.x===original[0].x&&start.y===original[0].y&&end.x===original.at(-1).x&&end.y===original.at(-1).y)return original;
  if(original.length===2){const mid=(start.x+end.x)/2;return [start,{x:mid,y:start.y},{x:mid,y:end.y},end];}
  const points=original.map(p=>({...p}));points[0]=start;points[1].y=start.y;points[points.length-2].y=end.y;points[points.length-1]=end;return points;

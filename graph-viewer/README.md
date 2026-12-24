@@ -8,7 +8,7 @@ npm run build
 npm start
 ```
 
-Open http://localhost:5174. Select a node to render its output. Click and drag any node to select and reposition it in one gesture; its links follow without rerendering. Auto-layout restores the original arrangement without changing pan or zoom. Node positions are temporary and reset when loading another graph. Drag the divider to resize the graph and preview panels without changing the view; the focused divider also supports arrow keys. Drag the background to pan; scroll or use +/− to zoom; press F to fit. The preview shows scalar fields in grayscale and vector fields as velocity magnitude. Image operations use the gallery renderer. Rendering runs in a cancellable worker. Completed workers stay alive to reuse compiled shaders, GPU resources, and simulation caches.
+Open http://localhost:5174. Select a node to render its output. Click and drag any node to select and reposition it in one gesture; its links follow without rerendering. Auto-layout recalculates positions and wire routes for the current graph, including disconnected nodes, without changing pan or zoom. Node positions are temporary and reset when loading another graph. Drag the divider to resize the graph and preview panels without changing the view; the focused divider also supports arrow keys. Drag the background to pan; scroll or use +/− to zoom; press F to fit. The preview shows scalar fields in grayscale and vector fields as velocity magnitude. Image operations use the gallery renderer. Rendering runs in a cancellable worker. Completed workers stay alive to reuse compiled shaders, GPU resources, and simulation caches.
 
 Use **Settings → Renderer** to choose **Fastest available (GPU)** (the default) or **CPU**. The choice is saved in this browser. Settings also shows the backend and last render time. Automatic mode enables the gallery’s WebGL2 resident graph renderer, mixed CPU/GPU graph fallback, and WebGPU simulation preparation. Unsupported operations or unavailable GPU capabilities fall back to CPU. Switching modes resets the worker and preview cache so CPU mode uses a fresh reference renderer.
 
@@ -28,7 +28,7 @@ Category stamps use the selected SVG artwork in `icons/`: pattern tile, arithmet
 
 Operation names match the gallery JSON: **Apply Palette** (`applyPalette`) and **Shade** (`shade`). Opening older JSON files translates their former names without changing the source file.
 
-Auto-layout uses [ELK Layered](https://eclipse.dev/elk/reference/algorithms/org-eclipse-elk-layered.html) through elkjs 0.12.2: crossing minimization, fixed center ports, and reserved routing lanes with clearance around nodes. Connectors use smooth cubic Béziers when the path is clear, with curved detours along the lanes when needed. Curve subdivision checks prevent smoothing from cutting through nodes. The self-hosted layout bundle runs in a dedicated worker. Long connections use routing lanes rather than passing behind intervening nodes. Auto-layout restores these positions and routes without changing pan, zoom, or selection; Fit includes the routed edges. Manual dragging adjusts the route endpoints; use Auto-layout to restore obstacle-free routing after moving nodes. Layout tests check all examples and a dense skip-edge graph for node overlaps, edge/node intersections, deterministic placement, port attachment, and restoration.
+Auto-layout uses [ELK Layered](https://eclipse.dev/elk/reference/algorithms/org-eclipse-elk-layered.html) through elkjs 0.12.2: crossing minimization, fixed center ports, and reserved routing lanes with clearance around nodes. Connectors use smooth cubic Béziers when the path is clear, with curved detours along the lanes when needed. Curve subdivision checks prevent smoothing from cutting through nodes. The self-hosted layout bundle runs in a dedicated worker. Long connections use routing lanes rather than passing behind intervening nodes. Auto-layout recomputes these positions and routes without changing pan, zoom, or selection; Fit includes the routed edges. Manual dragging adjusts the route endpoints; use Auto-layout to restore obstacle-free routing after moving nodes. Layout tests check all examples and a dense skip-edge graph for node overlaps, edge/node intersections, deterministic placement, port attachment, and restoration.
 
 ## Explicit operations and migration
 
@@ -130,3 +130,23 @@ acts on that edge or the selected wire instead.
 Deletion removes the node and all its connections in one undoable edit.
 Other nodes stay in place. Reconnect missing required inputs before saving
 an affected artwork. The standalone draft retains incomplete edits.
+
+## Adding and inserting nodes
+
+Right-click empty canvas or press Shift+A at the cursor. Browse categories or
+type to search by name and keyword. Use the arrow keys and Enter to choose,
+or Escape to cancel. Drag from an output or input to empty canvas to create
+a connected node. A drag shorter than 12 screen pixels does not open the menu.
+The compatibility filter starts enabled for connected edits. Turning it off
+allows type mismatches while still requiring a port to attach the wire.
+
+Right-click an edge to insert an operation. For a bundle, pick the mapping
+in the dropdown, or right-click an individual expanded wire. The other
+mappings stay connected. When an edge is too short, the new node occupies a
+nearby open row. Existing nodes stay in place. Undo reverses the whole edit.
+
+The operation catalog uses independent copies of the example controls as
+defaults. Added nodes have stable IDs and explicit parameter and connection
+records in the draft. On export the editor compiles the reachable nodes to
+the gallery recipe format. Renderer-specific hybrid operations and legacy
+compatibility views are outside the creation catalog.

@@ -40,14 +40,21 @@ export function editProgram(program,node,changes){
   if(v.mode==='hyperbolic'&&1/(v.p??5)+1/(v.q??4)>=.5)throw Error('Hyperbolic P and Q must satisfy 1/P + 1/Q < ½.');
   if(v.op==='linearRemap'&&v.inputMin===v.inputMax)throw Error('Input minimum and maximum must differ.');
   for(const x of Object.values(v))check(x);
- }check(next);validateProgram(next);return next;
+ }check(next);if(!node.added)validateProgram(next);return next;
 }
 export class EditorHistory{
  constructor(program,edits=[]){this.edits=edits;this.program=buildGraph(program).program;this.undoStack=[];this.redoStack=[];this.savedJSON=this.signature();}
  signature(){return JSON.stringify([this.program,this.edits]);}
  snapshot(){return {program:this.program,edits:this.edits};}
- commit(node,changes){const next=editProgram(this.program,node,changes);if(JSON.stringify(next)===JSON.stringify(this.program))return false;const graph=buildGraph(next);
-  for(const e of this.edits)if(!graph.nodes.some(n=>nodeKey(n)===e.to)||e.source&&!graph.nodes.some(n=>nodeKey(n)===e.from))throw Error('This parameter would change the identity of a rewired node.');
+ commit(node,changes){
+  if(node.added){
+   const params=editProgram({[node.id]:node.params},node,changes)[node.id];
+   if(JSON.stringify(params)===JSON.stringify(node.params))return false;
+   return this.replace(this.program,this.edits.map(e=>e.add&&e.target===node.id?{...e,params}:e));
+  }
+  const next=editProgram(this.program,node,changes);if(JSON.stringify(next)===JSON.stringify(this.program))return false;const graph=buildGraph(next);
+  const keys=new Set([...graph.nodes.map(nodeKey),...this.edits.filter(e=>e.add).map(e=>e.to)]);
+  for(const e of this.edits)if(!keys.has(e.to)||e.source&&!keys.has(e.from))throw Error('This parameter would change the identity of a rewired node.');
   return this.replace(next,this.edits);}
  replace(next,edits){this.undoStack.push(this.snapshot());this.edits=edits;if(this.undoStack.length>100)this.undoStack.shift();this.redoStack=[];this.program=next;return true;}
  undo(){if(!this.undoStack.length)return false;this.redoStack.push(this.snapshot());Object.assign(this,this.undoStack.pop());return true;}

@@ -3,7 +3,7 @@ import {channelLabel,describe,names} from './field-types.js';
 import {assignments,patch} from './wiring.js';
 import {outputLabel} from './graph.js?v=warp-distance-1';
 
-export function connections(graph,getModel,buttons,commit){
+export function connections(graph,getModel,buttons,commit,create){
  const tips=diagnostics(graph);
  const hint=document.createElement('div');
  hint.className='wire-hint';hint.hidden=true;graph.append(hint);
@@ -67,7 +67,9 @@ export function connections(graph,getModel,buttons,commit){
     const from=ports.get('o'+output),to=ports.get('i'+port);
     from.classList.add('lit');to.classList.add('lit');
     for(const line of [p,hit])curve(line,point(from),point(to));
+    Object.assign(hit.dataset,{source,target,port});
     hit.onpointerdown=e=>{
+     if(e.button!==0)return;
      e.stopPropagation();svg.querySelector('.chosen')?.classList.remove('chosen');
      hint.textContent=channelLabel(a,output)+' → '+label(port)+'   ·   Delete disconnects this wire   ·   Esc closes';
      chosen=port;p.classList.add('chosen');
@@ -84,7 +86,7 @@ export function connections(graph,getModel,buttons,commit){
   for(const [i,c]of m.connections.entries()){
    const g=links.children[i],tip=document.createElementNS(svg.namespaceURI,'title');
    tip.textContent=c.channels.map(e=>channelLabel(m.byId.get(c.source),e.output)+' → '+label(e.port)).join('\n');g.append(tip);
-   g.onpointerdown=e=>{e.stopPropagation();open(c.source,c.target);};
+   g.onpointerdown=e=>{if(e.button!==0)return;e.stopPropagation();open(c.source,c.target);};
   }
  }
  const handle=el=>el?.closest('.socket,.port');
@@ -106,7 +108,7 @@ export function connections(graph,getModel,buttons,commit){
   if(!el){if(e.target.closest('.node'))close();return;}
   e.preventDefault();e.stopImmediatePropagation();
   if(start){finish(el);return;}
-  start=el;ghost=path();ghost.classList.add('ghost');
+  origin={x:e.clientX,y:e.clientY};start=el;ghost=path();ghost.classList.add('ghost');
  },true);
  window.addEventListener('pointermove',e=>{
   if(!start)return;
@@ -114,13 +116,20 @@ export function connections(graph,getModel,buttons,commit){
   const b={x:(e.clientX-w.left)/a.k,y:(e.clientY-w.top)/a.k};
   start.classList.contains('out')?curve(ghost,a,b):curve(ghost,b,a);
  });
+ let origin;
  window.addEventListener('pointerup',e=>{
+  if(start&&e.button===0&&graph.contains(e.target)&&!e.target.closest('.node,.edge,.hit')&&Math.hypot(e.clientX-origin.x,e.clientY-origin.y)>=12){
+   const id=start.closest('.node').dataset.node,key=start.dataset.port;
+   const context=start.classList.contains('out')?{source:id,output:key}:{target:id,port:key};
+   start=null;origin=null;
+   create(e.clientX,e.clientY,context);return;
+  }
   if(start&&handle(e.target)!==start)finish(handle(e.target));
  });
  let down;
  graph.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];},true);
  graph.addEventListener('click',e=>{
-  if(down&&!e.target.closest('.node,.edge,.hit')&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<4)close();
+  if(!ghost&&down&&!e.target.closest('.node,.edge,.hit')&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<4)close();
   if(handle(e.target))e.stopImmediatePropagation();},true);
  window.addEventListener('pointercancel',close);
  document.addEventListener('keydown',e=>{

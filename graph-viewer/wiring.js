@@ -1,13 +1,15 @@
+import {addedNode,compileAdded,plan} from './catalog.js';
 import {accepts,declare,infer} from './field-types.js';
 import {bundleConnections,buildGraph} from './graph.js?v=warp-distance-1';
 import {at,nodeKey} from './editor.js?v=warp-distance-1';
 
 
-const optional=(node,p)=>node.op==='applyPalette'&&p==='alpha';
+const optional=(node,p)=>node.optional?.includes(p)||node.op==='applyPalette'&&p==='alpha';
 export function assignments(model,source,target){
  const a=model.byId.get(source),b=model.byId.get(target);
  const free=b.sockets.filter(p=>!b.inputs.some(([key])=>key===p));
  const make=(port,output)=>({source,target,port,output});
+ if(a.op==='fluid'&&free.includes('field')&&free.includes('flow'))return [make('field','dye'),make('flow','velocity')];
  if(b.op==='applyPalette'&&a.outputs.includes('value')&&a.outputs.includes('coverage'))
   return ['field','alpha'].filter(p=>free.includes(p)).map(p=>make(p,p==='field'?'value':'coverage'));
  const group=free.find(p=>p.includes('.')&&a.outputs.includes(p.split('.')[1]))?.split('.')[0];
@@ -32,22 +34,31 @@ export function patch(model,changes){
  }
  return [...edits.values()];
 }
-// Keep the base recipe intact for drafts and undo. A deletion and all its
-// outgoing disconnections are one history entry, including shared consumers.
+export function addNode(model,record,context={},strict=true){
+ const result=plan(model,record,context,strict);
+ if(!result)throw Error('No matching connection.');
+ const {node,changes}=result;
+ const byId=new Map(model.byId);byId.set(node.id,node);
+ return {edits:[...patch({...model,byId},changes),{...record,to:nodeKey(node)}],changes};
+}
+// Delete all outgoing connections in the same transaction as the node.
 export function deleteNode(model,id){
  const node=model.byId.get(id);
  if(!node||id===model.root)return model.edits;
  const disconnect=model.edges.filter(e=>e.source===id).map(({target,port})=>({target,port}));
  const edits=patch(model,disconnect).filter(e=>e.target!==id);
+ if(node.added)return edits;
  return [...edits,{target:id,to:nodeKey(node),deleted:true}];
 }
 export function wire(model,edits=[]){
  const deleted=new Set(edits.filter(e=>e.deleted).map(e=>e.target));
  if(deleted.has(model.root))throw Error('Output cannot be deleted.');
  model.nodes=model.nodes.filter(n=>!deleted.has(n.id));
+ for(const record of edits)if(record.add)model.nodes.push(addedNode(record));
  const byId=model.byId=new Map(model.nodes.map(n=>[n.id,n]));
  model.original=model.edges;model.edits=edits;
  for(const n of model.nodes){
+  if(n.added)continue;
   // A program exposes RGB-derived luminance and, where available, speed.
   if(n.preview.program&&n.op!=='output'){
    for(const [from,key] of [['color','luminance'],['velocity','speed']]){
@@ -96,11 +107,11 @@ export function wire(model,edits=[]){
  }
  const owners=new WeakMap(),memo=new WeakMap(),palettes=new WeakMap(),stages=new WeakMap();
  for(const n of model.nodes){
-  if(n.blocked)continue;
+  if(n.blocked||n.added)continue;
   const local=edits.filter(e=>e.target===n.id);
   if(!local.length||n===root)continue;
   const targets=(n.sharedEdits??(n.edit?[n.edit]:[])).map(edit=>at(model.program,edit.path));
-  if(n.edit?.path[0]==='effects'&&local.length===1&&local[0].port==='input.color'&&n.sockets.length===1){
+  if(['effects','pipeline'].includes(n.edit?.path[0])&&n.edit.path.length===2&&local.length===1&&local[0].port==='input.color'&&n.sockets.length===1){
    stages.set(targets[0],local[0]);continue;
   }
   if(n.preview.expr)targets.push(n.preview.expr);
@@ -118,12 +129,19 @@ export function wire(model,edits=[]){
   }
   if(!n.issue)for(const obj of targets)if(obj)owners.set(obj,local);
  }
+ const built=new Set();
+ function materialize(n){
+  if(n.added&&!built.has(n.id)){
+   compileAdded(n,read);built.add(n.id);
+  }
+  return n.preview;
+ }
  function read(e){
-  const n=byId.get(e.source),p=n.preview;
-  if(e.output==='color')return copy(p.program);
-  if(p.program)return {op:e.output==='velocity'?'vectorChannel':'artworkChannel',artwork:copy(p.program),...(e.output==='velocity'?{}:{channel:e.output})};
+  const n=byId.get(e.source),p=materialize(n);
+  if(e.output==='color')return n.added?p.program:copy(p.program);
+  if(p.program)return {op:e.output==='velocity'?'vectorChannel':'artworkChannel',artwork:n.added?p.program:copy(p.program),...(e.output==='velocity'?{}:{channel:e.output})};
   if(!p.expr)throw Error('Unsupported channel source');
-  const expr=copy(p.expr);
+  const expr=n.added?p.expr:copy(p.expr);
   if(n.op==='fluid')return {...expr,output:e.output};
   if(['coverage','value'].includes(e.output))return {op:'patternChannel',source:expr,channel:e.output};
   if(e.output!=='field'&&e.output!=='velocity')throw Error('Unsupported channel · '+e.output);
@@ -137,6 +155,12 @@ export function wire(model,edits=[]){
    const layer={...copy(palettes.get(obj)),opacity,blend};
    for(const [k,v] of Object.entries({mask,pipeline,symmetry}))if(v!==undefined)layer[k]=copy(v);
    return layer;
+  }
+  if(obj.version===2&&obj.pipeline?.some(e=>stages.has(e))){
+   const index=obj.pipeline.map(e=>stages.has(e)).lastIndexOf(true);
+   const base=read(stages.get(obj.pipeline[index]));
+   if(base.version!==2)throw Error('Cannot append pipeline to this image');
+   return {...base,pipeline:[...(base.pipeline??[]),...copy(obj.pipeline.slice(index))]};
   }
   if(obj.version===2&&obj.effects?.some(e=>stages.has(e))){
    const index=obj.effects.map(e=>stages.has(e)).lastIndexOf(true);
@@ -160,7 +184,7 @@ export function wire(model,edits=[]){
    buildGraph(model.result);
   }
   for(const n of model.nodes)if(!n.blocked){
-   try{n.preview=copy(n.preview);n.channelPreviews=copy(n.channelPreviews);}
+   try{if(n.added)materialize(n);else{n.preview=copy(n.preview);n.channelPreviews=copy(n.channelPreviews);}}
    catch(error){n.issue=error.message;}
   }
   root.preview={type:'program',program:model.result};

@@ -121,3 +121,29 @@ button:disabled{opacity:.5;cursor:default}
 #delete-node{font-size:12px;color:#ffb6b6;background:transparent;border:1px solid #71474e;border-radius:6px;padding:7px 10px}
 #delete-node:hover,#delete-node:focus-visible{background:#572f38;color:white;border-color:#cd7884}
 #graph:focus{outline:none}
+
+/* The node browser stays in viewport coordinates at every graph zoom. */
+.node-menu{position:fixed;z-index:110;width:min(282px,calc(100vw - 16px));padding:9px;background:#242830;border:1px solid #515967;border-radius:11px;box-shadow:0 14px 42px #0009;color:#edf1f6;font:13px/1.4 system-ui}
+.node-menu [hidden],.node-menu[hidden]{display:none}
+.menu-heading{display:block;padding:2px 6px 8px;color:#ccd4df;font-size:12px}
+.node-search,.menu-channels{width:100%;font:inherit;background:#171b21;color:#f4f6fa;padding:7px 10px;border:1px solid #555f6e;border-radius:6px;margin:0 0 6px}
+.node-search:focus{outline:1px solid #96b8e6;border-color:#96b8e6}
+.menu-context,.menu-empty{padding:5px 6px 9px;font-size:12px;color:#b6c2d2}
+.node-lists{position:relative}
+.menu-list{overflow:auto;max-height:min(370px,calc(100vh - 226px));overscroll-behavior:contain}
+.menu-list.submenu{position:absolute;top:0;left:calc(100% + 7px);background:#292e37;box-shadow:0 12px 30px #0008;border:1px solid #525b69;border-radius:9px;padding:6px;width:235px}
+.node-menu.leftward .submenu{left:auto;right:calc(100% + 7px)}
+.menu-item{display:flex;align-items:center;gap:9px;text-align:left;width:100%;height:auto;min-height:33px;border:0;border-radius:5px;background:transparent;color:#f1f4fa;font:inherit;padding:5px 7px;white-space:normal}
+.menu-item img{width:20px;height:20px;border-radius:5px;padding:3px;background:#99b8e2}
+.menu-item[data-kind=generator] img{background:#77cfbd}
+.menu-item[data-kind=spatial] img{background:#caabed}
+.menu-item[data-kind=simulation] img{background:#e7bc7a}
+.menu-item[data-kind=material] img{background:#e8a0bd}
+.menu-item[data-kind=post] img{background:#c3d48b}
+.menu-item b,.menu-item small{margin-left:auto;color:#b8c5d6;font-size:11px;text-align:right}
+.menu-item b{font-size:17px}
+.menu-item.group{background:#383f4c}
+.menu-item.current,.menu-item:hover{background:#415977}
+.menu-filter{display:flex;align-items:center;gap:6px;border-top:1px solid #414853;padding:9px 5px 1px;margin-top:5px;font-size:12px;color:#d2d9e3}
+.menu-filter input{margin:0;accent-color:#90b9ea}
+@media(max-width:550px){.node-menu .menu-list.submenu{inset:0;width:100%!important;height:max-content}}
