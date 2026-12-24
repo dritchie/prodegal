@@ -75,3 +75,32 @@ bash stage-worker.sh
 bash replay-stages.sh
 python3 check-replay.py
 ```
+
+## Million-graph run
+
+The graph-only run is in ~/prodegal/data/grammar-v2-million on Endymion. Its src directory is a frozen copy of the generator and its JS imports. The remote tmux sessions are grammar-v2-million and verify-grammar-v2. Both exit when done. The status page at /graph-corpus/ reads only aggregate counters mirrored by running python3 corpus-status.py locally from this directory.
+
+For a restart after interruption, from the Endymion run directory with the same Node 22 executable on PATH, run the following in separate shells. The verifier can start once the generator writes graphs/status.json.
+
+```sh
+export PATH="$HOME/prodegal/tools/node-v22.16.0-linux-x64/bin:$PATH"
+python3 -u src/benchmarks/typed-grammar/language/corpus.py graphs --workers 15
+python3 verify-corpus.py graphs
+```
+
+The generator checks the frozen configuration and hashes existing completed shards when resuming. A writer lock prevents two generators from claiming the same directory. Do not start another verifier if one is still running. Confirm both graphs/manifest.json and a verified phase in graphs/verification.json before using the dataset.
+
+Each part-NNNN.jsonl.gz holds 1,000 JSON records with zero-based id, seed, target (null for ordinary draws), graph (typed instructions), and g (compiled renderer program). Shards 0000–0949 contain ordinary cases. Shards 0950–0999 target the least frequent instruction forms. Preserve these strata when shuffling and creating splits. No pixels or scores are generated. Some programs will need replacement after native rendering, including exact single-color outputs. Do not infer acceptance from graph structure.
+
+## Pilot throughput
+
+The throughput test reads the saved 500-graph job-192.gz, never the new corpus. Wait for an idle Endymion and run the commands sequentially from this directory with an isolated worker staged as above. Each script enables a different backend. The numeric first argument chooses the JavaScript CPU process count. The GPU argument uses one sweep of 1, 8, 16, 32 graphs per batch. The PyTorch CPU run uses a process per logical CPU, capped at 16, with intra-op threading disabled.
+
+```sh
+bash throughput.sh 16 500 > cache/stage/js-rate.jsonl
+bash throughput.sh gpu 1 > cache/stage/gpu-rate.jsonl
+bash throughput.sh cpu 500 > cache/stage/cpu-rate.jsonl
+python3 throughput-report.py
+```
+
+Renderers compare each pixel to its own image's first pixel, channel by channel. These benchmark labels are resolution-specific. Do not use them for admitting or rejecting native training examples.

@@ -1,0 +1,59 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Graph corpus · Endymion</title>
+<style>
+body{background:#151617;color:#f5f4ec;font:16px/1.55 system-ui;margin:8vh auto;padding:0 6%;max-width:800px}
+h1{font:normal clamp(36px,6vw,58px) Georgia;margin:14px 0 30px}small{letter-spacing:.16em}
+a,strong{color:#d8eeaa}section{background:#242627;border-radius:14px;padding:5%;margin:20px 0}
+label,div{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}progress{display:block;width:100%;height:18px;accent-color:#cee9a1;margin:8px 0 24px}#check{accent-color:#98d6db}
+b,output{font-variant-numeric:tabular-nums}div{border-top:1px solid #494948;padding:9px 0}p,footer{color:#bbbdb9}
+table{width:100%;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:8px;border-bottom:1px solid #494948}td:first-child,th:first-child{text-align:left}h2{font:normal 31px Georgia;margin-top:48px}
+</style>
+<small>ENDYMION &nbsp; / &nbsp; LANGUAGE V2</small>
+<h1>Pretraining graphs</h1>
+<strong id="phase">Waiting for status…</strong>
+<section>
+<label>Generated <b id="total"></b></label><progress id="made" max="1000000"></progress>
+<label>Independently verified <b id="verified"></b></label><progress id="check" max="1000000"></progress>
+<div>Targeted examples verified <output id="targets"></output></div>
+<div>Instruction forms observed <output id="forms"></output></div>
+<div>Structural retries <output id="rejects"></output></div>
+<div>Compressed graphs <output id="bytes"></output></div>
+<div>Generation time <output id="elapsed"></output></div>
+</section>
+<p>The first 950,000 examples use ordinary sampling. The remaining 50,000 target less frequent instruction forms. A second process checks shard hashes, record IDs, seeds, instruction counts and quotas.</p>
+<p>These are unrendered candidates. Exact single-color rejection is deferred until native rendering.</p>
+<footer id="updated"></footer><p><a href="../grammar-review/">Pilot gallery</a> &nbsp; <a href="../graph-language/">Language checks</a></p>
+<article id="bench" hidden>
+<h2>192 × 192 pilot throughput</h2>
+<p>Endymion ran each configuration separately after generation and verification finished. Each timed run covers the same 500 saved pilot graphs, including preparation and exact single-color checks. Worker startup and warmup are excluded.</p>
+<section style="overflow:auto"><table><thead><tr><th>Renderer</th><th>Graphs/s</th><th>Hours per million</th><th>One color</th><th>Disagreements</th></tr></thead><tbody id="tests"></tbody></table></section>
+<p>CPU-only runs used 16 independent processes. CUDA used four CPU helper threads. Disagreements count preview classifications that differ from CUDA batch size 1. Hours are projected for one million previews. Native rechecks and replacement sampling would take additional time.</p>
+</article>
+<script>
+const el=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US')
+async function refresh(){
+ try{
+ const {generation:g,verification:v}=await fetch('status.json',{cache:'no-store'}).then(r=>r.json())
+ const done=v.phase==='verified',failed=[v.phase,g.phase].includes('failed')
+ const stamp=Math.max(g.updated,v.updated)*1000
+ el('phase').textContent=failed?'Check job logs':done?'Graph generation and verification complete':Date.now()-stamp>90000?'Status feed stale':g.phase==='complete'?'Finishing verification':'Sampling '+g.phase+' graphs'
+ el('made').value=g.graphs;el('check').value=v.verified
+ el('total').textContent=fmt(g.graphs)+' / '+fmt(g.goal)
+ el('verified').textContent=fmt(v.verified)+' / '+fmt(g.goal)
+ el('targets').textContent=fmt(v.targeted)+' / 50,000'
+ el('forms').textContent=g.forms+' / 174'
+ el('rejects').textContent=fmt(g.rejected)
+ el('bytes').textContent=(g.bytes/1e6).toFixed(1)+' MB'
+ el('elapsed').textContent=Math.floor(g.elapsed/60)+'m '+Math.floor(g.elapsed%60)+'s'
+ el('updated').textContent='Last update '+new Date(stamp).toLocaleString()
+ if(done||failed)return
+ }catch(e){el('phase').textContent='Waiting for status…'}
+ setTimeout(refresh,5000)
+}
+refresh()
+fetch('benchmark.json').then(r=>r.ok?r.json():null).then(rows=>{
+ if(!rows)return
+ el('tests').innerHTML=rows.map(r=>'<tr><td>'+(r.device==='cuda'?'CUDA × '+r.size:r.device==='node'?'JavaScript CPU':'PyTorch CPU')+'</td><td>'+r.rate.toFixed(2)+'</td><td>'+r.hours.toFixed(1)+'</td><td>'+r.single+'</td><td>'+r.changed.length+'</td></tr>').join('')
+ el('bench').hidden=false
+})
+</script></html>
