@@ -95,3 +95,24 @@ button:disabled{opacity:.5;cursor:default}
 .invalid .diagnostic{background:#b63542;color:white}
 .socket>span{display:block;overflow:hidden;text-overflow:ellipsis}
 .wire-hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:#242932ef;border:1px solid #464b52;border-radius:8px;box-shadow:0 3px 12px #0005;color:#e8eaf0;font-size:12px;text-align:center;padding:7px 14px;width:max-content;max-width:95%;pointer-events:none}
+
+.field-info{margin:8px 0 12px;padding:8px 10px;border-radius:6px;background:#242830;font-size:12px;color:#cdd8e7}
+.field-info summary,#graph-diagnostic summary{cursor:pointer;font-weight:600}
+.field-info div{padding:5px 0 0 12px;color:#b6beca}
+.diagnostic:focus-visible{outline:2px solid white;outline-offset:3px}
+#graph-diagnostic{--accent:#ff9c9c;position:fixed;z-index:100;width:min(370px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;overscroll-behavior:contain;background:#242830;color:#edf1f6;border:1px solid #555d6a;border-radius:10px;box-shadow:0 12px 34px #0009;padding:14px 16px;font:13px/1.5 system-ui;overflow-wrap:anywhere}
+#graph-diagnostic.warning{--accent:#ffce79}
+#graph-diagnostic header{display:flex;align-items:center;justify-content:space-between;padding:0;height:auto;background:none;border:none;color:var(--accent);font-size:14px}
+#graph-diagnostic button{padding:0;width:25px;height:25px;font-size:17px;line-height:1;color:#c8cfda;background:none;border:none}
+#graph-diagnostic button:hover{background:#424855}
+#graph-diagnostic p{margin:6px 0}
+#graph-diagnostic dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:10px 0}
+#graph-diagnostic dt{font-weight:600}
+#graph-diagnostic dd{margin:0}
+#graph-diagnostic small{display:block;font-size:12px;color:#b1bac7}
+#graph-diagnostic details{border-top:1px solid #424855;margin-top:10px;padding-top:9px}
+#graph-diagnostic summary{color:#c5dbfb}
+#graph-diagnostic .signature{background:#191d24;border-radius:5px;padding:8px 10px;margin-top:7px;font-size:12px}
+#graph-diagnostic code{display:block;font:12px/1.5 ui-monospace,monospace;margin-bottom:5px}
+#graph-diagnostic .match{color:#91debd}
+#graph-diagnostic .mismatch{color:#ffabab}

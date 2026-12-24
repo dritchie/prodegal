@@ -101,3 +101,22 @@ unused nodes and incomplete connections. Example links have a separate draft
 for the named example. Artwork export contains the executable recipe only.
 Errors reachable from Output block export. Some inferred inputs, including
 independent channels on legacy binary hybrids, cannot yet be compiled.
+
+## Field types and diagnostics
+
+The inspector shows the selected output's inferred type and its incoming field
+types. Scalar fields have one value per point, vector fields have X and Y
+components, and color fields have RGB components. An artwork bundle groups
+channels inside the renderer. It has no separate connection type.
+
+Add, Mix and field Transform infer scalar or vector specialization from their
+connected inputs. No cast is inserted. Apply Palette's Alpha requires a proven
+unit scalar field. A general scalar, or a range extending beyond [0, 1], fails
+that check. Threshold is a soft mask. Normalize guarantees the unit interval.
+Range inference is conservative where no transfer rule is known.
+
+Hover over a warning or error badge, or focus it with Tab. Click or press Enter
+to pin the panel. Open Supported signatures or Suggested fixes when available.
+Escape dismisses the panel. Suggestions describe explicit edits and never
+modify the graph. The available operations and source channel readers determine
+which conversions can be suggested.

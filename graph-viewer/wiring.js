@@ -1,3 +1,4 @@
+import {accepts,declare,infer} from './field-types.js';
 import {bundleConnections,buildGraph} from './graph.js?v=warp-distance-1';
 import {at,nodeKey} from './editor.js?v=warp-distance-1';
 
@@ -11,10 +12,16 @@ export function assignments(model,source,target){
   return ['field','alpha'].filter(p=>free.includes(p)).map(p=>make(p,p==='field'?'value':'coverage'));
  const group=free.find(p=>p.includes('.')&&a.outputs.includes(p.split('.')[1]))?.split('.')[0];
  if(group)return free.filter(p=>p.startsWith(group+'.')&&a.outputs.includes(p.split('.')[1])).map(p=>make(p,p.split('.')[1]));
- const matches=free.flatMap(port=>a.outputs.filter(out=>type(out)===b.types[port]).map(out=>make(port,out)));
+ const matches=free.flatMap(port=>{
+  if(!b.generic?.includes(port))return a.outputs.filter(out=>accepts(a.fields[out],b.types[port])).map(out=>make(port,out));
+  const sibling=b.incoming.find(e=>b.generic.includes(e.port));
+  const preferred=sibling?model.byId.get(sibling.source).fields[sibling.output].kind:b.types[port];
+  return a.outputs.filter(out=>['scalar','vector'].includes(a.fields[out].kind))
+   .sort((x,y)=>Number(a.fields[y].kind===preferred)-Number(a.fields[x].kind===preferred)).map(out=>make(port,out));
+ });
  return matches.slice(0,1);
 }
-const type=out=>out==='velocity'?'vector':out==='color'?'image':'scalar';
+
 const key=e=>e.target+'/'+e.port;
 export function patch(model,changes){
  const edits=new Map(model.edits.map(e=>[key(e),e]));
@@ -29,10 +36,17 @@ export function wire(model,edits=[]){
  const byId=model.byId=new Map(model.nodes.map(n=>[n.id,n]));
  model.original=model.edges;model.edits=edits;
  for(const n of model.nodes){
+  // A program exposes RGB-derived luminance and, where available, speed.
+  if(n.preview.program&&n.op!=='output'){
+   for(const [from,key] of [['color','luminance'],['velocity','speed']]){
+    if(!n.outputs.includes(from)||n.outputs.includes(key))continue;
+    n.outputs.push(key);
+    n.channelPreviews[key]={type:'field',expr:{op:'artworkChannel',artwork:n.preview.program,channel:key}};
+   }
+  }
   n.sockets=n.inputs.map(([port])=>port);
   if(n.op==='applyPalette'&&!n.sockets.includes('alpha'))n.sockets.push('alpha');
-  n.types=Object.fromEntries(model.edges.filter(e=>e.target===n.id).map(e=>[e.port,type(e.output)]));
-  if(n.op==='applyPalette')n.types.alpha='scalar';
+  declare(n,model.edges.filter(e=>e.target===n.id));
  }
  const changed=new Map(edits.map(e=>[key(e),e]));
  model.edges=[...model.edges.filter(e=>!changed.has(key(e))),...edits.filter(e=>e.source).map(e=>({...e}))];
@@ -43,7 +57,7 @@ export function wire(model,edits=[]){
   for(const port of n.sockets){
    const e=n.incoming.find(x=>x.port===port);
    if(!e&&!optional(n,port))n.issue='Missing input · '+port;
-   if(e&&type(e.output)!==n.types[port])n.issue=port+' requires '+n.types[port]+', received '+type(e.output);
+
   }
  }
  const active=new Set(),done=new Set();
@@ -54,6 +68,7 @@ export function wire(model,edits=[]){
   active.add(n);
   let blocked=false;
   for(const e of n.incoming)if(visit(byId.get(e.source),used))blocked=true;
+  if(!blocked&&!n.issue&&!n.checked){infer(n,byId);n.checked=true;}
   active.delete(n);done.add(n);return n.blocked=blocked||!!n.issue;
  }
  const root=byId.get(model.root);
@@ -61,6 +76,12 @@ export function wire(model,edits=[]){
  model.result=model.program;
  if(!edits.length)return model;
  // Rebuild expressions by their owner, so replacing one consumer leaves siblings alone.
+ const specializations=new WeakMap();
+ for(const n of model.nodes)if(n.specialization){
+  for(const obj of [n.preview.expr,...(n.sharedEdits??(n.edit?[n.edit]:[])).map(e=>at(model.program,e.path))]){
+   if(obj&&obj.op===n.op)specializations.set(obj,n.specialization);
+  }
+ }
  const owners=new WeakMap(),memo=new WeakMap(),palettes=new WeakMap(),stages=new WeakMap();
  for(const n of model.nodes){
   if(n.blocked)continue;
@@ -115,6 +136,9 @@ export function wire(model,edits=[]){
   const local=owners.get(obj)??[];
   for(const [k,v]of Object.entries(obj))if(!local.some(e=>e.port===k))next[k]=copy(v);
   for(const e of local)if(e.source)next[e.port]=read(e);
+  const spec=specializations.get(obj);
+  if(spec==='vector')next.inputType='velocity';
+  if(spec==='scalar')delete next.inputType;
   return next;
  }
  const output=root.incoming[0];

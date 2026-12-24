@@ -1,7 +1,10 @@
+import {diagnostics} from './diagnostics.js';
+import {channelLabel,describe,names} from './field-types.js';
 import {assignments,patch} from './wiring.js';
 import {outputLabel} from './graph.js?v=warp-distance-1';
 
 export function connections(graph,getModel,buttons,commit){
+ const tips=diagnostics(graph);
  const hint=document.createElement('div');
  hint.className='wire-hint';hint.hidden=true;graph.append(hint);
  const world=graph.querySelector('#world'),links=graph.querySelector('#links');
@@ -50,8 +53,9 @@ export function connections(graph,getModel,buttons,commit){
     row.style.top=n.height+i*32+'px';
     const other=!out&&n.incoming.find(e=>e.port===key&&e.source!==source);
     const text=document.createElement('span');
-    text.textContent=label(key)+(other?'  ← '+m.byId.get(other.source).label:'');row.append(text);
-    row.title=other?'Replace '+row.textContent:row.textContent;
+    text.textContent=(out?channelLabel(n,key):label(key))+(other?'  ← '+m.byId.get(other.source).label:'');row.append(text);
+    const field=out?describe(n.fields[key]):n.generic?.includes(key)?'Scalar field or vector field':names[n.types[key]];
+    row.title=row.textContent+' · '+field;
     const dot=document.createElement('i');dot.className='pin';row.append(dot);
     row.dataset.port=key;el.append(row);ports.set((out?'o':'i')+key,dot);
    });
@@ -65,25 +69,21 @@ export function connections(graph,getModel,buttons,commit){
     for(const line of [p,hit])curve(line,point(from),point(to));
     hit.onpointerdown=e=>{
      e.stopPropagation();svg.querySelector('.chosen')?.classList.remove('chosen');
-     hint.textContent=label(output)+' → '+label(port)+'   ·   Delete disconnects this wire   ·   Esc closes';
+     hint.textContent=channelLabel(a,output)+' → '+label(port)+'   ·   Delete disconnects this wire   ·   Esc closes';
      chosen=port;p.classList.add('chosen');
     };
    }
   }
  }
  function mount(){
-  close();const m=getModel();
+  tips.hide();close();const m=getModel();
   for(const n of m.nodes){
    const b=buttons.get(n.id);
-   if(n.issue||!n.used){
-    const badge=document.createElement('span');badge.className='diagnostic';
-    badge.textContent=n.issue?'!':'⚠';badge.title=n.issue||'Unused · Does not contribute to Output';
-    b.classList.add(n.issue?'invalid':'unused');b.title=badge.title;b.append(badge);
-   }
+   if(n.issue||!n.used)tips.attach(b,n);
   }
   for(const [i,c]of m.connections.entries()){
    const g=links.children[i],tip=document.createElementNS(svg.namespaceURI,'title');
-   tip.textContent=c.channels.map(e=>label(e.output)+' → '+label(e.port)).join('\n');g.append(tip);
+   tip.textContent=c.channels.map(e=>channelLabel(m.byId.get(c.source),e.output)+' → '+label(e.port)).join('\n');g.append(tip);
    g.onpointerdown=e=>{e.stopPropagation();open(c.source,c.target);};
   }
  }
@@ -100,6 +100,7 @@ export function connections(graph,getModel,buttons,commit){
   else open(source,target);
  }
  graph.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.diagnostic')){e.stopImmediatePropagation();return;}
   if(e.button!==0||e.target.closest('.edge,.hit'))return;
   const el=handle(e.target);
   if(!el){if(e.target.closest('.node'))close();return;}
@@ -123,6 +124,7 @@ export function connections(graph,getModel,buttons,commit){
   if(handle(e.target))e.stopImmediatePropagation();},true);
  window.addEventListener('pointercancel',close);
  document.addEventListener('keydown',e=>{
+  if(e.target.closest('#graph-diagnostic'))return;
   if(e.key==='Escape')close();
   if(!focus||!['Delete','Backspace'].includes(e.key)||e.target.matches('input,textarea,select'))return;
   e.preventDefault();const m=getModel();

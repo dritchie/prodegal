@@ -44,3 +44,60 @@ test('rewired previews differ from originals and match reopened files',()=>{
   assert.deepEqual(pixels,renderPixels(new EditorHistory(m.program).export(next.result),48));
  }
 });
+
+import {accepts,fixes,infer} from './dist/field-types.js';
+test('Output points to an explicit color conversion without casting',()=>{
+ const m=load('Ink'),bad=change(m,{source:'n0',output:'field',target:m.root,port:'input'});
+ const output=bad.byId.get(m.root);
+ assert.equal(output.types.input,'color');
+ assert.match(output.issue,/color field/);
+ assert.match(output.diagnostic.fixes[0],/Apply Palette/);
+ assert.ok(output.blocked);
+});
+test('Mix changes specialization and reports only the first incompatible consumer',()=>{
+ const m=load('Velocity blend');
+ const mixed=change(m,{source:'n1',output:'field',target:'n5',port:'a'});
+ const problem=mixed.byId.get('n5').diagnostic;
+ assert.equal(problem.signatures.length,2);
+ assert.deepEqual(problem.checks.map(args=>args.map(a=>a.matches)),[[true,false],[false,true]]);
+ assert.equal(problem.checks[0][1].expected,'Scalar field');
+ assert.equal(problem.checks[1][0].expected,'Vector field');
+ assert.deepEqual(problem.received.map(x=>x.label),['A','B']);
+ for(const name of ['Gradient','Curl','Direction Field','Vector'])assert.ok(problem.fixes.some(x=>x.includes(name)));
+ assert.equal(mixed.byId.get('n6').issue,undefined);
+ const scalar=change(mixed,{source:'n3',output:'field',target:'n5',port:'b'});
+ assert.equal(scalar.byId.get('n5').specialization,'scalar');
+ assert.equal(scalar.byId.get('n6').diagnostic.expected,'Vector field');
+ const valid=change(scalar,{source:'n5',output:'velocity',target:'n7',port:'field'});
+ assert.ok(!valid.byId.get(valid.root).blocked);
+ assert.equal(valid.result.layers[0].field.op,'mix');
+ assert.equal(valid.result.layers[0].field.inputType,undefined);
+});
+test('Alpha rejects unproven or out-of-range scalars and offers bounded converters',()=>{
+ const m=load('Add'),sum=m.nodes.find(n=>n.op==='add'),dest=m.nodes.find(n=>n.op==='applyPalette');
+ const alpha={source:sum.id,output:'field',target:dest.id,port:'alpha'};
+ assert.ok(!change(m,alpha).byId.get(dest.id).blocked);
+ const bad=change(m,alpha,{source:'n0',output:'field',target:sum.id,port:'a'});
+ assert.equal(bad.byId.get(sum.id).fields.field.hi,1.5);
+ const error=bad.byId.get(dest.id).diagnostic;
+ assert.match(error.expected,/Unit scalar/);
+ assert.match(error.fixes.join(' '),/Normalize.*Threshold/);
+ assert.equal(accepts({kind:'scalar'},'unit'),false);
+ assert.equal(accepts({kind:'scalar',lo:0,hi:1},'binary'),false);
+ assert.equal(accepts({kind:'scalar',lo:0,hi:1,binary:true},'unit'),true);
+});
+test('Converters use available channel readers and respect bounds',()=>{
+ const fluid=load('Trace Flow · fluid').byId.get('n1'),palette=load('Ink').byId.get('n5');
+ assert.match(fixes(fluid.fields.velocity,'unit',fluid).join(),/Speed/);
+ assert.match(fixes(palette.fields.color,'scalar',palette).join(),/Luminance/);
+ assert.match(fixes(palette.fields.color,'unit',palette).join(),/Luminance, then Normalize/);
+ assert.deepEqual(fixes(palette.fields.color,'binary',palette),[]);
+});
+test('Add and Transform infer vector or scalar types from live inputs',()=>{
+ for(const op of ['add','transform'])for(const kind of ['vector','scalar']){
+  const generic=op==='add'?['a','b']:['a'];
+  const n={op,outputs:['field'],generic,sockets:generic,types:{},fields:{},incoming:generic.map(port=>({port,source:'s',output:'field'}))};
+  infer(n,new Map([['s',{label:'Source',fields:{field:{kind}}}]]));
+  assert.equal(n.fields.field.kind,kind);
+ }
+});
