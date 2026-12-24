@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Palette concentration · Floor DPP</title>
+<style>
+body{background:#141618;color:#eee;font:16px/1.5 system-ui;margin:4vw auto;padding:0 4vw;max-width:1120px}h1,h2{font:normal 34px Georgia}h2{font-size:25px}p{max-width:78ch;color:#c6c8cc}table{width:100%;text-align:right;white-space:nowrap;border-spacing:0}td,th{padding:6px;border-bottom:1px solid #34373a}td:first-child,th:first-child{text-align:left}div{overflow:auto}.bar{display:flex;height:24px;min-width:235px}select{font:inherit;color:inherit;background:#232529;padding:6px}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}img{width:100%;display:block}a{color:#a7e0cb;text-decoration:none}small{color:#ccc}</style>
+<a href="audit.html?step=4870&run=floor">← Step 4870 audit</a>
+<h1>Teal and orange in the Floor run</h1>
+<p>Each bar counts palette arguments in live graphs, including repeated uses. Each segment shows one palette in its own colors. Hover for exact shares. The next column counts graphs using palette 0 at least once.</p>
+<div id="key"></div>
+<p>For the image test, both hue ranges must each cover at least 5% of a draw. The dominant pair also covers at least 65% of chromatic pixels. The top 40 are ranked by the same Direct MoE throughout.</p>
+<div><table><thead><tr><th>Checkpoint</th><th>Palette choices</th><th>Uses 0</th><th>Both hues</th><th>Dominant pair</th><th>Both in top 40</th></tr></thead><tbody></tbody></table></div>
+<h2>Inspect the draws</h2>
+<select id="step" aria-label="Checkpoint"></select> <select id="mode" aria-label="Filter"><option>Both hues</option><option>Dominant pair</option><option>Both hues without palette 0</option><option>Palette 0 without both hues</option><option>All images</option></select>
+<p id="summary"></p><main></main>
+<p>Measured from RGB images downsampled to 96 × 96. Orange spans 10–50° and blue-green 155–215° in HSV. Chromatic pixels have a maximum minus minimum RGB channel of at least 0.075 on a 0–1 scale. This exploratory test includes copper, peach and cyan. Small accents and very dark tones may be missed.</p>
+<script type=module>
+import {palettes} from '../../../legacy-engine.js'
+const $=s=>document.querySelector(s),data=await fetch('live/palette4870.json').then(r=>r.json()),pct=x=>(100*x).toFixed(1)+'%',pair=x=>Math.min(...x.h.slice(0,2))>=.05,dom=x=>pair(x)&&x.h[0]+x.h[1]>=.65*x.h[2],zero=x=>x.p.includes(0)
+$('#key').innerHTML='Palette 0 '+palettes[0].map(c=>'<span style="display:inline-block;width:60px;background:'+c+'">&nbsp;</span>').join('')
+for(const [s,a] of Object.entries(data)){
+ if(s==='votes')continue
+ const p=a.flatMap(x=>x.p),share=i=>p.filter(t=>t===i).length/p.length
+ const bar=palettes.map((cs,i)=>'<span title="Palette '+i+' · '+pct(share(i))+'" style="width:'+pct(share(i))+';background:linear-gradient(90deg,'+cs.join(',')+')"></span>').join('')
+ $('tbody').insertAdjacentHTML('beforeend','<tr><td>'+(+s?s:'Epoch 10')+'</td><td><div class="bar">'+bar+'</div></td>'+[zero,pair,dom].map(f=>'<td>'+pct(a.filter(f).length/a.length)+'</td>').join('')+'<td>'+a.slice(0,40).filter(pair).length+' / 40</td></tr>')
+ if(+s)$('#step').add(new Option('Step '+s,s))
+}
+$('#step').value='4870'
+function draw(){
+ const s=$('#step').value,r=data[s].filter([pair,dom,x=>pair(x)&&!zero(x),x=>zero(x)&&!pair(x),()=>true][$('#mode').selectedIndex])
+ $('#summary').textContent=r.length+' of '+data[s].length+' draws, sorted by predicted keeper probability. Each caption lists the score and palette indices.'
+ $('main').innerHTML=r.map(x=>{const u='live/floor-audit'+s+'/'+x.name+'.webp';return '<a target="_blank" href="'+u+'"><img loading="lazy" src="'+u+'">'+pct(x.score)+' <small> · '+(x.p.join(', ')||'none')+'</small></a>'}).join('')
+}
+$('#step').onchange=$('#mode').onchange=draw;draw()
+</script></html>
