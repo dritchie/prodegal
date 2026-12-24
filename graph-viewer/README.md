@@ -120,3 +120,13 @@ to pin the panel. Open Supported signatures or Suggested fixes when available.
 Escape dismisses the panel. Suggestions describe explicit edits and never
 modify the graph. The available operations and source channel readers determine
 which conversions can be suggested.
+
+## Deleting a node
+
+Select a node and press Delete or Backspace on the canvas, or choose **Delete
+node** in the inspector. Output is permanent. With an edge selected, Delete
+acts on that edge or the selected wire instead.
+
+Deletion removes the node and all its connections in one undoable edit.
+Other nodes stay in place. Reconnect missing required inputs before saving
+an affected artwork. The standalone draft retains incomplete edits.

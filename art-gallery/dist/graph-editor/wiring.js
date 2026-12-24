@@ -32,7 +32,19 @@ export function patch(model,changes){
  }
  return [...edits.values()];
 }
+// Keep the base recipe intact for drafts and undo. A deletion and all its
+// outgoing disconnections are one history entry, including shared consumers.
+export function deleteNode(model,id){
+ const node=model.byId.get(id);
+ if(!node||id===model.root)return model.edits;
+ const disconnect=model.edges.filter(e=>e.source===id).map(({target,port})=>({target,port}));
+ const edits=patch(model,disconnect).filter(e=>e.target!==id);
+ return [...edits,{target:id,to:nodeKey(node),deleted:true}];
+}
 export function wire(model,edits=[]){
+ const deleted=new Set(edits.filter(e=>e.deleted).map(e=>e.target));
+ if(deleted.has(model.root))throw Error('Output cannot be deleted.');
+ model.nodes=model.nodes.filter(n=>!deleted.has(n.id));
  const byId=model.byId=new Map(model.nodes.map(n=>[n.id,n]));
  model.original=model.edges;model.edits=edits;
  for(const n of model.nodes){
@@ -49,7 +61,7 @@ export function wire(model,edits=[]){
   declare(n,model.edges.filter(e=>e.target===n.id));
  }
  const changed=new Map(edits.map(e=>[key(e),e]));
- model.edges=[...model.edges.filter(e=>!changed.has(key(e))),...edits.filter(e=>e.source).map(e=>({...e}))];
+ model.edges=[...model.edges.filter(e=>!deleted.has(e.target)&&!deleted.has(e.source)&&!changed.has(key(e))),...edits.filter(e=>e.source).map(e=>({...e}))];
  model.connections=bundleConnections(model.edges);
  for(const n of model.nodes){
   n.incoming=model.edges.filter(e=>e.target===n.id);

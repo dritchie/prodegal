@@ -126,10 +126,11 @@ export function connections(graph,getModel,buttons,commit){
  document.addEventListener('keydown',e=>{
   if(e.target.closest('#graph-diagnostic'))return;
   if(e.key==='Escape')close();
-  if(!focus||!['Delete','Backspace'].includes(e.key)||e.target.matches('input,textarea,select'))return;
+  if(!focus||!['Delete','Backspace'].includes(e.key)||e.repeat||e.isComposing||e.metaKey||e.ctrlKey||e.altKey||
+     e.target.closest('input,textarea,select,[contenteditable],.diagnostic,dialog')||document.querySelector('dialog[open]'))return;
   e.preventDefault();const m=getModel();
   const changes=m.edges.filter(x=>x.source===focus.source&&x.target===focus.target&&(!chosen||chosen===x.port)).map(({target,port})=>({target,port}));
   if(changes.length)commit(patch(m,changes),focus);
  });
- return {mount,open,close};
+ return {mount,open,close,get active(){return !!(focus||start);}};
 }

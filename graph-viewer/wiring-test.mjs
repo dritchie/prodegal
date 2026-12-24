@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {wire,patch,assignments} from './dist/wiring.js';
+import {wire,patch,assignments,deleteNode} from './dist/wiring.js';
 import {buildGraph} from './dist/graph.js';
 import {examples} from './dist/examples.js';
 import {EditorHistory} from './dist/editor.js';
@@ -100,4 +100,46 @@ test('Add and Transform infer vector or scalar types from live inputs',()=>{
   infer(n,new Map([['s',{label:'Source',fields:{field:{kind}}}]]));
   assert.equal(n.fields.field.kind,kind);
  }
+});
+
+test('deletion removes just the selected node and its incident edges in every example',()=>{
+ for(const {name,program} of examples){
+  const m=wire(buildGraph(program));
+  assert.equal(deleteNode(m,m.root),m.edits);
+  for(const n of m.nodes){
+   if(n.id===m.root)continue;
+   const next=wire(buildGraph(program),deleteNode(m,n.id));
+   assert.deepEqual(next.nodes.map(x=>x.id),m.nodes.filter(x=>x!==n).map(x=>x.id),name);
+   const links=edges=>edges.map(({source,target,output,port})=>[source,target,output,port]);
+   assert.deepEqual(links(next.edges),links(m.edges.filter(e=>e.source!==n.id&&e.target!==n.id)),name);
+  }
+ }
+});
+test('delete shared source, undo, redo, and reload the draft',()=>{
+ const m=load('Contours'),h=new EditorHistory(m.program);
+ const children=new Set(m.edges.filter(e=>e.source==='n0').map(e=>e.target));
+ assert.ok(children.size>1);
+ h.replace(h.program,deleteNode(m,'n0'));
+ assert.ok(h.undo());assert.deepEqual(h.edits,[]);
+ assert.ok(h.redo());
+ const draft=JSON.parse(JSON.stringify(h.snapshot())),next=wire(buildGraph(draft.program),draft.edits);
+ for(const id of children)assert.ok(next.byId.get(id).issue);
+ assert.ok(next.byId.get(next.root).blocked);
+});
+test('repair and export after removing a bundled source',()=>{
+ const m=load('Ink'),removed=wire(buildGraph(m.program),deleteNode(m,'n2'));
+ assert.ok(removed.byId.get(m.root).blocked);
+ const repaired=change(removed,...assignments(removed,'n0','n5'));
+ assert.ok(!repaired.byId.get(m.root).blocked);
+ const reopened=buildGraph(new EditorHistory(m.program).export(repaired.result));
+ assert.ok(!reopened.nodes.some(n=>n.op==='hatching'));
+ assert.equal(reopened.program.layers[0].field.op,'cells');
+ assert.deepEqual(renderPixels(reopened.program,48),renderPixels(repaired.result,48));
+});
+test('deleting an already bypassed node preserves the replacement connection',()=>{
+ const m=load('Warped cells');
+ const bypass=change(m,{source:'n0',target:'n4',output:'field',port:'field'});
+ const next=wire(buildGraph(m.program),deleteNode(bypass,'n3'));
+ assert.equal(next.byId.get('n4').incoming[0].source,'n0');
+ assert.deepEqual(next.result,bypass.result);
 });

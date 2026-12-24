@@ -1,6 +1,6 @@
 import {channelLabel,describe,portLabel} from './field-types.js';
 import {connections} from './connections.js';
-import {wire} from './wiring.js';
+import {wire,deleteNode} from './wiring.js';
 import {EditorHistory,nodeKey} from './editor.js?v=warp-distance-1';
 import {parameterControl,groupParameterRows} from './parameter-controls.js?v=warp-distance-1';
 import {nodeDescription} from './help.js?v=warp-distance-1';
@@ -37,6 +37,17 @@ const wiring=connections(graph,()=>model,buttons,async(edits,pair)=>{
  persist();
  if(await load(history.program,{editing:true}))wiring.open(pair.source,pair.target);
 });
+function removeSelected(){
+ if(!model||selected===model.root||drag||!model.byId.has(selected))return;
+ cancelAnimationFrame(editFrame);
+ const n=model.byId.get(selected);
+ // Layout is transient. Keep deleted positions per document for undo.
+ history.removedPositions??=new Map();
+ history.removedPositions.set(nodeKey(n),{x:n.x,y:n.y,initialPosition:n.initialPosition});
+ history.replace(history.program,deleteNode(model,selected));
+ persist();
+ load(history.program,{editing:true});
+}
 function updateHistory(){ dirty=!!history&&history.signature()!==history.savedJSON; $('#undo').disabled=!history?.undoStack.length;$('#redo').disabled=!history?.redoStack.length;$('#save').disabled=!history||!!model?.byId.get(model.root).blocked||(galleryMode&&!dirty);$('#save').textContent=galleryMode?'Save & Exit':dirty?'Save JSON *':'Save JSON'; }
 function persist(){if(galleryMode||experimentId||drawId)return;try{storage?.setItem(documentKey==='example:'+exampleIndex?draftKey:'prodegal.graph-editor.draft',JSON.stringify({...history.snapshot(),name:$('#examples').selectedOptions[0]?.textContent??'Edited graph'}));}catch{}}
 let editFrame;function commitParameter(node,changes){if(!history.commit(node,changes))return;dirty=true;persist();cancelAnimationFrame(editFrame);editFrame=requestAnimationFrame(()=>load(history.program,{editing:true}));updateHistory();}
@@ -100,7 +111,14 @@ function select(id,output=null){
   row.textContent=portLabel(e.port)+' · '+describe(source.fields[e.output]);types.append(row);
  }
  if(!original.incoming.length)types.open=true;
- $('#parameters').append(types);
+ const controls=document.createElement('div');controls.className='node-controls';controls.append(types);
+ if(id!==model.root){
+  const remove=document.createElement('button');remove.id='delete-node';remove.type='button';
+  remove.textContent='Delete node';remove.setAttribute('aria-label','Delete node · '+original.label);
+  remove.dataset.help='Remove '+original.label+' and its connections. Undo restores them.';
+  remove.onclick=removeSelected;controls.append(remove);
+ }
+ $('#parameters').append(controls);
  if(original.sharedCopies>1){const note=document.createElement('p');note.textContent=`Shared expression · ${original.sharedCopies} uses. Parameter edits update every use.`;$('#parameters').append(note);}
  for(const section of parameterSections(n,model,palettes)){
   const list=document.createElement('dl');
@@ -145,7 +163,7 @@ async function load(program,{editing=false,restoreHistory=null}={}){
  const next=wire(buildGraph(program),edits);
  try{validateProgram(next.result);}catch(error){const root=next.byId.get(next.root);root.issue=error.message;root.blocked=true;}
  if(next.nodes.length>1500)throw new Error('This graph is too large to display.');
- if(editing&&oldModel){const previous=new Map(oldModel.nodes.map(n=>[nodeKey(n),n]));for(const n of next.nodes){const old=previous.get(nodeKey(n));Object.assign(n,old?{x:old.x,y:old.y,initialPosition:old.initialPosition}:{x:oldSelected?.x??30,y:(oldSelected?.y??30)+next.nodes.indexOf(n)*10,initialPosition:{x:30,y:30}});}next.width=oldModel.width;next.height=oldModel.height;for(const e of next.connections){const old=oldModel.connections.find(x=>x.source===e.source&&x.target===e.target);if(old)e.route=old.route;}}
+ if(editing&&oldModel){const previous=new Map(oldModel.nodes.map(n=>[nodeKey(n),n]));for(const n of next.nodes){const old=previous.get(nodeKey(n))??history.removedPositions?.get(nodeKey(n));Object.assign(n,old?{x:old.x,y:old.y,initialPosition:old.initialPosition}:{x:oldSelected?.x??30,y:(oldSelected?.y??30)+next.nodes.indexOf(n)*10,initialPosition:{x:30,y:30}});}next.width=oldModel.width;next.height=oldModel.height;for(const e of next.connections){const old=oldModel.connections.find(x=>x.source===e.source&&x.target===e.target);if(old)e.route=old.route;}}
  else{$('#message').textContent='Arranging…';$('#layout').disabled=true;applyLayout(next,await computeLayout(next));}if(request!==loadRequest)return;
  if(!editing){history=restoreHistory??new EditorHistory(next.program,edits);initialValues=history.initialValues??=new Map();if(documentKey==='draft'&&!restoreHistory)history.savedJSON=null;documents.set(documentKey,history);}else history.program=next.program;updateHistory();
  if(drag){const pointer=drag.pointer;drag=null;graph.classList.remove('dragging');if(graph.hasPointerCapture(pointer))graph.releasePointerCapture(pointer);}clearTimeout(renderTimer);stopWorker();model=next;updateHistory();cache.clear();lastResult=null;updateBackend();buttons.clear();$('#nodes').replaceChildren();$('#links').replaceChildren();
@@ -178,12 +196,22 @@ graph.ondragover=e=>e.preventDefault();graph.ondrop=e=>{e.preventDefault();openF
 $('#layout').onclick=()=>{wiring.close();for(const n of model.nodes){Object.assign(n,n.initialPosition);positionNode(n);}updateLinks();};
 $('#fit').onclick=fit;$('#plus').onclick=()=>zoom(1.2);$('#minus').onclick=()=>zoom(1/1.2);
 graph.addEventListener('wheel',e=>{e.preventDefault();if(drag)return;const rect=graph.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-rect.left,e.clientY-rect.top);},{passive:false});
+graph.tabIndex=-1;
+graph.addEventListener('keydown',e=>{
+ if(!['Delete','Backspace'].includes(e.key)||e.defaultPrevented||wiring.active||drag||
+    e.repeat||e.isComposing||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return;
+ if(e.target!==graph&&(!e.target.matches('.node')||e.target.dataset.node!==selected))return;
+ e.preventDefault();removeSelected();
+});
 let drag=null;
 graph.onpointerdown=e=>{
  if(e.button!==0||drag||e.target.closest('.edge'))return;
  clearEdgeHover();
  const button=e.target.closest('.node');
- if(button&&button.dataset.node!==selected)select(button.dataset.node);
+ if(button){
+  if(button.dataset.node!==selected)select(button.dataset.node);
+  graph.focus({preventScroll:true});
+ }
  const node=button?model.nodes.find(n=>n.id===selected):null;
  e.preventDefault();drag={pointer:e.pointerId,x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,node,nx:node?.x,ny:node?.y,moved:false};
  graph.setPointerCapture(e.pointerId);
