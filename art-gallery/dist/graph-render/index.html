@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Render progress · Endymion</title>
+<style>
+*{box-sizing:border-box}body{background:#141514;color:#f1ede4;margin:0;font:15px/1.5 system-ui;font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:auto;padding:40px 5%}header,section,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #40413e;padding-bottom:18px}a,small,p,summary{color:#b6b8b1}a{text-decoration:none}a:hover{text-decoration:underline}
+h1,h2{font:normal clamp(34px,5vw,54px) Georgia;margin:30px 0 4px}h2{font-size:30px;margin:0}p{margin:5px 0 18px}strong,#state{color:#d8eeaa}#state{font-weight:500}
+.track{height:8px;border-radius:5px;background:#393b37;overflow:hidden;margin:10px 0 24px}#bar{background:#d8eeaa;height:100%}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#373935;border:1px solid #373935;border-radius:12px;overflow:hidden}
+.metrics div{padding:17px 22px;background:#1d1f1d;color:#bebfb7}b{display:block;color:#f1ede4;font-weight:450;font-size:clamp(20px,3vw,30px)}#discard{color:#ffb894}
+details{margin:14px 0}summary,button,select{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+section{margin-top:32px}button,select,dialog{background:#202220;color:inherit;border:1px solid #494b45;border-radius:7px;font:inherit;padding:6px 11px}button:disabled{opacity:.35;cursor:default}
+#grid{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}
+#grid button{aspect-ratio:1;border:1px solid #ffffff21;padding:0;border-radius:4px}button:hover:enabled{outline:2px solid #eee}
+dialog{color:#eee;padding:18px}dialog::backdrop{background:#000b}#sample{width:192px;height:192px;margin:16px auto}#stamp{font-size:13px}#page{min-width:60px;text-align:center}
+@media(max-width:680px){.metrics{grid-template-columns:repeat(2,1fr)}.metrics div{padding:13px}#grid{grid-template-columns:repeat(6,1fr)}main{padding-top:22px}nav{gap:6px}}
+</style>
+<main>
+<header><a href="../graph-corpus/">← Graph corpus</a><span id="state">Connecting to Endymion…</span></header>
+<h1>Render progress</h1>
+<p>Endymion &nbsp; / &nbsp; CUDA · batch 32 &nbsp; / &nbsp; 192 × 192</p>
+<nav><span id="progress">Waiting for counts…</span><small id="stamp"></small></nav>
+<div class="track"><div id="bar" style="width:0"></div></div>
+<div class="metrics">
+<div>Rendered<b id="rendered">—</b></div><div>Kept<b id="kept">—</b></div><div>Discarded<b id="discard">—</b></div>
+<div>Graphs / second<b id="rate">—</b></div><div>Elapsed<b id="elapsed">—</b></div><div>Estimated remaining<b id="eta">—</b></div>
+</div>
+<p id="queue"></p>
+<details><summary id="fail">Render failures</summary><pre id="errors"></pre></details>
+<small>Discard rate uses successful renders. ETA uses kept graphs per second over the whole run, including retries and replacements.</small>
+<section><h2>Discarded images</h2>
+<nav><select aria-label="Graph range" id="range"><option value="">Latest 96</option></select>
+<button id="prev" aria-label="Previous page" disabled>←</button><span id="page"></span><button id="next" aria-label="Next page" disabled>→</button></nav></section>
+<p>Every pixel had exactly the same RGB value. Select a color to inspect the original size and graph ID.</p>
+<div id="grid"></div><p id="note"></p>
+</main>
+<dialog id="detail"><nav><span id="name"></span><button id="close">Close</button></nav><div id="sample"></div><div id="rgb"></div></dialog>
+<script>
+const $=id=>document.getElementById(id), put=(id,value)=>$(id).textContent=value
+const num=n=>n.toLocaleString('en-US'), pct=n=>(100*n).toFixed(2)+'%'
+const duration=s=>[Math.floor(s/3600),Math.floor(s/60)%60,Math.floor(s)%60].map(x=>String(x).padStart(2,'0')).join(':')
+async function read(file){
+  const r=await fetch('data/'+file+'.json',{cache:'no-store'})
+  if(!r.ok)throw Error(r.status)
+  return r.json()
+}
+let data, page=0, ticket=0, last='', offline=false
+function clock(){
+  if(!data)return
+  const d=data,now=Date.now()/1000,ended=['complete','failed'].includes(d.phase)
+  const stale=offline||now-d.synced>30||now-d.updated>120
+  put('state',ended?(d.phase==='complete'?'Complete':'Job stopped'):stale?'Updates delayed · last snapshot':'●  '+(d.phase==='starting'?'Starting':d.phase==='waiting'?'Waiting for replacements':'Rendering'))
+  put('stamp','Updated '+new Date(d.updated*1000).toLocaleString())
+  put('elapsed',duration((ended||stale?d.updated:Math.max(now,d.updated))-d.started))
+}
+async function gallery(){
+  const group=$('range').value,live=group==='',id=++ticket
+  try{
+    const rows=live?[...data.recent].reverse():await read('colors-'+group)
+    if(id!==ticket)return
+    const count=Math.max(1,Math.ceil(rows.length/96))
+    page=Math.min(page,count-1)
+    $('prev').disabled=!page
+    $('next').disabled=page>=count-1
+    put('page', (page+1)+' / '+count)
+    $('grid').replaceChildren(...rows.slice(page*96,page*96+96).map(([graph,...rgb])=>{
+      const color='#'+rgb.map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase()
+      const b=document.createElement('button')
+      b.style.background=color
+      b.title='Graph '+num(graph)+' · '+color
+      b.setAttribute('aria-label',b.title)
+      b.onclick=()=>{
+        $('sample').style.background=color
+        put('name','Graph '+num(graph))
+        put('rgb',color+' · RGB('+rgb.join(', ')+')')
+        $('detail').showModal()
+      }
+      return b
+    }))
+    put('note',live?'Newest first. Earlier discards appear in the range menu after each 1,000 graphs.':num(rows.length)+' single-color renders in this range, ordered by graph ID.')
+  }catch{if(ticket===id){last='';put('note','Archive unavailable. Retrying…')}}
+}
+$('close').onclick=()=>$('detail').close()
+$('range').onchange=()=>{page=0;gallery()}
+$('prev').onclick=()=>{page--;gallery()}
+$('next').onclick=()=>{page++;gallery()}
+async function poll(){
+  try{
+    const d=data=await read('status')
+    offline=false
+    clock()
+    const seconds=d.updated-d.started
+    put('progress',num(d.kept)+' of '+num(d.total)+' kept · '+pct(d.kept/d.total))
+    $('bar').style.width=100*d.kept/d.total+'%'
+    for(const key of ['rendered','kept'])put(key,num(d[key]))
+    put('discard',num(d.discarded)+(d.rendered?' · '+pct(d.discarded/d.rendered):''))
+    put('rate',seconds>0?(d.rendered/seconds).toFixed(2):'—')
+    put('eta',d.kept&&d.phase!=='failed'?duration(seconds*(d.total-d.kept)/d.kept):'—')
+    const added=d.generated??0
+    put('queue',num(added)+' replacements generated · '+num(Math.max(0,d.discarded+d.failed-added))+' awaiting generation · '+num(Math.max(0,d.total+added-d.done))+' graphs left in queue')
+    put('fail',num(d.failed)+' render failures · excluded from discard count')
+    put('errors',d.errors.map(([i,e])=>'Graph '+i+' · '+e.split('\\n')[0]).join('\n')||'No errors')
+    d.groups.forEach((n,i)=>{
+      const s=$('range')
+      if(!s.options[i+1])s.add(new Option('',i))
+      s.options[i+1].text='IDs '+num(d.ends?.[i-1]??i*25000)+'–'+num((d.ends?.[i]??Math.min(d.shards*1000,(i+1)*25000))-1)
+    })
+    const g=$('range').value,key=g===''?'live'+d.discarded:g+'-'+d.groups[g]
+    if(last!==key){last=key;gallery()}
+  }catch{offline=true;if(!data)put('state','Waiting for feed · retrying…')}
+  setTimeout(poll,6000)
+}
+setInterval(clock,1000)
+poll()
+</script>
+</html>

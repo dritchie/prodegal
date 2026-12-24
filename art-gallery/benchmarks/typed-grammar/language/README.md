@@ -90,7 +90,7 @@ python3 verify-corpus.py graphs
 
 The generator checks the frozen configuration and hashes existing completed shards when resuming. A writer lock prevents two generators from claiming the same directory. Do not start another verifier if one is still running. Confirm both graphs/manifest.json and a verified phase in graphs/verification.json before using the dataset.
 
-Each part-NNNN.jsonl.gz holds 1,000 JSON records with zero-based id, seed, target (null for ordinary draws), graph (typed instructions), and g (compiled renderer program). Shards 0000–0949 contain ordinary cases. Shards 0950–0999 target the least frequent instruction forms. Preserve these strata when shuffling and creating splits. No pixels or scores are generated. Some programs will need replacement after native rendering, including exact single-color outputs. Do not infer acceptance from graph structure.
+Each part-NNNN.jsonl.gz holds 1,000 JSON records with zero-based id, seed, target (null for ordinary draws), graph (typed instructions), and g (compiled renderer program). Shards 0000–0949 contain ordinary cases. Shards 0950–0999 target the least frequent instruction forms. Preserve these strata when shuffling and creating splits. No pixels or scores are generated. The separate corpus filter below determines retention. Do not infer acceptance from graph structure.
 
 ## Pilot throughput
 
@@ -104,3 +104,11 @@ python3 throughput-report.py
 ```
 
 Renderers compare each pixel to its own image's first pixel, channel by channel. These benchmark labels are resolution-specific. Do not use them for admitting or rejecting native training examples.
+
+## Million-graph filter
+
+The final decision for this corpus uses exact RGB equality at 192×192, superseding the native-resolution pilot rule. Keep every nonuniform render. Preserve failures separately for diagnosis. Run bash filter192.sh alongside filter192.py in ~/prodegal/data/grammar-v2-million on Endymion. Resume from completed shards with the same command. Keep the original graphs directory intact.
+
+Run python3 filter-status.py locally to mirror the counters and discarded RGB values into the ignored graph-render/data directory. Serve art-gallery/dist and open /graph-render/. The mirror reconnects after SSH interruptions and can be restarted independently.
+
+Run bash refill192.sh concurrently in the same remote directory. It replays committed reports using the frozen src tree. Each discard or failure creates one new ordinary draw or one draw with the original target. The producer writes groups of 1,000 per stratum and flushes smaller tails at the end of each pass. Each refill192/part-*.request records parent IDs and targets. Both jobs resume independently. The filter reads the original million first, then replacement shards in ID order until exactly one million renders survive. Use the target field for splits because replacement shards can be shorter and ordinary shards can follow targeted ones.
