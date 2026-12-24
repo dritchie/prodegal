@@ -19,9 +19,14 @@ for ((prev=3620;prev<5620;prev+=250)); do
     if test -e "$d/complete"; then continue; fi
     test ! -f "$ctl/STOP" || exit 0
     test "$(df -Pk . | awk 'END {print $4}')" -gt 5242880
-    mkdir "$d"
+    resume=()
+    if [[ "$next" == 4620 && -s "$d/before-penalty-4495.pt" ]]; then
+        resume=(4495)
+    else
+        mkdir "$d"
+    fi
     cp "$src"/{center.npy,scale.json,dpp_reward.py,dpp_update.py,blind_draw.py} "$d/"
-    cp "$ctl"/{head.npz,check.npz,floor_live_moe.py} "$d/"
+    cp "$ctl"/{head.npz,check.npz,floor_live_moe.py,failure_credit.py} "$d/"
     (cd "$d"; sha256sum -c "../keeper-direct-loop/hashes")
     # A separate sampling stream keeps the paused checkpoint's audit disjoint.
     sed -e "s/^start,limit=1750,2000$/start,limit=$prev,$next/" \
@@ -32,10 +37,11 @@ for ((prev=3620;prev<5620;prev+=250)); do
     grep -Fq "keeper-floor-$prev/policy-$prev.pt" "$d/round.py"
     grep -Fq 'keeper-direct-loop/STOP' "$d/round.py"
     grep -Fq '4951250+start' "$d/round.py"
+    envs/title-lora/bin/python "$ctl/patch_failure.py" "$d/round.py" "${resume[@]}"
     echo $$ > "$d/pid"
     echo "$next" > "$ctl/current"
     echo "$(date) training to $next"
-    envs/title-lora/bin/python -u "$d/round.py" > "$d/run.log" 2>&1
+    envs/title-lora/bin/python -u "$d/round.py" >> "$d/run.log" 2>&1
     if test -f "$ctl/STOP" || test -f "$d/STOP"; then exit 0; fi
     test "$(wc -l < "$d/metrics.jsonl")" = 253
     test -s "$d/policy-$next.pt"
