@@ -205,3 +205,35 @@ test('every example keeps each hybrid input on one upstream image bundle',async(
   }
  }
 });
+
+import {EditorHistory} from './editor.js';
+import {wire,patch} from './wiring.js';
+import {parameterRows} from './inspector.js';
+
+test('explicit image dependencies, shared branches, edits and export',()=>{
+ const solid={op:'solidColor',color:[.1,.2,.3]};
+ const paint={op:'applyPalette',palette:0,field:{op:'constant',value:.3}};
+ const mix=(background,foreground)=>({op:'composite',background,foreground,blend:'normal',opacity:.75,mask:{op:'constant',value:.6}});
+ const program={version:2,seed:7,effects:[],pipeline:[],image:mix(mix(solid,paint),solid)};
+ const h=new EditorHistory(program),m=wire(buildGraph(h.program));
+ const nodes=op=>m.nodes.filter(n=>n.op===op);
+ assert.equal(nodes('solidColor').length,1);
+ assert.equal(nodes('composite').length,2);
+ assert.equal(m.byId.get(m.root).blocked,false);
+ const rgb=nodes('solidColor')[0];
+ assert.equal(m.edges.filter(e=>e.source===rgb.id&&e.output==='color').length,2);
+ const before=renderPreview(m.byId.get(m.root).preview,48);
+ assert.deepEqual(before,renderPixels(program,48));
+ const red=parameterRows(rgb,m,[]).find(r=>r.label==='Red');
+ assert(h.commit(rgb,[{path:red.edit.path,value:.9}]));
+ const saved=JSON.parse(JSON.stringify(h.export()));
+ assert.equal(saved.images[0].color[0],.9);
+ assert.equal(saved.images.at(-1).foreground,0);
+ assert.notDeepEqual(renderPreview(buildGraph(saved).nodes.at(-1).preview,48),before);
+ h.undo();assert.deepEqual(renderPixels(h.export(),48),before);
+ const edits=patch(m,[{target:nodes('composite')[1].id,port:'foreground',source:nodes('applyPalette')[0].id,output:'color'}]);
+ const changed=wire(buildGraph(h.program),edits);
+ assert.equal(changed.result.images.at(-1).foreground,1);
+ assert.notDeepEqual(renderPixels(changed.result,48),before);
+ assert.throws(()=>buildGraph({...saved,images:[{...saved.images.at(-1),foreground:2}]}),/reference/);
+});

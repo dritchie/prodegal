@@ -2,7 +2,7 @@ import {activeCoordinateWarps} from './coordinate-warps.js?v=warp-distance-1';
 import {generatorSettings} from './generator-settings.js?v=warp-distance-1';
 import {reactionRates} from './reaction-format.js';
 import {fluidSettings} from './fluid-format.js';
-import {decodePrograms} from './program-format.js';
+import {renderPrograms as decodePrograms} from './program-format.js';
 import {expressionKey} from './composition-schema.js?v=warp-distance-1';
 import {computeSimulation,computeDiagnostics} from './gpu-compute.js?v=warp-distance-1';
 import {reaction,fluidInitial,finishFluid,normalize} from './simulation.js?v=warp-distance-1';
@@ -20,7 +20,7 @@ export async function prepareGpuSimulations(programs,onProgress=()=>{}){
  const nodes=new Map(),seen=new Set();
  function visit(node){if(!node||typeof node!=='object')return;for(const k of ['source','a','b','guide','driver','flow','field','initialContours','initialField','seedField','feedField','x','y','mask'])visit(node[k]);for(const w of activeCoordinateWarps(node.warps??[])){visit(w.driver);visit(w.flow);}if(node.artwork)program(node.artwork);if(['reaction','fluid'].includes(node.op)&&!boundInput(node))nodes.set(`${node.op}:${JSON.stringify(node)}`,node);}
  function stages(ss){for(const s of ss??[])visit(s);}
- function program(g){if(!g)return;const key=JSON.stringify(g);if(seen.has(key))return;seen.add(key);if(g.version===3){for(const node of Object.values(g.graph.nodes))if(node.kind==='source')program(node.genome);else{visit(node.mask);stages(node.pipeline);}return;}for(const l of g.layers??[]){visit(l.field);visit(l.alpha);visit(l.mask);if(l.treatment==='filaments')visit(l.flow);stages(l.pipeline);}stages(g.pipeline);stages(g.effects);}
+ function program(g){if(!g)return;const key=JSON.stringify(g);if(seen.has(key))return;seen.add(key);if(g.version===3){for(const node of Object.values(g.graph.nodes))if(node.kind==='source')program(node.genome);else{visit(node.mask);stages(node.pipeline);}return;}for(const l of g.images??g.layers??[]){visit(l.field);visit(l.alpha);visit(l.mask);if(l.treatment==='filaments')visit(l.flow);stages(l.pipeline);}stages(g.pipeline);stages(g.effects);}
  for(const g of programs)program(decodePrograms(g));
  for(const [key,node] of nodes){const cacheKey=`96:${key}`;if(hasSimulation(cacheKey))continue;onProgress(`Simulating ${node.op==='fluid'?'fluid':'reaction–diffusion'} on GPU`);
   const n=96,len=n*n,initial=new Float32Array(len*4);let data;

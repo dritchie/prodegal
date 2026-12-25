@@ -1,0 +1,39 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Mixture pretraining · Kalachakra</title>
+<style>
+body{background:#f6f5ef;color:#193633;margin:7vh auto;padding:0 5%;max-width:940px;font:16px/1.6 system-ui;font-variant-numeric:tabular-nums}
+h1{font:normal clamp(32px,5vw,54px) Georgia;margin:12px 0}a{color:#126e61}small,footer{color:#52645e}section{background:white;padding:24px;border-radius:14px;margin:28px 0}progress{width:100%;height:22px;accent-color:#126e61}table{width:100%;border-collapse:collapse;text-align:right}th,td{padding:10px;border-bottom:1px solid #ddd}th:first-child,td:first-child{text-align:left}div{overflow:auto}h2{margin:0;font-size:21px}
+</style>
+<small>KALACHAKRA　 /　 RTX 4090　 /　 PRETRAINING 01</small>
+<h1>Continuous graph transformer</h1>
+Eight logistic components per real value · 990,000 training graphs · 5,000 validation · 5,000 test
+<section><h2 id="stage">Waiting for data</h2>
+<progress id="bar"></progress>
+<p id="detail"></p><small id="stamp"></small></section>
+<h2>Validation history</h2>
+<div><table><thead><tr><th>Epoch</th><th>Train loss</th><th>Val loss</th><th>Structural NLL</th><th>Numeric NLL¹</th><th>Op accuracy</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="result"></p>
+<footer>¹ Probability integrated over 256 bins for evaluation only. Training stops after 4 consecutive increases in total validation loss. A decrease or tie resets the count. The lowest-loss checkpoint is retained. The laptop mirror normally updates every 15 minutes.</footer>
+<p><a href="./">Representation experiment</a>　 <a href="/graph-render/">Corpus filtering</a>　 <a href="/">Gallery</a></p>
+<script type=module>
+const el=id=>document.getElementById(id)
+async function refresh(){
+ try{
+ const d=await fetch('data/pretrain.json',{cache:'no-store'}).then(r=>r.json())
+ el('stage').textContent=d.phase+(d.epoch?' · Epoch '+d.epoch:'')
+ const bar=el('bar')
+ bar.max=d.steps||d.total||1
+ if(d.batch||d.total||['Validated','Complete'].includes(d.phase))bar.value=d.batch??d.done??1
+ else bar.removeAttribute('value')
+ el('detail').textContent=d.batch?d.batch+' / '+d.steps+' batches · Loss '+d.loss.toFixed(4)+' · '+Math.round(d.batch*32/d.seconds)+' graphs/s · ~'+Math.ceil((d.steps-d.batch)*d.seconds/d.batch/60)+' min left in epoch':d.total?d.done+' / '+d.total+' shards':''
+ el('stamp').textContent='Worker update · '+new Date(d.time*1000).toLocaleString()
+ el('rows').innerHTML=(d.history||[]).map(({train:t,val:v},i)=>'<tr><td>'+(i+1)+'</td>'+[t.loss,v.loss,v.structural_nll,v.numeric_nll].map(n=>'<td>'+n.toFixed(4)+'</td>').join('')+'<td>'+(100*v.op_acc).toFixed(2)+'%</td></tr>').join('')
+ const losses=(d.history||[]).map(h=>h.val.loss)
+ let streak=0
+ for(let i=losses.length-1;i>0 && losses[i]>losses[i-1];i--)streak++
+ const best=losses.indexOf(Math.min(...losses))+1
+ el('result').textContent=d.test?'Best epoch '+d.best+' · Test structural NLL '+d.test.structural_nll.toFixed(4):best?'Best validation loss '+losses[best-1].toFixed(6)+' at epoch '+best+' · Consecutive increases '+streak+' / 4':'The first row appears after epoch 1.'
+ }catch{el('stamp').textContent='Waiting for the laptop mirror'}
+}
+refresh();setInterval(refresh,60000)
+</script>

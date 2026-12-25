@@ -29,7 +29,7 @@ export function parameterSchema(node,row){
  let min=signed.has(key)?-Infinity:0,max=Infinity,integer=false,scale=1,step=.01,unitLabel='';
  if(counts[key]){[min,max]=counts[key];integer=true;step=1;}
  if(key==='iterations'&&['fracture','branches'].includes(op)){min=0;max=2000;}
- if(unit.has(key)||key==='amount'&&['mix','composite'].includes(op)){min=0;max=1;}
+ if(op==='solidColor'||unit.has(key)||key==='amount'&&['mix','composite'].includes(op)){min=0;max=1;}
  if(key==='amount'&&['threshold','gradient','curl','vector','directionField'].includes(op))min=-Infinity;
  if(key==='amount'&&context.pipeline)max=1;
  if(['feedRate','killRate'].includes(key)){max=1;step=.0001;}

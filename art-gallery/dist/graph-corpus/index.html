@@ -1,5 +1,5 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Graph corpus · Endymion</title>
+<title>Graph corpus · Kalachakra</title>
 <style>
 body{background:#151617;color:#f5f4ec;font:16px/1.55 system-ui;margin:8vh auto;padding:0 6%;max-width:800px}
 h1{font:normal clamp(36px,6vw,58px) Georgia;margin:14px 0 30px}small{letter-spacing:.16em}
@@ -8,7 +8,7 @@ label,div{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}pro
 b,output{font-variant-numeric:tabular-nums}div{border-top:1px solid #494948;padding:9px 0}p,footer{color:#bbbdb9}
 table{width:100%;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:8px;border-bottom:1px solid #494948}td:first-child,th:first-child{text-align:left}h2{font:normal 31px Georgia;margin-top:48px}
 </style>
-<small>ENDYMION &nbsp; / &nbsp; LANGUAGE V2</small>
+<small>KALACHAKRA &nbsp; / &nbsp; LANGUAGE V2</small>
 <h1>Pretraining graphs</h1>
 <strong id="phase">Waiting for status…</strong>
 <section>
@@ -20,7 +20,7 @@ table{width:100%;text-align:right;font-variant-numeric:tabular-nums}td,th{paddin
 <div>Compressed graphs <output id="bytes"></output></div>
 <div>Generation time <output id="elapsed"></output></div>
 </section>
-<p>The first 950,000 examples use ordinary sampling. The remaining 50,000 target less frequent instruction forms. A second process checks shard hashes, record IDs, seeds, instruction counts and quotas.</p>
+<p>The first 950,000 examples use ordinary sampling. The remaining 50,000 target less frequent instruction forms. After generation, a second process checks shard hashes, record IDs, seeds, instruction counts and quotas.</p>
 <p><a href="../graph-render/">Follow CUDA rendering and single-color rejection at 192×192 →</a></p>
 <footer id="updated"></footer><p><a href="../grammar-review/">Pilot gallery</a> &nbsp; <a href="../graph-language/">Language checks</a></p>
 <article id="bench" hidden>
@@ -33,7 +33,7 @@ table{width:100%;text-align:right;font-variant-numeric:tabular-nums}td,th{paddin
 const el=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US')
 async function refresh(){
  try{
- const {generation:g,verification:v}=await fetch('status.json',{cache:'no-store'}).then(r=>r.json())
+ const {generation:g,verification:v}=await fetch('../graph-render/data/kalachakra/corpus.json',{cache:'no-store'}).then(r=>r.json())
  const done=v.phase==='verified',failed=[v.phase,g.phase].includes('failed')
  const stamp=Math.max(g.updated,v.updated)*1000
  el('phase').textContent=failed?'Check job logs':done?'Graph generation and verification complete':Date.now()-stamp>90000?'Status feed stale':g.phase==='complete'?'Finishing verification':'Sampling '+g.phase+' graphs'
@@ -46,7 +46,7 @@ async function refresh(){
  el('bytes').textContent=(g.bytes/1e6).toFixed(1)+' MB'
  el('elapsed').textContent=Math.floor(g.elapsed/60)+'m '+Math.floor(g.elapsed%60)+'s'
  el('updated').textContent='Last update '+new Date(stamp).toLocaleString()
- if(done||failed)return
+ if(done)return
  }catch(e){el('phase').textContent='Waiting for status…'}
  setTimeout(refresh,5000)
 }

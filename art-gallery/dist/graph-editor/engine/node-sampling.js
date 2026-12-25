@@ -134,7 +134,7 @@ function constrain(n){
  if(n.op==='waves'){const sum=n.planeAmplitude+n.radialAmplitude;if(sum>.8){n.planeAmplitude*=.8/sum;n.radialAmplitude*=.8/sum;}}
 }
 
-const hybridPriors={
+export const hybridPriors={
  mask:{contrast:N(2,10),edgeInfluence:N(0,.5),bandFrequency:L(3,18),bandAmplitude:N(.2,.48)},
  shade:{geometryWeight:N(.1,.5),blurRadius:L(.006,.025),ambient:N(.1,.3),diffuse:N(.7,1.3),shadingExponent:N(.5,2.2)},
  guided:{strokeCount:I(600,1500),steps:I(40,95),guideStrength:N(15,38),stepLength:N(.7,1.7),strokeOpacity:N(.18,.45),strokeRadius:N(.6,1.6),backgroundContribution:N(.15,.4),flowInfluence:N(.15,.8)},

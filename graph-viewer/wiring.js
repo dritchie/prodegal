@@ -114,6 +114,25 @@ export function wire(model,edits=[]){
   if(['effects','pipeline'].includes(n.edit?.path[0])&&n.edit.path.length===2&&local.length===1&&local[0].port==='input.color'&&n.sockets.length===1){
    stages.set(targets[0],local[0]);continue;
   }
+  if(n.edit?.kind==='image'){
+   const image=targets[0],plan=at(model.program,n.edit.path.slice(0,-1));
+   // Image inputs store earlier indices, while mask and material inputs
+   // store expressions. Never write an entire program into an index slot.
+   const connections=local.map(e=>{
+    if(!['background','foreground'].includes(e.port))return e;
+    const output=byId.get(e.source)?.imageOutput;
+    if(!output||at(model.program,output.path)!==plan||output.index>=n.edit.imageIndex){
+     n.issue='Choose an earlier image in this graph.';
+     return e;
+    }
+    return {...e,imageIndex:output.index};
+   });
+   if(!n.issue){
+    for(const target of targets)owners.set(target,connections);
+    owners.set(n.preview.program.images.at(-1),connections);
+   }
+   continue;
+  }
   if(n.preview.expr)targets.push(n.preview.expr);
   if(n.edit?.kind==='palette'&&n.preview.program?.layers?.length===1){
    const palette=n.preview.program.layers[0];
@@ -171,7 +190,7 @@ export function wire(model,edits=[]){
   const next=Array.isArray(obj)?[]:{};memo.set(obj,next);
   const local=owners.get(obj)??[];
   for(const [k,v]of Object.entries(obj))if(!local.some(e=>e.port===k))next[k]=copy(v);
-  for(const e of local)if(e.source)next[e.port]=read(e);
+  for(const e of local)if(e.source)next[e.port]=e.imageIndex??read(e);
   const spec=specializations.get(obj);
   if(spec==='vector')next.inputType='velocity';
   if(spec==='scalar')delete next.inputType;

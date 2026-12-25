@@ -1,3 +1,4 @@
+import {paintNodes} from './image-graph.js';
 import {graphDemands,referenceNodes,GRAPH_CHANNELS,STORED_CHANNELS,addChannel,usesReference} from './graph-demand.js?v=warp-distance-1';
 import {isVectorExpression} from './expression-types.js?v=warp-distance-1';
 import {operationSettings,hybridSettings,structuralSettings} from './operation-settings.js';
@@ -44,8 +45,8 @@ function sourceBundle(gpu,g,n,native,onProgress,cpuChannel,requested=new Set(GRA
  const source=gpuLayers(g.pipeline?.length?{...g,pipeline:[]}:g,n,onProgress,null,{nativeResolution:native,residentBundle:true,referenceSize:420,scaleStrokes:true,requestedFields:needed},ctx,field,getFlow,colors,geometryModel,simulationField);
  if(!source)return null;
  const b={n,nativeResolution:native,color:resize(gpu,source.color,n,0,false),height:textureSymmetry(gpu,resize(gpu,source.height,n),g.symmetry),coverage:source.coverage,derived:new Map()};
- const nodes=g.layers.flatMap(l=>[...walk(l.field),...(l.treatment==='filaments'?[l.flow]:[])]),flowNode=nodes.find(x=>x.op==='fluid'||isVectorExpression(x));
- if(needed.has('u')||needed.has('v')){if(flowNode){const f=getFlow(flowNode,ctx),owner=g.layers.find(l=>l.flow===flowNode||walk(l.field).includes(flowNode)),v=transformVectors(f.u,f.v,f.n,owner?.symmetry),final=transformVectors(v.u,v.v,f.n,g.symmetry);b.u=resize(gpu,gpu.upload(final.u,f.n),n);b.v=resize(gpu,gpu.upload(final.v,f.n),n);}
+ const nodes=paintNodes(g).flatMap(l=>[...walk(l.field),...(l.treatment==='filaments'?[l.flow]:[])]),flowNode=nodes.find(x=>x.op==='fluid'||isVectorExpression(x));
+ if(needed.has('u')||needed.has('v')){if(flowNode){const f=getFlow(flowNode,ctx),owner=paintNodes(g).find(l=>l.flow===flowNode||walk(l.field).includes(flowNode)),v=transformVectors(f.u,f.v,f.n,owner?.symmetry),final=transformVectors(v.u,v.v,f.n,g.symmetry);b.u=resize(gpu,gpu.upload(final.u,f.n),n);b.v=resize(gpu,gpu.upload(final.v,f.n),n);}
  else{b.u=scaled(gpu,gradient(gpu,b.height,'y'),30);b.v=scaled(gpu,gradient(gpu,b.height,'x'),-30);}}
  const chemistry=[...ctx.simCache.values()].find(x=>x.field&&x.u&&x.v);if(needed.has('chemA'))b.chemA=chemistry?resize(gpu,gpu.upload(chemistry.u,ctx.simN),n):constant(gpu,n,1);if(needed.has('chemB'))b.chemB=chemistry?resize(gpu,gpu.upload(chemistry.v,ctx.simN),n):constant(gpu,n,0);
  for(const model of ctx.structures.values())b.structure=mergeStructures(b.structure,model);

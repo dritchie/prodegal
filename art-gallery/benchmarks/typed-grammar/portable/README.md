@@ -40,3 +40,37 @@ python3 restore.py --snapshot snapshots/NAME.json.gz --restore /tmp/recovered-pr
 ```
 
 To restore only the GPU files add --prefix art-gallery/benchmarks/typed-grammar/portable/runtime/mirrors/kalachakra/. Copy the contents of that restored subdirectory into runtime in a clean GPU setup. A snapshot taken during writes may be between shard commits. Confirm each metadata file has its matching payload and digest, choose an earlier snapshot if needed, and rerun the supervised stage. Do not replace the live tree until verified. For historical ballots, restore the online and gallery directories together and match graph IDs and image hashes within each study.
+
+### Kalachakra corpus run
+
+The December 24 regeneration uses the existing source bundle on Kalachakra. Multiple Node workers crashed under the original 28-worker setup. The clean run uses the 16 efficiency cores reported by /sys/devices/cpu_atom/cpus on this particular host. The earlier partial output is outside runtime. Resume the production stages from the portable directory if the session is lost, using the same working directory and CPU affinity. Check for an existing session before relaunching.
+
+```sh
+tmux new-session -d -s corpus-verified 'source env.sh; taskset -c 16-31 python -u watch.py python -u pipeline.py generate --workers 16 >>state/verified.log 2>&1 && taskset -c 16-31 python -u watch.py python -u pipeline.py filter >>state/filter.log 2>&1'
+```
+
+The laptop feed runs with `python3 watch.py python3 ../language/filter-status.py --kalachakra` in this directory. It writes under graph-render/data/kalachakra so the Endymion snapshot is preserved. Open /graph-corpus/ during generation and /graph-render/ for filtering on the local server.
+
+### Recovered prefix on Kalachakra
+
+The current run has metadata/resume.json. Preserve runtime/metadata, filter192/archive and the committed shards together. The 93,146 discarded RGB records came from Endymion. validate_history.py checked two recorded solids and two other IDs per original shard on the new GPU. recover.py --prepare was run once with the main renderer stopped. Do not run preparation again on a live run.
+
+The main pipeline now processes IDs from 612000 and waits for metadata/verified-prefix.json before using replacement shards. A separate worker rebuilds the first 612 reports in order, verifying original hashes and rerendering unknown cases with growth, flame or hyperbolic mapping. Until the count reaches 300 failures across the prefix, 518,554 historical acceptances are provisional. This audit cannot establish individual equality for missing execution-error IDs. If a mismatch occurs, inspect state/recover.log before intervening. To resume missing sessions only, from the portable directory on this host use
+
+```sh
+tmux new-session -d -s corpus-tail 'source env.sh; taskset -c 16-31 python -u watch.py python -u pipeline.py filter >>state/tail.log 2>&1'
+tmux new-session -d -s corpus-recheck 'source env.sh; cd runtime; taskset -c 16-31 python -u ../watch.py python -u ../recover.py >>../state/recover.log 2>&1'
+```
+
+### Numerical representation pilot
+
+The numbers-compare session launches only after the accepted corpus and historical recovery are complete and the production pipeline lock is released. It does not start production pretraining. Resume a missing session from the portable directory on Kalachakra with
+
+```sh
+cd runtime
+tmux new-session -d -s numbers-compare 'source ../env.sh; taskset -c 16-31 python -u ../watch.py python -u ../numbers_job.py >>../state/numbers.log 2>&1'
+```
+
+Use training/numbers in runtime as the experiment directory. Only rerun with unchanged code and input in the same directory. Numbered IDs are sampled from accepted ordinary and targeted draws separately. Each stratum uses a deterministic 90/5/5 split. All heads use the same graph order, 32 graphs per optimizer update, with microbatches for longer sequences. Three epochs are compared using structural validation NLL. The byte control uses the original lossless tokens. The other three use a training-only median and 5th to 95th percentile spread to transform each real-valued field to a bounded interval. Input uses features of the bin midpoint or the sampled continuous value. Output uses a categorical distribution over 256 bins, a normalized squared degree-16 complex Fourier polynomial on the same grid, or a mixture of eight truncated logistic densities. These are experimental representations. Retain the original lossless corpus.
+
+The conditional gradient probe fixes 64 held-out prefixes and varies one scalar per graph with eight independent groups of eight draws. The score is negative absolute normalized scalar error. The paired gain is evaluated on the same prefixes used to estimate a small normalized step. This is a numerical sensitivity test only. The image evaluation includes masked autoregressive draws, execution, operation coverage, nearest-neighbor thumbnail distances and matched rounding comparisons at 192 px. The mirror publishes results to /graph-numbers/. Failed draws count toward the denominator. Inspect actual images and deployment needs before selecting a representation.

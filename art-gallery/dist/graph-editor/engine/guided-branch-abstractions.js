@@ -29,9 +29,14 @@ export function companionField(field,c,seed){
  if(!needsCompanion(c))return field;
  const scale=parameterValue(c,'branchScale'),coupling=parameterValue(c,'branchCoupling'),frequency=3+21*scale;
  let detail=c.detailWeave==='etched'?{op:'patternChannel',channel:'coverage',source:{op:'contourBands',field,lineFrequency:frequency,lineWidth:.12,lineSharpness:32,baseCoverage:0}}:c.detailWeave==='fibrous'?{op:'waves',seed,frequency,planeFrequency:frequency,radialFrequency:0,planeAmplitude:.48,radialAmplitude:0,modulation:.25}:{op:'ridged',seed,frequency,octaves:3,basis:'perlin',lacunarity:2.03,persistence:.42};
- if(c.detailWeave==='folded')detail={op:'advect',a:detail,flow:{op:'curl',field,amount:.12+.65*coupling},steps:5,stepSize:.3};
+ // Move an independent displacement inside the companion when the
+ // substrate already ends in Deform. Avoid a second parallel Advect.
+ const displace=a=>({op:'deform',a,boundary:'mirror',warps:[{type:'noise',seed:seed+1,amount:.02+.22*parameterValue(c,'branchDisplacement'),frequency:1.2,angle:.3,phase:.4,cx:0,cy:0}]});
+ const shift=c.branchAlignment==='deform';
+ if(shift&&field.op==='deform')detail=displace(detail);
+ if(c.detailWeave==='folded'&&field.op!=='advect')detail={op:'advect',a:detail,flow:{op:'curl',field,amount:.12+.65*coupling},steps:5,stepSize:.3};
  else detail={op:'warp',a:detail,b:field,amount:.05+.65*coupling,displacementScale:.2,offsetX:.13,offsetY:-.09,boundary:'mirror'};
- if(c.branchAlignment==='deform')detail={op:'deform',a:detail,boundary:'mirror',warps:[{type:'noise',seed:seed+1,amount:.02+.22*parameterValue(c,'branchDisplacement'),frequency:1.2,angle:.3,phase:.4,cx:0,cy:0}]};
+ if(shift&&field.op!=='deform')detail=displace(detail);
  return detail;
 }
 export function weaveField(field,detail,c){return active(c,'detailWeave')?mix(field,detail,.03+.17*parameterValue(c,'branchStrength')):field;}

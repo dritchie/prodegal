@@ -3,7 +3,7 @@ import {splitPattern,patternOps,patternColorField,patternCoverageField} from './
 import {isVectorExpression} from './engine/expression-types.js?v=warp-distance-1';
 import {hybridSettings} from './engine/operation-settings.js';
 import {generatorInputs} from './generator-controls.js';
-import {decodePrograms,shapeFromCoverage,isIdentityComposite} from './engine/program-format.js';
+import {renderPrograms,decodePrograms,shapeFromCoverage,isIdentityComposite} from './engine/program-format.js';
 import {explicitDataflow} from './dataflow.js';
 import {shareExpressions} from './shared-expressions.js';
 const spatial=new Set(['transform','symmetry','deform','warp','fold','advect','vectorTransform']);
@@ -23,7 +23,9 @@ export function bundleConnections(edges){
  return connections;
 }
 export function buildGraph(program){
- program=decodePrograms(program);
+ // Normalize explicit image references before copying expressions so that
+ // repeated inputs keep their identity. Preserve legacy layer edit paths.
+ program=program.layers?decodePrograms(program):renderPrograms(program);
  const paths=new WeakMap();
  function index(value,path=[]){if(!value||typeof value!=='object'||paths.has(value))return;paths.set(value,path);for(const [key,child]of Object.entries(value))index(child,[...path,Array.isArray(value)?Number(key):key]);}index(program);
  const bind=(id,value,extra={})=>{const node=nodes.find(n=>n.id===id),path=paths.get(value);if(node&&path&&!node.sequenceStep)node.edit={path,...extra};return id;};
@@ -37,7 +39,7 @@ export function buildGraph(program){
    for(const [i,step] of steps.entries()){
     const partial=i===steps.length-1?preview:replace(preview,{mode:'sequence',steps:steps.slice(0,i+1)});
     previous=add(op,params.symmetry?{...params,symmetry:step}:step,partial,[[inputs.some(([key])=>key==='a')?'a':'input',previous]],label);
-    const node=nodes.find(n=>n.id===previous);node.sequenceStep=true;if(paths.has(step))node.edit={path:paths.get(step),kind:'mappingStep'};
+    const node=nodes.find(n=>n.id===previous);node.sequenceStep=true;node.sequenceIndex=i;if(paths.has(step))node.edit={path:paths.get(step),kind:'mappingStep'};
    }
    return previous;
   }
@@ -75,17 +77,48 @@ export function buildGraph(program){
     for(const key of ['mask','field','driver','flow','guide'])if(params[key])deps.push([key,scalar(params[key],stageBinding,'field',bindNodes)]);
     const full=makeProgram(index);
     // Replace only this stage in the preview, retaining the preceding stages.
-    const replace=g=>{if(g.version===2){if(g.pipeline?.[index]===stage)return {...g,pipeline:g.pipeline.map((s,i)=>i===index?partial:s)};if(g.effects?.[index]===stage)return {...g,effects:g.effects.map((s,i)=>i===index?partial:s)};return {...g,layers:g.layers.map(l=>l.pipeline?.[index]===stage?{...l,pipeline:l.pipeline.map((s,i)=>i===index?partial:s)}:l)};}const root=g.graph.root,n=g.graph.nodes[root];return {...g,graph:{...g.graph,nodes:{...g.graph.nodes,[root]:{...n,pipeline:n.pipeline.map((s,i)=>i===index?partial:s)}}}};};
+    const replace=g=>{if(g.version===2){if(g.pipeline?.[index]===stage)return {...g,pipeline:g.pipeline.map((s,i)=>i===index?partial:s)};if(g.effects?.[index]===stage)return {...g,effects:g.effects.map((s,i)=>i===index?partial:s)};if(g.images)return {...g,images:g.images.map(n=>n.pipeline?.[index]===stage?{...n,pipeline:n.pipeline.map((s,i)=>i===index?partial:s)}:n)};return {...g,layers:g.layers.map(l=>l.pipeline?.[index]===stage?{...l,pipeline:l.pipeline.map((s,i)=>i===index?partial:s)}:l)};}const root=g.graph.root,n=g.graph.nodes[root];return {...g,graph:{...g.graph,nodes:{...g.graph.nodes,[root]:{...n,pipeline:n.pipeline.map((s,i)=>i===index?partial:s)}}}};};
     previous=add(stage.op,params,{type:'program',program:replace(full)},deps);nodes.find(n=>n.id===previous).pipeline=true;bind(previous,stage.op==='deform'?stage.warps[steps.findIndex(step=>step.params===params)]:stage,{parentPath:paths.get(stage)});
    }
   }return previous;
  }
 
+ // The final image is the output. Keep the original indices in intermediate
+ // previews so shared branches and paths into the editable document stay aligned.
+ function imageSource(g){
+  const base={...g,effects:[],pipeline:[],symmetry:undefined};
+  const ids=[];
+  for(const [i,image] of g.images.entries()){
+   const {kind,treatment,pipeline,symmetry,background,foreground,mask,...params}=image;
+   const preview=overrides=>({...base,images:[...g.images.slice(0,i),{...image,pipeline:[],symmetry:undefined,...overrides}]});
+   const inputs=[];
+   let op=treatment;
+   if(kind==='composite'){
+    op='composite';
+    if(background!==-1)inputs.push(['background',ids[background]]);
+    inputs.push(['foreground',ids[foreground]],['mask',scalar(mask)]);
+   }else if(kind==='solid'){
+    op='solidColor';
+   }else{
+    for(const key of ['field','alpha','flow','height','coverage','driver']){
+     if(params[key]?.op)inputs.push([key,scalar(params[key])]);
+    }
+   }
+   let last=bind(add(op,params,{type:'program',program:preview()},inputs),image,{kind:'image',imageIndex:i});
+   last=stages(pipeline,last,j=>preview({pipeline:pipeline.slice(0,j+1)}));
+   if(symmetry)last=bind(add('symmetry',symmetry,{type:'program',program:preview({pipeline,symmetry})},[['input',last]]),symmetry);
+   const end=nodes.find(n=>n.id===last);
+   end.imageOutput={index:i,path:paths.get(g.images)};
+   ids.push(last);
+  }
+  return ids.at(-1);
+ }
  function source(g){
   let previous=null;const randomBefore=[];
   const base={...g,layers:[],effects:[],pipeline:[],symmetry:undefined,composition:undefined};
   const coverage=g.composition?bind(scalar(shapeFromCoverage(g.composition)),g.composition,{kind:'coverage'}):null;
-  for(const [index,l] of g.layers.entries()){
+  if(g.images)previous=imageSource(g);
+  else for(const [index,l] of g.layers.entries()){
    let rawMask=l.mask?scalar(l.mask):null;
    if(rawMask&&l.symmetry)rawMask=add('transform',{symmetry:l.symmetry},{type:'transformedField',field:l.mask,symmetry:l.symmetry},[['a',rawMask]]);
    let mask=rawMask?add('linearRemap',{inputMin:0,inputMax:1,outputMin:.12,outputMax:1},{type:'compositeMask',field:l.mask,symmetry:l.symmetry},[['a',rawMask]]):null;

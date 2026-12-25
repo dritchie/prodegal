@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Epoch 9 · Random draws</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f6f1;color:#193634;font:15px/1.5 system-ui;margin:0 3.5vw 6vh}header,nav,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{padding:34px 0 18px;justify-content:space-between}small{letter-spacing:.14em;font-weight:600}h1{font:normal clamp(34px,4vw,64px) Georgia;margin:7px 0}p{margin:0;color:#466360}a{color:inherit}nav{position:sticky;top:0;background:#f7f6f1;padding:12px 0;border-top:1px solid #ccd3cc;justify-content:space-between;z-index:1}button,select{font:inherit;color:inherit;border:1px solid #81948e;border-radius:6px;background:transparent;padding:6px 11px;cursor:pointer}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(var(--size,185px),100%),1fr));gap:14px 9px}main button{border:0;padding:0;text-align:left;font-size:12px}main button:hover{outline:2px solid #638984;outline-offset:2px}img,.failed{display:block;width:100%;aspect-ratio:1;object-fit:contain}.failed{background:#e6e5de;display:grid;place-items:center;text-align:center;padding:10px}main span{display:block;padding-top:4px}dialog{background:#131716;color:white;border:0;padding:0;width:100%;max-width:100%;height:100%;max-height:100%;margin:0}dialog[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}body:has(dialog[open]){overflow:hidden}dialog img{width:min(900px,96vw);max-height:calc(100dvh - 155px);min-height:0}footer{justify-content:center;padding:0 10px}dialog button:hover{background:#34443f}#desc{text-align:center}label{display:flex;align-items:center;gap:8px}input{accent-color:#266058}
+</style>
+<header><div><small>GRAPH TRANSFORMER　 /　 EPOCH 09</small><h1>Random draws</h1><p>Continuous logistic mixture · Temperature 1 · Grammar-constrained · Seed 927401</p></div><a href="pretrain.html">Training history ↗</a></header>
+<nav><b id="summary">Loading…</b><label>Thumbnail size <input id="size" type="range" min="105" max="380" value="185"></label></nav>
+<main></main>
+<dialog aria-label="Artwork inspection"><div id="desc"></div><img id="art" alt="Selected artwork"><pre id="graph" hidden style="overflow:auto;width:min(94vw,900px);height:70vh"></pre><footer><button id="prev">← Previous</button><button id="next">Next →</button><a id="original" target="_blank">900 × 900 ↗</a><a id="editor" target="_blank" rel="noopener">Open in graph editor ↗</a><button id="edit">Graph details</button><button id="close">Close · Esc</button></footer></dialog>
+<script type=module>
+const $=s=>document.querySelector(s),base='data/epoch9/',modal=$('dialog')
+const rows=await fetch(base+'draws.json').then(r=>r.json())
+const count=rows.filter(r=>r.image).length
+$('#summary').textContent=rows.length+' draws　·　'+count+' rendered　·　'+rows.filter(r=>r.solid).length+' solid　·　'+(rows.length-count)+' failed'
+$('#size').oninput=e=>$('main').style.setProperty('--size',e.target.value+'px')
+let current=0
+const label=i=>'#'+String(i+1).padStart(3,'0')+(rows[i].ops?' · '+rows[i].ops.length+' nodes':'')+(rows[i].solid?' · Solid':'')
+function show(i){
+ current=i
+ const r=rows[i]
+ $('#art').src=base+r.image
+ $('#editor').href='../graph-editor/?epoch9='+i
+ $('#original').href=base+r.image
+ $('#desc').textContent=label(i)+' · '+r.length+' tokens'
+ $('#graph').textContent=r.ops.map((op,j)=>(j+1)+'  '+op).join('\n')+'\n\nCompiled graph\n'+JSON.stringify(r.g,null,2)
+ $('#graph').scrollTop=0
+ if(!modal.open)modal.showModal()
+}
+function step(k){let i=current;do{i=(i+k+rows.length)%rows.length}while(!rows[i].image);show(i)}
+$('#edit').onclick=()=>{
+ const showGraph=$('#graph').hidden
+ $('#graph').hidden=!showGraph
+ $('#art').style.display=showGraph?'none':'block'
+ $('#edit').textContent=showGraph?'View image':'Graph details'
+}
+modal.onclose=()=>{if(!$('#graph').hidden)$('#edit').click()}
+$('#prev').onclick=()=>step(-1)
+$('#next').onclick=()=>step(1)
+$('#close').onclick=()=>modal.close()
+modal.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}}
+rows.forEach((r,i)=>{
+ const b=document.createElement('button')
+ if(r.image){
+ const img=new Image();img.alt='Draw '+(i+1);img.loading='lazy';img.src=base+'t'+i+'.webp';b.append(img);b.onclick=()=>show(i)
+ }else{const f=document.createElement('div');f.className='failed';f.textContent=r.error;b.append(f);b.disabled=true}
+ const caption=document.createElement('span');caption.textContent=label(i);b.append(caption);$('main').append(b)
+})
+</script></html>

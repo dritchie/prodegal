@@ -21,7 +21,8 @@ const post=async(path,data)=>{
  return result
 }
 const source=(id,small=false)=>grammar?'grammar-live/'+id+'.webp':blind?'live/blind'+review+'-v2/'+items[id].file+'.webp':'live/'+id+(small?'-s':'')+'.webp'
-const pool=()=>only?items.filter(r=>kept.has(r.id)):items
+let resumeAt=0,continuing=false
+const pool=()=>only?items.filter(r=>kept.has(r.id)):continuing?items.slice(resumeAt):items
 const viewer=$('viewer')
 history.scrollRestoration='manual'
 const scrollKey=study+'-scroll'
@@ -117,7 +118,12 @@ function paint(reset=false){
  if(restore&&items.length){
   restore=false
   const y=Number(sessionStorage.getItem(scrollKey))
-  if(y>0)scrollTo(0,y)
+  if(continuing)scrollTo(0,0)
+  else if(grammar&&viewed.size&&!only){
+   const last=a.findLastIndex(r=>viewed.has(r.id))
+   const next=grid.children[Math.min(last+1,a.length-1)]
+   if(next)scrollTo(0,Math.max(0,scrollY+next.getBoundingClientRect().top-document.querySelector('nav').offsetHeight-12))
+  }else if(y>0)scrollTo(0,y)
   else if(stored.page>0)grid.children[stored.page*96]?.scrollIntoView()
   moved()
  }
@@ -176,12 +182,14 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
  if(e.key.toLowerCase()==='k'&&!e.repeat){e.preventDefault();if(!$('keep').disabled)toggle(current)}
 })
-function filter(value){
- if(only===value)return
+function filter(value,resume=false){
+ if(only===value&&continuing===resume)return
+ continuing=resume
+ if(grammar)$('continueReview').setAttribute('aria-pressed',resume)
  if(value)returnY=scrollY
  only=value
- $('all').setAttribute('aria-pressed',!only);$('saved').setAttribute('aria-pressed',only)
- paint(true);scrollTo(0,value?0:returnY);poll()
+ $('all').setAttribute('aria-pressed',!only&&!continuing);$('saved').setAttribute('aria-pressed',only)
+ paint(true);scrollTo(0,value||resume?0:returnY);poll()
 }
 $('all').onclick=()=>filter(false)
 $('saved').onclick=()=>filter(true)
@@ -254,6 +262,14 @@ async function poll(){
   }
   online=true
   items.push(...r.items)
+  if(grammar&&restore&&items.length&&viewed.size&&!only){
+   resumeAt=items.findIndex(r=>!viewed.has(r.id))
+   if(resumeAt<0)resumeAt=items.length
+   continuing=resumeAt>0
+   $('continueReview').hidden=!continuing
+   $('continueReview').setAttribute('aria-pressed',continuing)
+   $('all').setAttribute('aria-pressed',!continuing)
+  }
   training=r.training.status;locked=training!=='idle'
   $('pause').disabled=locked
   const remaining=Math.max(0,items.length-viewed.size)
@@ -279,11 +295,15 @@ if(grammar){
  $('download').classList.add('accent')
  $('info').querySelector('h2').textContent='Supplementary keeper data'
  const paragraphs=$('info').querySelectorAll('p')
- paragraphs[0].textContent='These graphs passed the exact single-color check at 192 × 192 on Endymion. This laptop renders them at 900 × 900 in corpus order. Failed renders and identical files are skipped. No aesthetic scores are used.'
+ paragraphs[0].textContent='These graphs passed the exact single-color check at 192 × 192. The original draws came from Endymion. New draws use directly screened graphs from Kalachakra, so graph numbers jump. This laptop renders them at 900 × 900. Failed renders and identical files are skipped. No aesthetic scores are used.'
  paragraphs[2].textContent='Votes are saved separately from the epoch 10 study. Export votes to keep a portable copy. Reviewing images here does not train a model.'
+ const resume=document.createElement('button')
+ resume.id='continueReview';resume.textContent='Continue';resume.hidden=true
+ resume.onclick=()=>filter(false,true)
+ $('all').before(resume)
  const next=document.createElement('button')
  next.textContent='Next unseen'
- next.onclick=()=>{filter(false);const row=items.find(r=>!viewed.has(r.id));if(row)inspect(row.id);else poll()}
+ next.onclick=()=>{if(only)filter(false,resumeAt>0);const row=items.find(r=>!viewed.has(r.id));if(row)inspect(row.id);else poll()}
  $('pause').before(next)
 }
 if(blind){

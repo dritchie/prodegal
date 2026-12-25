@@ -36,7 +36,7 @@ for folder in FOLDERS:
         if folder=='runs':
             if p.name not in ('reference.pt','rolling.pt','best.pt','latest.pt'):continue
             if not any(k in rel.parts[1] for k in ['graph15','keeper','rloo']):continue
-        elif p.suffix not in ('.json','.jsonl','.gz','.request','.pt','.npz','.bin','.idx','.txt','.safetensors'):continue
+        elif p.suffix not in ('.json','.jsonl','.gz','.request','.pt','.npz','.bin','.idx','.txt','.png','.safetensors'):continue
         send(p,str(rel))
 out.write(b'END\n')
 '''
@@ -92,3 +92,7 @@ if __name__=='__main__':
     a=p.parse_args()
     if not re.fullmatch('[a-zA-Z0-9][a-zA-Z0-9._@-]*',a.machine):p.error('Use an SSH alias')
     sync(a.machine,a.folder,here/'runtime'/'mirrors'/a.machine)
+    if a.machine=='kalachakra':
+        from number_publish import publish,publish_training
+        publish_training()
+        publish()

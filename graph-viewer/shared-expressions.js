@@ -24,6 +24,11 @@ export function shareExpressions(nodes,edges,program){
   const key=eligible?canonical({type:p.type,expr:p.expr,binding:bound(p.expr)?p.binding:null}):embeddedKey(n);
   const prior=key&&groups.get(key);
   if(prior){
+   // Different consumers of the same artwork can request different channels.
+   for(const key of n.outputs)if(!prior.outputs.includes(key)){
+    prior.outputs.push(key);
+    prior.channelPreviews[key]=n.channelPreviews[key];
+   }
    redirect.set(n.id,prior.id);
    prior.sharedEdits??=[prior.edit];
    if(!prior.sharedEdits.some(e=>canonical(e)===canonical(n.edit)))prior.sharedEdits.push(n.edit);

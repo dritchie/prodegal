@@ -1,4 +1,4 @@
-import {fitPreferences} from './guided-preferences.js';
+import {reviseCompletedVotes} from './guided-preferences.js';
 import {id,validateProgram} from './hybrid-genome.js';
 // Work on a detached session; callers persist it before exposing the edited artwork.
 export function replaceArtwork(state,original,edited,revision=crypto.randomUUID()){
@@ -9,12 +9,14 @@ export function replaceArtwork(state,original,edited,revision=crypto.randomUUID(
  if(g.version===3){const keys=new Map(Object.keys(g.graph.nodes).map(k=>[k,`${k}-edit-${revision}`]));g.graph={root:keys.get(g.graph.root),nodes:Object.fromEntries(Object.entries(g.graph.nodes).map(([k,n])=>[keys.get(k),n.kind==='source'?n:{...n,a:keys.get(n.a),b:keys.get(n.b)}]))};delete g.audit;}
  // An edited graph no longer represents its original semantic choices.
  delete g.generationTrace;
- if(next.guidedLearning){for(const round of next.guidedLearning.rounds)round.rows=round.rows.filter(row=>row.id!==oldKey);next.guidedLearning.model=fitPreferences(next.guidedLearning.rounds);}
+ if(next.guidedLearning){for(const round of next.guidedLearning.rounds)round.rows=round.rows.filter(row=>row.id!==oldKey);}
  const key=id(g);
  next.rounds=next.rounds.map(batch=>batch.map(item=>id(item)===oldKey?g:item));
+ for(const entry of next.mixingBoard??[])if(id(entry.g)===oldKey)entry.g=g;
  if(next.favorites[oldKey]){delete next.favorites[oldKey];next.favorites[key]=g;}
  if(next.votes[oldKey]){const vote=next.votes[oldKey];delete next.votes[oldKey];next.votes[key]={...vote,g};}
  for(const field of ['titles','favoriteFolders'])if(next[field]&&Object.hasOwn(next[field],oldKey)){const value=next[field][oldKey];delete next[field][oldKey];next[field][key]=value;}
+ if(next.guidedLearning)reviseCompletedVotes(next);
  delete next.descriptors?.[oldKey];
  return {state:next,artwork:g};
 }

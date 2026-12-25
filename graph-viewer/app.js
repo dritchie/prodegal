@@ -18,10 +18,11 @@ import {validateProgram} from './engine/hybrid-genome.js';
 const $=s=>document.querySelector(s),graph=$('#graph'),world=$('#world'),canvas=$('canvas'),ctx=canvas.getContext('2d');
 let storage;try{storage=window.localStorage;}catch{}
 const settings=readSettings(storage);
-const drawId=new URLSearchParams(location.search).get('rloo');
+const epochDraw=new URLSearchParams(location.search).get('epoch9');
+const drawId=epochDraw??new URLSearchParams(location.search).get('rloo');
 const exampleIndex=examples.findIndex(e=>e.name===new URLSearchParams(location.search).get('example'));
 const draftKey='prodegal.graph-editor.draft'+(exampleIndex<0?'':'.'+examples[exampleIndex].name);
-const previewSize=drawId?512:420;
+const previewSize=epochDraw?900:drawId?512:420;
 if(drawId){
  canvas.width=canvas.height=previewSize;
  $('#size').textContent=previewSize+' × '+previewSize;
@@ -299,6 +300,19 @@ if(galleryMode){
  });tellGallery({type:'ready'});
 }else if(drawId){
  (async()=>{try{
+  if(epochDraw){
+   if(!/^\d{1,3}$/.test(epochDraw))throw Error('Invalid draw ID.');
+   const response=await fetch('../graph-numbers/data/epoch9/draws.json');
+   if(!response.ok)throw Error('Epoch 9 report unavailable.');
+   const draw=(await response.json())[Number(epochDraw)];
+   if(!draw?.g)throw Error('Graph unavailable.');
+   documentKey='epoch9:'+drawId;
+   document.title='Epoch 9 · Draw '+(Number(drawId)+1);
+   $('#examples').add(new Option(document.title,documentKey));
+   $('#examples').value=documentKey;
+   if(await load(renameOperations(draw.g)))fit();
+   return;
+  }
   if(!/^\d+-\d+$/.test(drawId))throw Error('Invalid RLOO draw ID.');
   const response=await fetch('../graph-training/rloo/programs/'+drawId+'.json',{cache:'no-store'});
   if(!response.ok)throw Error('Draw unavailable. Check the RLOO dashboard sync and reload.');

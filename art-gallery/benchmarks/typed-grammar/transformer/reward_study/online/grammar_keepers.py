@@ -19,8 +19,8 @@ def fetch(part):
     report=d/(stem+'.json')
     shard=d/(stem+'.jsonl.gz')
     if not report.exists() or not shard.exists():
-        cmd=f'cd ~/prodegal/data/grammar-v2-million/filter192 && test -f {report.name} && tar cf - {report.name} {shard.name}'
-        blob=subprocess.check_output([sys.executable,'../../../title-lora/cuda/remote.py',cmd],timeout=150)
+        cmd=f'cd ~/prodegal/benchmarks/typed-grammar/portable/runtime/filter192 && test -f {report.name} && tar cf - {report.name} {shard.name}'
+        blob=subprocess.check_output([sys.executable,'../../../title-lora/cuda/remote.py','--host','kalachakra',cmd],timeout=150)
         with tarfile.open(fileobj=io.BytesIO(blob)) as archive:
             meta=archive.extractfile(report.name).read()
             raw=archive.extractfile(shard.name).read()
@@ -30,10 +30,16 @@ def fetch(part):
             tmp.write_bytes(data)
             tmp.replace(path)
     info=json.loads(report.read_text())
+    if info.get('recovered'):
+        raise ValueError('Review requires directly screened graphs')
     raw=shard.read_bytes()
     assert hashlib.sha256(raw).hexdigest()==info['sha256']
     rows=[json.loads(line) for line in gzip.decompress(raw).splitlines()]
     assert len(rows)==info['kept']
+    rejected={a[0] for a in info['discarded']+info['errors']}
+    assert all(r['id'] not in rejected for r in rows)
+    if part<1000:
+        assert {r['id'] for r in rows}==set(range(part*1000,(part+1)*1000))-rejected
     return rows
 
 def room():
@@ -54,6 +60,11 @@ def supply():
                     status='Ready'
                     time.sleep(.5)
                     continue
+                # Parts 6–611 use reconstructed history with incomplete error IDs.
+                # Continue from the first directly screened shard on Kalachakra.
+                if book['part']==6 and book['offset']==0:
+                    book.update(part=612,source='kalachakra',handoff=len(book['items']))
+                    save(manifest,book)
                 if rows is None:
                     status='Fetching accepted graphs'
                     rows=fetch(book['part'])

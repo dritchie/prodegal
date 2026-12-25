@@ -85,3 +85,8 @@ const decodeBase=value=>migrateOperationSettings(migrateGeneratorSettings(migrat
 
 export const encodePrograms=value=>{const result=patternFormat(encodeBase(patternFormat(value,false)),true);return JSON.stringify(result)===JSON.stringify(value)?value:result;};
 export const decodePrograms=value=>decodeBase(patternFormat(value,false));
+
+// Rendering uses explicit image dependencies. decodePrograms remains the
+// compatibility API for older editing and genetic operations.
+import {prepareImages} from './image-graph.js';
+export const renderPrograms=value=>decodeBase(patternFormat(prepareImages(value),false));

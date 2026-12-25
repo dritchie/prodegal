@@ -16,7 +16,8 @@ def sources():
                    dist/'graph-render/data',dist/'graph-corpus',here/'runtime',bench/'title-lora/work']:
         for p in folder.rglob('*'):
             if p.name=='backup-status.json':continue
-            if p.suffix.lower() in {'.npz','.pt','.pth','.safetensors','.json','.jsonl','.gz','.zip','.webp','.bin','.npy','.idx','.request','.csv','.txt','.mjs','.py','.yaml','.model'}:
+            if p.suffix.lower()=='.png' and here/'runtime' not in p.parents:continue
+            if p.suffix.lower() in {'.npz','.png','.pt','.pth','.safetensors','.json','.jsonl','.gz','.zip','.webp','.bin','.npy','.idx','.request','.csv','.txt','.mjs','.py','.yaml','.model'}:
                 if not any(x in p.parts for x in ['__pycache__','.venv','node_modules','mock']) and not p.name.startswith('.'):
                     yield p
     for p in [grammar/'language/cache/source.tar.gz',root/'AGENTS.md']:

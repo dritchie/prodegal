@@ -148,8 +148,12 @@ export function parameterRows(node,model,palettes){
   if(typeof value==='object'){
    const append=(params,group,prefix=[])=>{for(const [k,v] of Object.entries(params)){if(v==null||['op','kind','a','b','field','driver','flow','steps','colors'].includes(k))continue;if(typeof v==='object')continue;const context={...node,...(params.mode?{op:'transform'}:{}),params};const row=displayParameter(context,k,v);rows.push({...row,edit:{key:k,path:[...prefix,k],value:v,context},group,...(operationDisabled(context,k)?{disabled:true,value:'---'}:{}),description:fieldDescription(context,k,row.label)});}};
    const mapping=(spec,group,prefix=[])=>{if(spec.mode==='sequence'){for(const [i,step] of (spec.steps??[]).entries())mapping(step,`${group} ${i+1}`,[...prefix,'steps',i]);}else append(mappingControls(spec),group,prefix);};
+   if(node.op==='solidColor'&&key==='color')value.forEach((v,i)=>{
+    const label=['Red','Green','Blue'][i];
+    rows.push({label,value:String(v),edit:{key:label.toLowerCase(),path:['color',i],value:v,context:node},description:label+' channel intensity.'});
+   });
    if(key==='simulation'){const op=node.op==='fracture'?'fracture':node.op==='deposit'?'deposition':node.op==='recursive'?'flame':node.params.structure??'branches';const context={...node,op,hybrid:false,params:value};for(const [k,v]of Object.entries(inspectorControls(context))){if(typeof v==='object'||k==='seed')continue;const row=displayParameter(context,k,v);const disabled=generatorDisabled(context,k)||operationDisabled(context,k);rows.push({...row,edit:{key:k,path:['simulation',k],value:v,context},...(disabled?{disabled:true,value:'---'}:{}),group:'Simulation',description:fieldDescription(context,k,row.label)});}}
-   if(key==='symmetry')mapping(value,'Mapping',['symmetry']);
+   if(key==='symmetry')mapping(value,node.sequenceStep?'Mapping '+(node.sequenceIndex+1):'Mapping',['symmetry']);
    if(key==='transforms'&&node.op==='flame')for(const [i,t] of value.entries())append(t,`Transform ${i+1}`,['transforms',i]);
    if(key==='warps')for(const [i,w] of value.slice(0,3).entries())append(warpControls(w),`Warp ${i+1}`,['warps',i]);
    if(key==='steps'&&node.params.mode==='sequence')for(const [i,step] of value.entries())mapping(step,`Mapping ${i+1}`,['steps',i]);

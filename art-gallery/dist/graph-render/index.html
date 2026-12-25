@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Render progress · Endymion</title>
+<title>Render progress · Kalachakra</title>
 <style>
 *{box-sizing:border-box}body{background:#141514;color:#f1ede4;margin:0;font:15px/1.5 system-ui;font-variant-numeric:tabular-nums}
 main{max-width:1120px;margin:auto;padding:40px 5%}header,section,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -19,16 +19,16 @@ dialog{color:#eee;padding:18px}dialog::backdrop{background:#000b}#sample{width:1
 @media(max-width:680px){.metrics{grid-template-columns:repeat(2,1fr)}.metrics div{padding:13px}#grid{grid-template-columns:repeat(6,1fr)}main{padding-top:22px}nav{gap:6px}}
 </style>
 <main>
-<header><a href="../graph-corpus/">← Graph corpus</a><a href="../graph-training/rloo/keeper-e10/?review=grammar">Keeper review ↗</a><span id="state">Connecting to Endymion…</span></header>
+<header><a href="../graph-corpus/">← Graph corpus</a><a href="../graph-training/rloo/keeper-e10/?review=grammar">Keeper review ↗</a><span id="state">Connecting to Kalachakra…</span></header>
 <h1>Render progress</h1>
-<p>Endymion &nbsp; / &nbsp; CUDA · batch 32 &nbsp; / &nbsp; 192 × 192</p>
+<p>Kalachakra &nbsp; / &nbsp; CUDA · batch 32 &nbsp; / &nbsp; 192 × 192</p>
 <nav><span id="progress">Waiting for counts…</span><small id="stamp"></small></nav>
 <div class="track"><div id="bar" style="width:0"></div></div>
 <div class="metrics">
 <div>Rendered<b id="rendered">—</b></div><div>Kept<b id="kept">—</b></div><div>Discarded<b id="discard">—</b></div>
 <div>Graphs / second<b id="rate">—</b></div><div>Elapsed<b id="elapsed">—</b></div><div>Estimated remaining<b id="eta">—</b></div>
 </div>
-<p id="queue"></p>
+<p id="audit" hidden></p><p id="queue"></p>
 <details id="backup" hidden><summary id="backupTitle"></summary><p id="backupText"></p></details>
 <details><summary id="fail">Render failures</summary><pre id="errors"></pre></details>
 <small>Discard rate uses successful renders. Elapsed includes downtime. Speed and ETA exclude downtime and include retries and replacements.</small>
@@ -44,7 +44,7 @@ const $=id=>document.getElementById(id), put=(id,value)=>$(id).textContent=value
 const num=n=>n.toLocaleString('en-US'), pct=n=>(100*n).toFixed(2)+'%'
 const duration=s=>[Math.floor(s/3600),Math.floor(s/60)%60,Math.floor(s)%60].map(x=>String(x).padStart(2,'0')).join(':')
 async function read(file){
-  const r=await fetch('data/'+file+'.json',{cache:'no-store'})
+  const r=await fetch('data/'+(file==='backup-status'?'':'kalachakra/')+file+'.json',{cache:'no-store'})
   if(!r.ok)throw Error(r.status)
   return r.json()
 }
@@ -95,13 +95,21 @@ async function poll(){
   try{
     const d=data=await read('status')
     offline=false
-    const seconds=d.updated-d.started-(d.downtime||0)
+    const seconds=d.recovered?d.updated-d.recovered.started:d.updated-d.started-(d.downtime||0)
+    const liveRendered=d.rendered-(d.recovered?611700:0)
+    const liveKept=d.kept-(d.recovered?518554:0)
+    if(d.recovered){
+      $('audit').hidden=false
+      const a=d.audit||{}
+      const pending=a.shards!==612||a.failures!==300
+      put('audit','Includes 612,000 historical decisions from Endymion. '+(pending?'Totals provisional. ':'Failure count reconciled. ')+num(a.shards||0)+' / 612 shards checked · '+num(a.checked||0)+' graphs rerendered · '+num(a.failures||0)+' / 300 failures located. Speed and ETA use only the new queue since the skip.')
+    }
     put('progress',num(d.kept)+' of '+num(d.total)+' kept · '+pct(d.kept/d.total))
     $('bar').style.width=100*d.kept/d.total+'%'
     for(const key of ['rendered','kept'])put(key,num(d[key]))
     put('discard',num(d.discarded)+(d.rendered?' · '+pct(d.discarded/d.rendered):''))
-    put('rate',seconds>0?(d.rendered/seconds).toFixed(2):'—')
-    put('eta',d.kept&&d.phase!=='failed'?duration(seconds*(d.total-d.kept)/d.kept):'—')
+    put('rate',seconds>0&&liveRendered>0?(liveRendered/seconds).toFixed(2):'—')
+    put('eta',liveKept>0&&d.phase!=='failed'?duration(seconds*(d.total-d.kept)/liveKept):'—')
     clock()
     const added=d.generated??0
     put('queue',num(added)+' replacements generated · '+num(Math.max(0,d.discarded+d.failed-added))+' awaiting generation · '+num(Math.max(0,d.total+added-d.done))+' graphs left in queue')
@@ -114,7 +122,7 @@ async function poll(){
     })
     const g=$('range').value,key=g===''?'live'+d.discarded:g+'-'+d.groups[g]
     if(last!==key){last=key;gallery()}
-  }catch{offline=true;if(!data)put('state','Waiting for feed · retrying…')}
+  }catch{offline=true;if(!data){put('state','Waiting for CUDA feed');put('progress','Rendering starts after graph verification. See Graph corpus for progress.')}}
   setTimeout(poll,6000)
 }
 async function backupStatus(){

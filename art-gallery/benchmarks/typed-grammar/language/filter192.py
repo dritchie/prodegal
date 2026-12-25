@@ -110,8 +110,25 @@ def main():
     queue=Path('refill192')
     session=Session()
     bounds=[]
+    metadata=Path('metadata')
+    resume_info=metadata/'resume.json'
+    recovered=json.loads(resume_info.read_text()) if resume_info.exists() else None
+    prefix=recovered['prefix'] if recovered else 0
     def shards():
-        yield from manifest['shards']
+        yield from manifest['shards'][prefix:]
+        if recovered:
+            while not (metadata/'verified-prefix.json').exists():
+                update('waiting')
+                time.sleep(10)
+            recovered_errors=[]
+            for i in range(prefix):
+                stem=f'part-{i:04d}'
+                saved=json.loads((out/(stem+'.json')).read_text())
+                assert saved['source']==manifest['shards'][i]['sha256']
+                assert saved['sha256']==hashlib.sha256((out/(stem+'.jsonl.gz')).read_bytes()).hexdigest()
+                recovered_errors.extend(saved['errors'])
+            assert len(recovered_errors)==300
+            errors[:0]=recovered_errors
         while kept<total:
             path=queue/f'part-{finished:04d}.json'
             while not path.exists():
@@ -131,7 +148,14 @@ def main():
         prev=json.loads((out/'status.json').read_text())
         downtime=prev.get('downtime',0)+max(0,start-prev['updated'])
         session.restarts=prev.get('restarts',0)
-    last=start
+    if recovered:
+        assert prefix==612
+        start=json.loads((out/'part-0000.json').read_text())['started']
+        discarded=json.loads((metadata/'endymion-612000.json').read_text())['discarded']
+        assert len(discarded)==93146
+        done,kept,fail,finished=612000,518554,300,612
+        bounds=list(range(25000,done,25000))+[done]
+    last=time.time()
     def update(phase):
         nonlocal last
         now=time.time()
@@ -142,7 +166,9 @@ def main():
         if now-last>=30 or kept==total:
             history.append([round(now),done,rendered,len(discarded)])
             last=now
-        save(out/'status.json',dict(phase=phase,downtime=downtime,started=start,updated=now,total=total,done=done,
+        audit=metadata/'recovery.json'
+        extra=dict(recovered=recovered,audit=json.loads(audit.read_text()) if audit.exists() else None) if recovered else {}
+        save(out/'status.json',dict(**extra,phase=phase,downtime=downtime,started=start,updated=now,total=total,done=done,
              generated=generated,ends=bounds,rendered=rendered,kept=kept,discarded=len(discarded),failed=fail,shards=finished,
              device=getattr(session,'device','CUDA'),batch=BATCH,size=SIZE,restarts=session.restarts,
              recent=discarded[-96:],errors=errors[-5:],history=history[-120:]))

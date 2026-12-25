@@ -1,3 +1,5 @@
+import {compactBlackGround} from './black-ground.js';
+import {hatchSlope,assertDistinctBlends} from './guided-blends.js';
 import * as v5 from './guided-generation-v5.js';
 import {applyEconomyPrior,economyFeatures,constructionCost,ECONOMY_TERM} from './guided-economy.js';
 import * as v4 from './guided-generation-v4.js';
@@ -15,8 +17,8 @@ export const ABSTRACTIONS=[
  {id:'field',label:'Build a substrate',intent:'Establish a continuous scalar composition.',options:[option('terrain','Carved terrain',.25,'Add a low-frequency fractal-noise node.'),option('waves','Sweeping bands',.25,'Add intersecting plane and radial waves.'),option('cells','Cellular mosaic',.18,'Add cellular distances and sharpen their tonal divisions.'),option('gyroid','Folded ribbons',.17,'Add a gyroid section. Coordinate deformation is a separate choice.'),option('radial','Eccentric rings',.15,'Add an off-center radial field. Coordinate deformation is a separate choice.')]},
  {id:'composition',label:'Arrange the masses',intent:'Keep one material field, or explicitly reserve a ground around it.',options:[option('allover','Continuous fabric',.48,'Fill the frame with a single material field.'),option('islands','Interlocking regions',.24,'Threshold the structural field to reserve regions of the ground.'),option('sweep','Crossing sweep',.2,'Place a broad curved band across a quieter ground.'),option('medallion','Floating medallion',.08,'Place an offset silhouette against a quiet ground.')]},
  {id:'region',label:'Reserve an opening',intent:'Keep a silhouette clear of the surrounding composition.',options:[option('none','Uninterrupted',.85,'Leave the composition unmasked.'),option('center','Central opening',.05,'Add a soft circular region, invert it, and mask the foreground.'),option('offset','Off-center opening',.10,'Add an offset soft circular region, invert it, and mask the foreground.')]},
- {id:'marks',when:c=>c.appearance==='graphic',label:'Describe the substrate',intent:'Reuse the same substrate as continuous tone, contours, or traced marks.',options:[option('tone','Tonal planes',.4,'Keep the scalar substrate.'),option('contours','Contour engraving',.17,'Add Contour Bands and read its coverage channel.'),option('flow','Flowing strands',.2,'Add a Direction Field, Trace Flow, and a coverage-channel reader.'),option('hatch','Crossing hatching',.08,'Add two crossing hatch channels with shared geometry and separate coverage.'),option('ribbons','Broad ribbons',.1,'Widen the existing flow marks and reduce their count.'),option('stipple','Pigment granules',.05,'Place small opaque marks with density following the existing substrate.')]},
- {id:'guide',label:'Guide around the opening',intent:'Blend the incoming direction with a tangent field around the reserved region.',when:s=>['flow','ribbons'].includes(s.marks)&&s.region!=='none',options:[option('straight','Keep incoming direction',.4,'Keep the Direction Field unchanged; the opening still masks marks.'),option('tangent','Bend around region',.6,'Add Curl of the region and Mix it with the incoming velocity field.')]},
+ {id:'marks',when:c=>c.appearance==='graphic',label:'Describe the substrate',intent:'Reuse the same substrate as continuous tone, contours, or traced marks.',options:[option('tone','Tonal planes',.4,'Keep the scalar substrate.'),option('contours','Contour engraving',.17,'Add Contour Bands and read its coverage channel.'),option('flow','Flowing strands',.2,'Add a Direction Field, Trace Flow, and a coverage-channel reader.'),option('hatch','Hatching',.08,'Draw a single set of hatch lines along the field. The seed determines the slope.'),option('ribbons','Broad ribbons',.1,'Widen the existing flow marks and reduce their count.'),option('stipple','Pigment granules',.05,'Place small opaque marks with density following the existing substrate.')]},
+ {id:'guide',label:'Guide around the opening',intent:'Blend the incoming direction with a tangent field around the reserved region.',when:s=>['flow','ribbons'].includes(s.marks)&&s.region!=='none',options:[option('straight','Keep incoming direction',.4,'Keep the Direction Field unchanged; the opening still masks marks.'),option('tangent','Bend around region',.6,'Combine the region tangent with the incoming velocity field.')]},
  {id:'density',label:'Set mark density',intent:'Choose a broad, learnable density range.',when:s=>s.marks!==undefined&&s.marks!=='tone',options:[option('sparse','Open spacing',.45,'Use 5–9 contour cycles, 700 fine strands, or 90 broad ribbons.'),option('dense','Close spacing',.55,'Use 13–20 contour cycles, 1,600 fine strands, or 180 broad ribbons.')]},
  {id:'articulation',label:'Reshape existing structure',intent:'Edit the source and warp parameters in place; reuse the edit across every mark type and composition.',options:[option('calm','Broad gestures',.35,'Reduce existing source frequencies and noise octaves; soften coordinate displacement.'),option('pleated','Tight folds',.35,'Increase existing source frequencies, reduce warp scale and tighten the tonal levels.'),option('turbulent','Swept distortion',.3,'Increase the existing coordinate warp and rotate its displacement offsets.')]},
  {id:'symmetry',label:'Organize the composition',intent:'Optionally repeat the composition through a shared spatial mapping.',options:[option('none','Asymmetric',.92,'Keep the foreground and opening unchanged.'),option('mirror','Mirror',.05,'Wrap the field and opening mask in the same horizontal symmetry.'),option('radial','Radial repetition',.03,'Wrap the field and opening mask in the same rotational symmetry.')]},
@@ -56,18 +58,20 @@ export const utility=(weights,f)=>Object.entries(f).reduce((v,[k,x])=>v+(weights
 export function nextDecision(choices,grammarVersion=6){if(grammarVersion===1)return legacy.nextDecision(choices);if(grammarVersion===2)return v2.nextDecision(choices);if(grammarVersion===3)return v3.nextDecision(choices);if(grammarVersion===4)return v4.nextDecision(choices);if(grammarVersion===5)return v5.nextDecision(choices);return ABSTRACTIONS.find(a=>choices[a.id]===undefined&&(!a.when||a.when(choices)))??null;}
 export function seededRandom(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};}
 const logSumExp=xs=>{const m=Math.max(...xs);return m+Math.log(xs.reduce((s,x)=>s+Math.exp(x-m),0));};
-export function createPlanner(model=emptyModel(),beta=1,grammarVersion=6){
+export function createPlanner(model=emptyModel(),beta=1,grammarVersion=6,grammar){
  if(grammarVersion===1)return legacy.createPlanner(model,beta);if(grammarVersion===2)return v2.createPlanner(model,beta);if(grammarVersion===3)return v3.createPlanner(model,beta);if(grammarVersion===4)return v4.createPlanner(model,beta);if(grammarVersion===5)return v5.createPlanner(model,beta);
- const weights=Object.fromEntries(TERMS.map(t=>[t.id,Number.isFinite(model.weights?.[t.id])?model.weights[t.id]:0]));
+ const library=grammar?.abstractions??ABSTRACTIONS;
+ const decide=grammar?.nextDecision??nextDecision;
+ const weights=Object.fromEntries((grammar?.terms??TERMS).map(t=>[t.id,Number.isFinite(model.weights?.[t.id])?model.weights[t.id]:0]));
  if(!Number.isFinite(beta)||beta<0||beta>10)throw new Error('Preference strength must be between 0 and 10.');
  const cache=new Map();
  const gain=(a,o,c)=>beta*(utility(weights,branchOptionFeatures(a,o))+(weights[ECONOMY_TERM.id]??0)*constructionCost(a.id,o.id)+(a.id==='surface'&&o.id==='relief'&&c.density==='dense'?(weights['interaction:dense-relief']??0):0));
  // Sum out independent suffix choices. Only these decisions influence
  // eligibility or interaction terms downstream; past utility cancels on normalization.
- function suffix(c){const a=nextDecision(c);if(!a)return 0;if(a.kind==='continuous')return suffix({...c,[a.id]:true});const index=ABSTRACTIONS.indexOf(a),key=JSON.stringify(index<ABSTRACTIONS.length-BRANCH_ABSTRACTIONS.length?[index,c.appearance,c.region,c.marks,c.density]:[index,c.detailWeave,c.imageBlend,c.selective,c.branchAlignment]);if(cache.has(key))return cache.get(key);const z=logSumExp(a.options.map(o=>Math.log(o.prior)+gain(a,o,c)+suffix({...c,[a.id]:o.id})));cache.set(key,z);return z;}
- function distribution(c){const a=nextDecision(c);if(!a)return null;if(a.kind==='continuous')return {...a,continuous:true,beta};const rows=a.options.map(o=>({...o,logContinuation:gain(a,o,c)+suffix({...c,[a.id]:o.id})})),z=logSumExp(rows.map(o=>Math.log(o.prior)+o.logContinuation));return {id:a.id,label:a.label,options:rows.map(o=>({...o,probability:Math.exp(Math.log(o.prior)+o.logContinuation-z)}))};}
+ function suffix(c){const a=decide(c);if(!a)return 0;if(a.kind==='continuous')return suffix({...c,[a.id]:true});const index=library.findIndex(x=>x.id===a.id),key=JSON.stringify(index<library.length-BRANCH_ABSTRACTIONS.length?[index,c.appearance,c.region,c.marks,c.density,grammar&&c.rewrite==='ridge']:[index,c.detailWeave,c.imageBlend,c.selective,c.branchAlignment]);if(cache.has(key))return cache.get(key);const z=logSumExp(a.options.map(o=>Math.log(o.prior)+gain(a,o,c)+suffix({...c,[a.id]:o.id})));cache.set(key,z);return z;}
+ function distribution(c){const a=decide(c);if(!a)return null;if(a.kind==='continuous')return {...a,continuous:true,beta};const rows=a.options.map(o=>({...o,logContinuation:gain(a,o,c)+suffix({...c,[a.id]:o.id})})),z=logSumExp(rows.map(o=>Math.log(o.prior)+o.logContinuation));return {id:a.id,label:a.label,options:rows.map(o=>({...o,probability:Math.exp(Math.log(o.prior)+o.logContinuation-z)}))};}
  return {weights,beta,distribution,// Color normalization is independent and cancels from every structural choice.
- logStructuralPartition:c=>beta*utility(weights,Object.fromEntries(Object.entries(features(c)).filter(([k])=>!k.startsWith('color:'))))+suffix(c)};
+ logStructuralPartition:c=>beta*utility(weights,Object.fromEntries(Object.entries((grammar?.features??features)(c)).filter(([k])=>!k.startsWith('color:'))))+suffix(c)};
 }
 export function createRun(seed,model=emptyModel(),{prior=false,beta=1}={}){return {version:1,grammarVersion:6,seed:seed>>>0,choices:{},steps:[],prior,beta,weights:{...model.weights},modelGalleries:model.galleries??0};}
 export function stepRun(run,forcedChoice,sharedPlanner){if(run.grammarVersion===1)return legacy.stepRun(run,forcedChoice);if(run.grammarVersion===2)return v2.stepRun(run,forcedChoice);if(run.grammarVersion===3)return v3.stepRun(run,forcedChoice);if(run.grammarVersion===4)return v4.stepRun(run,forcedChoice);if(run.grammarVersion===5)return v5.stepRun(run,forcedChoice);const planner=sharedPlanner??createPlanner({weights:run.weights},run.prior?0:run.beta),decision=planner.distribution(run.choices);if(!decision)return run;if(decision.continuous){if(forcedChoice!==undefined)throw Error('Continuous palettes are sampled, not chosen from named options.');const sampled=samplePalette(run.seed^0x5a17c9,run.weights,run.prior?0:run.beta);return {...run,choices:{...run.choices,palette:sampled.palette},steps:[...run.steps,{id:'palette',label:decision.label,continuous:true,selected:'continuous',options:[],...sampled,weights:{...run.weights},forced:false}]};}const draw=seededRandom((run.seed+Math.imul(run.steps.length+1,2654435761))>>>0)();let selected=decision.options.at(-1),sum=0;for(const o of decision.options){sum+=o.probability;if(draw<sum){selected=o;break;}}if(forcedChoice!==undefined){selected=decision.options.find(o=>o.id===forcedChoice);if(!selected)throw new Error('Choice is not eligible in this state.');}return {...run,choices:{...run.choices,[decision.id]:selected.id},steps:[...run.steps,{...decision,selected:selected.id,draw,forced:forcedChoice!==undefined}]};}
@@ -79,7 +83,7 @@ const mul=(a,b)=>({op:'multiply',a,b});
 const inverse=a=>({op:'invert',a});
 const sharpen=(a,level=.5,sharpness=25)=>({op:'threshold',a,amount:level,sharpness});
 const solid=color=>Array(5).fill(color);
-export function compileRun(run){
+export function compileRun(run,{keepGround=false,combine}={}){
  if(run.grammarVersion===1)return legacy.compileRun(run);if(run.grammarVersion===2)return v2.compileRun(run);if(run.grammarVersion===3)return v3.compileRun(run);if(run.grammarVersion===4)return v4.compileRun(run);if(run.grammarVersion===5)return v5.compileRun(run);
  const c=run.choices,appearance=c.appearance??'graphic',seed=run.seed,r=seededRandom(seed),rr=seededRandom(seed^0x6273),mr=seededRandom(seed^0x9281);
  const noise=(frequency,offset=0,octaves=3)=>({op:'fbm',seed:seed+offset,frequency,basis:'perlin',octaves,lacunarity:2.03,persistence:.45});
@@ -99,6 +103,7 @@ export function compileRun(run){
  if(appearance==='gradient'||appearance==='atmosphere'){
   function broaden(n){if(!n||typeof n!=='object')return;if(n.frequency)n.frequency*=.55;for(const v of Object.values(n))broaden(v);}broaden(field);
  }
+ if(combine)field=combine(field);
  const structure=field,companion=branchActive(c)?companionField(structure,c,seed+401):null;
  if(companion)field=weaveField(field,companion,c);
  const region=c.region&&c.region!=='none'?{op:'shapes',shape:'circle',profile:'soft',seed:seed+1,x:c.region==='offset'?.32:.5,y:c.region==='offset'?.61:.5,radius:.09+rr()*.06,softness:.003}:null;
@@ -116,12 +121,16 @@ export function compileRun(run){
  if(c.marks==='contours')coverage={op:'patternChannel',channel:'coverage',source:{op:'contourBands',seed,field,lineFrequency:frequency,lineWidth:.20+mr()*.15,lineSharpness:24,baseCoverage:0}};
  if(['flow','ribbons'].includes(c.marks)){
   let flow=velocityEdit(c.velocity,remap(field,.1,.85),seed+102);
-  if(c.guide==='tangent')flow={op:'mix',inputType:'velocity',a:flow,b:{op:'curl',field:region,amount:1},amount:.65};
+  if(c.guide==='tangent'){
+   // Combine scalar guides before taking one normalized curl.
+   flow=flow.op==='curl'
+    ?{op:'curl',field:mix(flow.field,region,.65/(.65+.35*flow.amount)),amount:.65+.35*flow.amount}
+    :{op:'mix',inputType:'velocity',a:flow,b:{op:'curl',field:region,amount:1},amount:.65};
+  }
   coverage={op:'patternChannel',channel:'coverage',source:{op:'traceFlow',seed,field,flow,strokeCount:c.marks==='ribbons'?(dense?180:90):(dense?1600:700),steps:c.marks==='ribbons'?150:110,strokeOpacity:c.marks==='ribbons'?.9:.5,strokeRadius:c.marks==='ribbons'?(dense?3:5):(dense?1.05:1.55),speedScale:1}};
  }
  if(c.marks==='hatch'){
-  const hatch=slope=>({op:'patternChannel',channel:'coverage',source:{op:'hatching',seed,field,lineFrequency:frequency,lineWidth:.2,lineSharpness:30,hatchSlope:slope,baseCoverage:0}});
-  coverage=mix(hatch(3.5),hatch(-3.5),.45);
+  coverage={op:'patternChannel',channel:'coverage',source:{op:'hatching',seed,field,lineFrequency:frequency,lineWidth:.2,lineSharpness:30,hatchSlope:hatchSlope(seed),baseCoverage:0}};
  }
  if(c.marks==='stipple')coverage={op:'patternChannel',channel:'coverage',source:{op:'stipplePattern',field:sharpen(field,.55,18),seed,dotCount:dense?18000:6500,dotOpacity:.85,radiusMin:.65,radiusRange:dense?1.1:1.6}};
  const palette=c.palette&&typeof c.palette==='object'?c.palette:defaultPalette(),colors=palette.colors,ground=palette.ground;
@@ -149,7 +158,9 @@ export function compileRun(run){
  if(c.symmetry&&c.symmetry!=='none'){const symmetry=mapping(c.symmetry==='mirror'?'mirrorX':c.symmetry==='radial'?'rotate':c.symmetry,seed);for(const l of layers)if(l.field.op!=='constant'||l.mask)l.symmetry=symmetry;}
  const effects=[];if(c.finish&&c.finish!=='none'){if(c.finish==='localRelief')layers.at(-1).pipeline=[{op:'relief',field:{op:'channel',parent:'self',channel:'height'},slopeStrength:1,ambient:.7,diffuse:.3,specular:.05}];else effects.push({op:c.finish,amount:c.finish==='grain'?.025:.12,angle:.3,intensity:.22,blendAmount:.12,channelShift:.0024,falloff:.5});}
  const base={version:2,fieldFormat:'literal-v1',seed,lineage:{kind:'preference-guided',parents:[],change:'Semantic grammar v6'},generationTrace:{version:1,grammarVersion:6,seed,choices:{...c},features:features(c),steps:run.steps,prior:run.prior,beta:run.beta,weights:{...run.weights},modelGalleries:run.modelGalleries},layers,effects};
- return composeBranches(base,structure,companion,c,seed, palette);
+ const genome=composeBranches(base,structure,companion,c,seed,palette);
+ assertDistinctBlends(genome);
+ return keepGround?genome:compactBlackGround(genome);
 }
 export function graphNodes(g){const result={};function visit(v,path){if(!v||typeof v!=='object')return;
  const params=()=>Object.fromEntries(Object.entries(v).filter(([,x])=>x===null||typeof x!=='object'));

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Numerical representations · Graph transformer</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1120px;padding:42px 4%;background:#151616;color:#eeeae1;font:15px/1.55 system-ui;font-variant-numeric:tabular-nums}
+a,strong{color:#c7e9a9}a{text-decoration:none}h1,h2{font:normal clamp(32px,4.5vw,52px) Georgia;margin:30px 0 12px}h2{font-size:30px}p,small{color:#c0bfba}p{max-width:82ch}header,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+section{background:#1e201f;padding:18px;border:1px solid #373934;border-radius:12px;overflow:auto}
+table{width:100%;text-align:right;border-collapse:collapse;white-space:nowrap}td,th{padding:10px 9px;border-bottom:1px solid #424440}th{font-size:13px;font-weight:500;color:#c0bfba}td:first-child,th:first-child{text-align:left}tr:last-child td{border:0}
+#pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:25px 30px;margin-top:16px}
+figure{margin:0}figure div{display:grid;grid-template-columns:1fr 1fr;gap:3px}img{width:100%;height:auto;display:block;border-radius:4px}
+figcaption{margin-top:7px;font-size:14px;color:#c0bfba}select{color:inherit;background:#202222;border:1px solid #666;padding:8px;border-radius:5px;font:inherit}
+#samples{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:5px}
+</style>
+<header><a href="../graph-render/">← Corpus filtering</a><strong id="phase">Waiting for verified corpus</strong></header>
+<h1>Numerical representations</h1>
+<p>Four models share one split of 50,000 accepted graphs. The supervised comparison starts after filtering and recovery finish on Kalachakra. Each model gets three epochs with the same graph batches.</p>
+<section><table><thead><tr><th>Representation</th><th>Tokens / graph</th><th>Train graphs/s</th><th>Node accuracy</th><th>Decode graphs/s</th><th>Rendered</th><th>CRPS ↓</th></tr></thead><tbody id="stats"></tbody></table></section>
+<p id="note">Dashes indicate pending results. </p>
+<details><summary>How to read the comparison</summary><p>Node accuracy is unmasked top-1 prediction at operation tokens. Generation uses grammar masks on 256 independent draws per model. Rendered counts include solid outputs. CRPS measures conditional predictive error for a single scalar on a shared normalized scale. Lower is better.</p>
+<p>The gradient probe uses the negative absolute error of a held-out scalar as reward. The variance trace measures differences between repeated policy gradients on the same prefixes. A small gradient can also have low variance. The paired gain measures reward change on the probe after one normalized update. These are diagnostics, not estimates of aesthetic improvement.</p><section><table><thead><tr><th>Representation</th><th>Gradient variance</th><th>Signal² estimate</th><th>Paired gain</th><th>Solid</th><th>Forms</th><th>Nearest RMS</th></tr></thead><tbody id="more"></tbody></table></section></details>
+<div id="generated" hidden><nav><h2>Unfiltered renders</h2><select id="mode" aria-label="Representation"></select></nav><div id="samples"></div></div>
+<nav><h2>How much does rounding change?</h2><select id="order" aria-label="Sort pairs"><option>Largest change first</option><option>Smallest change first</option><option>Graph ID</option></select></nav>
+<p id="source">In a local pilot on 5,126 accepted graphs, a single decision per real value cut average sequence length from <strong>662 to 247 tokens</strong>. These 32 held-out pairs show the original on the left and the same graph with 256-bin parameters on the right. Both were rendered at 192 × 192.</p>
+<p id="delta">Mean absolute RGB difference was 1.62 at the median and 18.24 at the 90th percentile, on a 0–255 scale. A large difference can reflect a shift in fine detail or a change in composition.</p>
+<div id="pairs"></div>
+<script type="module">
+const $=id=>document.getElementById(id)
+const names={byte:'Lossless bytes',bins:'256 bins',fourier:'Fourier',mixture:'Logistic mixture'}
+const img=file=>'<a href="data/'+file+'" target="_blank"><img loading="lazy" alt="192 × 192 artwork" src="data/'+file+'"></a>'
+const full=await fetch('data/comparison.json').then(r=>r.json()).catch(()=>null)
+const prefix=full?'paired-':'pilot-'
+if(full){
+ $('source').textContent=full.pairs.length+' held-out graphs rendered on CUDA at 192 × 192. Original values on the left, 256-bin values on the right. Both categorical and Fourier heads use this grid.'
+ $('delta').textContent='Mean absolute RGB difference on a 0–255 scale was '+full.stats[0].toFixed(2)+' at the median and '+full.stats[1].toFixed(2)+' at the 90th percentile. Texture displacement can produce a large difference even when composition stays similar.'
+}
+const pairs=full?.pairs??await fetch('data/pilot.json').then(r=>r.json())
+$('order').onchange=()=>{
+ const sort=[(a,b)=>b.mae-a.mae,(a,b)=>a.mae-b.mae,(a,b)=>a.id-b.id][$('order').selectedIndex]
+ $('pairs').innerHTML=pairs.sort(sort).map(p=>'<figure><div>'+img(prefix+p.left+'.png')+img(prefix+p.right+'.png')+'</div><figcaption>Graph '+p.id+' · Mean RGB difference '+p.mae.toFixed(2)+'</figcaption></figure>').join('')
+}
+$('order').onchange()
+const row=a=>'<tr>'+a.map(x=>'<td>'+(x??'—')+'</td>').join('')+'</tr>'
+async function refresh(){
+ let d={}
+ try{const r=await fetch('data/numbers.json',{cache:'no-store'});if(r.ok)d=await r.json()}catch{}
+ const prog=d['progress.json']
+ if(prog)$('phase').textContent=prog.phase
+ if(prog)$('note').textContent='Last phase change '+new Date(1000*prog.time).toLocaleString()+'. Updated through the laptop mirror. Dashes indicate pending results.'
+ const stats=[],more=[]
+ for(const [k,name] of Object.entries(names)){
+  const s=d[k+'/test.json'],a=d[k+'/result.json'],p=a?.probe
+  stats.push(row([name,d['split.json']?.lengths[k==='byte'?0:1].toFixed(1),s?.history.at(-1).train.graphs_sec.toFixed(1),s&&(s.test.op_acc*100).toFixed(1)+'%',a?.graphs_sec.toFixed(2),a&&a.rendered+' / '+a.n,p?.crps.toFixed(4)]))
+  more.push(row([name,p?.gradient_variance_trace.toPrecision(3),p?.signal_squared.toPrecision(3),p?.paired_gain.toPrecision(3),a?.solid,a&&Object.keys(a.ops).length,a?.nearest_thumbnail_rms?.toFixed(3)]))
+  if(d[k]?.length&&!Array.from($('mode').options).some(o=>o.value===k))$('mode').add(new Option(name,k))
+ }
+ $('stats').innerHTML=stats.join('');$('more').innerHTML=more.join('')
+ $('generated').hidden=!$('mode').length
+ $('mode').onchange=()=>{$('samples').innerHTML=(d[$('mode').value]||[]).map(img).join('')}
+ $('mode').onchange()
+}
+refresh();setInterval(refresh,60000)
+</script></html>

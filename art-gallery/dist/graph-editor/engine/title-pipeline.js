@@ -26,3 +26,17 @@ export async function generateTitle({image,prompts,recent=[]},generate,progress=
 }
 
 export function validBrief(b){return !!b&&['observation','associations'].every(k=>typeof b[k]==='string'&&b[k].length<=12000)&&Array.isArray(b.candidates)&&b.candidates.length<=5&&b.candidates.every(validTitle)&&b.prompts&&['observation','associations','titles'].every(k=>typeof b.prompts[k]==='string'&&b.prompts[k].length<=4000);}
+
+export async function generateVariant({sourceSeed,sourceTitles,currentTitle,recent=[]},generate,progress=()=>{},check=()=>{}){
+ if(!Number.isInteger(sourceSeed)||!Array.isArray(sourceTitles)||!sourceTitles.length||!sourceTitles.every(validTitle))throw Error('The matched source and its titles are required.');
+ const prompt=`Write one new title about the same underlying subject, conflict, or tension as the existing titles below. The new title should express a distinct implication or perspective within that theme. Use the examples as your guide to tone and phrasing. Use natural English. Avoid copying or lightly rewording an existing title.\n\nExisting titles:\n${sourceTitles.map(t=>'- '+t).join('\n')}\n\nReturn only the title on one line, without numbering, quotes, labels, or explanation.`;
+ const key=t=>t.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');const used=new Set(sourceTitles.map(key));
+ progress('Writing a new title from the matched titles…');check();
+ let candidates=[];
+ for(let attempt=0;attempt<2&&!candidates.length;attempt++){
+  const raw=await generate(prompt+(attempt?'\nYour previous response was unusable or repeated an existing title. Return one distinct title only.':''),{maxTokens:32});check();
+  candidates=parseTitles(raw).filter(t=>!used.has(key(t)));
+ }
+ if(!candidates.length)throw Error('Qwen did not produce a distinct usable title. Try Generate New Title again.');
+ return {text:chooseTitle(candidates,recent),source:'qwen',version:TITLE_VERSION,sourceSeed,variants:candidates,variantPrompt:prompt};
+}
