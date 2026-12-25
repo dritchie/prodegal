@@ -12,8 +12,9 @@ import subprocess
 
 p = argparse.ArgumentParser()
 p.add_argument('command')
+p.add_argument('--host',choices=['endymion','kalachakra'],default='endymion')
 p.add_argument('--control', default='/private/tmp/prodegal-brown-control')
 a = p.parse_args()
-endymion = shlex.join(['ssh', '-o', 'BatchMode=yes', 'dritchie@endymion', a.command])
+endymion = shlex.join(['ssh', '-o', 'BatchMode=yes', 'dritchie@'+a.host, a.command])
 astros = shlex.join(['ssh', '-o', 'BatchMode=yes', 'astros', endymion])
 raise SystemExit(subprocess.call(['ssh', '-S', a.control, 'dritchi1@ssh.cs.brown.edu', astros]))

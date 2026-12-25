@@ -19,7 +19,7 @@ while True:
     blocks=[json.loads((p/f'part-{i:04d}.json').read_text())['discarded'] for i in range(start,end)]
     print(json.dumps([status,start,blocks],separators=(',',':')),flush=True)
     start=end
-    if status['phase'] in ('complete','failed'):break
+    if status['phase']=='complete':break
     time.sleep(6)
 """
 def save(name,data):
@@ -49,7 +49,7 @@ def sync():
                 status['groups']=[sum(map(len,blocks[i:i+25])) for i in range(0,len(blocks),25)]
                 status['synced']=time.time()
                 save('status.json',status)
-                if status['phase'] in ('complete','failed'):return True
+                if status['phase']=='complete':return True
         finally:
             if proc.poll() is None:timeout()
 while True:

@@ -1,5 +1,7 @@
 # Project workflow
 
+- Whenever the user asks to start a long-running job, wrap it in a supervisor script that checks for failures and automatically restarts the job. Verify successful completion, resume from durable checkpoints where available, log failures and retries, and back off between repeated failures. Respect intentional pauses and stops.
+
 - Keep generated previews, replay files, measurements, datasets, caches and checkpoints out of Git. For each new report or experiment, add scoped ignore rules with the generator and verify with `git status --short --untracked-files=all` and `git check-ignore`. Preserve authored viewers, working inputs, reference sets and runtime dependencies.
 
 - Serve completed changes locally and provide localhost links for all work, including the main gallery and review reports. Do not deploy to the Private Site unless the user explicitly requests deployment. This supersedes the previous standing deployment authorization (December 14, 2026).

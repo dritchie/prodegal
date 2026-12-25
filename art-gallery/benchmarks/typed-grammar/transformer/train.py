@@ -5,19 +5,26 @@ import torch
 import torch.nn.functional as F
 from model import Model,CONFIG
 
-data=Path('data/tokens-v1')
+data=Path(os.environ.get('ART_TOKENS','data/tokens-v1'))
 out=Path(sys.argv[1])
 extend='--extend' in sys.argv
 resume='--resume' in sys.argv
 epoch=int(sys.argv[2]) if extend else 1
+if resume and (out/'config.json').is_file():
+    epoch=json.loads((out/'config.json').read_text()).get('epoch',1)
 if extend:assert 2<=epoch and not resume
-out.mkdir(exist_ok=resume,parents=True)
+if 'ART_TOKENS' in os.environ and not resume and not (out/'latest.pt').exists():
+    out.mkdir(exist_ok=True,parents=True)
+else:
+    out.mkdir(exist_ok=resume,parents=True)
 seed=361216
 torch.manual_seed(seed)
 torch.set_num_threads(2)
 torch.backends.cuda.enable_flash_sdp(True)
 manifest=json.loads((data/'manifest.json').read_text())
 assert manifest['vocabulary']==hashlib.sha256((data/'vocab.json').read_bytes()).hexdigest()
+if 'ART_TOKENS' in os.environ:
+    CONFIG=dict(CONFIG,vocab=manifest['size'],context=max(CONFIG['context'],math.ceil(manifest['all']['max']/16)*16))
 assert manifest['all']['max']<=CONFIG['context']
 def save(name,obj):
     tmp=out/(name+'.tmp')
@@ -82,6 +89,8 @@ assert sum(b[2] for b in steps)==manifest['splits']['train']['tokens']-len(train
 probe=plan(val[-1],768)
 config=dict(model=CONFIG,parameters=params,seed=seed,steps=len(steps),batch_tokens=batch_tokens,
             vocabulary=manifest['vocabulary'],train_targets=sum(b[2] for b in steps),lr=.0008)
+if 'ART_TOKENS' in os.environ:
+    config['dataset']=hashlib.sha256((data/'manifest.json').read_bytes()).hexdigest()
 def loss(x,y):
     with torch.autocast('cuda',dtype=torch.bfloat16):
         logits=model(x)
@@ -106,7 +115,7 @@ if extend:
     log(step=0,tokens=0,validation=evaluate(val,probe),epoch=epoch,**config)
 elif resume:
     ck=torch.load(out/'latest.pt',map_location='cpu',weights_only=True)
-    assert ck['config']==config
+    assert ck['config']==config and ck.get('epoch',1)==epoch
     model.load_state_dict(ck['model']);opt.load_state_dict(ck['opt'])
     begin,tokens,best=ck['step'],ck['tokens'],ck['best']
     del ck
@@ -119,9 +128,9 @@ for i in range(begin,len(steps)):
     step=i+1
     phase=max(0,(step-500)/(len(steps)-500))
     lr=.0008*min(1,step/500)*(.1+.9*.5*(1+math.cos(math.pi*phase)))
-    if extend and epoch>=10:
+    if epoch>=10:
         lr=5e-6
-    elif extend:
+    elif epoch>1:
         cycle_start=2 if epoch<=5 else 6
         initial,peak,floor=(8e-5,3.2e-4,2e-5) if epoch<=5 else (2e-5,6e-5,5e-6)
         elapsed=(epoch-cycle_start)*len(steps)+step-1
@@ -154,7 +163,7 @@ for i in range(begin,len(steps)):
         if step%4000==0:save('step-%05d.pt'%step,ck)
         last=time.monotonic()
 assert tokens==config['train_targets']
-if extend:
+if epoch>1:
     log(step=len(steps),tokens=tokens,epoch=epoch,full_validation=evaluate(val,plan(val[-1])),complete=True)
     sys.exit(0)
 ck=torch.load(out/'best.pt',weights_only=True,map_location='cpu')

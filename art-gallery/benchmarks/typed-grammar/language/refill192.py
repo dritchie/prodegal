@@ -1,11 +1,11 @@
 """Derive the FIFO replacement queue deterministically from committed filter reports."""
-import fcntl, gzip, hashlib, json, subprocess, time
+import fcntl, gzip, hashlib, json, os, subprocess, time
 from pathlib import Path
 
 source=Path('graphs')
 out=Path('filter192')
 queue=Path('refill192')
-language=Path('src/benchmarks/typed-grammar/language')
+language=Path(os.environ.get('ART_LANGUAGE','src/benchmarks/typed-grammar/language'))
 def read(path):
     return json.loads(path.read_bytes())
 def sha(data):

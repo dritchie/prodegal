@@ -40,11 +40,26 @@ class Session:
     proc=None
     restarts=0
     def start(self):
+        for attempt in range(6):
+            try:
+                self.launch()
+                return
+            except (EOFError,OSError,RuntimeError) as exc:
+                self.close()
+                self.restarts+=1
+                print('Worker startup failed',attempt+1,repr(exc),flush=True)
+                if attempt==5:raise
+                time.sleep(2**attempt)
+    def launch(self):
         ctx=mp.get_context('spawn')
         self.pipe,child=ctx.Pipe()
         self.proc=ctx.Process(target=worker,args=(child,))
-        self.proc.start()
-        child.close()
+        try:self.proc.start()
+        except BaseException:
+            self.pipe.close()
+            self.proc=None
+            raise
+        finally:child.close()
         if not self.pipe.poll(90):raise RuntimeError('CUDA init timeout')
         code,self.device=self.pipe.recv()
         assert code=='ready'
@@ -57,6 +72,7 @@ class Session:
                 self.proc.kill()
                 self.proc.join()
             self.pipe.close()
+            self.proc.close()
             self.proc=None
     def render(self,rows,retry=True):
         if self.proc is None:self.start()
@@ -110,6 +126,11 @@ def main():
     errors=[]
     history=[]
     start=time.time()
+    downtime=0
+    if (out/'status.json').exists():
+        prev=json.loads((out/'status.json').read_text())
+        downtime=prev.get('downtime',0)+max(0,start-prev['updated'])
+        session.restarts=prev.get('restarts',0)
     last=start
     def update(phase):
         nonlocal last
@@ -121,7 +142,7 @@ def main():
         if now-last>=30 or kept==total:
             history.append([round(now),done,rendered,len(discarded)])
             last=now
-        save(out/'status.json',dict(phase=phase,started=start,updated=now,total=total,done=done,
+        save(out/'status.json',dict(phase=phase,downtime=downtime,started=start,updated=now,total=total,done=done,
              generated=generated,ends=bounds,rendered=rendered,kept=kept,discarded=len(discarded),failed=fail,shards=finished,
              device=getattr(session,'device','CUDA'),batch=BATCH,size=SIZE,restarts=session.restarts,
              recent=discarded[-96:],errors=errors[-5:],history=history[-120:]))

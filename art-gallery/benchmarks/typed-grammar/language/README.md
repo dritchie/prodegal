@@ -107,7 +107,7 @@ Renderers compare each pixel to its own image's first pixel, channel by channel.
 
 ## Million-graph filter
 
-The final decision for this corpus uses exact RGB equality at 192×192, superseding the native-resolution pilot rule. Keep every nonuniform render. Preserve failures separately for diagnosis. Run bash filter192.sh alongside filter192.py in ~/prodegal/data/grammar-v2-million on Endymion. Resume from completed shards with the same command. Keep the original graphs directory intact.
+The final decision for this corpus uses exact RGB equality at 192×192, superseding the native-resolution pilot rule. Keep every nonuniform render. Preserve failures separately for diagnosis. Run bash supervise192.sh alongside filter192.sh and filter192.py in ~/prodegal/data/grammar-v2-million on Endymion. Resume from completed shards with the same command. Keep the original graphs directory intact.
 
 Run python3 filter-status.py locally to mirror the counters and discarded RGB values into the ignored graph-render/data directory. Serve art-gallery/dist and open /graph-render/. The mirror reconnects after SSH interruptions and can be restarted independently.
 
