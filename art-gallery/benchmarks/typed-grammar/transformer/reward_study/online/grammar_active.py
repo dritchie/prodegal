@@ -3,18 +3,21 @@ import gzip,json,random,subprocess,sys,threading,time,traceback
 from concurrent.futures import ThreadPoolExecutor
 import grammar_keepers as g
 
-quota=dict(test=40,random=64,neighbor=48,disagree=32,high=16)
+round_id=3 if '--round3' in sys.argv else 2 if '--round2' in sys.argv else 1
+second=round_id>=2
+start=800+25*(round_id-1)
+quota=dict(test=40,random=40,neighbor=48,disagree=64,high=8) if second else dict(test=40,random=64,neighbor=48,disagree=32,high=16)
 def schedule(part):
     slots=[k for k,n in quota.items() for _ in range(n)]
     random.Random(17011+part).shuffle(slots)
     return slots
 
 def fetch_all():
-    for part in range(800,825):
+    for part in range(start,start+25):
         path=g.d/f'{part}.gz'
         while not path.exists():
             try:
-                cmd=f'cd ~/prodegal/benchmarks/typed-grammar/portable/runtime/scratch/keeper12088/active1 && test -f {part}.gz && cat {part}.gz'
+                cmd=f'cd ~/prodegal/benchmarks/typed-grammar/portable/runtime/scratch/keeper12088/active{round_id} && test -f {part}.gz && cat {part}.gz'
                 blob=subprocess.check_output([sys.executable,'../../../title-lora/cuda/remote.py','--host','kalachakra',cmd],timeout=100)
                 groups=json.loads(gzip.decompress(blob))
                 assert all(len(groups[k])>=n for k,n in quota.items())
@@ -27,28 +30,36 @@ def fetch_all():
                 print(exc,flush=True)
                 time.sleep(12)
 
+def batch_size(rendered,paused):
+    # Fixed ballots render to completion independently of review progress.
+    return 0 if paused else min(36,max(0,5000-rendered))
+
 def supply():
     threading.Thread(target=fetch_all,daemon=True).start()
     book=g.book
     previous=json.loads((g.d.parent/'grammar_live/manifest.json').read_bytes())
     seen={r['sha'] for r in previous['items']+book['items']}
+    if second:
+        seen.update(r['sha'] for r in json.loads((g.d.parent/'grammar_active/manifest.json').read_bytes())['items'])
+    if round_id==3:
+        seen.update(r['sha'] for r in json.loads((g.d.parent/'grammar_active2/manifest.json').read_bytes())['items'])
     part=None
     with ThreadPoolExecutor(6) as pool:
         jobs={}
         while len(book['items'])<5000:
             try:
-                with g.lock:n=min(36,g.room())
+                with g.lock:n=batch_size(len(book['items']),g.ballot['paused'])
                 if n<=0:
                     g.status='Ready'
                     time.sleep(.5);continue
                 block,i=divmod(len(book['items']),200)
-                if part!=800+block:
-                    path=g.d/f'{800+block}.gz'
+                if part!=start+block:
+                    path=g.d/f'{start+block}.gz'
                     if not path.exists():
                         g.status='Waiting for candidates'
                         time.sleep(2);continue
                     groups=json.loads(gzip.decompress(path.read_bytes()))
-                    part=800+block
+                    part=start+block
                     slots=schedule(part)
                 offsets=book.setdefault('offsets',{}).setdefault(str(part),dict.fromkeys(quota,0))
                 cursor=offsets.copy()
@@ -80,10 +91,11 @@ def supply():
     g.status='All images ready'
 
 if __name__=='__main__':
-    g.study='grammar-active-v1'
-    g.port=8791
-    g.d=g.d.parent/'grammar_active'
-    g.out=g.out.parent/'active-live'
+    suffix=str(round_id) if second else ''
+    g.study=f'grammar-active-v{round_id}'
+    g.port=8790+round_id
+    g.d=g.d.parent/f'grammar_active{suffix}'
+    g.out=g.out.parent/f'active{suffix}-live'
     g.manifest=g.d/'manifest.json'
     g.votes=g.d/'votes.json'
     g.serve(supply)

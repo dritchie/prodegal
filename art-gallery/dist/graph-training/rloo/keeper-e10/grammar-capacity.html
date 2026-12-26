@@ -1,0 +1,45 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keeper study · Classifier capacity</title>
+<style>
+body{font:15px/1.55 system-ui;color:#203531;background:#f6f5ef;margin:40px auto;width:min(94%,1220px);font-variant-numeric:tabular-nums}h1,h2{font:normal clamp(34px,4.5vw,56px) Georgia;margin:16px 0}h2{font-size:32px}a{color:inherit}p{max-width:840px}nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}select,button{border-radius:6px;border:1px solid #879893;background:transparent;color:inherit;font:inherit;padding:7px;max-width:100%;cursor:pointer}section{overflow:auto;background:white;border-radius:12px;margin:15px 0}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right}td,th{padding:11px;border-bottom:1px solid #dce6dc}th{background:#e3ece5}td:first-child,th:first-child{text-align:left}tbody tr{cursor:pointer}tr.active{background:#164e47;color:white}summary{cursor:pointer}main{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(173px,1fr));gap:16px 10px}main a{text-decoration:none;font-size:14px}img{display:block;width:100%;aspect-ratio:1;margin-bottom:6px}small{display:block}button{margin-top:15px}
+</style>
+<nav><a href="grammar-active2-results.html">← Round 2 results</a><a href="?review=active3">Round 3 review ↗</a></nav>
+<h1>Does more capacity help?</h1>
+<p>Five classifiers share the same frozen TIPS and SigLIP2 features and 17,725 training images. Select a model to compare its rankings with the Round 2 linear classifier.</p>
+<nav><b id="count"></b><select id="split" aria-label="Evaluation sample"></select></nav>
+<section><table><thead><tr><th>Classifier</th><th>AP ↑</th><th>Log loss ↓</th><th>Lowest tenth ↑</th><th>Below median ↓</th><th>Top decile ↑</th><th>Sparse ↑</th><th>Other ↑</th><th>Expected keeps</th></tr></thead><tbody></tbody></table></section>
+<p id="delta"></p>
+<details><summary>Training and evaluation</summary>
+<p>The expert models add gated corrections to a linear score using 16 training-only principal components. We varied expert and gate regularization and required average routing standard deviation above 0.05. MLPs use one hidden layer, GELU and 35% dropout. Each nonlinear model averages logits from three seeds.</p>
+<p>Four development folds group images by graph topology. We selected regularization or the best of 20 epochs by log loss on the 9,725 original random development images. These holdouts have informed earlier experiments. Unseen restricts the pooled set to graph structures absent from training. Round 3 is excluded throughout.</p>
+<p>AP is average precision. Lowest tenth averages the bottom 10% of keeper percentiles. Sparse keepers have at most one positive among their 25 nearest original training images. Expected keeps sums predicted probabilities. The pooled intervals use 3,000 paired family resamples without multiple-testing correction.</p>
+<p>Both networks overfit with extended training. For 32 units development loss rose from 0.1461 at epoch 8 to 0.1610 at epoch 20. For 128 units it rose from 0.1461 at epoch 4 to 0.1977 at epoch 20. Results use the minimum-loss epochs.</p><div id="settings"></div></details>
+<nav><h2 id="title"></h2><select id="order" aria-label="Image order"><option>Lowest-ranked keepers</option><option>Largest keeper gains</option><option>Largest keeper drops</option><option>Highest-ranked passes</option><option>Sparse keepers</option></select></nav>
+Linear → selected model percentile. Click for the 900 × 900 original.
+<main></main><button>Show more</button>
+<script type=module>
+const $=s=>document.querySelector(s),data=await fetch('grammar-capacity.json').then(r=>r.json()),names=Object.keys(data.settings)
+const pct=x=>(100*x).toFixed(1)+'%',num=x=>x.toFixed(4)
+let ix=2,limit=24
+$('#split').innerHTML=Object.keys(data.sets).map(s=>'<option>'+s+'</option>').join('')
+$('#settings').textContent=names.map(k=>k+' · '+data.settings[k][0]+' · development loss '+num(data.settings[k][1])).join(' / ')
+function render(){
+ const d=data.sets[$('#split').value],mode=$('#order').selectedIndex
+ $('#count').textContent=d.images.filter(r=>r.keep).length+' keepers among '+d.images.length+' images'
+ $('tbody').innerHTML=names.map((k,i)=>{
+ const r=d.models[k]
+ return '<tr class="'+(ix===i?'active':'')+'">'+[k,num(r.ap),num(r.loss),pct(r.low),r.miss,r.top,pct(r.sparse),pct(r.other),r.expected.toFixed(1)].map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+ }).join('')
+ $('#title').textContent=names[ix]
+ const ci=d.models[names[ix]].ci
+ $('#delta').textContent=ci?'Selected minus linear, paired 95% intervals · AP '+ci[0].map(num).join(' to ')+' · log loss '+ci[1].map(num).join(' to '):''
+ const score=r=>[r.rank[ix],r.rank[0]-r.rank[ix],r.rank[ix]-r.rank[0],-r.rank[ix],r.rank[ix]][mode]
+ const rows=d.images.filter(r=>mode===3?!r.keep:r.keep&&(mode!==4||r.rare)).sort((a,b)=>score(a)-score(b))
+ $('main').innerHTML=rows.slice(0,limit).map(r=>{const url=(r.id<800000?'grammar-live/':r.id<825000?'active-live/':'active2-live/')+r.id+'.webp';return '<a target="_blank" href="'+url+'"><img loading="lazy" alt="Artwork '+r.id+'" src="'+url+'">'+pct(r.rank[0])+' → '+pct(r.rank[ix])+'<small>#'+r.id+(r.rare?' · Sparse':'')+'</small></a>'}).join('')
+ $('button').hidden=rows.length<=limit
+}
+$('tbody').onclick=e=>{ix=e.target.closest('tr').sectionRowIndex;render()}
+$('#split').onchange=$('#order').onchange=()=>{limit=24;render()}
+$('button').onclick=()=>{limit+=24;render()}
+render()
+</script>

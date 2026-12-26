@@ -10,6 +10,13 @@ class ActiveTest(unittest.TestCase):
             self.assertEqual(a.schedule(part),a.schedule(part))
             self.assertEqual(len(a.schedule(part)),200)
 
+    def test_background_rendering(self):
+        for n in (0,200,1193,4800):
+            self.assertEqual(a.batch_size(n,False),36)
+            self.assertEqual(a.batch_size(n,True),0)
+        self.assertEqual(a.batch_size(4999,False),1)
+        self.assertEqual(a.batch_size(5000,False),0)
+
     def test_restore(self):
         g=a.g
         with tempfile.TemporaryDirectory() as d,patch.multiple(g,create=True,
