@@ -1,11 +1,13 @@
 const $=id=>document.getElementById(id)
 const review=new URLSearchParams(location.search).get('review')
-const grammar=review==='grammar'
-const endpoint=grammar?'http://localhost:8789/':'http://localhost:8787/'
+const active=review==='active'
+const complete=()=>active&&items.length===5000
+const grammar=active||review==='grammar'
+const endpoint=active?'http://localhost:8791/':grammar?'http://localhost:8789/':'http://localhost:8787/'
 let restored=false
 const direct=review==="-direct1750-3620"
 const blind=direct||/^-floor(1250|1500|1750|3620)$/.test(review)||/^[1-9][0-9]*$/.test(review)
-const study=grammar?'grammar-keepers-v1':blind?'keeper-blind'+review+'-v2':'epoch10-keepers-v1'
+const study=active?'grammar-active-v1':grammar?'grammar-keepers-v1':blind?'keeper-blind'+review+'-v2':'epoch10-keepers-v1'
 const stored=JSON.parse(localStorage.getItem(study)||'{}')
 let returnY=0,restore=true,only=false,paused=!!stored.paused,busy=false,locked=false,waiting=false,training='idle'
 let items=[],current=null,version=0,online=false,shownReport=false
@@ -20,7 +22,7 @@ const post=async(path,data)=>{
  if(!response.ok)throw Error(result.message)
  return result
 }
-const source=(id,small=false)=>grammar?'grammar-live/'+id+'.webp':blind?'live/blind'+review+'-v2/'+items[id].file+'.webp':'live/'+id+(small?'-s':'')+'.webp'
+const source=(id,small=false)=>active?'active-live/'+id+'.webp':grammar?'grammar-live/'+id+'.webp':blind?'live/blind'+review+'-v2/'+items[id].file+'.webp':'live/'+id+(small?'-s':'')+'.webp'
 let resumeAt=0,continuing=false
 const pool=()=>only?items.filter(r=>kept.has(r.id)):continuing?items.slice(resumeAt):items
 const viewer=$('viewer')
@@ -47,7 +49,7 @@ addEventListener('scroll',moved,{passive:true})
 addEventListener('resize',moved)
 $('top').onclick=()=>scrollTo(0,0)
 function counts(){
- $('counts').innerHTML='<b>'+kept.size+' kept</b> · '+viewed.size+' viewed'
+ $('counts').innerHTML='<b>'+kept.size+' kept</b> · '+viewed.size+(active?' / 5,000 viewed':' viewed')
  $('download').disabled=!viewed.size||!items.length
  if(blind){
   $('status').textContent=(items.length-viewed.size)+' remaining'
@@ -128,17 +130,17 @@ function paint(reset=false){
   moved()
  }
  $('available').textContent=a.length+' '+(only?'keepers':'draws ready')
- $('message').textContent=blind?'':only?(a.length?'':'Star an image to see it here.'):locked?'':paused?'Generation paused.':grammar&&items.length-viewed.size>=200?'Review unseen draws to load more.':a.length<demand()?'Generating more artwork…':'Scroll down to load more'
+ $('message').textContent=blind?'':only?(a.length?'':'Star an image to see it here.'):locked?'':complete()?(viewed.size===5000?'Review complete. Export votes to finish.':'Use Next unseen to review skipped images.'):paused?'Generation paused.':grammar&&items.length-viewed.size>=200?'Review unseen draws to load more.':a.length<demand()?'Generating more artwork…':'Scroll down to load more'
  counts()
 }
 function controls(){
  const a=pool(),i=a.findIndex(r=>r.id===current),on=kept.has(current)
- $('keep').innerHTML=(on?'★ Kept':'☆ Keep')+' <kbd>K</kbd>'
+ $('keep').innerHTML=(on?'★ Kept':'☆ Keep')+' <kbd>X</kbd>'
  $('keep').setAttribute('aria-pressed',on)
  $('keep').disabled=locked||!$('full').naturalWidth
  $('position').textContent=waiting?'Waiting…':'#'+(current+1)
  $('back').disabled=i<=0
- $('forward').disabled=i===a.length-1&&(only||paused||locked)
+ $('forward').disabled=i===a.length-1&&(only||paused||locked||complete()&&viewed.size===5000)
 }
 function inspect(id){
  current=id;waiting=false
@@ -153,14 +155,15 @@ function inspect(id){
   if(img.naturalWidth!==900||img.naturalHeight!==900)throw Error('Wrong size')
   img.style.visibility='visible';seen(id);controls()
  }).catch(()=>{if(v===version)$('position').textContent='Could not load'})
- if(!only&&id>=items.at(-1).id-20)poll()
+ if(!only&&items.findIndex(r=>r.id===id)>=items.length-20)poll()
 }
 function step(n){
  const a=pool(),i=a.findIndex(r=>r.id===current)
- const row=i<0?(n>0?a.find(r=>r.id>current):a.filter(r=>r.id<current).at(-1)):a[i+n]
+ const index=id=>items.findIndex(r=>r.id===id)
+ const row=i<0?(n>0?a.find(r=>index(r.id)>index(current)):a.findLast(r=>index(r.id)<index(current))):a[i+n]
  if(row)inspect(row.id)
  else if(n>0&&!only&&!paused&&!locked){
-  if(grammar&&items.length-viewed.size>=200){const next=items.find(r=>!viewed.has(r.id));if(next)return inspect(next.id)}
+  if(grammar&&(complete()||items.length-viewed.size>=200)){const next=items.find(r=>!viewed.has(r.id));if(next)return inspect(next.id);if(complete())return}
   waiting=true;controls();poll()}
 }
 $('full').onclick=$('zoom').onclick=()=>{
@@ -180,7 +183,7 @@ viewer.onclose=()=>{
 document.addEventListener('keydown',e=>{
  if(!viewer.open||e.metaKey||e.altKey||e.ctrlKey)return
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
- if(e.key.toLowerCase()==='k'&&!e.repeat){e.preventDefault();if(!$('keep').disabled)toggle(current)}
+ if(e.key.toLowerCase()==='x'&&!e.repeat){e.preventDefault();if(!$('keep').disabled)toggle(current)}
 })
 function filter(value,resume=false){
  if(only===value&&continuing===resume)return
@@ -212,7 +215,7 @@ function ballot(){
 $('download').onclick=()=>{
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([JSON.stringify(ballot())],{type:'application/json'}))
- a.download=(grammar?'grammar-keepers-':blind?'keeper-blind'+review+'-':'epoch10-keepers-')+viewed.size+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+ a.download=(active?'grammar-active-':grammar?'grammar-keepers-':blind?'keeper-blind'+review+'-':'epoch10-keepers-')+viewed.size+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 $('evaluate').onclick=()=>{
  $('plan').textContent=kept.size+' keepers and '+(viewed.size-kept.size)+' passes. '+(kept.size<125?'I recommend collecting about 125 keepers for a more informative test.':'')
@@ -274,7 +277,7 @@ async function poll(){
   $('pause').disabled=locked
   const remaining=Math.max(0,items.length-viewed.size)
   $('status').textContent=locked?r.training.message:(paused?'Paused':r.status==='Ready'?'Ready':r.status)+' · '+remaining+' unseen'
-  if(waiting&&viewer.open&&items.at(-1).id>current)step(1)
+  if(waiting&&viewer.open&&items.length&&items.at(-1).id!==current)step(1)
   paint()
   if(training==='done'&&!shownReport)await report()
   if(shownReport)$('evaluate').disabled=false
@@ -297,6 +300,13 @@ if(grammar){
  const paragraphs=$('info').querySelectorAll('p')
  paragraphs[0].textContent='These graphs passed the exact single-color check at 192 × 192. The original draws came from Endymion. New draws use directly screened graphs from Kalachakra, so graph numbers jump. This laptop renders them at 900 × 900. Failed renders and identical files are skipped. No aesthetic scores are used.'
  paragraphs[2].textContent='Votes are saved separately from the epoch 10 study. Export votes to keep a portable copy. Reviewing images here does not train a model.'
+ if(active){
+  document.title='Active keeper review'
+  document.querySelector('.eyebrow').textContent='5,000 draws / 900 × 900'
+  $('info').querySelector('h2').textContent='Active keeper study'
+  paragraphs[0].textContent='Keep anything you find worth saving. Random and model-selected draws are shuffled together. The source of each image stays hidden during review.'
+  paragraphs[2].textContent='Use Next unseen to revisit skipped images. At 5,000 viewed, export your votes. Progress is saved separately from your previous reviews.'
+ }
  const resume=document.createElement('button')
  resume.id='continueReview';resume.textContent='Continue';resume.hidden=true
  resume.onclick=()=>filter(false,true)

@@ -1,0 +1,25 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overlooked keepers</title>
+<style>
+body{max-width:1200px;margin:40px auto;padding:0 3%;font:16px/1.5 system-ui;background:#f6f5ef;color:#203531}h1{font:46px Georgia;margin-bottom:8px}p{max-width:780px}a{color:inherit}section{border-top:1px solid #becac3;margin:22px 0;padding-top:18px}article{display:grid;grid-template-columns:1.55fr repeat(5,1fr);gap:10px;align-items:end}img{width:100%;display:block;aspect-ratio:1;margin-bottom:6px}article a{text-decoration:none;font-size:13px}b{color:#067352}summary,button{cursor:pointer}button{padding:10px;font:inherit}details{margin-top:10px;font-size:14px}@media(max-width:750px){article{grid-template-columns:repeat(3,1fr)}}
+</style>
+<a href="grammar-benchmark.html">← Classifier comparison</a>
+<h1>Overlooked keepers</h1>
+<p>All 703 keepers, lowest predicted probability first. Each image was scored by a linear classifier trained on other graph families. These are exploratory out-of-fold predictions, including the development folds.</p>
+<p>The first image is your keeper. The next five are its closest training examples in TIPS + SigLIP2, with your votes. Click any image to open it at 900 × 900. The local percentile compares predictions against 50 similar images from the same evaluation fold.</p>
+<main></main><button>Show more</button>
+<script type=module>
+const data=await fetch('grammar-tail.json').then(r=>r.json()),btn=document.querySelector('button')
+const pct=x=>(100*x).toFixed(1)+'%'
+const tile=(x,i)=>'<a target="_blank" href="grammar-live/'+x.id+'.webp"><img loading="lazy" src="grammar-live/'+x.id+'.webp" alt="Artwork '+x.id+'">'+(x.keep?'<b>Keeper</b>':'Pass')+' · '+(i?'#'+x.id:pct(x.p))+'</a>'
+let n=0
+btn.onclick=()=>{
+ for(const x of data.slice(n,n+12)){
+ const s=document.createElement('section')
+ s.innerHTML='<strong>#'+x.id+'</strong>　·　Global percentile '+pct(x.rank)+'　·　Local percentile '+pct(x.local)+'　·　'+x.n+' keepers among 50 training neighbors<article>'+[x,...x.neighbors].map(tile).join('')+'</article><details><summary>Global percentiles across heads</summary>'+Object.entries(x.alternatives).map(([name,r])=>name.replace('Grammar-w0','Focal').replace('Grammar-w','Linear ×').replace('Grammar-moe','MoE ')+ ' '+pct(r)).join(' · ')+'</details>'
+ document.querySelector('main').append(s)
+ }
+ n+=12;btn.hidden=n>=data.length
+}
+btn.click()
+</script>

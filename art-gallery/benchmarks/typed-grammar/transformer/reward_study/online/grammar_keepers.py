@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from keeper_e10_render import render,save
 
+port=8789
 study='grammar-keepers-v1'
 d=Path('online/grammar_live')
 out=Path('../../../../dist/graph-training/rloo/keeper-e10/grammar-live')
@@ -113,7 +114,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         origin=self.headers.get('Origin')
         if (origin not in ('http://localhost:5173','http://127.0.0.1:5173') or
-            self.headers.get('Host') not in ('localhost:8789','127.0.0.1:8789') or self.path!='/more'):
+            self.headers.get('Host') not in (f'localhost:{port}',f'127.0.0.1:{port}') or self.path!='/more'):
             return self.send_error(403)
         try:
             size=int(self.headers.get('Content-Length',0))
@@ -132,12 +133,15 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
-if __name__=='__main__':
+def serve(producer):
+    global book,ballot
     for p in (d,out):p.mkdir(parents=True,exist_ok=True)
     guard=(d/'lock').open('a')
     fcntl.flock(guard,fcntl.LOCK_EX|fcntl.LOCK_NB)
     book=json.loads(manifest.read_text()) if manifest.exists() else dict(study=study,part=0,offset=0,failed=0,duplicates=0,items=[])
     ballot=json.loads(votes.read_text()) if votes.exists() else dict(study=study,viewed=[],keepers=[],hashes=[],paused=False)
-    server=ThreadingHTTPServer(('127.0.0.1',8789),Handler)
-    threading.Thread(target=supply,daemon=True).start()
+    server=ThreadingHTTPServer(('127.0.0.1',port),Handler)
+    threading.Thread(target=producer,daemon=True).start()
     server.serve_forever()
+
+if __name__=='__main__':serve(supply)

@@ -1,0 +1,48 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keeper study · Active sampling</title>
+<style>
+body{font:15px/1.55 system-ui;color:#203531;background:#f6f5ef;margin:40px auto;width:min(94%,1220px);font-variant-numeric:tabular-nums}h1,h2{font:normal clamp(34px,4.5vw,56px) Georgia;margin:16px 0}h2{font-size:32px}a{color:inherit}p{max-width:840px}nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}select,button{border-radius:6px;border:1px solid #879893;background:transparent;color:inherit;font:inherit;padding:7px;max-width:100%;cursor:pointer}section{overflow:auto;background:white;border-radius:12px;margin:15px 0}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right}td,th{padding:11px;border-bottom:1px solid #dce6dc}th{background:#e3ece5}td:first-child,th:first-child{text-align:left}tbody tr{cursor:pointer}tr.active{background:#164e47;color:white}summary{cursor:pointer}main{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(173px,1fr));gap:16px 10px}main a{text-decoration:none;font-size:14px}img{display:block;width:100%;aspect-ratio:1;margin-bottom:6px}small{display:block}button{margin-top:15px}
+</style>
+<nav><a href="grammar-curve.html">← Learning curves</a><a href="?review=active">Review ballot ↗</a></nav>
+<h1>What did 5,000 new votes teach us?</h1>
+<p id="summary"></p>
+<nav><b id="sample"></b><select id="split" aria-label="Evaluation set"><option value="Fresh">Fresh random sample</option><option value="Unseen">Fresh, unseen graph structures</option><option value="Previous">Previous holdout</option></select></nav>
+<section id="main"></section>
+<p id="delta"></p>
+<details><summary>How to interpret the comparison</summary>
+<p>Every fit uses the same frozen TIPS and SigLIP2 representations from five layers and the same linear logistic head with L2 of 0.05. The original fit uses 9,725 training images. The random fit adds 1,600, the targeted fit adds 2,400 and the combined fit adds all 4,000. Both holdouts stay out of training. The previous holdout informed earlier model choices.</p>
+<p>AP measures how well keepers rise to the top. The lowest tenth averages the bottom 10% of keeper ranks. Sparse keepers have at most one keeper among their 25 nearest original training images in final-layer feature space. This is a proxy for low representation. Expected keeps sums predicted probabilities. Intervals use 3,000 paired resamples of graph families.</p></details>
+<h2>What each sampling method contributed</h2>
+<section id="yield"></section>
+<p>Each 400-image experiment adds that source alone to the original training set. Results average 12 random subsets when available. The last column shows AP with all 4,000 training additions except that source. Sources differ in size and were sampled sequentially, so these are exploratory comparisons.</p>
+<details><summary>Compare additions of 800 images</summary><section id="budget"></section>
+<p>Disagreement uses all 800. Other rows average 12 random subsets. The targeted mix draws from all three model-selected sources.</p></details>
+<nav><h2>Inspect ranking changes</h2><select id="sort" aria-label="Order images"><option>Lowest-ranked keepers</option><option>Largest keeper gains</option><option>Largest keeper drops</option><option>Highest-ranked passes</option><option>Sparse keepers</option></select></nav>
+<p>Original → combined percentile within the selected sample. Click for the 900 × 900 image.</p>
+<main></main><button>Show more</button>
+<script type=module>
+const $=s=>document.querySelector(s),data=await fetch('grammar-active-results.json').then(r=>r.json())
+const pct=n=>(100*n).toFixed(1)+'%',num=n=>n.toFixed(4)
+const table=(id,headers,rows)=>$(id).innerHTML='<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+const types=['random','neighbor','disagree','high'],labels=['Uniform','Keeper neighbors','Disagreement','High score']
+let limit=24
+function render(){
+ const key=$('#split').value,d=data[key],m=d.models
+ $('#summary').textContent=Object.values(data.yield).reduce((a,b)=>a+b)+' keepers overall. '+(Object.values(data.yield).reduce((a,b)=>a+b)-data.yield.test)+' went into training. The other '+data.yield.test+' were reserved for independent evaluation.'
+ $('#sample').textContent=d.kept+' keepers in '+d.n+' images · '+d.sparse+' sparse keepers'
+ const head=['Training data','AP ↑','Log loss ↓','Lowest tenth ↑','Below median ↓','Top decile ↑','Sparse rank ↑','Other rank ↑','Expected keeps']
+ const row=(k,label)=>{const v=m[k];return [label,num(v.ap),num(v.loss),pct(v.low),+v.miss.toFixed(1),+v.top.toFixed(1),pct(v.sparse),pct(v.other),v.expected.toFixed(1)]}
+ table('#main',head,['Original','Random','Targeted','Combined'].map((k,i)=>row(k,['Original','+ Random','+ Targeted','+ Both'][i])))
+ $('#delta').textContent='Combined minus original, 95% intervals · AP '+d.ci[0].map(num).join(' to ')+' · Log loss '+d.ci[1].map(num).join(' to ')
+ table('#yield',['Source','Reviewed','Keepers','Yield','AP adding 400','AP excluding source'],types.map((k,i)=>{const n=[1600,1200,800,400][i];return [labels[i],n,data.yield[k],pct(data.yield[k]/n),num(m['budget_'+k].ap),num(m['without_'+k].ap)]}))
+ table('#budget',head,['random','neighbor','disagree','targeted'].map((k,i)=>row(k,[...labels.slice(0,3),'Targeted mix'][i])))
+ const mode=$('#sort').selectedIndex
+ const score=r=>[r.rank[3],r.rank[0]-r.rank[3],r.rank[3]-r.rank[0],-r.rank[3],r.rank[3]][mode]
+ const rows=d.images.filter(r=>mode===3?!r.keep:r.keep&&(mode!==4||r.rare)).sort((a,b)=>score(a)-score(b))
+ $('main').innerHTML=rows.slice(0,limit).map(r=>{const url=(key==='Previous'?'grammar-live/':'active-live/')+r.id+'.webp';return '<a target="_blank" href="'+url+'"><img loading="lazy" alt="Artwork '+r.id+'" src="'+url+'">'+pct(r.rank[0])+' → '+pct(r.rank[3])+'<small>#'+r.id+(r.rare?' · Sparse':'')+'</small></a>'}).join('')
+ $('button').hidden=rows.length<=limit
+}
+$('#split').onchange=$('#sort').onchange=()=>{limit=24;render()}
+$('button').onclick=()=>{limit+=24;render()}
+render()
+</script>

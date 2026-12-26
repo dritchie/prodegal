@@ -69,3 +69,7 @@
 /keeper_e10_data/
 /keeper_e10_live/
 /grammar_live/
+/grammar_bench/
+/grammar_robust/
+/grammar_spatial/
+/grammar_active/

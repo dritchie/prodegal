@@ -1,0 +1,40 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keeper learning curves</title>
+<style>
+body{margin:38px auto;width:min(94%,1100px);background:#f6f5ef;color:#203531;font:16px/1.55 system-ui;font-variant-numeric:tabular-nums}a{color:inherit}h1,h2{font:normal 44px Georgia;margin:16px 0}h2{font-size:25px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(430px,100%),1fr));gap:15px}article,section{background:white;padding:16px;border-radius:12px;overflow:auto}section{margin-top:18px}table{width:100%;white-space:nowrap;text-align:right;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #dde6df}svg{display:block;width:100%;font:13px system-ui}small{display:block}p{max-width:880px}
+</style>
+<a href="grammar-combo.html">← Combined classifier study</a>
+<h1>How much do more votes help?</h1>
+<p>Held-out precision improves with every increase in training size. The least well represented keepers still lag behind. Each chart shows performance against the number of training images. Dots show individual fits and lines connect their means.</p>
+<main></main><section><table></table></section>
+<p id="interval"></p>
+<h2>How to read these curves</h2>
+<p>81 fits of the same intermediate-layer linear classifier, with L2 fixed at 0.05. Each of 16 random permutations supplies nested training subsets. The full set is identical across permutations, so it is fitted once. All fits use the same 2,363 held-out images with 138 keepers, split by graph family. We have used this holdout before, so these results are exploratory.</p>
+<p>Ranks are percentiles among all held-out images. The lowest tenth averages the 14 lowest-ranked keepers in each fit. The sparse group consists of the 34 keepers with at most one keeper among their 25 nearest images in the full training pool, using final TIPS and SigLIP2 features. Membership stays fixed across fits. This measures local positive support, not visual style.</p>
+<script type=module>
+const {rows,ci}=await fetch('grammar-curve.json').then(r=>r.json()),ns=Object.keys(rows).map(Number)
+const avg=(n,i)=>rows[n].reduce((s,r)=>s+r[i],0)/rows[n].length
+function chart(title,lines,lo,hi){
+ const x=n=>52+398*n/9725,y=v=>195-172*(v-lo)/(hi-lo)
+ let s=''
+ for(let i=0;i<=4;i++){
+ const v=lo+i*(hi-lo)/4
+ s+='<path stroke="#e2e8e5" d="M52 '+y(v)+'h398"/><text x="44" text-anchor="end" y="'+(y(v)+4)+'">'+v.toFixed(3)+'</text>'
+ }
+ for(const n of ns)s+='<text x="'+x(n)+'" text-anchor="middle" y="'+(n===1216?235:216)+'">'+n+'</text>'
+ let legend=''
+ lines.forEach(([i,label],j)=>{
+ const c=['#006958','#b55220'][j]
+ legend+='<b style="color:'+c+'">● '+label+'</b>　'
+ s+='<polyline fill="none" stroke="'+c+'" stroke-width="2" points="'+ns.map(n=>x(n)+','+y(avg(n,i))).join(' ')+'"/>'
+ for(const n of ns)for(const r of rows[n])s+='<circle fill="'+c+'" opacity=".42" r="3" cx="'+x(n)+'" cy="'+y(r[i])+'"><title>'+label+' · '+n+' · '+r[i].toFixed(4)+'</title></circle>'
+ })
+ document.querySelector('main').innerHTML+='<article><h2>'+title+'</h2>'+legend+'<svg viewBox="0 0 480 245">'+s+'</svg></article>'
+}
+chart('Average precision ↑',[[3,'Held out'],[1,'Training']],.15,1)
+chart('Log loss ↓',[[4,'Held out'],[2,'Training']],.08,.20)
+chart('Keeper rank by support ↑',[[7,'Sparse'],[8,'Other']],.55,.95)
+chart('Lowest tenth of keepers ↑',[[5,'Mean percentile']],.3,.7)
+document.querySelector('table').innerHTML='<tr>'+['Images','Keepers','Held-out AP','Log loss','Lowest tenth','Below median','Sparse below median'].map(t=>'<th>'+t+'</th>').join('')+'</tr>'+ns.map(n=>'<tr><td>'+n+'</td>'+[0,3,4,5,6,9].map(i=>'<td>'+avg(n,i).toFixed([3,4,5].includes(i)?4:1)+'</td>').join('')+'</tr>').join('')
+document.querySelector('#interval').textContent='Full training set minus half, paired 95% intervals from 1,000 held-out family resamples, averaging over the fixed half-size fits. AP '+ci[0].map(v=>v.toFixed(4)).join(' to ')+' · Log loss '+ci[1].map(v=>v.toFixed(4)).join(' to ')+'.'
+</script>

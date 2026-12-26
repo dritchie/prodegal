@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Grammar keepers · Classifier comparison</title>
+<style>
+:root{color:#203531;background:#f6f5ef;font:15px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body{margin:42px auto 80px;width:min(94%,1260px)}h1,h2{font:normal clamp(34px,4.6vw,62px)/1 Georgia;margin:14px 0}h2{font-size:32px;margin-top:34px}p{max-width:820px;color:#415c55}small{font-weight:600;letter-spacing:.12em}
+nav,header{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}a{color:inherit}
+.sheet{border:1px solid #d7dcd6;border-radius:12px;overflow:auto;background:white;max-height:60vh}table{border-collapse:separate;border-spacing:0;width:100%;white-space:nowrap;text-align:right;font-size:14px}td,th{padding:9px 12px;border-bottom:1px solid #e8ebe6}th{position:sticky;top:0;background:#e6ebe3;z-index:1;cursor:pointer}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:white}th:first-child{background:#e6ebe3;z-index:2}tbody tr{cursor:pointer}tr[aria-selected=true] td{background:#164e47;color:white}tbody tr:hover:not([aria-selected=true]) td{background:#edf6ef}select,button{border:1px solid #a3b1ac;border-radius:6px;background:transparent;color:inherit;padding:7px 10px;font:inherit;cursor:pointer;max-width:100%}
+#metrics{background:#e3ece5;padding:16px 20px;border-radius:10px;margin-top:16px}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(166px,1fr));gap:18px 8px;margin-top:16px}#grid button{border:none;text-align:left;font-size:13px;padding:0}img{display:block;width:100%;aspect-ratio:1;object-fit:contain;margin-bottom:4px}strong{color:#006743}dialog{border:none;background:#131614;color:white;padding:14px;max-width:94vw}dialog::backdrop{background:#111e}dialog img{width:min(900px,91vw,79vh)}dialog nav{justify-content:center}#caption{text-align:center;margin:6px 0}details{margin:16px 0}summary{cursor:pointer}#more{margin-top:20px}#grid button:hover{outline:2px solid #527868}
+</style>
+<header><small>KEEPER STUDY　/　INITIAL GRAMMAR</small><a href="./?review=grammar">Review gallery ↗</a></header>
+<h1>Which images would you keep?</h1>
+<p>703 keepers among 12,088 reviews. By default, every classifier is trained from scratch on 9,725 of these votes. Each is evaluated on the same <b>2,363 held-out images</b>, including <b>138 keepers</b> (5.84%). Click a column to sort or a model to inspect its predictions.</p>
+<nav><h2>Classifier comparison</h2><select id="filter" aria-label="Show models"><option value="new">New grammar votes only</option><option value="combined">With historical data</option><option value="all">All models</option><option value="frozen">Frozen historical models</option></select></nav>
+<div class="sheet"><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></div>
+<div id="metrics"></div>
+<details><summary>Methods and metric definitions</summary>
+<p>Grammar heads use 9,725 new training images (565 keepers). Combined heads also use 12,409 historical training images (868 keepers). Historical heads are frozen. “+ offset” adjusts only the intercept on new training images. R0 is the original keeper model. The direct1750-3620 models include the last historical comparison. The historical training set and the new review share no exact file hashes.</p>
+<p>Split by reachable graph structure, including operation types and wiring, ignoring parameters. Four-fold cross-validation on the new training portion selects regularization by log loss. Historical training data stay in every combined training fold. No held-out images enter the fit. Visual near-duplicates across different graphs are still possible.</p>
+<p>Inputs are normalized TIPS B/14 (448 px) and SigLIP2 B/16 (224 px) features extracted from the reviewed 900 px images. Single-encoder rows use just the named feature. Positive weighting and focal loss (γ = 2) use the earlier probability corrections. MoE adds a gated residual to a linear head using 16 training PCA directions and averages three seeds per configuration.</p>
+<p>Lower log loss is better. AP is average precision. AUC measures ranking across keeper/pass pairs. Top 5% and 10% count actual keepers in the first 118 and 236 images. Expected sums predicted probabilities across the holdout. Bottom counts keepers in the lower half. Train and CV show in-sample and cross-validated log loss on the grammar development set. Old AP is average precision on the permanent historical holdout (36 keepers among 835 images). The table reports paired uncertainty against the ordinary grammar linear model when you select a row. Intervals use 2,000 resamples of graph families and do not adjust for comparing many models.</p>
+</details>
+<h2>Held-out images</h2>
+<nav><select id="model" aria-label="Classifier"></select><select id="order" aria-label="Sort images"><option>Highest probability</option><option>Lowest probability</option><option>Highest-scoring passes</option><option>Lowest-scoring keepers</option><option>Largest differences from grammar linear</option><option>Review order</option></select></nav>
+<section id="grid"></section><button id="more">Show more</button>
+<dialog><img alt="Full resolution review artwork"><div id="caption"></div><nav><button id="prev">← Previous</button><button id="next">Next →</button><button id="close">Close · Esc</button></nav></dialog>
+<script type=module>
+const $=s=>document.querySelector(s),base='Grammar · Linear'
+const {models,ids,truth,probabilities:p,null:constant}=await fetch('grammar-benchmark.json').then(r=>r.json())
+if(!Object.values(models).some(m=>m.source==='Historical'))$('#filter').hidden=true
+const columns={name:'Model',loss:'Log loss',ap:'AP',auc:'AUC',top5:'Top 5%',top:'Top 10%',expected:'Expected',bottom:'Bottom',cv:'CV',train:'Train',old:'Old AP'}
+let sort='loss',dir=1,active=base,order=[],shown=0,index=0
+const fmt=(x,n=4)=>x==null?'—':x.toFixed(n)
+const score=(k,m)=>k==='name'?m:k==='old'?models[m].original.ap:k==='train'?models[m].development?.loss:k==='cv'?models[m].cv?.loss:models[m].test[k]
+function table(){
+ const filter=$('#filter').value
+ const rows=Object.keys(models).filter(m=>filter==='all'||(filter==='new'?['Grammar','TIPS','SigLIP2'].includes(models[m].source):filter==='frozen'?models[m].source==='Historical':['Combined','Offset'].includes(models[m].source)))
+ const fields=Object.keys(columns).filter(k=>k!=='old'||filter!=='new')
+ if(!rows.includes(active))active=rows[0]
+ rows.sort((a,b)=>{const x=score(sort,a),y=score(sort,b);return x==null?1:y==null?-1:dir*(sort==='name'?x.localeCompare(y):x-y)})
+ $('#head').innerHTML=Object.entries(columns).filter(([k])=>fields.includes(k)).map(([k,v])=>'<th data-key="'+k+'">'+v+(sort===k?(dir===1?' ↑':' ↓'):'')+'</th>').join('')
+ $('#body').innerHTML=rows.map(m=>'<tr aria-selected="'+(m===active)+'">'+fields.map(k=>'<td>'+(k==='name'?m:fmt(score(k,m),k==='expected'?1:['top','top5','bottom'].includes(k)?0:4))+'</td>').join('')+'</tr>').join('')
+ $('#model').replaceChildren(...rows.map(m=>new Option(m,m,false,m===active)))
+ const r=models[active],interval=a=>a.map(v=>fmt(v)).join(' to ')
+ $('#metrics').textContent=active+'  ·  '+(r.config||'Frozen')+'  ·  Constant baseline loss '+fmt(constant)+'  ·  Top tenth precision '+fmt(100*r.test.top/236,1)+'%  ·  95% intervals for '+(active===base?'log loss '+interval(r.ci[0])+', AP '+interval(r.ci[1]):'differences from grammar linear (selected minus baseline) in log loss '+interval(r.delta[0])+', AP '+interval(r.delta[1]))
+}
+$('#head').onclick=e=>{const k=e.target.dataset.key;if(!k)return;dir=sort===k?-dir:['top','top5','auc','ap','old'].includes(k)?-1:1;sort=k;table()}
+$('#body').onclick=e=>{active=e.target.closest('tr').cells[0].textContent;table();reset()}
+$('#model').onchange=e=>{active=e.target.value;table();reset()}
+$('#filter').onchange=()=>{table();reset()}
+const url=i=>'grammar-live/'+ids[i]+'.webp', text=i=>(truth[i]?'Keeper':'Pass')+' · '+fmt(p[active][i]*100,1)+'% · #'+ids[i]
+function reset(){
+ const k=$('#order').selectedIndex,a=p[active],d=i=>Math.abs(a[i]-p[base][i])
+ order=ids.map((_,i)=>i).filter(i=>k===2?!truth[i]:k===3?truth[i]:true).sort((i,j)=>k===5?i-j:k===4?d(j)-d(i):k===1||k===3?a[i]-a[j]:a[j]-a[i])
+ shown=0;$('#grid').replaceChildren();more()
+}
+function more(){
+ const end=Math.min(shown+60,order.length)
+ for(let j=shown;j<end;j++){
+ const i=order[j],b=document.createElement('button')
+ b.innerHTML='<img loading="lazy" alt="" src="'+url(i)+'">'+(truth[i]?'<strong>'+text(i)+'</strong>':text(i))
+ b.onclick=()=>show(j);$('#grid').append(b)
+ }
+ shown=end;$('#more').hidden=shown===order.length
+}
+function show(j){
+ index=(j+order.length)%order.length;const i=order[index]
+ $('dialog img').src=url(i);$('#caption').textContent=text(i)+' · '+active+(active===base?'':' · Linear '+fmt(p[base][i]*100,1)+'%')
+ if(!$('dialog').open)$('dialog').showModal()
+}
+$('#order').onchange=reset;$('#more').onclick=more;$('#prev').onclick=()=>show(index-1);$('#next').onclick=()=>show(index+1);$('#close').onclick=()=>$('dialog').close()
+$('dialog').onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(index+(e.key==='ArrowRight'?1:-1))}}
+table();reset()
+</script></html>

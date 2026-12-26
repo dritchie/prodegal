@@ -1,0 +1,46 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keeper study · Encoder features</title>
+<style>
+body{font:15px/1.55 system-ui;color:#203531;background:#f6f5ef;margin:40px auto;width:min(94%,1220px);font-variant-numeric:tabular-nums}h1,h2{font:normal clamp(34px,4.5vw,56px) Georgia;margin:16px 0}h2{font-size:32px}a{color:inherit}p{max-width:840px}nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}select,button{border-radius:6px;border:1px solid #879893;background:transparent;color:inherit;font:inherit;padding:7px;max-width:100%;cursor:pointer}section{overflow:auto;background:white;border-radius:12px;margin:15px 0}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right}td,th{padding:11px;border-bottom:1px solid #dce6dc}th{background:#e3ece5}td:first-child,th:first-child{text-align:left}tbody tr{cursor:pointer}tr.active{background:#164e47;color:white}summary{cursor:pointer}main{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(173px,1fr));gap:16px 10px}main a{text-decoration:none;font-size:14px}img{display:block;width:100%;aspect-ratio:1;margin-bottom:6px}small{display:block}button{margin-top:15px}
+</style>
+<nav><a href="grammar-benchmark.html">← Classifier comparison</a><a href="grammar-tail.html">Nearest training examples ↗</a></nav>
+<h1>What spatial information helps?</h1>
+<p>All heads use frozen TIPS and SigLIP2 encoders and only the 12,088 grammar votes. Select a row to compare its keeper rankings against the ordinary linear classifier.</p>
+<nav><b id="count"></b><select id="set" aria-label="Evaluation sample"><option value="Holdout">Held-out families</option><option value="Development">Development folds</option><option value="All">All out-of-fold predictions</option></select></nav>
+<section><table><thead><tr><th>Head</th><th>Lowest 10% ↑</th><th>Below median ↓</th><th>Rescued</th><th>New misses</th><th>Under 2%</th><th>Local wins ↑</th><th>AP ↑</th><th>Log loss ↓</th></tr></thead><tbody></tbody></table></section>
+<p>Lowest 10% is the mean percentile of each model’s lowest-ranked tenth of keepers. Rescues and new misses count keepers crossing the median in either direction. Under 2% counts keepers assigned less than 2% probability. Local wins compare each keeper with its 25 nearest passes in its evaluation fold.</p>
+<p id="ci"></p>
+<details><summary>What changed in each model?</summary>
+<p><b>Intermediate</b> combines mean patch features from blocks 4, 8, 10 and 11 with the final layer of each encoder. <b>Pyramid</b> adds 2 × 2 and 4 × 4 regional deviations to the global embedding, with the spatial component weighted 0.25 relative to the global component.</p>
+<p><b>Attention</b> learns four pooling weights per patch. <b>Adapter</b> learns 3 × 3 convolutional filters and pools into quadrants. Both use position features, 64 PCA components fitted on training patches per encoder, and a residual added to the original linear logit. Predictions average three seeds.</p>
+<p>Four development folds grouped by graph structure. Primary settings maximize the average percentile of the lowest tenth of keepers, allowing at most 0.005 higher log loss and 0.01 lower AP than baseline. Rows marked “loss” select by development log loss instead. The same holdout informed earlier experiments, so these comparisons are exploratory. Intervals resample held-out families 3,000 times without correction for multiple comparisons.</p>
+<div id="settings"></div></details>
+<nav><h2 id="title"></h2><select id="order" aria-label="Sort keepers"><option>Lowest baseline rank</option><option>Largest gains</option><option>Largest drops</option><option>Rescued</option><option>New misses</option></select></nav>
+Baseline percentile → selected head percentile. Higher is better. Click an image for the 900 × 900 original.
+<main></main><button>More keepers</button>
+<script type=module>
+const $=s=>document.querySelector(s),data=await fetch('grammar-spatial.json').then(r=>r.json()),names=data.names
+let ix=1,limit=30
+const pct=v=>(100*v).toFixed(1)+'%'
+function render(){
+ const key=$('#set').value,metrics=data.sets[key],n=key==='All'?12088:key==='Holdout'?2363:9725,yes=key==='All'?703:key==='Holdout'?138:565,order=$('#order').selectedIndex
+ $('#count').textContent=yes+' keepers among '+n.toLocaleString()+' images'
+ $('tbody').innerHTML=names.map((m,i)=>{
+ const r=metrics[m]
+ return '<tr class="'+(i===ix?'active':'')+'">'+[names[i],pct(r.tail),r.bottom,r.rescued,r.lost,r.low,pct(r.local),r.ap.toFixed(4),r.loss.toFixed(4)].map(v=>'<td>'+v+'</td>').join('')+'</tr>'
+ }).join('')
+ $('#title').textContent=names[ix]
+ const [loss,ap]=data.intervals[names[ix]]
+ const ci=a=>a.map(v=>v.toFixed(4)).join(' to ')
+ $('#ci').textContent=key==='Holdout'&&ix?'Paired 95% intervals for selected minus linear · Log loss '+ci(loss)+' · AP '+ci(ap):''
+ $('#settings').textContent=Object.entries(data.settings).map(([k,v])=>k+' · '+v[0]+(v[0]===v[2]?'':' (loss selection '+v[2]+')')).join(' / ')
+ const change=r=>r.r[ix]-r.r[0]
+ const rows=data.keepers.filter(r=>key==='All'||r.test===(key==='Holdout')).filter(r=>order===3?r.r[0]<.5&&r.r[ix]>=.5:order===4?r.r[0]>=.5&&r.r[ix]<.5:true).sort((a,b)=>order===1?change(b)-change(a):order===2?change(a)-change(b):a.r[0]-b.r[0])
+ $('main').innerHTML=rows.slice(0,limit).map(r=>'<a href="grammar-live/'+r.id+'.webp" target="_blank"><img loading="lazy" src="grammar-live/'+r.id+'.webp" alt="Keeper '+r.id+'">'+pct(r.r[0])+' → '+pct(r.r[ix])+'<small>Probability '+pct(r.prob[0])+' → '+pct(r.prob[ix])+'</small><small>#'+r.id+'</small></a>').join('')||'No keepers crossed this threshold.'
+ $('button').hidden=limit>=rows.length
+}
+$('tbody').onclick=e=>{ix=e.target.closest('tr').sectionRowIndex;render()}
+$('#order').onchange=$('#set').onchange=()=>{limit=30;render()}
+$('button').onclick=()=>{limit+=30;render()}
+render()
+</script>

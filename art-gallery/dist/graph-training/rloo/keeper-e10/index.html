@@ -28,7 +28,7 @@ dialog::backdrop{background:#090a0bf7}dialog p{margin:14px 0}kbd{font:12px syste
 <header><div><div class="eyebrow">Epoch 10 &nbsp; / &nbsp; Random draws</div><h1>Keeper study</h1></div>
 <a class="push" href="/">Gallery ↗</a><button id="download">Export votes</button><button id="evaluate" class="accent">Train &amp; validate</button></header>
 <main>
-<p id="intro">Scroll for more. Click an image to inspect it. Click ☆ or press <kbd>K</kbd> in detail view to keep it. Viewed images left unmarked count as passes. <a href="#help" id="about">How it works</a></p>
+<p id="intro">Scroll for more. Click an image to inspect it. Click ☆ or press <kbd>X</kbd> in detail view to keep it. Viewed images left unmarked count as passes. <a href="#help" id="about">How it works</a></p>
 <nav><button id="all" aria-pressed="true">All draws</button><button id="saved" aria-pressed="false">★ Keepers</button><span id="counts"></span>
 <span class="push" id="status" role="status">Connecting…</span>
 <select aria-label="Thumbnail size" id="size"><option value="94">Small</option><option value="132" selected>Medium</option><option value="194">Large</option></select>
@@ -37,11 +37,11 @@ dialog::backdrop{background:#090a0bf7}dialog p{margin:14px 0}kbd{font:12px syste
 <div id="report" hidden><h2>Holdout results</h2><p id="metrics"></p><p><a style="color:#c4ecbd" href="results.html">Explore holdout rankings and errors →</a></p><div id="results"></div></div>
 </main>
 <footer><span id="available"></span><button class="push" id="top">Back to top ↑</button></footer>
-<dialog id="viewer" aria-label="Inspect artwork"><div id="stage"><img id="full" alt="Full-resolution artwork"></div><div class="line"><span id="position"></span><button id="back" aria-label="Previous artwork">←</button><button id="forward" aria-label="Next artwork">→</button><button id="keep">☆ Keep <kbd>K</kbd></button><button id="zoom">1:1</button><button id="close">Close <kbd>Esc</kbd></button></div></dialog>
+<dialog id="viewer" aria-label="Inspect artwork"><div id="stage"><img id="full" alt="Full-resolution artwork"></div><div class="line"><span id="position"></span><button id="back" aria-label="Previous artwork">←</button><button id="forward" aria-label="Next artwork">→</button><button id="keep">☆ Keep <kbd>X</kbd></button><button id="zoom">1:1</button><button id="close">Close <kbd>Esc</kbd></button></div></dialog>
 <dialog id="info"><h2>A fresh sample</h2>
 <p>Opening this gallery asks Endymion for seeded, temperature-one draws from the epoch-10 model. The gallery renders them locally at 900 × 900, in draw order. Failed renders and identical files are skipped. No aesthetic filter or historical votes are used.</p>
 <p>An image counts once at least 60% of its thumbnail has been visible for half a second, or when you inspect or keep it. Scrolling past quickly leaves it unlabeled. The local generator fills a buffer of 200 unseen images, even with the tab hidden. Only visible images count as viewed. Pause stops new work after in-flight renders finish. Closing the page preserves your progress and lets the current buffer finish.</p>
 <p>Try for around 125 keepers. That should leave roughly 25 for testing. Review your stars, then use Train &amp; validate to freeze your ballot. You can export a backup at any time.</p>
 <form method="dialog"><button>Got it</button></form></dialog>
 <dialog id="confirm"><h2>Freeze this ballot?</h2><p id="plan"></p><p>Around one fifth of artwork families will be held out for testing. The classifier uses only this study. After submission the votes are locked. RL training stays off.</p><div class="line"><button id="cancel">Keep browsing</button><button id="submit" class="accent">Freeze &amp; train</button></div></dialog>
-<script type="module" src="gallery.mjs?v=grammar3"></script></html>
+<script type="module" src="gallery.mjs?v=active2"></script></html>
