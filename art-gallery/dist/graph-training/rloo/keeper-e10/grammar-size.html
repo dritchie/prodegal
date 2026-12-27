@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph size and keeper rate</title>
+<style>
+body{max-width:960px;margin:4vw auto;padding:0 4%;font:16px/1.5 system-ui;color:#1a3834;background:#faf9f5}h1,h2{font:normal 2.3em Georgia;margin:.6em 0}h2{font-size:1.55em}p{max-width:76ch}select,button{background:white;border:1px solid #acbeb7;border-radius:6px;padding:8px;font:inherit;color:inherit;margin:3px}button{cursor:pointer}button[aria-pressed=true]{background:#155f52;color:white}section{background:white;border-radius:10px;padding:16px;margin:12px 0}.row{display:grid;grid-template-columns:65px 1fr 65px 118px;gap:6px;align-items:center;min-height:38px;font-variant-numeric:tabular-nums}.row span:last-child{text-align:right}.row i{display:block;height:16px;background:#308775;position:relative}.row b{position:absolute;height:2px;background:#173836;top:7px;border-inline:1px solid}small{color:#48655e}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,42%),1fr));gap:10px}img{width:100%;display:block}a{color:#16584c;font-size:14px;text-decoration:none}@media(max-width:580px){.row{font-size:12px;grid-template-columns:40px 1fr 46px 85px}}
+</style>
+<a href="pilot250.html">← Training comparison</a>
+<h1>Does a bigger graph yield more keepers?</h1>
+<p>Across 18,688 random draws, keeper rates rise after four nodes. Hybrids account for 61% of graphs above 32 nodes, compared with 15% at 5–32 nodes. Comparing the same mix of surveys and hybrids narrows the apparent advantage of large graphs.</p>
+<label>Sample <select id="sample"><option>All random draws</option><option>Original gallery</option><option>Random draws in later surveys</option><option>Actively selected</option><option>All judgments</option><option>Disagreement</option><option>Neighbors</option><option>High score</option></select></label>
+<label>Structure <select id="kind"><option>All graphs</option><option>Without hybrids</option><option>With hybrids</option></select></label>
+<section><strong id="summary"></strong><div id="chart"></div><small>Bars show keeper rates. Lines show approximate 95% Wilson intervals. The scale adjusts to the selected sample.</small></section>
+<h2>Explore the judgments</h2>
+<div id="bins"></div>
+<select id="vote"><option>Keepers</option><option>Non-keepers</option></select><button id="next">Next examples →</button> <small id="count"></small>
+<div id="grid"></div>
+<h2>How to read this</h2>
+<p>Each node is one instruction in the expanded grammar. A hybrid graph contains at least one hybrid operation. Node count measures program size, which can differ greatly from visual complexity. Select an image to open the original 900 × 900 render.</p>
+<p>The first gallery contributed 12,088 votes. Three later surveys included 6,600 randomly reserved images and 8,400 selected by model scores, disagreement or proximity to keepers. The latter group is enriched for positives. All groups passed the solid-color screen.</p>
+<p>For random draws with at least five nodes, weighting each size group to the same observed survey × hybrid proportions gives 6.07% for 5–32 and 6.35% for 33+. The difference is +0.28 percentage points (approximate 95% interval −1.71 to +2.28). This analysis is exploratory. Intervals assume independent votes and do not account for repeated graph families.</p>
+<script type=module>
+const $=id=>document.getElementById(id),data=await (await fetch('grammar-size.json')).json(),edges=[1,5,9,13,17,25,33,49],labels=edges.map((x,i)=>i===7?'49+':x+'–'+(edges[i+1]-1))
+let bin=0,groups,offset=0
+const fmt=x=>(100*x).toFixed(2)+'%',wins=a=>a.reduce((s,r)=>s+r[4],0)
+function update(){
+ const a=data.filter(([j,s,n,h])=>{
+ const u=['original','random','test'].includes(s)
+ return [u,!j,j&&u,!u,true,s==='disagree',s==='neighbor',s==='high'][$('sample').selectedIndex]&&[true,!h,h][$('kind').selectedIndex]})
+ groups=edges.map((x,k)=>a.filter(r=>r[2]>=x&&r[2]<(edges[k+1]||Infinity)))
+ $('summary').textContent=wins(a)+' keepers from '+a.length+' judgments · '+fmt(wins(a)/a.length)
+ const stats=groups.map(g=>{const n=g.length||1,p=wins(g)/n,z=1.96,d=1+z*z/n,c=(p+z*z/(2*n))/d,w=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return [p,Math.max(0,c-w),c+w]})
+ const max=Math.ceil(Math.max(...stats.map((v,k)=>groups[k].length?v[2]:0))*20)/20
+ $('chart').innerHTML='<small class="row"><span>Nodes</span><span>0 to '+Math.round(max*100)+'%</span><span>Rate</span><span>Kept / seen</span></small>'+stats.map(([p,l,h],k)=>{const g=groups[k];return g.length?'<div class="row"><span>'+labels[k]+'</span><div style="position:relative"><i style="width:'+100*p/max+'%"></i><b style="left:'+100*l/max+'%;width:'+100*(h-l)/max+'%"></b></div><span>'+fmt(p)+'</span><span>'+wins(g)+' / '+g.length+'</span></div>':''}).join('')
+ if(!groups[bin].length)bin=groups.findIndex(g=>g.length)
+ show()
+}
+function show(start=0){
+ $('bins').replaceChildren()
+ groups.forEach((g,k)=>{if(!g.length)return;const b=document.createElement('button');b.textContent=labels[k];b.setAttribute('aria-pressed',bin===k);b.onclick=()=>{bin=k;show()};$('bins').append(b)})
+ const a=groups[bin].filter(r=>r[4]!==$('vote').selectedIndex)
+ offset=start>=a.length?0:start
+ $('count').textContent=a.length?(offset+1)+'–'+Math.min(offset+12,a.length)+' of '+a.length:'No examples'
+ $('next').disabled=a.length<=12
+ $('grid').innerHTML=a.slice(offset,offset+12).map(([j,s,n,h,y,i])=>{const src=['grammar','active','active2','active3'][j]+'-live/'+i+'.webp';return '<a target="_blank" href="'+src+'"><img alt="Artwork '+i+'" src="'+src+'">'+n+' nodes'+(h?' · hybrid':'')+'<br>#'+i+'</a>'}).join('')
+}
+$('next').onclick=()=>show(offset+12)
+$('vote').onchange=()=>show()
+$('kind').onchange=$('sample').onchange=update
+update()
+</script>

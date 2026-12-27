@@ -1,0 +1,52 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keeper study · Continuous training trends</title>
+<style>
+body{font:15px/1.55 system-ui;color:#203531;background:#f6f5ef;margin:40px auto;width:min(94%,1220px);font-variant-numeric:tabular-nums}h1,h2{font:normal clamp(34px,4.5vw,56px) Georgia;margin:16px 0}h2{font-size:32px}a{color:inherit}p{max-width:840px}nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}select,button{border-radius:6px;border:1px solid #879893;background:transparent;color:inherit;font:inherit;padding:7px;max-width:100%;cursor:pointer}section{overflow:auto;background:white;border-radius:12px;margin:15px 0}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right}td,th{padding:11px;border-bottom:1px solid #dce6dc}th{background:#e3ece5}td:first-child,th:first-child{text-align:left}tbody tr{cursor:pointer}tr.active{background:#164e47;color:white}summary{cursor:pointer}main{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(173px,1fr));gap:16px 10px}main a{text-decoration:none;font-size:14px}img{display:block;width:100%;aspect-ratio:1;margin-bottom:6px}small{display:block}button{margin-top:15px}
+</style>
+<style>
+main{grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr))}main a{background:white;padding:8px;border-radius:8px}main small{line-height:1.4;overflow-wrap:anywhere}td,th{padding:9px}tbody tr{cursor:auto}#ops{max-height:360px}summary{cursor:pointer}
+</style>
+<nav><a href="training.html?run=continuous9">← Live training</a><a href="grammar-active3-results.html">Reward model ↗</a></nav>
+<h1>What changed after 250 batches?</h1>
+<p>Four evaluation batches per policy, using the same seed schedule. Each starts with 512 unfiltered attempts. The Round 3 four-expert classifier scores successful renders. These 384 × 384 diagnostic images have no human votes.</p>
+<nav><h2>Image and graph summary</h2><select id="slice" aria-label="Score range"><option value="all">All successful draws</option><option value="top">Highest 50</option><option value="bottom">Lowest 50</option></select></nav>
+<section id="stats"></section>
+<details><summary>How to read the measurements</summary>
+<p>Dark counts images with more than 95% of pixels below 5% luminance. Solid requires exactly one RGB value. Color measures opponent-channel variation and mean chroma. Edge is mean absolute adjacent luminance change. Contrast is luminance standard deviation. Nearest similarity averages the largest DINO cosine against another draw from that policy, before centering. Node counts include generated operations that may be unreachable.</p></details>
+<h2>Operation frequency</h2>
+<p>Share of graphs containing the operation, with percentage-point changes from epoch 9. Sorted by largest absolute change. The score range above also applies here.</p>
+<section id="ops"></section>
+<details><summary>Failures and repetitions across all attempts</summary><div id="errors"></div></details>
+<nav><h2>Inspect the draws</h2><select id="arm" aria-label="Policy"></select><select id="which" aria-label="Draw selection"><option value="high">Highest scores</option><option value="low">Lowest scores</option><option value="middle">Spaced across ranks</option></select></nav>
+<main></main>
+<script type=module>
+const $=s=>document.querySelector(s)
+const step=Number(new URLSearchParams(location.search).get('step'))
+if(!Number.isInteger(step)||step<250||step%250)throw Error('Invalid checkpoint')
+$('h1').textContent='What changed after '+step+' batches?'
+const data={initial:(await fetch('pilot250-data/trends.json').then(r=>r.json())).initial}
+const names=['Epoch 9'],paths=['pilot250-data/']
+for(const n of new Set([250,Math.max(250,step-250),step])){
+ const path='continuous9/'+n+'/'
+ data['s'+n]=(await fetch(path+'trends.json').then(r=>r.json())).reuse
+ names.push('Step '+n);paths.push(path)
+}
+$('#stats').insertAdjacentHTML('beforebegin','<p id="hybrids"></p>')
+const arms=Object.keys(data),pct=n=>(100*n).toFixed(1)+'%',num=n=>n.toFixed(3)
+function table(id,head,rows){$(id).innerHTML='<table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+$('#arm').innerHTML=arms.map((k,i)=>'<option value="'+k+'">'+names[i]+'</option>').join('')
+$('#arm').value=arms.at(-1)
+function render(){
+ const base=paths[$('#arm').selectedIndex]
+ const stats=arms.map(k=>data[k][$('#slice').value])
+ $('#hybrids').textContent='Hybrid prevalence · '+stats.map((s,i)=>names[i]+' '+(s.hybrid==null?'—':pct(s.hybrid))).join(' · ')
+ table('#stats',['Policy','Score','Nodes','Dark','Solid','Light','Contrast','Color','Edge','Nearest similarity'],stats.map((s,i)=>[names[i],pct(s.q),s.nodes.toFixed(1),pct(s.dark),pct(s.solid),...[s.bright,s.contrast,s.color,s.edge,s.near].map(num)]))
+ const keys=[...new Set(stats.flatMap(s=>Object.keys(s.ops)))],values=k=>stats.map(s=>s.ops[k]||0),delta=k=>Math.max(...values(k).map(x=>Math.abs(x-values(k)[0])))
+ table('#ops',['Operation',...names],keys.sort((a,b)=>delta(b)-delta(a)).map(k=>[k,...values(k).map((x,i)=>pct(x)+(i?' ('+(100*(x-values(k)[0])).toFixed(1)+' pp)':''))]))
+ $('#errors').replaceChildren(...arms.map((k,i)=>{const p=document.createElement('p');p.textContent=names[i]+' · '+data[k].duplicates+' exact repeats · '+Object.entries(data[k].errors).map(([error,n])=>n+' × '+error).join(' · ');return p}))
+ const rows=data[$('#arm').value][$('#which').value]
+ $('main').innerHTML=rows.map(r=>'<a href="'+base+r.file+'" target="_blank"><img loading="lazy" alt="Draw '+r.file+'" src="'+base+r.file+'">'+pct(r.q)+' · '+r.nodes+' nodes<small>'+r.ops.join(' · ')+'</small></a>').join('')
+}
+document.querySelectorAll('select').forEach(s=>s.onchange=render)
+render()
+</script>

@@ -1,0 +1,40 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keeper study · Clipping and rollout reuse</title>
+<style>
+body{font:15px/1.55 system-ui;color:#203531;background:#f6f5ef;margin:40px auto;width:min(94%,1220px);font-variant-numeric:tabular-nums}h1,h2{font:normal clamp(34px,4.5vw,56px) Georgia;margin:16px 0}h2{font-size:32px}a{color:inherit}p{max-width:840px}nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}select,button{border-radius:6px;border:1px solid #879893;background:transparent;color:inherit;font:inherit;padding:7px;max-width:100%;cursor:pointer}section{overflow:auto;background:white;border-radius:12px;margin:15px 0}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right}td,th{padding:11px;border-bottom:1px solid #dce6dc}th{background:#e3ece5}td:first-child,th:first-child{text-align:left}tbody tr{cursor:pointer}tr.active{background:#164e47;color:white}summary{cursor:pointer}main{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(173px,1fr));gap:16px 10px}main a{text-decoration:none;font-size:14px}img{display:block;width:100%;aspect-ratio:1;margin-bottom:6px}small{display:block}button{margin-top:15px}
+</style>
+<nav><a href="grammar-variance.html">← Baseline experiment</a><b>Epoch 9 · Disposable updates</b></nav>
+<h1>Does reusing rollouts help?</h1>
+<p>256 archived draws, scored with the Round 3 four-expert classifier and centered DINOv2 patch means. All policy copies started from epoch 9. No production checkpoint changed.</p>
+<nav><select id="precision" aria-label="Precision"><option value="clean_fp">FP32 replay</option><option value="clean_bf">BF16 replay</option></select><select id="batch" aria-label="Batch size"><option>128</option><option>32</option></select><select id="mode" aria-label="Update variant"></select></nav>
+<section id="results"></section>
+<p id="share"></p>
+<p>Gain is the change in the clipped token surrogate summed per graph. Test uses the next disjoint batch. These are local estimates on archived actions, not rewards from newly sampled policies. KL is the mean sampled exp(Δ) − 1 − Δ for token log-ratio Δ. ESS is the effective sample fraction computed from whole-program importance weights on test graphs.</p>
+<h2>Six batches with optimizer history</h2>
+<section id="warm"></section>
+<p>Eight rotations use six fixed batches of 32 for updates and two for evaluation. Rotations overlap. All behavior probabilities and advantages remain fixed, including when a batch is reused. Matched trials divide the learning rate by the pass count. All use FP32 replay.</p>
+<h2>Single-parameter interventions</h2>
+<p id="cf"></p>
+<p>We resampled one uniformly chosen continuous action from its original prefix and held all later tokens fixed. Each variant was rendered at 900 × 900 and scored in place of the original within its 128-image DPP set. This measures sensitivity. Fixing the suffix does not give an on-policy continuation.</p>
+<details><summary>Experiment settings</summary><p>AdamW with no weight decay, learning rate 0.000001, clip norm 1 and PPO-style token ratio bounds 0.8 to 1.2. Split clipping applies the norm threshold independently to the numeric output layer and remaining parameters. Numeric rate variants affect only that layer. The policy uses marginal mixture densities. Both precision modes use the same archived BF16 samples, each with its own replay reference.</p><p>DPP uses frozen DINOv2 base at 224 pixels, average patch features, and a center estimated from original training images. Gain scale 4 is a diagnostic choice. Floor 0.7, beta 0.4 and one-sided node penalty 0.125. No separate KL penalty, execution failures or production optimizer state in these probes.</p></details>
+<script type=module>
+const $=s=>document.querySelector(s),v=await fetch('grammar-reuse.json').then(r=>r.json())
+const pct=x=>(100*x).toFixed(3)+'%',num=x=>x.toFixed(6)
+function table(id,headers,rows){
+ $(id).innerHTML='<table><thead><tr>'+headers.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+$('#mode').innerHTML=Object.keys(v.clean_fp32).map(k=>'<option>'+k+'</option>').join('')
+function render(){
+ const b=$('#batch').value,d=v[$('#precision').value+b][$('#mode').value]
+ table('#results',['Pass','Train gain','Test gain','Positive tests','Test KL','Test ESS','Tokens clipped'],d.map((r,i)=>[i+1,num(r.gain),num(r.objective),r.wins+' / '+256/b,r.kl.toExponential(2),pct(r.ess),pct(r.clip)]))
+ $('#share').textContent='The numeric output layer accounted for '+pct(d[0].share)+' of the initial squared gradient before clipping.'
+}
+document.querySelectorAll('select').forEach(e=>e.onchange=render)
+render()
+const labels=['Global','Split','Half numeric','Double numeric','Two passes','Two matched','Four matched']
+table('#warm',['Variant','Test gain','Test KL','Test ESS'],['global','split','half numeric','double numeric','reuse','matched','reuse4'].map((k,i)=>{
+ const avg=key=>v.warm[k].reduce((s,r)=>s+r[key],0)/8
+ return [labels[i],num(avg('objective')),avg('kl').toExponential(2),pct(avg('ess'))]
+}))
+$('#cf').textContent=v.cf.diff.filter(x=>x===0).length+' of 256 edits left the pixels identical. '+v.cf.dq.filter(x=>Math.abs(x)>.01).length+' changed keeper probability by more than one percentage point.'
+</script>

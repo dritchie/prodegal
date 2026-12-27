@@ -1,0 +1,90 @@
+"""Non-ballot diagnostics for the frozen reward used during the three-arm pilot."""
+import sys
+import numpy as np,hashlib,json,gzip,shutil
+from pathlib import Path
+from collections import Counter
+from PIL import Image
+root=Path(__file__).resolve().parent/'grammar_pilot50'
+out=root.parents[5]/'dist/graph-training/rloo/keeper-e10/pilot-data'
+arms=['initial','baseline','reuse','double']
+if '--mixture-pilot' in sys.argv and sys.argv[1]=='250':
+    root=root.parent/'grammar_pilot250'
+    out=out.parent/'pilot250-data'
+    arms=arms[:3]
+if "--continuous" in sys.argv:
+    root=root.parent/"grammar_continuous9"/sys.argv[1]
+    out=out.parent/"continuous9"/sys.argv[1]
+    arms=["reuse"]
+def write(path,data):
+    tmp=path.with_suffix('.tmp')
+    tmp.write_text(json.dumps(data,allow_nan=False,separators=(',',':')))
+    tmp.replace(path)
+def freeze():
+    history=json.loads((out/'progress.json').read_text())['files']
+    assert 'done.json' in history
+    config=history['config.json']
+    manifest={}
+    for arm in arms:
+        records=[]
+        for j in range(4):
+            folder=root/arm/f'eval{j}'
+            rows=json.loads(gzip.decompress((folder/'rows.gz').read_bytes()))
+            assert len(rows)==128
+            a=np.load(folder/'features.npz')
+            assert len(a['ix'])==history[f'{arm}/eval.json'][j]['valid']
+            assert np.isclose(history[f'{arm}/eval.json'][j]['quality'],a['q'].mean())
+            for k,i in enumerate(a['ix']):
+                r=rows[i]
+                assert r['q']==a['q'][k] and r['nodes']==a['nodes'][k]
+                records.append(dict(file=f'{arm}/eval{j}/{i}.webp',q=r['q'],sha=hashlib.sha256((folder/f'{i}.webp').read_bytes()).hexdigest()))
+        manifest[arm]=records
+    write(root/'frozen.json',dict(head=config['head'],dino=config['dino'],scores=manifest))
+
+def image_features(im):
+    assert im.size==(384,384)
+    a=np.asarray(im.convert('RGB'),dtype=np.float32)/255
+    light=a@np.array([.2126,.7152,.0722],np.float32)
+    rg=a[:,:,0]-a[:,:,1];yb=(a[:,:,0]+a[:,:,1])*.5-a[:,:,2]
+    color=np.hypot(rg.std(),yb.std())+.3*np.hypot(rg.mean(),yb.mean())
+    return dict(bright=float(light.mean()),contrast=float(light.std()),color=float(color),
+        edge=float((np.abs(np.diff(light,axis=0)).mean()+np.abs(np.diff(light,axis=1)).mean())/2),
+        dark=float((light<.05).mean()>.95),solid=float((a==a[0,0]).all()))
+def summary(rows):
+    result={k:float(np.mean([r[k] for r in rows])) for k in ('q','nodes','bright','contrast','color','edge','dark','solid','near')}
+    result['ops']={k:v/len(rows) for k,v in Counter(op for r in rows for op in set(r['ops'])).items()}
+    result["hybrid"]=sum(any(op.startswith("hybrid/") for op in r["ops"]) for r in rows)/len(rows)
+    return result
+def report():
+    history=json.loads((out/'progress.json').read_text())['files']
+    frozen=json.loads((root/'frozen.json').read_text())
+    assert frozen['head']==history['config.json']['head']
+    result={}
+    for arm in arms:
+        lookup={r['file']:r for r in frozen['scores'][arm]}
+        records=[];vectors=[];errors=Counter()
+        for j in range(4):
+            folder=root/arm/f'eval{j}'
+            rows=json.loads(gzip.decompress((folder/'rows.gz').read_bytes()))
+            data=np.load(folder/'features.npz')
+            vectors.extend(data['x'])
+            errors.update(str(r.get('error','unknown')) for r in rows if 'q' not in r)
+            for i in data['ix']:
+                src=folder/f'{i}.webp';r=rows[i]
+                key=str(src.relative_to(root))
+                assert lookup[key]['sha']==hashlib.sha256(src.read_bytes()).hexdigest() and r['q']==lookup[key]['q']
+                with Image.open(src) as im:stats=image_features(im)
+                records.append(dict(file=key,q=r['q'],nodes=r['nodes'],ops=r['ops'],**stats))
+        x=np.array(vectors,dtype=float)
+        x/=np.linalg.norm(x,axis=1,keepdims=True)
+        sim=x@x.T;np.fill_diagonal(sim,-np.inf)
+        for i,r in enumerate(records):r['near']=float(sim[i].max())
+        records.sort(key=lambda r:r['q'])
+        selected=records[:24]+records[-24:]+records[24:-24:20]
+        for r in selected:
+            dest=out/r['file']
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(root/r['file'],dest)
+        result[arm]=dict(all=summary(records),top=summary(records[-50:]),bottom=summary(records[:50]),
+                high=records[-24:][::-1],low=records[:24],middle=records[24:-24:20],
+                duplicates=len(records)-len(set(r['sha'] for r in lookup.values())),errors=errors)
+    write(out/'trends.json',result)

@@ -7,6 +7,10 @@ root=Path('../../../../dist/graph-training/rloo')
 import sys
 target=int(sys.argv[1]) if len(sys.argv)>1 else 275
 assert target>0
+if '--mixture-pilot' in sys.argv:
+    from grammar_pilot_trends import report
+    report()
+    raise SystemExit
 if '--direct' in sys.argv:
     from direct_results import run
     run(True)

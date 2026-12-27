@@ -1,0 +1,69 @@
+"""Supervised localhost mirror for the two-pass Kalachakra run. Run from online/."""
+import grammar_pilot_sync as sync
+from grammar_pilot_sync import Path,write,json,sys,time,subprocess,tarfile,io
+import gzip,shutil
+sync.run='continuous9'
+root=Path('grammar_continuous9')
+out=sync.out.parent/'continuous9'
+out.mkdir(exist_ok=True)
+def publish(n,files):
+    p=out/str(n)
+    p.mkdir(exist_ok=True)
+    d=root/str(n)
+    d.mkdir(exist_ok=True)
+    if n==250:
+        if not (d/'reuse').exists():(d/'reuse').symlink_to(Path('grammar_pilot250/reuse').resolve())
+        files=json.loads((out.parent/'pilot250-data/progress.json').read_bytes())['files']
+    else:
+        for i in range(4):
+            key=f'reuse/eval{i}'
+            local=d/key
+            if (local/'complete').exists():continue
+            local.mkdir(parents=True,exist_ok=True)
+            raw=sync.remote(f'cd {n}/{key} && tar cf - rows.gz features.npz *.webp')
+            with tarfile.open(fileobj=io.BytesIO(raw)) as t:
+                for member in t:
+                    assert member.isfile() and Path(member.name).name==member.name
+                    write(local/member.name,t.extractfile(member).read())
+            assert len(list(local.glob('*.webp')))==files['reuse/eval.json'][i]['valid']
+            (local/'complete').touch()
+    write(p/'progress.json',json.dumps(dict(files=files)).encode())
+    for name in ['freeze_blind','blind_results']:
+        subprocess.run([sys.executable,'online/'+name+'.py',str(n),'--mixture-pilot','--continuous'],cwd='..',check=True)
+    gallery=[]
+    for j in range(4):
+        folder=d/'reuse'/f'eval{j}'
+        for i,r in enumerate(json.loads(gzip.decompress((folder/'rows.gz').read_bytes()))):
+            k=j*128+i
+            if 'q' in r:
+                write(p/f'{k}.json',json.dumps(r['g']).encode())
+                dest=p/'reuse'/f'eval{j}'/f'{i}.webp'
+                dest.parent.mkdir(exist_ok=True,parents=True)
+                if not dest.exists():shutil.copyfile(folder/dest.name,dest)
+                gallery.append(dict(q=r['q'],nodes=r['nodes'],file=str(dest.relative_to(p))))
+            else:gallery.append(None)
+    write(p/'gallery.json',json.dumps(gallery).encode())
+    print('Published',n,flush=True)
+def mirror():
+    ready=sorted(int(x.parent.name) for x in out.glob('*/gallery.json'))
+    cmd="""import json,time,glob,os,shutil
+h=json.load(open('history.json'))
+reports={k.split('/')[0]:{'config.json':json.load(open('config.json')),'done.json':{},'reuse/eval.json':json.load(open(k.replace('done.json','reuse/eval.json')))} for k in glob.glob('*/done.json') if int(k.split('/')[0])>LAST}
+print(json.dumps(dict(history=h,reports=reports,age=time.time()-os.stat('history.json').st_mtime,stopped=os.path.exists('STOP'),free=shutil.disk_usage('.').free)))"""
+    data=json.loads(gzip.decompress(sync.remote('python3 -c "' +';'.join(cmd.splitlines()).replace('LAST',str(max(ready or [250])))+'" | gzip')))
+    rows=data['history']
+    assert len(rows)==rows[-1]['step']
+    counts=[r.pop('counts') for r in rows]
+    write(out/'counts.json',json.dumps(counts).encode())
+    def update():
+        write(out/'run.json',json.dumps(dict(rows=rows,ready=ready,limit=250+max(ready or [250]),updated=time.time(),alive=data['age']<180,stopped=data['stopped'],free=data['free'])).encode())
+    update()
+    print(time.ctime(),len(rows),ready,flush=True)
+    if not ready:publish(250,None);ready.append(250);update()
+    for n in sorted(map(int,data['reports'])):
+        publish(n,data['reports'][str(n)])
+        ready.append(n);update()
+if __name__=='__main__':
+    while True:
+        mirror()
+        time.sleep(25)

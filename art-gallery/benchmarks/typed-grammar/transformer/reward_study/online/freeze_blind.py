@@ -3,6 +3,10 @@ import json,sys,hashlib
 from pathlib import Path
 import numpy as np
 step=int(sys.argv[1])
+if '--mixture-pilot' in sys.argv:
+    from grammar_pilot_trends import freeze
+    freeze()
+    raise SystemExit
 if '--direct' in sys.argv:
     from direct_results import run
     run(False)

@@ -1,0 +1,39 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keeper study · Frozen policy diagnostic</title>
+<style>
+body{font:15px/1.55 system-ui;color:#203531;background:#f6f5ef;margin:40px auto;width:min(94%,1220px);font-variant-numeric:tabular-nums}h1,h2{font:normal clamp(34px,4.5vw,56px) Georgia;margin:16px 0}h2{font-size:32px}a{color:inherit}p{max-width:840px}nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}select,button{border-radius:6px;border:1px solid #879893;background:transparent;color:inherit;font:inherit;padding:7px;max-width:100%;cursor:pointer}section{overflow:auto;background:white;border-radius:12px;margin:15px 0}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right}td,th{padding:11px;border-bottom:1px solid #dce6dc}th{background:#e3ece5}td:first-child,th:first-child{text-align:left}tbody tr{cursor:pointer}tr.active{background:#164e47;color:white}summary{cursor:pointer}main{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(173px,1fr));gap:16px 10px}main a{text-decoration:none;font-size:14px}img{display:block;width:100%;aspect-ratio:1;margin-bottom:6px}small{display:block}button{margin-top:15px}
+</style>
+<nav><a href="grammar-active3-results.html">← Keeper models</a><b>Epoch 9 · Frozen policy</b></nav>
+<h1>Which choices reduce gradient noise?</h1>
+<p>256 native draws, replayed exactly with constrained tokens and continuous parameters. No policy updates. Switch rewards to check whether conclusions change.</p>
+<select id="mode" aria-label="Reward"><option>Keeper probability alone</option><option>DPP proxy and node cost</option></select>
+<h2>Numeric mixture head</h2>
+<p id="num"></p>
+<p>Given the sampled scalar, averaging over component identities yields the gradient of the mixture log density. We integrated the conditional variance over all eight identities for each of 11,663 numeric actions. The comparison uses the numeric output layer only, before clipping or AdamW. The supervised trainer already uses the marginal density.</p>
+<h2>Baseline comparison</h2>
+<p>Mean squared gradient relative to leave-one-out. Lower is better. A ratio of 1.00 matches the reference. These are second moments, not measured convergence rates. Variance differences equal second-moment differences for unbiased estimators of the same gradient.</p>
+<section id="base"></section>
+<p id="outlier"></p>
+<h2>Does batch size matter?</h2>
+<p>128 random partitions of the same draws for each size. The outside mean uses the remaining groups. The blend averages it with leave-one-out. Repartitioning checks sensitivity to grouping and does not add independent data.</p>
+<section id="sizes"></section>
+<details open><summary>Method and limitations</summary>
+<p>The first table uses 16 intact batches of 16. Per-draw values omit cross terms between gradients. The sensitivity column drops the batch containing the largest individual squared leave-one-out contribution from the summary only. Baselines are fitted on other batches. Progress uses the number of nodes already emitted, node-count thresholds and whether the next field is numeric. The ridge critic adds projected hidden states and predicts residual advantage from prefixes. Incurred cost removes node penalties already committed at each step.</p>
+<p>The quality model is the Round 3 four-expert ensemble. The DPP check uses centered final SigLIP2 mean features instead of the old DINO representation, with gain scale 4, floor 0.7, beta 0.4 and node weight 0.125. These settings are diagnostic. The DPP leave-one-out baseline recomputes credits after removal. No execution failures occurred. Results do not measure the effect of failure penalties, later policies, or adaptive optimization.</p></details>
+<script type=module>
+const $=s=>document.querySelector(s),v=await fetch('grammar-variance.json').then(r=>r.json())
+function table(sel,headers,rows){
+ $(sel).innerHTML='<table><thead><tr>'+headers.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((x,i)=>'<td>'+(!i?x:x.toFixed(3))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+const pct=x=>(x*100).toFixed(1)+'%'
+function render(){
+ const j=$('#mode').selectedIndex
+ $('#num').textContent='Marginalizing the component reduces the estimated per-draw squared gradient of the numeric head by '+pct(v.numeric[j][0])+' compared with scoring the sampled component and scalar jointly.'
+ const labels=['No baseline','Leave-one-out','Outside mean','Gradient-weighted mean','Progress controls','Prefix critic + leave-one-out','Incurred cost + leave-one-out']
+ table('#base',['Estimator','Batch','Per draw','Drop largest batch contributor'],labels.slice(0,6+j).map((s,i)=>[s,v.batch[j][i],v.per[j][i],v.robust[j].drop[i]]))
+ $('#outlier').textContent='The largest draw accounts for '+pct(v.robust[j].share)+' of individual squared contributions.'
+ table('#sizes',['Batch size','No baseline','Leave-one-out','Outside mean','50/50 blend'],Object.entries(v.shuffle).map(([n,r])=>[n,...r[j]]))
+}
+$('#mode').onchange=render
+render()
+</script>

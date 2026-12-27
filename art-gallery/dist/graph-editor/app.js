@@ -19,10 +19,11 @@ const $=s=>document.querySelector(s),graph=$('#graph'),world=$('#world'),canvas=
 let storage;try{storage=window.localStorage;}catch{}
 const settings=readSettings(storage);
 const epochDraw=new URLSearchParams(location.search).get('epoch9');
-const drawId=epochDraw??new URLSearchParams(location.search).get('rloo');
+const continuousDraw=new URLSearchParams(location.search).get('continuous9');
+const drawId=epochDraw??continuousDraw??new URLSearchParams(location.search).get('rloo');
 const exampleIndex=examples.findIndex(e=>e.name===new URLSearchParams(location.search).get('example'));
 const draftKey='prodegal.graph-editor.draft'+(exampleIndex<0?'':'.'+examples[exampleIndex].name);
-const previewSize=epochDraw?900:drawId?512:420;
+const previewSize=epochDraw||continuousDraw?900:drawId?512:420;
 if(drawId){
  canvas.width=canvas.height=previewSize;
  $('#size').textContent=previewSize+' × '+previewSize;
@@ -314,7 +315,7 @@ if(galleryMode){
    return;
   }
   if(!/^\d+-\d+$/.test(drawId))throw Error('Invalid RLOO draw ID.');
-  const response=await fetch('../graph-training/rloo/programs/'+drawId+'.json',{cache:'no-store'});
+  const response=await fetch(continuousDraw?'../graph-training/rloo/keeper-e10/continuous9/'+drawId.replace('-','/')+'.json':'../graph-training/rloo/programs/'+drawId+'.json',{cache:'no-store'});
   if(!response.ok)throw Error('Draw unavailable. Check the RLOO dashboard sync and reload.');
   const [step,index]=drawId.split('-');
   documentKey='rloo:'+drawId;

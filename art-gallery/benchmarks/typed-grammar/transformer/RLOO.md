@@ -162,3 +162,13 @@ takes subsequent snapshots as latest.pt changes. Times between stored
 points are interpolated only in the chart. Use raw ArtiCLIP for the top
 fifth, soft membership for means and shares, and entropy divided by log(5).
 These measurements never affect sampling, reward or stopping rules.
+
+### Mixture-policy DPP
+
+Use DINOv2 base patch means for DPP in actual artwork RL runs. The pinned loader
+in `reward_study/online/grammar_dino.py` verifies the weights and configuration
+and uses bicubic 224 × 224 inputs. Run `grammar_dino_setup.sh` in the experiment
+workspace to populate its cache. Keep the reference center fixed and save its
+identity with the run. Stop if the DINO encoder is unavailable. SigLIP2 remains
+part of the keeper classifier. The SigLIP2 proxy in the frozen variance study
+is for diagnostics only. Recalibrate the DPP scale for the production policy.
