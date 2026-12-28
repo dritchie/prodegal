@@ -130,7 +130,7 @@ async function backupStatus(){
     const d=await read('backup-status')
     $('backup').hidden=false
     put('backupTitle','Research backup · '+(d.size/1e9).toFixed(2)+' GB · last check '+new Date(d.checked*1000).toLocaleString())
-    put('backupText',num(d.files)+' files indexed in the Brown Google Drive folder. Upload completion is not verified. '+(d.mirrored?num(d.mirrored)+' files from GPU machines.':'No remote GPU files mirrored yet.'))
+    put('backupText',num(d.files)+' files indexed in the Brown Dropbox folder. Upload completion is not verified. '+(d.mirrored?num(d.mirrored)+' files from GPU machines.':'No remote GPU files mirrored yet.'))
   }catch{}
 }
 backupStatus()

@@ -43,7 +43,8 @@ h2{font-weight:500}
 <script type="module">
 const $=s=>document.querySelector(s)
 const branch=new URLSearchParams(location.search).get('run')
-const live=branch==='continuous9'
+const triple=branch==='triple9'
+const live=triple||branch==='continuous9'
 const dpp=['floor','floor1500','floor1750','floor2000','floorlive','dpp'].includes(branch)
 const offset=dpp?1000:0
 if(dpp){
@@ -62,27 +63,38 @@ if(live){
  document.title=$('h1').textContent='Keeper RL · Epoch 9'
  $('#summary + small').textContent='Kalachakra · 128 draws per step · two AdamW passes · Round 3 keeper MoE at 384 px · centered DINOv2 DPP. Each failure receives −10 advantage. Node cost is 0.125 per doubling above 32. KL is monitored only.'
  $('#variety').textContent='Variety is the mean nearest-neighbor cosine distance within the DINOv2 batch. Utility measures the whole set. Reward measures individual marginal contributions. Both include failure and node costs.'
+ if(triple){
+  document.title=$('h1').textContent='Keeper RL · Three kernels · Epoch 9'
+  $('#summary + small').textContent=$('#summary + small').textContent.replace('centered DINOv2 DPP','DPP · 50% final DINO · 35% block 4 · 15% frozen epoch 9 graph')
+  $('h1').insertAdjacentHTML('afterend','<p><a href="?run=continuous9">Previous single-kernel run ↗</a></p>')
+ }
  $('#histogram small').textContent='Step 1'
  $('#histogram > small').textContent='Rendered graphs grouped by four nodes. Drag the slider or use the arrow keys.'
  $('h2:last-of-type').insertAdjacentHTML('beforebegin','<h2 id="unfiltered">Unfiltered draws</h2><select id="drawStep" aria-label="Checkpoint"><option value="">Latest</option></select> · <a id="report">Image and graph trends ↗</a><p id="caption"></p><div id="draws" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px"></div><button id="more">Show more</button>')
 }
 async function gallery(ready){
- if(!ready.length)return
+ if(!ready.length){
+  $('#caption').textContent='First 512 draws will appear after step 250.'
+  $('#report').href='continuous9-trends.html?run='+branch
+  $('#more').hidden=true
+  return
+ }
+ $('#more').hidden=false
  const menu=$('#drawStep')
  for(const n of ready)if(!menu.querySelector('option[value="'+n+'"]'))menu.add(new Option('Step '+n,n))
  menu.onchange=()=>gallery(ready)
  const n=menu.value||ready.at(-1)
  if(n===shown)return
- const base='continuous9/'+n+'/'
+ const base=branch+'/'+n+'/'
  const draws=await fetch(base+'gallery.json').then(r=>r.json())
  shown=n
- $('#report').href='continuous9-trends.html?step='+n
+ $('#report').href='continuous9-trends.html?run='+branch+'&step='+n
  const grid=$('#draws')
  grid.replaceChildren()
  let i=0
  function more(){
   for(const r of draws.slice(i,i+24)){
-   grid.insertAdjacentHTML('beforeend',r?'<a target="_blank" href="../../../graph-editor/?continuous9='+n+'-'+i+'"><img loading="lazy" style="width:100%;display:block" alt="Draw '+i+'" src="'+base+r.file+'"><small>'+(100*r.q).toFixed(2)+'% · '+r.nodes+' nodes</small></a>':'<small>Failed draw '+i+'</small>')
+   grid.insertAdjacentHTML('beforeend',r?'<a target="_blank" href="../../../graph-editor/?'+branch+'='+n+'-'+i+'"><img loading="lazy" style="width:100%;display:block" alt="Draw '+i+'" src="'+base+r.file+'"><small>'+(100*r.q).toFixed(2)+'% · '+r.nodes+' nodes</small></a>':'<small>Failed draw '+i+'</small>')
    i++
   }
   $('#caption').textContent='Step '+n+' · first '+i+' of 512 attempts · keeper prediction and nodes · Click to open the graph editor.'
@@ -175,7 +187,7 @@ $('#latest').onclick=()=>{follow=true;slider.value=slider.max;histogram()}
 addEventListener('resize',histogram)
 async function refreshCounts(){
  try{
-  const data=await fetch(live?'continuous9/counts.json':dpp?'live/'+branch+'-nodes.json':'live/continuous-nodes.json',{cache:'no-store'}).then(r=>r.json())
+  const data=await fetch(live?branch+'/counts.json':dpp?'live/'+branch+'-nodes.json':'live/continuous-nodes.json',{cache:'no-store'}).then(r=>r.json())
   if(!data.length)return
   batches=data
   for(const row of data){const bins=Array(25).fill(0);for(const v of row)bins[Math.min(24,Math.floor(v/(live?4:10)))]++;ceiling=Math.max(ceiling,20*Math.ceil(Math.max(...bins)/20))}
@@ -189,7 +201,7 @@ refreshCounts()
 setInterval(refreshCounts,15000)
 async function refresh(){
  try{
- const {rows,updated,limit,ready,stopped,alive,complete}=await fetch(live?'continuous9/run.json':dpp?'live/'+branch+'-run.json':'live/continuous.json',{cache:'no-store'}).then(r=>r.json())
+ const {rows,updated,limit,ready,stopped,alive,complete}=await fetch(live?branch+'/run.json':dpp?'live/'+branch+'-run.json':'live/continuous.json',{cache:'no-store'}).then(r=>r.json())
  if(live){
   for(const x of rows)Object.assign(x,{batch:x.step-1,rendered:x.valid,generatedNodes:x.nodes,distance:x.diversity,seconds:x.generate+x.render+x.score+x.update})
   gallery(ready).catch(console.error)

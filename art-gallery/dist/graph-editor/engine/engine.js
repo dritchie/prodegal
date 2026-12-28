@@ -1,5 +1,5 @@
 import {operationSettings,hybridSettings,structuralSettings} from './operation-settings.js';
-import {legacyPlan,maskInputs} from './image-graph.js';
+import {legacyPlan,maskInputs,stageOffset} from './image-graph.js';
 import {renderPrograms as decodePrograms} from './program-format.js';
 import {rgbColors} from './color-harmony.js';
 import {pipelineDemands,projectBundle} from './pipeline-demand.js?v=warp-distance-1';
@@ -25,7 +25,7 @@ function renderPixelsCPU(g,size=420,onProgress=()=>{},channels=null,options={}){
  const ctx=options.context??context(options.nativeResolution?size:Math.max(192,size)),n=size,len=n*n,random=rng(g.renderSeed??g.seed);
  ctx.nativeResolution=!!options.nativeResolution;
  const plan=g.images??legacyPlan(g),values=[],uses=plan.map(()=>0);
- for(const node of plan)if(node.kind==='composite'){
+ for(const node of plan)if(node.kind==='stage')uses[node.input]++;else if(node.kind==='composite'){
   uses[node.foreground]++;
   if(node.background>=0)uses[node.background]++;
  }
@@ -91,7 +91,10 @@ let staged=null;if(l.pipeline?.length){const h=new Float32Array(n*n);for(let y=0
   if(node.kind==='solid'){
    values.push({color:Float32Array.from({length:3*len},(_,j)=>node.color[j%3]),coverage:new Float32Array(len).fill(1),weight:0});
   }else if(node.kind==='paint')values.push(paint(node));
-  else values.push(composite(node));
+  else if(node.kind==='stage'){
+   const source=take(node.input),seed=(g.renderSeed??g.seed)+997*stageOffset(plan,node);
+   values.push(applyImagePipeline({n,...source,height:source.height??new Float32Array(len)},node.pipeline,seed,ctx));
+  }else values.push(composite(node));
   if(options.nativeResolution){ctx.cache.clear();ctx.artworks?.clear();}
  }
  const result=values.at(-1),rgb=result.color;

@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Operation frequencies · Epoch 9</title>
+<style>
+body{max-width:1030px;margin:4vw auto;padding:0 4%;font:16px/1.55 system-ui;color:#203531;background:#f6f5ef}h1{font:normal clamp(32px,5vw,52px) Georgia}a{color:#17634f}p{max-width:82ch}select,input{padding:9px;font:inherit;border-radius:6px;border:1px solid #bdcbc6;margin:3px;background:white}table{width:100%;border-collapse:collapse;background:white;text-align:right;font-variant-numeric:tabular-nums;font-size:14px}td,th{padding:9px;border-bottom:1px solid #e3e7e3;white-space:nowrap}th{position:sticky;top:0;background:#204a40;color:white}td:first-child,th:first-child{text-align:left}tr:hover{background:#e9f4ee}i{display:block;height:6px;margin:3px 0;background:#177966}i+i{background:#c86535}article{overflow:auto;max-height:70vh}small{display:block;margin:12px 0}strong{color:#166858}
+</style>
+<a href="training.html?run=continuous9">← Live training</a>
+<h1>What did epoch 9 learn to use?</h1>
+<p>Across all roles, Kelvin appears in <b>4.78%</b> of the accepted million graphs and <b>4.34%</b> of the dashboard’s epoch 9 draws. The dashboard row <code>stage/transform/kelvin</code> covers just one role. It occurs once in 507 draws.</p>
+<p>Graphs average 15.54 instructions in the corpus and 12.98 in the pooled sample. Switch to instruction share to compare how the two sources allocate their node budgets.</p>
+<select id="group" aria-label="Grouping"><option value="group/">Combined roles</option><option value="op/">Exact instructions</option></select>
+<select id="sample" aria-label="Epoch 9 sample"><option>Dashboard · 507</option><option>Earlier pilot · 508</option><option>Both · 1,015</option></select>
+<select id="metric" aria-label="Measurement"><option>Graphs containing operation</option><option>Share of instructions</option></select>
+<select id="order" aria-label="Sort"><option>Largest absolute gap</option><option>Corpus frequency</option><option>Epoch 9 frequency</option><option>Alphabetical</option></select>
+<input id="filter" type="search" placeholder="Find an operation" aria-label="Find an operation">
+<small id="note"></small>
+<article><table><thead><tr><th>Operation</th><th>Corpus count</th><th>Corpus %</th><th>Epoch 9 count</th><th>Epoch 9 %</th><th>Gap (pp)</th><th style="width:17%">Comparison</th></tr></thead><tbody></tbody></table></article>
+<p>Combined roles count a graph once even if it contains several matching instructions. Mapping modes combine symmetry, scalar and vector transforms, image stages and program postprocessing. Hybrid methods are grouped together. Exact instructions match the trends report.</p>
+<p>The corpus includes 990,000 training graphs and both 5,000-graph holdouts. Each epoch 9 sample began with 512 unfiltered attempts using separate seeds. Only successful renders enter the comparison. Small counts fluctuate substantially between samples.</p>
+<script type="module">
+const $=id=>document.getElementById(id),{db,x,y,n,m}=await fetch('grammar-frequencies.json').then(r=>r.json())
+function render(){
+ const prefix=$('group').value,i=$('sample').selectedIndex,j=$('metric').selectedIndex,f=$('filter').value.toLowerCase()
+ const keys=Object.keys(db).filter(k=>k.startsWith(prefix)),sum=fn=>keys.reduce((a,k)=>a+fn(k),0)
+ const obs=k=>(i===1?0:x[k][j])+(i===0?0:y[k][j])
+ const a=j?sum(k=>db[k][2]):1000000,b=j?sum(obs):[n,m,n+m][i]
+ const rows=keys.map(k=>{const c=db[k][2*j],e=obs(k),p=100*c/a,q=100*e/b;return {name:k.slice(prefix.length),c,e,p,q,d:q-p}}).filter(r=>r.name.toLowerCase().includes(f))
+ rows.sort([(a,b)=>Math.abs(b.d)-Math.abs(a.d),(a,b)=>b.p-a.p,(a,b)=>b.q-a.q,(a,b)=>a.name.localeCompare(b.name)][$('order').selectedIndex])
+ const max=Math.max(.01,...rows.flatMap(r=>[r.p,r.q]))
+ $('note').innerHTML=rows.length+' rows · <strong>Corpus '+a.toLocaleString()+'</strong> · <b style="color:#ae4821">Epoch 9 '+b.toLocaleString()+'</b> · Bars scaled to the largest visible value'
+ document.querySelector('tbody').innerHTML=rows.map(r=>'<tr>'+[r.name,r.c.toLocaleString(),r.p.toFixed(2),r.e,r.q.toFixed(2),(r.d>0?'+':'')+r.d.toFixed(2),'<i style="width:'+100*r.p/max+'%"></i><i style="width:'+100*r.q/max+'%"></i>'].map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')
+}
+document.querySelectorAll('select,input').forEach(e=>e.oninput=render)
+render()
+</script>

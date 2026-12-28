@@ -395,11 +395,18 @@ class Compiler:
         # Each image edge references an earlier task. The scheduler owns
         # lifetimes, including images used by multiple composites.
         tasks, weights, premul = [], [], []
+        depths = []
         for node in g["images"]:
             kind = node["kind"]
             if kind == "paint":
                 task, previous = self.paint_node(node, size, seed, stream, previous)
                 total = 1
+            elif kind == "stage":
+                source = node["input"]
+                if not 0 <= source < len(tasks):
+                    raise ValueError("Invalid stage input")
+                task = self.pipeline(tasks[source], node["pipeline"], size, seed + depths[source] * 997)
+                total = weights[source]
             elif kind == "solid":
                 def solid(rgb=node["color"]):
                     z = torch.zeros((size, size), device=self.device, dtype=torch.float64)
@@ -437,7 +444,8 @@ class Compiler:
                 raise ValueError(f"Unknown image operation {kind}")
             tasks.append(task)
             weights.append(total)
-            premul.append(kind == "composite")
+            premul.append(premul[source] if kind == "stage" else kind == "composite")
+            depths.append((depths[source] if kind == "stage" else 0) + len(node.get("pipeline", [])))
 
         def finish_image(b):
             color = b["color"] if premul[-1] else f(b["color"] * b["coverage"][..., None])

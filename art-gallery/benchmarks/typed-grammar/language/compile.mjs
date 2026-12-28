@@ -20,7 +20,7 @@ function hybrid(f,{a,b,mask},p){
  return {version:3,seed:p.seed,fieldFormat:'literal-v1',graph:{root:'root',nodes}}
 }
 const art=(image,seed=1)=>({version:2,seed,fieldFormat:'literal-v1',image})
-function build(f,inputs,p){
+function build(f,inputs,p,sharedBase){
  const op=f.op
  if(f.kind==='root')return {art:art(inputs.color,p.seed)}
  if(f.kind==='hybrid')return {art:hybrid(f,inputs,p)}
@@ -49,6 +49,9 @@ function build(f,inputs,p){
    const {root,nodes}=base.graph
    return {art:{...base,graph:{root,nodes:{...nodes,[root]:{...nodes[root],pipeline:append(nodes[root].pipeline)}}}}}
   }
+  // Preserve the input edge at a fork. Composed warps must still fuse
+  // before sampling, so they cannot reuse an already sampled result.
+  if(sharedBase&&!p.compose)return {color:{op:'imageStage',input:base,pipeline:[stage]}}
   // Solid leaves have no local pipeline in imagePlan.
   const target=base.op==='solidColor'?{op:'composite',foreground:base,background:base}:base
   return {color:{...target,pipeline:append(target.pipeline)}}
@@ -70,8 +73,9 @@ function build(f,inputs,p){
  return {[Object.keys(f.outputs)[0]]:expr}
 }
 export function compile(graph){
- const results=[]
- for(const {form,inputs,params} of decode(encode(graph))){
+ const results=[],nodes=decode(encode(graph)),uses=new Map()
+ for(const {inputs} of nodes)for(const ref of Object.values(inputs))uses.set(ref,(uses.get(ref)??0)+1)
+ for(const {form,inputs,params} of nodes){
   const f=forms[form],ports={}
   for(const [key,ref] of Object.entries(inputs)){
    const [id,output]=ref.split('.')
@@ -80,7 +84,7 @@ export function compile(graph){
   const p={...f.defaults,...params}
   if(form==='shapes'&&(['band','spots'].includes(p.shape)&&p.profile!=='soft'||p.profile==='soft'&&!['circle','band','spots'].includes(p.shape)))throw Error('Incompatible shape/profile')
   if(form==='linearRemap'&&p.inputMin===p.inputMax)throw Error('Empty remap interval')
-  results.push(build(f,ports,p))
+  results.push(build(f,ports,p,uses.get(inputs.base)>1))
  }
  const g=encodePrograms(prepareImages(results.at(-1).art))
  validateProgram(g)

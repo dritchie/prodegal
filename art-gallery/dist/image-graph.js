@@ -25,6 +25,8 @@ export function imagePlan(g){
    const color=x.op==='constant'?Array(3).fill(x.value):x.color;
    requireInput(Array.isArray(color)&&color.length===3&&color.every(Number.isFinite),'invalid solid color');
    id=add({kind:'solid',color});
+  }else if(x.op==='imageStage'){
+   id=add({kind:'stage',input:emit(x.input),pipeline:x.pipeline});
   }else if(x.op==='composite'){
    const background=x.background===canvas?-1:emit(x.background),foreground=emit(x.foreground);
    const {opacity=1,blend='normal',mask=one,pipeline,symmetry}=x;
@@ -84,6 +86,8 @@ function validatePlan(images){
   const prior=k=>Number.isInteger(k)&&k>=0&&k<i;
   if(n?.kind==='solid'){
    requireInput(Array.isArray(n.color)&&n.color.length===3&&n.color.every(Number.isFinite),'invalid solid color');
+  }else if(n?.kind==='stage'){
+   requireInput(prior(n.input)&&Array.isArray(n.pipeline),'invalid stage input');
   }else if(n?.kind==='paint'){
    requireInput(materials.has(n.treatment)&&n.field?.op&&!isVectorExpression(n.field),'invalid material or field');
    requireInput(!isVectorExpression(n.alpha),'expected scalar alpha');
@@ -157,4 +161,57 @@ export function maskInputs(node){
  }
  if(composition)composition={x:.5,y:.5,radius:.3,softness:.1,angle:0,strength:1,...composition};
  return {mask,composition,legacyMask,maskSymmetry};
+}
+
+// Preserve the stage positions used to seed effects before a pipeline split.
+export function stageOffset(plan,node){
+ let offset=0;
+ while(node.kind==='stage'){
+  node=plan[node.input];
+  offset+=node.pipeline?.length??0;
+ }
+ return offset;
+}
+
+// Old learned draws contain copied pipelines and no original node IDs.
+// Recover exact common prefixes only on import, before assigning edit paths.
+export function restoreImageForks(program){
+ function visit(value){
+  if(!value||typeof value!=='object')return;
+  for(const child of Object.values(value))visit(child);
+  const plan=value.images;
+  if(value.version!==2||!plan?.length||plan.some(n=>n.kind==='stage'))return;
+  const prefixes=new Map(),images=[],ids=[];
+  const paths=plan.map(({pipeline=[],...base})=>{
+   // Unseeded particle materials consume a shared random stream.
+   if(base.symmetry||(['filaments','stipple'].includes(base.treatment)&&base.patternSeed===undefined))return [];
+   let children=prefixes;
+   return [base,...pipeline].map(item=>{
+    const key=JSON.stringify(item);
+    if(!children.has(key))children.set(key,{uses:0,next:new Map()});
+    const prefix=children.get(key);
+    prefix.uses++;
+    children=prefix.next;
+    return prefix;
+   });
+  });
+  for(const [i,node] of plan.entries()){
+   const path=paths[i],pipeline=node.pipeline??[];
+   let base=node,start=0;
+   if(node.kind==='composite')base={...node,background:ids[node.background]??-1,foreground:ids[node.foreground]};
+   for(const [j,prefix] of path.entries()){
+    if(prefix.uses===1)break;
+    if(prefix.uses===path[j+1]?.uses)continue;
+    if(prefix.id===undefined)prefix.id=images.push({...base,pipeline:pipeline.slice(start,j)})-1;
+    base={kind:'stage',input:prefix.id};
+    start=j;
+   }
+   ids.push(base.kind!=='stage'?images.push(base)-1:
+    start===pipeline.length?base.input:images.push({...base,pipeline:pipeline.slice(start)})-1);
+  }
+  value.images=images;
+ }
+ const copy=structuredClone(program);
+ visit(copy);
+ return copy;
 }

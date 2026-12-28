@@ -1,4 +1,4 @@
-import {legacyPlan,maskInputs} from './image-graph.js';
+import {legacyPlan,maskInputs,stageOffset} from './image-graph.js';
 import {previewRetentionEnabled} from './gpu-preview-cache.js?v=warp-distance-1';
 import {rgbColors} from './color-harmony.js';
 import {textureImagePipeline,textureComponent,textureResize,pipelineSupported} from './gpu-pipeline.js?v=warp-distance-1';
@@ -28,7 +28,7 @@ export function gpuLayers(g,n,onProgress,channels,options,ctx,field,getFlow,colo
   const needHeight=resident||g.pipeline?.length||channels||plan.some(l=>l.pipeline?.length);
   const empty=clear(gpu,n),zero=needHeight?clear(gpu,ctx.n):null;
   const values=[],uses=plan.map(()=>0);
-  for(const node of plan)if(node.kind==='composite'){
+  for(const node of plan)if(node.kind==='stage')uses[node.input]++;else if(node.kind==='composite'){
    if(node.background>=0)uses[node.background]++;
    uses[node.foreground]++;
   }
@@ -51,6 +51,12 @@ export function gpuLayers(g,n,onProgress,channels,options,ctx,field,getFlow,colo
    const layer=textureSymmetry(gpu,raw,l.symmetry,step=>colors[(l.palette+(step.paletteOffset??1))%colors.length]);
    return {image:layer,height:needHeight?textureSymmetry(gpu,layerField,l.symmetry):null,total:1};
   }
+  function stage(source,l,seed){
+   const staged=textureImagePipeline(gpu,{n,color:source.image,height:textureResize(gpu,source.height,n),coverage:textureComponent(gpu,source.image,'a')},l.pipeline,seed,ctx);
+   const image=gpu.texture(n);
+   gpu.draw('uniform sampler2D color,coverage;void main(){ivec2 q=ivec2(gl_FragCoord.xy);result=vec4(at(color,q).rgb,at(coverage,q).r);}',image,{color:staged.color,coverage:staged.coverage});
+   return {...source,image,height:textureResize(gpu,staged.height,ctx.n)};
+  }
   function combine(l){
    const a=take(l.background),b=take(l.foreground);
    const {mask,legacyMask,maskSymmetry,composition:c}=maskInputs(l);
@@ -68,12 +74,7 @@ export function gpuLayers(g,n,onProgress,channels,options,ctx,field,getFlow,colo
     height=gpu.scalar(ctx.n);
     gpu.draw(heightAdd,height,{previous:a.height,field:b.height},{opacity:l.opacity});
    }
-   if(l.pipeline?.length){
-    const staged=textureImagePipeline(gpu,{n,color:image,height:textureResize(gpu,height,n),coverage:textureComponent(gpu,image,'a')},l.pipeline,g.renderSeed??g.seed,ctx);
-    image=gpu.texture(n);
-    gpu.draw('uniform sampler2D color,coverage;void main(){ivec2 q=ivec2(gl_FragCoord.xy);result=vec4(at(color,q).rgb,at(coverage,q).r);}',image,{color:staged.color,coverage:staged.coverage});
-    height=textureResize(gpu,staged.height,ctx.n);
-   }
+   if(l.pipeline?.length)({image,height}=stage({image,height},l,g.renderSeed??g.seed));
    return {image:textureSymmetry(gpu,image,l.symmetry),height:height?textureSymmetry(gpu,height,l.symmetry):null,
     total:a.total+l.opacity*b.total,premul:true};
   }
@@ -85,6 +86,7 @@ export function gpuLayers(g,n,onProgress,channels,options,ctx,field,getFlow,colo
     gpu.draw('uniform vec3 rgb;void main(){result=vec4(rgb,1.);}',image,{},{rgb:node.color});
     result={image,height:zero,total:0};
    }else if(node.kind==='paint')result=paint(node);
+   else if(node.kind==='stage')result=stage(take(node.input),node,(g.renderSeed??g.seed)+997*stageOffset(plan,node));
    else result=combine(node);
    values.push(result);
    releaseExcept(gpu,[zero,empty,...values.flatMap(v=>v?[v.image,v.height]:[])],external);

@@ -1,5 +1,7 @@
 """Kalachakra continuous two-pass run. Launch under portable/watch.py with --continuous."""
 import sys
+import faulthandler
+faulthandler.enable()
 assert '--continuous' in sys.argv
 sys.path.insert(0,"packages")
 from grammar_pilot import *
@@ -8,15 +10,19 @@ source=Path('pilot250')
 cfg=json.loads((source/'config.json').read_bytes())
 passes,lr=cfg['arms']['reuse']
 assert (passes,lr)==(2,1e-6) and cfg['dino']==REV and cfg['batch']==B
-save(out/'config.json',dict(cfg,arms={'reuse':[passes,lr]},target=None,from_step=250))
+save(out/'config.json',dict(cfg,arms={'reuse':[passes,lr]},target=None,from_step=0 if triple else 250,weights=[.5,.35,.15] if triple else [1.]))
 ck=out/'latest.pt'
-state=torch.load(ck if ck.exists() else source/'reuse/policy-250.pt',map_location='cpu',weights_only=True)
+if triple and not ck.exists():
+    state=dict(step=0,history=[],model=policy.initial)
+else:
+    state=torch.load(ck if ck.exists() else source/'reuse/policy-250.pt',map_location='cpu',weights_only=True)
 step=state['step']
 history=state['history']
-assert step==len(history)>=250 and max(int(v['step']) for v in state['optimizer']['state'].values())==step*passes
+assert step==len(history)
+if step:assert max(int(v['step']) for v in state['optimizer']['state'].values())==step*passes
 net.load_state_dict(state['model'])
 opt=torch.optim.AdamW(net.parameters(),lr=lr,weight_decay=0.,fused=True)
-opt.load_state_dict(state['optimizer'])
+if step:opt.load_state_dict(state['optimizer'])
 del state
 print('Restored',step,step*passes,'optimizer steps')
 def annotate(r,folder):
@@ -32,13 +38,13 @@ for r in history:
         annotate(r,Path('pilot50/initial') if i==1 else (Path('pilot50') if i<=50 else source)/'reuse'/f'b{i}')
 def publish():
     save(out/'history.json',history)
-    if step>250 and step%250==0:
+    if step>0 and step%250==0:
         snap=out/f'policy-{step}.pt'
         if not snap.exists():os.link(ck,snap)
 publish()
 with bridge() as js, Renderer('cuda',microbatch=16,cpu_workers=4,resolution=384) as renderer:
     while not (out/'STOP').exists():
-        if step>250 and step%250==0:
+        if step>0 and step%250==0:
             dest=out/str(step)
             if not (dest/'done.json').exists():
                 stats=[]

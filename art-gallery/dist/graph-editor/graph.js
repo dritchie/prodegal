@@ -93,6 +93,13 @@ export function buildGraph(program){
    const preview=overrides=>({...base,images:[...g.images.slice(0,i),{...image,pipeline:[],symmetry:undefined,...overrides}]});
    const inputs=[];
    let op=treatment;
+   if(kind==='stage'){
+    const last=stages(pipeline,ids[image.input],j=>j<0?
+     {...base,images:g.images.slice(0,image.input+1)}:preview({pipeline:pipeline.slice(0,j+1)}));
+    nodes.find(n=>n.id===last).imageOutput={index:i,path:paths.get(g.images)};
+    ids.push(last);
+    continue;
+   }
    if(kind==='composite'){
     op='composite';
     if(background!==-1)inputs.push(['background',ids[background]]);

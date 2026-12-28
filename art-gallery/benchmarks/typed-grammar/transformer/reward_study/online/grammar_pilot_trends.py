@@ -3,6 +3,7 @@ import sys
 import numpy as np,hashlib,json,gzip,shutil
 from pathlib import Path
 from collections import Counter
+from operation_groups import grouped_rates
 from PIL import Image
 root=Path(__file__).resolve().parent/'grammar_pilot50'
 out=root.parents[5]/'dist/graph-training/rloo/keeper-e10/pilot-data'
@@ -12,8 +13,9 @@ if '--mixture-pilot' in sys.argv and sys.argv[1]=='250':
     out=out.parent/'pilot250-data'
     arms=arms[:3]
 if "--continuous" in sys.argv:
-    root=root.parent/"grammar_continuous9"/sys.argv[1]
-    out=out.parent/"continuous9"/sys.argv[1]
+    run="triple9" if "--triple" in sys.argv else "continuous9"
+    root=root.parent/("grammar_"+run)/sys.argv[1]
+    out=out.parent/run/sys.argv[1]
     arms=["reuse"]
 def write(path,data):
     tmp=path.with_suffix('.tmp')
@@ -51,6 +53,7 @@ def image_features(im):
         dark=float((light<.05).mean()>.95),solid=float((a==a[0,0]).all()))
 def summary(rows):
     result={k:float(np.mean([r[k] for r in rows])) for k in ('q','nodes','bright','contrast','color','edge','dark','solid','near')}
+    result['groups']=grouped_rates(rows)
     result['ops']={k:v/len(rows) for k,v in Counter(op for r in rows for op in set(r['ops'])).items()}
     result["hybrid"]=sum(any(op.startswith("hybrid/") for op in r["ops"]) for r in rows)/len(rows)
     return result
@@ -88,3 +91,23 @@ def report():
                 high=records[-24:][::-1],low=records[:24],middle=records[24:-24:20],
                 duplicates=len(records)-len(set(r['sha'] for r in lookup.values())),errors=errors)
     write(out/'trends.json',result)
+
+def backfill_groups():
+    """Recompute graph-level unions without changing archived renders or scores."""
+    local=Path(__file__).resolve().parent
+    base=out.parent
+    paths=[(local/'grammar_pilot250',base/'pilot250-data/trends.json','initial')]
+    paths.extend((local/'grammar_continuous9'/p.parent.name,p,'reuse')
+                 for p in (base/'continuous9').glob('*/trends.json'))
+    for src,path,arm in paths:
+        data=json.loads(path.read_bytes())
+        rows=[r for j in range(4) for r in json.load(gzip.open(src/arm/f'eval{j}/rows.gz')) if 'q' in r]
+        rows.sort(key=lambda r:r['q'])
+        for key,sample in [('all',rows),('top',rows[-50:]),('bottom',rows[:50])]:
+            assert data[arm][key]['ops']=={k:v/len(sample) for k,v in Counter(op for r in sample for op in set(r['ops'])).items()}
+            data[arm][key]['groups']=grouped_rates(sample)
+        write(path,data)
+    print('Updated',len(paths),'evaluations')
+
+if __name__=='__main__' and '--backfill-groups' in sys.argv:
+    backfill_groups()

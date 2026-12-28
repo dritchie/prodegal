@@ -7,6 +7,7 @@ import {parameterControl,groupParameterRows} from './parameter-controls.js?v=war
 import {nodeDescription} from './help.js?v=warp-distance-1';
 import {setupInspectorTooltips} from './tooltips.js';
 import {layoutInput,applyLayout,connectionPoints,routePath} from './layout.js';
+import {restoreImageForks} from './engine/image-graph.js';
 import {renameOperations} from './engine/operation-names.js?v=warp-distance-1';
 import {buildGraph,title,outputLabel} from './graph.js?v=warp-distance-1';
 import {examples} from './examples.js?v=warp-distance-1';
@@ -19,10 +20,12 @@ const $=s=>document.querySelector(s),graph=$('#graph'),world=$('#world'),canvas=
 let storage;try{storage=window.localStorage;}catch{}
 const settings=readSettings(storage);
 const epochDraw=new URLSearchParams(location.search).get('epoch9');
-const drawId=epochDraw??new URLSearchParams(location.search).get('rloo');
+const runKey=new URLSearchParams(location.search).has('triple9')?'triple9':'continuous9';
+const continuousDraw=new URLSearchParams(location.search).get(runKey);
+const drawId=epochDraw??continuousDraw??new URLSearchParams(location.search).get('rloo');
 const exampleIndex=examples.findIndex(e=>e.name===new URLSearchParams(location.search).get('example'));
 const draftKey='prodegal.graph-editor.draft'+(exampleIndex<0?'':'.'+examples[exampleIndex].name);
-const previewSize=epochDraw?900:drawId?512:420;
+const previewSize=epochDraw||continuousDraw?900:drawId?512:420;
 if(drawId){
  canvas.width=canvas.height=previewSize;
  $('#size').textContent=previewSize+' × '+previewSize;
@@ -310,18 +313,18 @@ if(galleryMode){
    document.title='Epoch 9 · Draw '+(Number(drawId)+1);
    $('#examples').add(new Option(document.title,documentKey));
    $('#examples').value=documentKey;
-   if(await load(renameOperations(draw.g)))fit();
+   if(await load(restoreImageForks(renameOperations(draw.g))))fit();
    return;
   }
   if(!/^\d+-\d+$/.test(drawId))throw Error('Invalid RLOO draw ID.');
-  const response=await fetch('../graph-training/rloo/programs/'+drawId+'.json',{cache:'no-store'});
+  const response=await fetch(continuousDraw?'../graph-training/rloo/keeper-e10/'+runKey+'/'+drawId.replace('-','/')+'.json':'../graph-training/rloo/programs/'+drawId+'.json',{cache:'no-store'});
   if(!response.ok)throw Error('Draw unavailable. Check the RLOO dashboard sync and reload.');
   const [step,index]=drawId.split('-');
   documentKey='rloo:'+drawId;
   document.title='RLOO · Step '+step+' · Draw '+index;
   $('#examples').add(new Option(document.title,documentKey));
   $('#examples').value=documentKey;
-  if(await load(renameOperations(await response.json())))fit();
+  if(await load(restoreImageForks(renameOperations(await response.json()))))fit();
  }catch(error){$('#message').textContent=error.message;}})();
 }else if(experimentId){
  (async()=>{try{

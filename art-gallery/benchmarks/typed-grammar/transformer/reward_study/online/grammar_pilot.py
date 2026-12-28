@@ -13,10 +13,12 @@ from grammar_pilot_guard import guard_palette
 guard_palette()
 
 extended='--to250' in sys.argv
-out=Path('continuous9' if '--continuous' in sys.argv else 'pilot250' if extended else 'pilot50')
+triple='--triple' in sys.argv
+out=Path('triple9' if triple else 'continuous9' if '--continuous' in sys.argv else 'pilot250' if extended else 'pilot50')
 out.mkdir(exist_ok=True)
 guard=(out/'lock').open('a')
 fcntl.flock(guard,fcntl.LOCK_EX|fcntl.LOCK_NB)
+original_hidden=Network.hidden
 enable_fp32()
 policy.amp=False
 net=policy.net
@@ -25,6 +27,9 @@ schema=json.loads((root/'schema.json').read_bytes())
 data=SimpleNamespace(schema=schema,vocab=schema['vocab'])
 ids={v:i for i,v in enumerate(data.vocab)}
 dino=DinoDPP('.')
+if triple:
+    from grammar_triple import Triple
+    mixture=Triple(dino,ref,data.vocab,original_hidden)
 head=np.load('active3/combo_moe10-0.npz')
 assert np.array_equal(head['config'],[4,1,.01])
 arms={'baseline':(1,1e-6),'reuse':(2,1e-6),'double':(1,2e-6)}
@@ -140,6 +145,7 @@ def collect(renderer,js,folder,seed,keep):
     images=pixels(renderer,rows,folder)
     rendered=time.monotonic()
     ix=sorted(images)
+    if triple:mixture.early=[]
     q,x=score([images[i] for i in ix])
     scored=time.monotonic()
     nodes=np.array([len(rows[i]['ops']) for i in ix])
@@ -151,7 +157,11 @@ def collect(renderer,js,folder,seed,keep):
     cfg=json.load(open(out/'config.json'))
     assert cfg['center']==hashlib.sha256(dino.center.tobytes()).hexdigest()
     assert cfg['head']==hashlib.sha256(Path('active3/combo_moe10-0.npz').read_bytes()).hexdigest()
-    r,v,g,c,u=credit(q,x,nodes,cfg['scale'],center=dino.center)
+    if triple:
+        r,v,g,c,u=mixture.compute(q,x,nodes,cfg['scale'],traces,ix)
+        if keep:np.savez(folder/'kernels.npz',early=mixture.features[1],graph=mixture.features[2])
+    else:
+        r,v,g,c,u=credit(q,x,nodes,cfg['scale'],center=dino.center)
     adv=np.full(B,-10.)
     adv[ix]=v
     assert np.isfinite(adv).all()
