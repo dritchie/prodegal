@@ -1,0 +1,25 @@
+<!doctype html><meta charset=utf-8><title>Raw keeper scores</title>
+<style>
+body{background:#101417;color:#eff5fa;font:15px system-ui;width:94%;max-width:1380px;margin:36px auto}h1{font-size:34px;margin:8px 0}h2{margin-top:34px}a,summary,small{color:#87eaca}small{letter-spacing:2px}p,label{color:#b6c4ce;line-height:1.55}select{background:#222d36;color:white;padding:8px;border:1px solid #52606b;border-radius:6px;margin:4px;font:inherit}table{width:100%;font-variant-numeric:tabular-nums;white-space:nowrap;border-collapse:collapse}td,th{padding:8px;text-align:right;border-bottom:1px solid #344049}th{font-size:13px;color:#bacbd6}td:first-child,th:first-child{text-align:left}td:nth-child(3){color:#92ebce}tr:hover{background:#23323a}article{overflow:auto}section{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}img{width:100%;display:block}section a{font-size:12px;color:#a6b3bf;text-decoration:none}b{color:#92ebce}details{padding:14px 0}summary{cursor:pointer}@media(max-width:850px){section{grid-template-columns:repeat(4,1fr)}}
+</style>
+<small>OFFLINE REPLAY · TIPS MMD</small><h1>Do we need saturation?</h1>
+<p>Each historical policy is optimized independently. The average gives each policy equal weight. Kept uses your blind votes. High score is mass on images scored ≥50% by the MoE. ESS measures how many equally weighted images would give the same concentration. Higher means less repetition.</p>
+<label>Historical bank <select id="bank"><option>Average</option><option>1750</option><option>3620</option><option>Single</option><option>Triple</option></select></label>
+<label>Offline KL cap <select id="cap"><option>0.1</option><option selected>0.5</option><option>1.5</option></select></label>
+<article></article>
+<p>Raw probability is multiplied by 1.433 to match the standard deviation of saturated reward on 1,142 epoch 9 draws. For unscaled probability divide raw λ by 1.433. All rows use the same corrected target. The KL cap applies only to this offline experiment. <a href="keeper-raw/results.csv">Full sweep CSV</a></p>
+<h2>Matched draws that changed</h2><p>Saturated λ 4 above, raw λ 16 below. Each column shares random numbers. Only differing draws appear, up to 16. Click to inspect.</p><div id="draw"></div>
+<script>
+const el=id=>document.getElementById(id), pct=x=>(x*100).toFixed(1)+'%'
+fetch('keeper-raw/data.json').then(r=>r.json()).then(d=>{
+document.onchange=()=>{
+const b=+el('cap').value,k=el('bank').value,keys=k=='Average'?['1750','3620','Single','Triple']:[k]
+document.querySelector('article').innerHTML='<table><tr><th>Reward<th>MMD λ<th>Kept<th>DINO breadth<th>Pixel breadth<th>High score<th>ESS / 750'+['sat 4','tips 2','tips 4','tips 8','tips 16','tips 32','tips 64'].map(n=>{
+const rs=d.rows.filter(r=>keys.includes(r[0])&&r[1]==n&&r[2]==b),m=i=>rs.reduce((a,r)=>a+r[i],0)/rs.length
+return '<tr style="background:'+(n=='tips 16'?'#204336':'transparent')+'"><td>'+(n.startsWith('sat')?'Saturated':'Raw')+'<td>'+n.split(' ')[1]+'<td>'+pct(m(4))+'<td>'+m(7).toFixed(1)+'<td>'+m(11).toFixed(1)+'<td>'+pct(m(12))+'<td>'+Math.round(m(10))
+}).join('')+'</table>'
+const pairs=keys.flatMap(key=>d.pics[key+'/sat 4/'+b].map((x,i)=>[x,d.pics[key+'/tips 16/'+b][i]]).filter(([x,y])=>x[0]!=y[0]).slice(0,16/keys.length))
+el('draw').innerHTML=[0,8].map(j=>[0,1].map(i=>'<section>'+pairs.slice(j,j+8).map(pair=>'<a target="_blank" href="'+pair[i][0]+'"><img src="'+pair[i][0]+'">'+(pair[i][1]?'<b>Kept</b>':'Passed')+'</a>').join('')+'</section>').join('')+'<br>').join('')
+};document.onchange()
+})
+</script>

@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf-8><title>Policy gradient replay</title>
+<style>body{background:#101618;color:#e5edf1;font:16px/1.5 system-ui;margin:4% auto;width:94%;max-width:1050px}p{color:#bccbd0}h2{margin-top:36px;color:#8edcbb}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px;border-bottom:1px solid #344449}th{font-size:14px}tr.pick{background:#204336}a{color:#9ce3ce}div{overflow:auto}</style>
+<h1>Policy gradient replay</h1>
+<p>Frozen transformer · 14.7M parameters · 128 draws per batch · <a href="keeper-hybrid.html">Hybrid sweep</a> · <a href="keeper-estimator/results.json">Data</a></p>
+<h2>How noisy is the MMD estimate?</h2>
+<p>4,096 resampled batches of valid epoch 9 programs. Each oracle uses the same 128 sampled programs and computes their peer expectations over the entire 507-image bank. Full target uses all 2,513 weighted keepers and only the other 127 draws for peers. The alternative samples 128 keepers per batch.</p>
+<div id="m"></div>
+<p>Cosine compares the estimated and oracle policy gradients on matched draws. Variance is the trace of gradient covariance relative to that λ’s oracle. Relative error is RMS gradient error divided by oracle RMS. Advantages include node cost and use the existing reward scale. The estimator subtracts a baseline computed without the current draw, counting both appearances of each generated pair.</p>
+<h2>Where does the pruning signal go?</h2>
+<p>Four frozen step-750 batches, 510 successful graphs. One independently chosen edit per eligible graph produced 473 counterfactual renders without errors. Each row averages 1,024 simulated audit selections per batch. The replay holds the chosen edit fixed.</p>
+<div id="p"></div>
+<p>Effect is the norm of the mean pruning gradient divided by the unpenalized batch gradient norm. Selection noise is the RMS fluctuation around that mean on the same scale. Testing all valid graphs removes graph selection noise. Variation from choosing one edit and from generating a new batch remains. Sign flips count changes in advantage sign among valid graphs.</p>
+<h2>Observed training windows</h2><div id="t"></div>
+<p>Negligible includes exact matches and other edits with normalized RMS change ≤ 0.005. Rates refer to successful probes. The test samples a single branch edit and cannot measure the fraction of fully irreducible graphs.</p>
+<p>All estimates use the first policy gradient before clipping, optimizer updates or rollout reuse. Score gradients were computed in FP32 and stored as normalized half-precision vectors for their inner products. These are offline results and do not predict long-run keeper rates.</p>
+<script>
+const f=x=>x.toFixed(3),p=x=>(100*x).toFixed(2)+'%'
+function table(id,cols,rows){document.getElementById(id).innerHTML='<table><tr>'+cols.split('|').map(x=>'<th>'+x).join('')+'</tr>'+rows.map(([pick,...v])=>'<tr class="'+(pick?'pick':'')+'">'+v.map(x=>'<td>'+x).join('')+'</tr>').join('')+'</table>'}
+fetch('keeper-estimator/results.json').then(r=>r.json()).then(d=>{
+table('m','λ|Reference|Advantage RMS|Cosine|Variance ratio|Relative error',d.rows.map(([l,n,a,e,c,v,b,r])=>[l==4&&n=='Full target',l,n,f(a),c.toFixed(4),f(v),p(r)]))
+table('p','Audits|Weight|Effect|Selection noise|Cosine vs no pruning|Sign flips',d.stats.map(([n,w,e,s,c,a,h])=>[n==64,n,w,p(e),p(s),c.toFixed(4),p(h)]))
+table('t','Through step|Probes|Exact|Negligible|Mean cost|Advantage shift SD|Seconds / step',d.trend.map(([i,n,x,y,c,s,t])=>[false,i,n,p(x),p(y),f(c),f(s),f(t)]))
+})
+</script>

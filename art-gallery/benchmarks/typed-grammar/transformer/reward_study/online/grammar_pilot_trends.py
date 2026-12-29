@@ -13,7 +13,7 @@ if '--mixture-pilot' in sys.argv and sys.argv[1]=='250':
     out=out.parent/'pilot250-data'
     arms=arms[:3]
 if "--continuous" in sys.argv:
-    run="prune9" if "--prune" in sys.argv else "sat9" if "--sat" in sys.argv else "triple9" if "--triple" in sys.argv else "continuous9"
+    run="mmd9" if "--mmd" in sys.argv else "prune9" if "--prune" in sys.argv else "sat9" if "--sat" in sys.argv else "triple9" if "--triple" in sys.argv else "continuous9"
     root=root.parent/("grammar_"+run)/sys.argv[1]
     out=out.parent/run/sys.argv[1]
     arms=["reuse"]

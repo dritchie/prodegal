@@ -43,10 +43,11 @@ h2{font-weight:500}
 <script type="module">
 const $=s=>document.querySelector(s)
 const branch=new URLSearchParams(location.search).get('run')
+const mmd=branch==='mmd9'
 const prune=branch==='prune9'
 const sat=prune||branch==='sat9'
 const triple=sat||branch==='triple9'
-const live=triple||branch==='continuous9'
+const live=mmd||triple||branch==='continuous9'
 const dpp=['floor','floor1500','floor1750','floor2000','floorlive','dpp'].includes(branch)
 const offset=dpp?1000:0
 if(dpp){
@@ -82,6 +83,12 @@ if(live){
   document.title=$('h1').textContent='Keeper RL · Three kernels · Epoch 9'
   $('#summary + small').textContent=$('#summary + small').textContent.replace('centered DINOv2 DPP','DPP · 50% final DINO · 35% block 4 · 15% frozen epoch 9 graph')
   $('h1').insertAdjacentHTML('afterend','<p><a href="?run=continuous9">Previous single-kernel run ↗</a></p>')
+ }
+ if(mmd){
+  document.title=$('h1').textContent='Keeper RL · TIPS MMD · Epoch 9'
+  $('#summary + small').textContent='Kalachakra · 128 draws per step · Raw keeper probability − 11.2 × MMD². Only rendered graphs contribute.'
+  $('#variety').innerHTML='MMD compares this batch with 2,513 frequency-corrected keepers. The chart shows its signed contribution to reward. <a href="?run=prune9">Previous run ↗</a>'
+  $('thead tr').innerHTML='<th>Update</th><th>Rendered</th><th>Keeper score</th><th>MMD term</th><th>Reward</th><th>Mean nodes</th>'
  }
  $('#histogram small').textContent='Step 1'
  $('#histogram > small').textContent='Rendered graphs grouped by four nodes. Drag the slider or use the arrow keys.'
@@ -135,6 +142,11 @@ if(prune)metrics.push(['pruneCost','Pruning cost per draw','#f4c278',v=>v.toFixe
 if(sat)metrics.push(...breadth)
 if(live)metrics.push(['hybrid','Graphs with hybrids','#9bb9ff',v=>(100*v).toFixed(1)+'%'])
 if(dpp||live)metrics.push(['utility','Collection utility','#deb977',v=>v.toFixed(4)])
+if(mmd)metrics.splice(0,metrics.length,
+ ['quality','Mean keeper probability','#f4c278',v=>(100*v).toFixed(2)+'%'],
+ ['mmdTerm','MMD contribution (−11.2 × MMD²)','#81d7ea',v=>v.toFixed(4)],
+ ['reward','Overall reward','#ace5b3',v=>v.toFixed(4)],
+ ['generatedNodes','Mean node count','#f6a69e',v=>v.toFixed(1)])
 let historyRows=[],selected=null
 const plots=$('#plots')
 function average(rows,key){
@@ -153,7 +165,7 @@ function plot(rows){
   const mean=raw.map((_,i)=>average(rows.slice(Math.max(0,i-9),i+1),key))
   const lo=Math.min(...raw.filter(Number.isFinite),raw.find(Number.isFinite)??0),hi=Math.max(...raw.filter(Number.isFinite),raw.find(Number.isFinite)??0)
   const pad=(hi-lo)*.08||Math.abs(hi)*.05||.0001
-  const min=key==='reward'||key==='utility'?lo-pad:Math.max(0,lo-pad),max=hi+pad
+  const min=key==='mmdTerm'||key==='reward'||key==='utility'?lo-pad:Math.max(0,lo-pad),max=hi+pad
   const y=v=>100-90*(v-min)/(max-min)
   const line=(vs,w,opacity)=>`<polyline fill="none" stroke="${color}" stroke-width="${w}" opacity="${opacity}" stroke-linejoin="round" points="${vs.map((v,i)=>x(i)+','+y(v??mean[i]??min)).join(' ')}"/>`
   const grid=[min,(min+max)/2,max].map(v=>`<path d="M${left} ${y(v)}H${right}" stroke="#393e40"/><text x="60" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`).join('')
@@ -248,12 +260,13 @@ async function refresh(){
  $('#summary').textContent='Last '+recent.length+' updates · '+avg('seconds').toFixed(1)+' s/update · '+(100*avg('quality')).toFixed(2)+'% mean prediction'
  $('#parts').textContent=dpp?'Last '+recent.length+' · Marginal gain '+avg('gain').toFixed(4)+' · Mean node cost '+avg('penalty').toFixed(3)+' · Mean net reward '+avg('reward').toFixed(3):'Mean reward = '+avg('aesthetic').toFixed(3)+' keeper + ('+avg('diversity').toFixed(3)+') diversity − '+avg('penalty').toFixed(3)+' node cost = '+avg('reward').toFixed(3)
  plot(steps)
- $('tbody').innerHTML=steps.slice().reverse().map(x=>'<tr>'+[x.batch+1,x.rendered+'/128',(100*x.quality).toFixed(2)+'%',x.reward.toFixed(3),x.kl.toFixed(5),...(sat?breadth.map(([k,,,fmt])=>x[k]==null?"—":fmt(x[k])):[x.distance.toFixed(5)]),x.generatedNodes.toFixed(1),...(prune?[x.probes,x.invisible,x.negligible,x.pruneCost.toFixed(4)]:[])].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
+ $('tbody').innerHTML=steps.slice().reverse().map(x=>'<tr>'+[x.batch+1,x.rendered+'/128',(100*x.quality).toFixed(2)+'%',...(mmd?[x.mmdTerm.toFixed(4),x.reward.toFixed(4)]:[x.reward.toFixed(3),x.kl.toFixed(5),...(sat?breadth.map(([k,,,fmt])=>x[k]==null?"—":fmt(x[k])):[x.distance.toFixed(5)])]),x.generatedNodes.toFixed(1),...(prune?[x.probes,x.invisible,x.negligible,x.pruneCost.toFixed(4)]:[])].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
  if(live){
   $('progress').max=250
   $('progress').value=Math.min(250,Math.max(0,steps.length-limit+250))
   $('#status').textContent='Step '+steps.length+' · '+(stopped?'Stopped':!alive?'Feed delayed':steps.length>=limit?'Publishing evaluation':'Training')+' · Next report '+limit
   $('#parts').textContent='Last 10 · Mean utility '+avg('utility').toFixed(3)+' · Mean node cost '+avg('penalty').toFixed(4)+' · Failures '+recent.reduce((s,r)=>s+128-r.valid,0)+' / '+recent.length*128
+  if(mmd)$('#parts').textContent='Recent mean reward = '+avg('quality').toFixed(4)+' + ('+avg('mmdTerm').toFixed(4)+') = '+avg('reward').toFixed(4)
   if(prune)$('#parts').textContent+=' · Mean pruning cost '+avg('pruneCost').toFixed(4)+' · Probes '+recent.reduce((s,x)=>s+x.probes,0)+' · Failed edits '+recent.reduce((s,x)=>s+x.probeFailed,0)
  }
  $('#sync').textContent='Last sync '+new Date(updated*1000).toLocaleString()+(!complete&&!stopped&&Date.now()/1000-updated>130?' · Feed delayed':'')

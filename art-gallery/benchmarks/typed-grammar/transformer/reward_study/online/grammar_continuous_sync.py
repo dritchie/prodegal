@@ -7,7 +7,8 @@ sat='--sat' in sys.argv
 prune='--prune' in sys.argv
 assert not prune or sat
 assert not sat or triple
-sync.run='prune9' if prune else 'sat9' if sat else 'triple9' if triple else 'continuous9'
+mmd='--mmd' in sys.argv
+sync.run='mmd9' if mmd else 'prune9' if prune else 'sat9' if sat else 'triple9' if triple else 'continuous9'
 root=Path('grammar_'+sync.run)
 out=sync.out.parent/sync.run
 out.mkdir(exist_ok=True)
@@ -16,7 +17,7 @@ def publish(n,files):
     p.mkdir(exist_ok=True)
     d=root/str(n)
     d.mkdir(exist_ok=True)
-    if n==250 and not triple:
+    if n==250 and not (triple or mmd):
         if not (d/'reuse').exists():(d/'reuse').symlink_to(Path('grammar_pilot250/reuse').resolve())
         files=json.loads((out.parent/'pilot250-data/progress.json').read_bytes())['files']
     else:
@@ -34,7 +35,7 @@ def publish(n,files):
             (local/'complete').touch()
     write(p/'progress.json',json.dumps(dict(files=files)).encode())
     for name in ['freeze_blind','blind_results']:
-        subprocess.run([sys.executable,'online/'+name+'.py',str(n),'--mixture-pilot','--continuous']+(['--triple'] if triple else [])+(['--sat'] if sat else [])+(['--prune'] if prune else []),cwd='..',check=True)
+        subprocess.run([sys.executable,'online/'+name+'.py',str(n),'--mixture-pilot','--continuous']+(['--triple'] if triple else [])+(['--sat'] if sat else [])+(['--prune'] if prune else [])+(['--mmd'] if mmd else []),cwd='..',check=True)
     gallery=[]
     for j in range(4):
         folder=d/'reuse'/f'eval{j}'
@@ -55,17 +56,17 @@ def mirror():
 h=json.load(open('history.json'))
 reports={k.split('/')[0]:{'config.json':json.load(open('config.json')),'done.json':{},'reuse/eval.json':json.load(open(k.replace('done.json','reuse/eval.json')))} for k in glob.glob('*/done.json') if int(k.split('/')[0])>LAST}
 print(json.dumps(dict(history=h,reports=reports,age=time.time()-os.stat('history.json').st_mtime,stopped=os.path.exists('STOP'),free=shutil.disk_usage('.').free)))"""
-    data=json.loads(gzip.decompress(sync.remote('python3 -c "' +';'.join(cmd.splitlines()).replace('LAST',str(max(ready or [0 if triple else 250])))+'" | gzip')))
+    data=json.loads(gzip.decompress(sync.remote('python3 -c "' +';'.join(cmd.splitlines()).replace('LAST',str(max(ready or [0 if triple or mmd else 250])))+'" | gzip')))
     rows=data['history']
     if not rows:return
     assert len(rows)==rows[-1]['step']
     counts=[r.pop('counts') for r in rows]
     write(out/'counts.json',json.dumps(counts).encode())
     def update():
-        write(out/'run.json',json.dumps(dict(rows=rows,ready=ready,limit=250+max(ready or [0 if triple else 250]),updated=time.time(),alive=data['age']<180,stopped=data['stopped'],free=data['free'])).encode())
+        write(out/'run.json',json.dumps(dict(rows=rows,ready=ready,limit=250+max(ready or [0 if triple or mmd else 250]),updated=time.time(),alive=data['age']<180,stopped=data['stopped'],free=data['free'])).encode())
     update()
     print(time.ctime(),len(rows),ready,flush=True)
-    if not ready and not triple:publish(250,None);ready.append(250);update()
+    if not ready and not (triple or mmd):publish(250,None);ready.append(250);update()
     for n in sorted(map(int,data['reports'])):
         publish(n,data['reports'][str(n)])
         ready.append(n);update()

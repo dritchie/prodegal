@@ -1,0 +1,46 @@
+<!doctype html><meta charset=utf-8><title>Keeper distribution matching</title>
+<style>
+body{background:#101417;color:#eff5fa;font:15px system-ui;width:94%;max-width:1380px;margin:36px auto}h1{font-size:34px;margin:8px 0}h2{margin-top:34px}a,summary,small{color:#87eaca}small{letter-spacing:2px}p,label{color:#b6c4ce;line-height:1.55}select{background:#222d36;color:white;padding:8px;border:1px solid #52606b;border-radius:6px;margin:4px;font:inherit}table{width:100%;font-variant-numeric:tabular-nums;white-space:nowrap;border-collapse:collapse}td,th{padding:8px;text-align:right;border-bottom:1px solid #344049}th{font-size:13px;color:#bacbd6}td:first-child,th:first-child{text-align:left}td:nth-child(3){color:#92ebce}tr:hover{background:#23323a}article{overflow:auto}section{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}img{width:100%;display:block}section a{font-size:12px;color:#a6b3bf;text-decoration:none}b{color:#92ebce}details{padding:14px 0}summary{cursor:pointer}@media(max-width:850px){section{grid-template-columns:repeat(4,1fr)}}
+</style>
+<small>OFFLINE STUDY &nbsp; / &nbsp; EPOCH 9</small>
+<h1>Matching the keeper distribution</h1>
+<p>2,513 training keepers · 5,363 held-out grammar reviews · 3,000 blind RL reviews<br>
+<a href="keeper-mmd/results.csv">All results</a> &nbsp; <a href="keeper-mmd/operations.csv">Operation frequencies</a> &nbsp; <a href="keeper-mmd/stress.csv">Removal trials</a></p>
+<label>Bank <select id="bank"><option value="blind">Blind RL · 3,000</option><option value="random">Initial random · 2,363</option><option value="active">Later random · 3,000</option><option value="epoch">Epoch 9 · 1,142</option><option value="shared">Epoch 9 with DPP · 507</option></select></label>
+<label>Kernel <select id="kernel"><option>mix</option><option>tips</option><option>siglip</option><option>dino</option></select></label>
+<label>KL cap <select id="cap"><option>0.1</option><option selected>0.5</option><option>1.5</option></select></label>
+<label>Target <select id="source"><option value="">All training</option><option value=" R">Random training only</option></select></label>
+<article id="results"></article><p id="note"></p>
+<details><summary>Reading the experiment</summary><p>Each method reweights a fixed bank under a KL budget in nats from uniform. The solver can leave budget unused. MMD uses three Gaussian bandwidths per normalized feature space. Mix averages all three encoders. Empirical gives every keeper equal mass. Partial and Full divide each weight by the square root or first power of its DINO cluster candidate count plus 20. Coverage divides by the cluster keeper count floored at 10. R uses the original random training split alone.</p>
+<p>Breadth is the exponential of entropy over 32 clusters per encoder. Pixel uses a separate partition based on color, spatial contrast and Fourier power for each image bank. Largest and rare use DINO. Rare sums the eight families with fewest original training keepers, which can include consistently rejected families. ESS is the effective number of draws by inverse squared weights.</p>
+<p>MoE saturated maximizes expected remapped probability. Triple DPP estimates marginal gains against 127 sampled peers for each kernel, with equal weights and the same exponential mapping. Only the 507-image bank has all three cached features. No node, pruning or execution costs. All rates are finite-bank estimates. The blind bank pools four historical policies.</p></details>
+<div id="gallery"><h2>Matched random draws</h2><p>Same random numbers across methods. Repeated draws are allowed. Click to open the saved image.</p>
+<select id="one"></select><select id="two"></select><div id="sheets"></div></div>
+<h2>Removing reviews from one family</h2>
+<label>Fraction removed <select id="drop"><option>50</option><option>75</option><option selected>90</option></select>%</label>
+<article id="stress"></article><p>Random training and initial random evaluation only. Five largest DINO families, three seeds each, keeping the positive fraction approximately constant. Retention compares the affected family's generated mass to its own intact baseline. Total variation measures movement across all images. The kernel and KL controls apply here.</p>
+<details><summary>Where the training keepers came from · 32 DINO families</summary><article id="sources"></article></details>
+<script>
+const el=id=>document.getElementById(id),val=id=>el(id).value,p=x=>(100*x).toFixed(1)+'%',f=x=>x==null?'—':x.toFixed(1)
+function table(id,h,rows){el(id).innerHTML='<table><thead><tr>'+h.split('|').map(c=>'<th>'+c).join('')+'</thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v).join('')).join('')+'</tbody></table>'}
+fetch('keeper-mmd/data.json').then(r=>r.json()).then(d=>{
+function render(){
+const a=val('bank'),k=val('kernel'),b=+val('cap'),z=val('source'),pred=['epoch','shared'].includes(a)
+const show=r=>r[0]==a&&(!r[2]||r[2]==b&&(!r[1].includes('Empirical')&&!/^(tips|mix|siglip|dino) /.test(r[1])||r[1].startsWith(k+' ')&&r[1].endsWith(' R')==!!z))
+const rr=d.rows.filter(show)
+table('results','Method|Actual KL|'+(pred?'Predicted':'Kept')+'|TIPS|SigLIP|DINO|Pixel|Largest|Rare|ESS',rr.map(r=>[r[1],r[3].toFixed(3),p(r[4]),...r.slice(5,8).map(f),f(r[11]),p(r[8]),p(r[9]),Math.round(r[10])]))
+el('note').textContent=pred?'Epoch 9 has no human labels here. Predictions come from the MoE that also powers DPP.':'Kept uses your held-out votes. Higher breadth means mass is spread across more visual families.'
+el('gallery').hidden=!pred&&a!='blind'
+if(!el('gallery').hidden){
+for(const id of ['one','two']){
+const s=el(id),prev=s.value;s.replaceChildren(...rr.map(r=>new Option(r[1],r[1])))
+s.value=rr.some(r=>r[1]==prev)?prev:id=='one'?(a=='shared'?'Triple DPP':'MoE saturated'):k+' Full'+z
+}
+el('sheets').innerHTML=['one','two'].map(id=>{let name=val(id);return '<h3>'+name+'</h3><section>'+d.pics[a+'/'+name+'/'+(name=='Uniform'?0:b)].map(([path,v,c])=>'<a target="_blank" href="'+path+'"><img loading="lazy" alt="Family '+c+'" src="'+path+'">'+(pred?p(v):v?'<b>Kept</b>':'Passed')+' · F'+c+'</a>').join('')+'</section>'}).join('')
+}
+table('stress','Target|Retention|Total variation|Keeper change (pp)',d.stress.filter(r=>r[0]==k&&r[1]==b&&r[2]==+val('drop')).map(r=>[r[3],p(r[4]),p(r[5]),(r[6]*100).toFixed(2)]))
+}
+table('sources','Family|Random n|Kept|Rate|Later n|Kept|Rate|All keeper share',d.ct[0][0].map((_,i)=>['F'+i,...d.ct.slice(0,2).flatMap(([a,h])=>[a[i],h[i],p(h[i]/a[i])]),p(d.ct[2][1][i]/2513)]).sort((a,b)=>b[5]-a[5]))
+document.onchange=render;render()
+})
+</script>

@@ -11,6 +11,11 @@ cfg=json.loads((source/'config.json').read_bytes())
 passes,lr=cfg['arms']['reuse']
 assert (passes,lr)==(2,1e-6) and cfg['dino']==REV and cfg['batch']==B
 config=dict(cfg,arms={'reuse':[passes,lr]},target=None,from_step=0 if triple else 250,weights=list(mixture.weights) if triple else [1.])
+if mmd:
+    config.pop('weights')
+    config.update(from_step=0,scale=1.,objective='raw keeper probability minus lambda times TIPS MMD squared',
+        mmd_lambda=LAMBDA,target_sha256=hashlib.sha256((out/'target.npz').read_bytes()).hexdigest())
+    if (out/'config.json').exists():assert json.loads((out/'config.json').read_bytes())==config
 if prune:
     config.update(pruning=pruning.SETTINGS,prior=hashlib.sha256((out/'prior.json').read_bytes()).hexdigest())
 if sat:
@@ -18,7 +23,7 @@ if sat:
     if (out/'config.json').exists():assert json.loads((out/'config.json').read_bytes())==config
 save(out/'config.json',config)
 ck=out/'latest.pt'
-if triple and not ck.exists():
+if (triple or mmd) and not ck.exists():
     state=dict(step=0,history=[],model=policy.initial)
 else:
     state=torch.load(ck if ck.exists() else source/'reuse/policy-250.pt',map_location='cpu',weights_only=True)
@@ -37,7 +42,7 @@ def annotate(r,folder):
     counts=sorted(x['nodes'] for x in valid)
     assert len(counts)==r['valid'] and np.isclose(np.mean(counts),r['nodes'])
     r.update(counts=counts,hybrid=sum(any(k.startswith('hybrid/') for k in x['ops']) for x in valid)/len(valid),
-        penalty=float(.125*np.maximum(0,np.log2(np.array(counts)/32)).mean()))
+        penalty=0. if mmd else float(.125*np.maximum(0,np.log2(np.array(counts)/32)).mean()))
 for r in history:
     if 'counts' not in r:
         i=r['step']

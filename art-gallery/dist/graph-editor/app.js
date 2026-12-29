@@ -20,7 +20,7 @@ const $=s=>document.querySelector(s),graph=$('#graph'),world=$('#world'),canvas=
 let storage;try{storage=window.localStorage;}catch{}
 const settings=readSettings(storage);
 const epochDraw=new URLSearchParams(location.search).get('epoch9');
-const runKey=new URLSearchParams(location.search).has("prune9")?"prune9":new URLSearchParams(location.search).has("sat9")?"sat9":new URLSearchParams(location.search).has('triple9')?'triple9':'continuous9';
+const runKey=new URLSearchParams(location.search).has("mmd9")?"mmd9":new URLSearchParams(location.search).has("prune9")?"prune9":new URLSearchParams(location.search).has("sat9")?"sat9":new URLSearchParams(location.search).has('triple9')?'triple9':'continuous9';
 const continuousDraw=new URLSearchParams(location.search).get(runKey);
 const drawId=epochDraw??continuousDraw??new URLSearchParams(location.search).get('rloo');
 const exampleIndex=examples.findIndex(e=>e.name===new URLSearchParams(location.search).get('example'));

@@ -16,9 +16,11 @@ extended='--to250' in sys.argv
 triple='--triple' in sys.argv
 sat='--sat' in sys.argv
 prune='--prune' in sys.argv
+mmd='--mmd' in sys.argv
+assert not mmd or ('--continuous' in sys.argv and not (triple or sat or prune or extended))
 assert not prune or sat
 assert not sat or triple
-out=Path('prune9' if prune else 'sat9' if sat else 'triple9' if triple else 'continuous9' if '--continuous' in sys.argv else 'pilot250' if extended else 'pilot50')
+out=Path('mmd9' if mmd else 'prune9' if prune else 'sat9' if sat else 'triple9' if triple else 'continuous9' if '--continuous' in sys.argv else 'pilot250' if extended else 'pilot50')
 out.mkdir(exist_ok=True)
 if prune:
     import grammar_prune_reward as pruning
@@ -35,6 +37,9 @@ schema=json.loads((root/'schema.json').read_bytes())
 data=SimpleNamespace(schema=schema,vocab=schema['vocab'])
 ids={v:i for i,v in enumerate(data.vocab)}
 dino=DinoDPP('.')
+if mmd:
+    from grammar_mmd import Target,LAMBDA
+    target=Target(out/'target.npz')
 if triple:
     from grammar_triple import Triple
     mixture=Triple(dino,ref,data.vocab,original_hidden,saturated=sat)
@@ -146,7 +151,8 @@ def score(imgs):
             v=tips(u)[2] if size==448 else sig(u*2-1).last_hidden_state
             parts.append(torch.stack([F.normalize(v.mean(1),dim=1),*mid],1))
         emb.append((torch.cat(parts,2).flatten(1)/math.sqrt(2)/math.sqrt(5)).cpu().numpy())
-    return predict(np.concatenate(emb),head),dino.encode(imgs)
+    features=np.concatenate(emb)
+    return predict(features,head),dino.encode(imgs),features
 def collect(renderer,js,folder,seed,keep):
     folder.mkdir(exist_ok=True,parents=True)
     cache=folder/'rollout.pt'
@@ -158,7 +164,7 @@ def collect(renderer,js,folder,seed,keep):
     rendered=time.monotonic()
     ix=sorted(images)
     if triple:mixture.early=[]
-    q,x=score([images[i] for i in ix])
+    q,x,features=score([images[i] for i in ix])
     scored=time.monotonic()
     nodes=np.array([len(rows[i]['ops']) for i in ix])
     if not (out/'config.json').exists():
@@ -169,7 +175,10 @@ def collect(renderer,js,folder,seed,keep):
     cfg=json.load(open(out/'config.json'))
     assert cfg['center']==hashlib.sha256(dino.center.tobytes()).hexdigest()
     assert cfg['head']==hashlib.sha256(Path('active3/combo_moe10-0.npz').read_bytes()).hexdigest()
-    if triple:
+    if mmd:
+        r,v,discrepancy=target.compute(q,features)
+        assert np.isclose(r.mean(),q.mean()-LAMBDA*discrepancy)
+    elif triple:
         r,v,g,c,u=mixture.compute(q,x,nodes,cfg['scale'],traces,ix)
         if keep:np.savez(folder/'kernels.npz',early=mixture.features[1],graph=mixture.features[2])
     else:
@@ -184,16 +193,17 @@ def collect(renderer,js,folder,seed,keep):
         c=c+costs
         assert np.allclose(v-base,(costs.mean()-costs)*len(v)/(len(v)-1))
         diagnostics.update(auditSeconds=time.monotonic()-start,advShift=float(np.std(v-base)))
-    adv=np.full(B,-10.)
+    adv=np.zeros(B) if mmd else np.full(B,-10.)
     adv[ix]=v
     assert np.isfinite(adv).all()
     z=x/np.linalg.norm(x,axis=1,keepdims=True)
     z-=dino.center;z/=np.linalg.norm(z,axis=1,keepdims=True)
     sim=z@z.T;np.fill_diagonal(sim,-1)
-    meta=dict(valid=len(ix),quality=float(q.mean()),reward=float((r.sum()-10*(B-len(ix)))/B),
-        utility=float((u*cfg['scale']*len(ix)-c.sum()-10*(B-len(ix)))/B),
+    meta=dict(valid=len(ix),quality=float(q.mean()),reward=float(r.mean()) if mmd else float((r.sum()-10*(B-len(ix)))/B),
+        utility=float(r.mean()) if mmd else float((u*cfg['scale']*len(ix)-c.sum()-10*(B-len(ix)))/B),
         nodes=float(nodes.mean()),diversity=float(1-sim.max(1).mean()),generate=generated-tick,render=rendered-generated,score=scored-rendered,
         solid=sum(im.getextrema()[0][0]==im.getextrema()[0][1] and all(l==h for l,h in im.getextrema()) for im in images.values()))
+    if mmd:meta.update(mmd2=discrepancy,mmdTerm=-LAMBDA*discrepancy)
     meta.update(diagnostics)
     if sat:meta.update(breadth.measure(x,q))
     for k,i in enumerate(ix):

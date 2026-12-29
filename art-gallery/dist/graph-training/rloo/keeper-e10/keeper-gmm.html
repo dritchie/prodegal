@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><title>Keeper density study</title>
+<style>
+body{background:#101413;color:#e6eee9;font:16px system-ui;margin:3% auto;width:94%;max-width:1250px}a,h2,b{color:#9be1bf}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:5px;border-bottom:1px solid #32443d}td:first-child,th:first-child{text-align:left}tr.active,tr:hover{background:#244338}button,select{background:none;border:none;color:#abe9ce;font:inherit;cursor:pointer}select{background:#20322b;padding:8px}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:14px}img{display:block;width:100%}p{color:#b4c5bf;line-height:1.5}section a{text-decoration:none;color:#cabcb0;font-size:14px}div{overflow:auto}
+</style>
+<h1>Can keeper density predict a keeper?</h1>
+<p>432 configurations · 2,513 training keepers · 5,363 held-out judgments · <a href="keeper-gmm/results.csv">Results CSV</a> · <a href="keeper-gmm/validation.csv">Validation sweep</a></p>
+<div><table><thead><tr><th>Model<th>PCA dims / components / covariance<th>Held-out AP<th>Random AP<th>Blind AP<th>Best of 64<th>Top 50 kept<th>Breadth</thead><tbody></tbody></table></div>
+<p>AP is average precision. Random covers 2,363 random draws. Blind metrics average four historical RL samples of 750 each. Best of 64 estimates how often the highest-ranked draw would be kept. Breadth counts effective DINO clusters among the top 50.</p>
+<details><summary>Fitting and selection</summary><p>Density fits PCA and Gaussian mixtures using keepers alone. Ratios compare keeper and non-keeper log densities, with PCA fitted on keepers (positive) or both classes (pooled). Joint combines TIPS and SigLIP. Each configuration was chosen by inner validation AP using both labels, then refitted on the training split. The blind samples have been used in previous studies.</p></details>
+<h2>Top 24 across the two step-6000 runs</h2>
+<select aria-label="Rank images by model"></select> <span>Choose a model or click a table row. Open any image at full size.</span><section></section>
+<script>
+const q=s=>document.querySelector(s), menu=q('select')
+fetch('keeper-gmm/data.json').then(r=>r.json()).then(data=>{
+for(const [name,v] of Object.entries(data)){
+menu.add(new Option(name,name))
+const row=q('tbody').insertRow(),s=v.stats
+row.innerHTML='<td><button>'+name+'</button><td>'+(v.tag||'—').replace(/^(positive|pooled)-/,'').replaceAll('-',' / ')+[0,1,2,3,5,4].map(i=>'<td>'+(i===4?s[i].toFixed(2):i<3?s[i].toFixed(3):(100*s[i]).toFixed(1)+'%')).join('')
+row.onclick=()=>{menu.value=name;menu.onchange()}
+}
+menu.onchange=()=>{
+Array.from(q('tbody').rows).forEach((r,i)=>r.classList.toggle('active',i===menu.selectedIndex))
+q('section').innerHTML=data[menu.value].images.map(([src,k],i)=>'<a target="_blank" href="'+src+'"><img alt="Rank '+(i+1)+'" src="'+src+'">'+(i+1)+' · '+(k?'<b>Kept</b>':'Passed')+'</a>').join('')
+}
+menu.onchange()
+})
+</script>

@@ -32,3 +32,10 @@
 /epoch9-node-scores.csv
 /head-bench/
 /keeper-atlas/
+/keeper-gmm/
+
+/keeper-mmd/
+/keeper-hybrid/
+/keeper-estimator/
+/keeper-raw/
+/mmd9/
