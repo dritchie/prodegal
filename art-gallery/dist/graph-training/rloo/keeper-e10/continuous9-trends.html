@@ -14,7 +14,7 @@ main{grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr))}main a{b
 <nav><a href="training.html?run=continuous9">← Live training</a><a href="grammar-active3-results.html">Reward model ↗</a></nav>
 <h1>What changed after 250 batches?</h1>
 <p>Four evaluation batches per policy, using the same seed schedule. Each starts with 512 unfiltered attempts. The Round 3 four-expert classifier scores successful renders. These 384 × 384 diagnostic images have no human votes.</p>
-<div id="mmdHistory" hidden></div><div id="radial" hidden></div>
+<div id="mmdHistory" hidden></div><div id="scores" hidden></div><div id="radial" hidden></div>
 <nav><h2>Image and graph summary</h2><select id="slice" aria-label="Score range"><option value="all">All successful draws</option><option value="top">Highest 50</option><option value="bottom">Lowest 50</option></select></nav>
 <section id="stats"></section>
 <details><summary>How to read the measurements</summary>
@@ -56,6 +56,7 @@ async function selectStep(n){
   dirs.push(run+'/'+k+'/')
  })
  showDistance?.(n)
+ showScores?.(n)
  step=n;data=next;names=labels;paths=dirs;arms=Object.keys(data)
  const url=new URL(location.href)
  if(n)url.searchParams.set('step',n)
@@ -103,9 +104,11 @@ function render(){
 }
 for(const id of ['#slice','#arm','#which'])$(id).onchange=render
 picker.onchange=()=>selectStep(Number(picker.value))
-let showDistance
+let showDistance,showScores
 if(run==='mmd9'){
  $('#nearestNote').hidden=true
+ if(ready.length)try{showScores=(await import('./score-history.js')).scoreHistory($('#scores'),ready,selectStep)}
+ catch(e){console.error(e)}
  import('./radial-study.js').then(m=>m.radialStudy($('#radial'),ready)).catch(console.error)
  try{showDistance=await (await import('./mmd-history.js')).historyPlot($('#mmdHistory'),selectStep)}
  catch(e){console.error(e)}

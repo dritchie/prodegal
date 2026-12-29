@@ -33,7 +33,7 @@ h2{font-weight:500}
 <div id="plots" tabindex="0" aria-label="Training history. Use arrow keys to inspect updates."></div>
 <h2 id="nodes">Generated nodes per graph</h2>
 <div id="histogram">
-<div class="legend"><b id="batch">Loading distribution…</b><output id="stats"></output></div>
+<div class="legend"><b id="batch">Loading distribution…</b><output id="stats" title="Shannon entropy across the 25 displayed node-count bins"></output></div>
 <svg id="bars" role="img" aria-label="Graph counts by generated node count"></svg>
 <input id="slider" type="range" min="1" max="1" value="1" disabled aria-label="Training update">
 <div class="legend"><small>Update 1</small><button id="latest">Latest</button></div>
@@ -208,10 +208,11 @@ function histogram(){
  const n=a.length,mid=Math.floor(n/2)
  $('#batch').textContent='Update '+(offset+Number(slider.value))+' · '+n+' graphs'
  $('#latest').textContent='Latest · '+(offset+batches.length)
- $('#stats').textContent='Median '+(a[mid]+a[Math.floor((n-1)/2)])/2+' · Mean '+(a.reduce((s,v)=>s+v,0)/n).toFixed(1)
  const w=bars.clientWidth,dx=(w-48)/25
  const counts=Array(25).fill(0)
  for(const v of a)counts[Math.min(24,Math.floor(v/(live?4:10)))]++
+ const entropy=counts.reduce((h,c)=>c?h-(c/n)*Math.log2(c/n):h,0)
+ $('#stats').textContent='Median '+(a[mid]+a[Math.floor((n-1)/2)])/2+' · Mean '+(a.reduce((s,v)=>s+v,0)/n).toFixed(1)+' · Entropy '+entropy.toFixed(2)+' bits'
  const y=v=>179-160*v/ceiling
  const grid=[0,ceiling/4,ceiling/2,3*ceiling/4,ceiling].map(v=>`<path stroke="#414447" d="M30 ${y(v)}H${w-18}"/><text x="23" y="${y(v)+4}" text-anchor="end">${v}</text>`).join('')
  bars.innerHTML=grid+counts.map((c,i)=>{
