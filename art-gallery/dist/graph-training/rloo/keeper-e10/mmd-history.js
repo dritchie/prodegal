@@ -1,5 +1,6 @@
-export async function historyPlot(container, select) {
- const rows=await fetch('mmd9/mmd-history.json',{cache:'no-store'}).then(r=>r.json())
+export async function historyPlot(container, select, run='mmd9') {
+ const visible=rows=>run==='sl9'?rows.filter(r=>r.step%5000===0):rows
+ const rows=await fetch(run+'/mmd-history.json',{cache:'no-store'}).then(r=>r.json()).then(visible)
  container.hidden=false
  container.innerHTML=`<nav><h2>Distance to all 2,513 keepers</h2><select aria-label="Distance metric"><option>MMD²</option><option>MMD</option></select></nav>
  <p>Lower means closer in TIPS feature space. All successful draws are pooled across the four batches, regardless of the score filter below.</p>
@@ -16,7 +17,7 @@ export async function historyPlot(container, select) {
   const w=Math.max(600,svg.clientWidth),left=76,right=w-38
   const values=rows.flatMap(r=>series.map(([k])=>val(r[k])))
   const lo=Math.min(0,...values),hi=Math.max(...values)*1.10
-  const X=i=>left+i*(right-left)/Math.max(1,rows.length-1),Y=v=>180-161*(v-lo)/(hi-lo||1)
+  const X=i=>left+rows[i].step*(right-left)/Math.max(1,rows.at(-1).step),Y=v=>180-161*(v-lo)/(hi-lo||1)
   const skip=Math.ceil(rows.length*74/(right-left))
   svg.setAttribute('viewBox','0 0 '+w+' 218')
   svg.innerHTML=Array.from({length:5},(_,i)=>{
@@ -33,5 +34,10 @@ export async function historyPlot(container, select) {
  menu.onchange=draw
  window.addEventListener('resize',draw)
  draw()
+ update.refresh=async()=>{
+  const fresh=await fetch(run+'/mmd-history.json',{cache:'no-store'}).then(r=>r.json()).then(visible)
+  rows.splice(0,rows.length,...fresh)
+  draw()
+ }
  return update
 }

@@ -30,10 +30,29 @@ function pack(graph,verify){
  if(verify)assert.deepEqual(a.value,graph)
  return seq
 }
+const traceIds=new Map(),traceChoices=[]
 let pool,ids,keys,retainNodes=false
 const emit=x=>console.log(JSON.stringify(x))
 for await(const line of createInterface({input:process.stdin})){
  const r=JSON.parse(line)
+ if(r.traceVocab){ids=new Map(r.traceVocab.map((v,i)=>[v,i]));emit(true);continue}
+ if(r.traceChoices){emit(traceChoices);continue}
+ if(r.traceGraph){
+  const it=grammar(r.traceGraph),row=[]
+  for(let a=it.next();!a.done;){
+   const [choices,x,k]=a.value
+   if(!choices)row.push([2,[k,x],-1])
+   else{
+    const legal=choices.map(c=>ids.get(c)).filter(i=>i!==undefined)
+    const key=legal.join(',')
+    if(!traceIds.has(key))traceIds.set(key,traceChoices.push(legal)-1)
+    row.push([ids.get(x),0,traceIds.get(key)])
+   }
+   a=it.next(x)
+  }
+  assert.deepEqual(row.length>0,true)
+  emit(row);continue
+ }
  if(r.graph){emit(pack(r.graph,r.verify));continue}
  if(r.pruningSchema){
   const {forms}=await import('../language/spec.mjs')

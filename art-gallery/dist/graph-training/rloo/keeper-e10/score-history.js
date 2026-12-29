@@ -1,4 +1,4 @@
-export function scoreHistory(root, steps, selectStep) {
+export function scoreHistory(root, steps, selectStep, run='mmd9') {
   root.hidden=false
   root.innerHTML=`<style>
   #scores section{padding:16px 20px}
@@ -12,22 +12,23 @@ export function scoreHistory(root, steps, selectStep) {
   #scores .bin{display:flex;position:relative;align-items:end;justify-content:center;gap:3%;flex:1;min-width:0;padding:0;margin:0;border:0;border-radius:0}
   #scores .bin:hover,#scores .bin:focus{background:#2035310b}
   #scores .bin i{width:39%;border-radius:3px 3px 0 0}
+  #scores .bin i:only-of-type{width:86%}
   #scores .bin span{position:absolute;top:102%;left:0;transform:translateX(-50%);font-size:12px}
   #scores .bin:last-child span{left:100%}
   @media(max-width:650px){#scores .bin:nth-of-type(4n+3) span{display:none}#scores section{padding:12px}}
   </style>
   <nav><h2>Predicted keeper probabilities</h2>
-  <select aria-label="Compare with DPP run">
+  ${run==='sl9'?'':`<select aria-label="Comparison run">
     <option value="triple9">Three-kernel DPP</option>
     <option value="continuous9">Original DPP</option>
     <option value="prune9">DPP with pruning</option>
     <option value="sat9">DPP with saturating reward</option>
-  </select></nav>
+  </select>`}</nav>
   <section>
   <div class="controls"><strong></strong><input type="range" min="0" max="${steps.length-1}" aria-label="Histogram checkpoint">
   <label><input type="checkbox" checked> Square-root scale</label></div>
   <div class="legend"></div><div class="plot"></div>
-  <nav><output></output><small>Share of scored draws · 512 attempts per run</small></nav>
+  <nav><output></output><small>Share of scored draws · 512 attempts per checkpoint</small></nav>
   </section>`
   const find=s=>root.querySelector(s), slider=find('[type=range]'), compare=find('select'), sqrt=find('[type=checkbox]')
   const cache=new Map(), colors=['#14685e','#c56531']
@@ -48,13 +49,13 @@ export function scoreHistory(root, steps, selectStep) {
   }
   let version=0, active=0, first=true
   async function draw(){
-    const ticket=++version,n=steps[slider.value],run=compare.value
+    const ticket=++version,n=steps[slider.value]
     find('strong').textContent='Step '+n
     slider.setAttribute('aria-valuetext','Step '+n)
     const legend=find('.legend'),plot=find('.plot'),out=find('output')
-    const labels=['MMD',compare.selectedOptions[0].text]
+    const labels=compare?['MMD',compare.selectedOptions[0].text]:['Supervised']
     legend.textContent='Loading…';plot.replaceChildren();out.textContent=''
-    const results=await Promise.allSettled([load('mmd9',n),load(run,n)])
+    const results=await Promise.allSettled(compare?[load(run,n),load(compare.value,n)]:[load(run,n)])
     if(ticket!==version)return
     const data=results.map(r=>r.value)
     legend.innerHTML=data.map((d,i)=>'<span style="color:'+colors[i]+'"><b>■ '+labels[i]+'</b> · '+(d?
@@ -75,15 +76,18 @@ export function scoreHistory(root, steps, selectStep) {
       plot.append(b)
     }
   }
-  slider.oninput=compare.onchange=sqrt.onchange=draw
-  slider.onchange=()=>selectStep(steps[slider.value])
-  return n=>{
+  if(compare)compare.onchange=draw
+  slider.oninput=sqrt.onchange=draw
+  slider.onchange=()=>selectStep(steps[slider.value],steps[slider.value]===steps.at(-1))
+  const show=n=>{
     slider.value=steps.indexOf(n)
     draw()
     if(first){
       first=false
       if(location.hash==='#scores')root.scrollIntoView()
-      for(const k of steps)for(const r of ['mmd9',compare.value])load(r,k).catch(()=>{})
+      if(compare)for(const k of steps)for(const r of [run,compare.value])load(r,k).catch(()=>{})
     }
   }
+  show.refresh=()=>{slider.max=steps.length-1}
+  return show
 }

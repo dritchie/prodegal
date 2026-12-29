@@ -31,11 +31,12 @@ def symmetry(path):
  scores=[np.interp(360*np.arange(1,j)/j,np.arange(360),c).mean() for j in range(3,25)]
  coarse=max(np.interp(360*np.arange(1,j)/j,np.arange(360),ac[2]).mean() for j in range(3,25))
  return [round(float(max(scores)),5),int(np.argmax(scores)+3),round(float(c.mean()),5),round(float(coarse),5)]
-def process(key,rows,step=None):
- dst=out/(key+'.json')
+def process(key,rows,step=None,run='mmd9'):
+ dst=(root/run/'radial' if run!='mmd9' else out)/(key+'.json')
+ dst.parent.mkdir(exist_ok=True)
  if dst.exists() and 'coarse' in read(dst)[0]:return
  with ThreadPoolExecutor(5) as pool:
-    for r,v in zip(rows,pool.map(symmetry,[(base/'grammar_mmd9' if step else root)/ (r['file'][5:] if step else r['file']) for r in rows])):
+    for r,v in zip(rows,pool.map(symmetry,[(base/('grammar_'+run) if step else root)/ (r['file'].split('/',1)[1] if step else r['file']) for r in rows])):
         r['s'],r['order'],r['ring'],r['coarse']=v
  tmp=dst.with_suffix('.tmp');tmp.write_text(json.dumps(rows));tmp.replace(dst)
  print(key,len(rows),[sum(r['s']>=t for r in rows) for t in [.2,.35,.5,.65,.8,.95]],flush=True)
@@ -60,13 +61,13 @@ if __name__=='__main__':
                 rows.append(dict(file='radial-study/'+p.name,q=float(q)))
     process(str(n),sorted(rows,key=lambda r:-r['q']))
 
-def checkpoint(step):
+def checkpoint(step,run='mmd9'):
     # Called before gallery.json is published, after diagnostic renders are local.
     import gzip
     rows=[]
     for j in range(4):
-        folder=base/f'grammar_mmd9/{step}/reuse/eval{j}'
+        folder=base/f'grammar_{run}/{step}/reuse/eval{j}'
         for i,r in enumerate(json.load(gzip.open(folder/'rows.gz'))):
             if 'q' in r:
-                rows.append(dict(file=f'mmd9/{step}/reuse/eval{j}/{i}.webp',q=r['q']))
-    process(str(step),sorted(rows,key=lambda r:-r['q']),step)
+                rows.append(dict(file=f'{run}/{step}/reuse/eval{j}/{i}.webp',q=r['q']))
+    process(str(step),sorted(rows,key=lambda r:-r['q']),step,run)

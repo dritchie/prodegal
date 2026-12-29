@@ -27,23 +27,42 @@ main{grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr))}main a{b
 <main></main>
 <script type=module>
 const $=s=>document.querySelector(s)
-const run=new URLSearchParams(location.search).get("run")==="mmd9"?"mmd9":new URLSearchParams(location.search).get('run')==='prune9'?'prune9':new URLSearchParams(location.search).get('run')==='sat9'?'sat9':new URLSearchParams(location.search).get('run')==='triple9'?'triple9':'continuous9'
+const supervised=new URLSearchParams(location.search).get('run')==='sl9'
+const run=supervised?'sl9':new URLSearchParams(location.search).get("run")==="mmd9"?"mmd9":new URLSearchParams(location.search).get('run')==='prune9'?'prune9':new URLSearchParams(location.search).get('run')==='sat9'?'sat9':new URLSearchParams(location.search).get('run')==='triple9'?'triple9':'continuous9'
 $('nav a').href='training.html?run='+run
-const ready=(await fetch(run+'/run.json',{cache:'no-store'}).then(r=>r.json())).ready
+const ready=(await fetch(run+(supervised?'/dashboard.json':'/run.json'),{cache:'no-store'}).then(r=>r.json())).ready
 const picker=$('#step')
-for(const n of [...ready].reverse())picker.add(new Option('Step '+n,n))
+const requested=Number(new URLSearchParams(location.search).get('step'))
+let following=supervised&&(!ready.includes(requested)||requested===ready.at(-1))
+function fillPicker(){
+ picker.replaceChildren()
+ if(supervised)picker.add(new Option('Latest · '+ready.at(-1),'latest'))
+ for(const n of [...ready].reverse())picker.add(new Option('Step '+n,n))
+}
+fillPicker()
+if(supervised){
+ const label=picker.parentNode
+ $('h1').insertAdjacentHTML('afterend','<nav><span id="liveStatus" aria-live="polite"></span></nav>')
+ $('#liveStatus').parentNode.append(label)
+}
 const initial=(await fetch('pilot250-data/trends.json').then(r=>r.json())).initial
 let data,names,paths,arms,step,request=0
 const reference=await fetch('continuous9/keeper-groups.json').then(r=>r.json())
 $('#nkeep').textContent=reference.count.toLocaleString('en-US')
 let column=4,direction=-1
+if(supervised){
+ picker.parentNode.firstChild.textContent='Checkpoint '
+ $('#arm').hidden=true
+ document.querySelector('h1+nav+p').textContent='512 unfiltered attempts per checkpoint. The frozen keeper classifier scores successful renders at 384 × 384.'
+}
 const pct=n=>(100*n).toFixed(1)+'%',num=n=>n.toFixed(3)
 $('#stats').insertAdjacentHTML('beforebegin','<p id="hybrids"></p>')
-async function selectStep(n){
+async function selectStep(n,follow=false){
+ following=supervised&&follow
  const ticket=++request
- picker.value=n
- const next={initial},labels=['Epoch 9'],dirs=['pilot250-data/']
- const checkpoints=!n?[]:[...new Set([250,Math.max(250,n-250),n])]
+ picker.value=following?'latest':n
+ const next=supervised?{}:{initial},labels=supervised?[]:['Epoch 9'],dirs=supervised?[]:['pilot250-data/']
+ const checkpoints=!n?[]:supervised?[n]:[...new Set([250,Math.max(250,n-250),n])]
  const reports=await Promise.all(checkpoints.map(async k=>{
   const response=await fetch(run+'/'+k+'/trends.json')
   if(!response.ok)throw Error('Missing step '+k)
@@ -59,9 +78,12 @@ async function selectStep(n){
  showScores?.(n)
  step=n;data=next;names=labels;paths=dirs;arms=Object.keys(data)
  const url=new URL(location.href)
- if(n)url.searchParams.set('step',n)
+ if(supervised)$('#liveStatus').textContent=following?'Following latest · checks every 15 seconds':'Viewing step '+n+' · Select Latest to resume live updates'
+ if(following)url.searchParams.delete('step')
+ else if(n)url.searchParams.set('step',n)
  history.replaceState(null,'',url)
- $('h1').textContent=(run==='mmd9'?'TIPS MMD · ':run==='prune9'?'Pruning penalty · ':run==='sat9'?'Saturating · ':run==='triple9'?'Three kernels · ':'')+(n?'What changed after '+n+' batches?':'Epoch 9 baseline · first report at step 250')
+ $('h1').textContent=(supervised?'Supervised · ':(run==='mmd9')?'TIPS MMD · ':run==='prune9'?'Pruning penalty · ':run==='sat9'?'Saturating · ':run==='triple9'?'Three kernels · ':'')+(n?'What changed after '+n+' batches?':'Epoch 9 baseline · first report at step 250')
+ if(supervised)$('h1').textContent='Supervised training · Step '+n
  $('#arm').replaceChildren(...arms.map((k,i)=>new Option(names[i],k)))
  $('#arm').value=arms.at(-1)
  render()
@@ -96,27 +118,48 @@ function render(){
  const base=paths[$('#arm').selectedIndex]
  const stats=arms.map(k=>data[k][$('#slice').value])
  $('#hybrids').textContent='Hybrid prevalence · '+stats.map((s,i)=>names[i]+' '+(s.hybrid==null?'—':pct(s.hybrid))).join(' · ')
- table('#stats',['Policy','Score','Nodes','Dark','Solid','Light','Contrast','Color','Edge',...(run==='mmd9'?[]:['Nearest similarity'])],stats.map((s,i)=>[names[i],pct(s.q),s.nodes.toFixed(1),pct(s.dark),pct(s.solid),...[s.bright,s.contrast,s.color,s.edge,...(run==='mmd9'?[]:[s.near])].map(num)]))
+ table('#stats',['Policy','Score','Nodes','Dark','Solid','Light','Contrast','Color','Edge',...((supervised||run==='mmd9')?[]:['Nearest similarity'])],stats.map((s,i)=>[names[i],pct(s.q),s.nodes.toFixed(1),pct(s.dark),pct(s.solid),...[s.bright,s.contrast,s.color,s.edge,...((supervised||run==='mmd9')?[]:[s.near])].map(num)]))
  if(step)operations()
  $('#errors').replaceChildren(...arms.map((k,i)=>{const p=document.createElement('p');p.textContent=names[i]+' · '+data[k].duplicates+' exact repeats · '+Object.entries(data[k].errors).map(([error,n])=>n+' × '+error).join(' · ');return p}))
  const rows=data[$('#arm').value][$('#which').value]
  $('main').innerHTML=rows.map(r=>'<a href="'+base+r.file+'" target="_blank"><img loading="lazy" alt="Draw '+r.file+'" src="'+base+r.file+'">'+pct(r.q)+' · '+r.nodes+' nodes<small>'+r.ops.join(' · ')+'</small></a>').join('')
 }
 for(const id of ['#slice','#arm','#which'])$(id).onchange=render
-picker.onchange=()=>selectStep(Number(picker.value))
-let showDistance,showScores
-if(run==='mmd9'){
+picker.onchange=()=>picker.value==='latest'?selectStep(ready.at(-1),true):selectStep(Number(picker.value))
+let showDistance,showScores,refreshRadial
+if((supervised||run==='mmd9')){
  $('#nearestNote').hidden=true
- if(ready.length)try{showScores=(await import('./score-history.js')).scoreHistory($('#scores'),ready,selectStep)}
+ if(ready.length)try{showScores=(await import('./score-history.js')).scoreHistory($('#scores'),ready,selectStep,run)}
  catch(e){console.error(e)}
- import('./radial-study.js').then(m=>m.radialStudy($('#radial'),ready)).catch(console.error)
- try{showDistance=await (await import('./mmd-history.js')).historyPlot($('#mmdHistory'),selectStep)}
+ const radialPromise=import('./radial-study.js').then(m=>m.radialStudy($('#radial'),ready,run)).catch(console.error)
+ radialPromise.then(fn=>refreshRadial=fn)
+ try{showDistance=await (await import('./mmd-history.js')).historyPlot($('#mmdHistory'),selectStep,run)}
  catch(e){console.error(e)}
 }
-const requested=Number(new URLSearchParams(location.search).get('step'))
 if(!ready.length){
  for(const el of [picker.closest('nav'),$('#ops').previousElementSibling,$('#ops')])el.style.display="none"
- setInterval(async()=>{if((await fetch(run+'/run.json',{cache:'no-store'}).then(r=>r.json())).ready.length)location.reload()},30000)
+ setInterval(async()=>{if((await fetch(run+(supervised?'/dashboard.json':'/run.json'),{cache:'no-store'}).then(r=>r.json())).ready.length)location.reload()},30000)
 }
-await selectStep(ready.includes(requested)?requested:ready.at(-1)||0)
+if(ready.length||!supervised)await selectStep(ready.includes(requested)?requested:ready.at(-1)||0,following)
+if(supervised&&ready.length){
+ let checking=false
+ async function checkLatest(){
+  if(checking)return
+  checking=true
+  try{
+   const next=(await fetch(run+(supervised?'/dashboard.json':'/run.json'),{cache:'no-store'}).then(r=>r.json())).ready
+   if(next.at(-1)>ready.at(-1)){
+    await Promise.all([showDistance?.refresh(),refreshRadial?.(next)])
+    ready.splice(0,ready.length,...next)
+    showScores?.refresh()
+    fillPicker()
+    picker.value=following?'latest':step
+   }
+   if(following&&step!==ready.at(-1))await selectStep(ready.at(-1),true)
+  }catch(e){console.warn('Retrying checkpoint refresh',e)}
+  finally{checking=false}
+ }
+ setInterval(checkLatest,15000)
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkLatest()})
+}
 </script>

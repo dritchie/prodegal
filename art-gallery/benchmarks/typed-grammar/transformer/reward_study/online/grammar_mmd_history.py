@@ -19,8 +19,9 @@ def embed(folder,ids):
         v=tips(x.permute(0,3,1,2))[2]
         result.append(normalize(torch.stack([normalize(v.mean(1),dim=1),*mid],1).flatten(1),dim=1))
     return torch.cat(result)
+run='sl9' if '--supervised' in sys.argv else 'mmd9'
 def measure(step):
-    path=Path(f'mmd9/{step}/reuse' if step else 'pilot250/initial')
+    path=Path(f'{run}/{step}/reuse' if step else 'pilot250/initial')
     parts=[]
     for j in range(4):
         folder=path/f'eval{j}'
@@ -40,11 +41,11 @@ def measure(step):
             check=pooled-2*(kernel(z,target.y,target.scale)@target.w).mean()+target.constant
             assert abs(check.item()-stats[j]['mmd2'])<2e-5,(j,check.item(),stats[j]['mmd2'])
     return dict(step=step,n=len(x),weighted=values[0].item(),equal=values[1].item())
-p=Path('mmd9/target.npz')
-assert hashlib.sha256(p.read_bytes()).hexdigest()==json.loads(Path('mmd9/config.json').read_text())['target_sha256']
+p=Path(f'{run}/target.npz')
+assert hashlib.sha256(p.read_bytes()).hexdigest()==json.loads(Path(f'{run}/config.json').read_text())['target_sha256']
 target=Target(p)
 weights=torch.stack([target.w,torch.ones_like(target.w)],1).double()
 weights/=weights.sum(0)
 constant=(weights*(kernel(target.y,target.y,target.scale).double()@weights)).sum(0)
 assert len(target.y)==2513 and abs(constant[0].item()-target.constant)<1e-5
-print(json.dumps([measure(int(s)) for s in sys.argv[1:]],allow_nan=False))
+print(json.dumps([measure(int(s)) for s in sys.argv[1:] if s.isdigit()],allow_nan=False))

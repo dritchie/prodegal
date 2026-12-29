@@ -20,7 +20,7 @@ mmd='--mmd' in sys.argv
 assert not mmd or ('--continuous' in sys.argv and not (triple or sat or prune or extended))
 assert not prune or sat
 assert not sat or triple
-out=Path('mmd9' if mmd else 'prune9' if prune else 'sat9' if sat else 'triple9' if triple else 'continuous9' if '--continuous' in sys.argv else 'pilot250' if extended else 'pilot50')
+out=Path('sl9' if '--supervised' in sys.argv else 'mmd9' if mmd else 'prune9' if prune else 'sat9' if sat else 'triple9' if triple else 'continuous9' if '--continuous' in sys.argv else 'pilot250' if extended else 'pilot50')
 out.mkdir(exist_ok=True)
 if prune:
     import grammar_prune_reward as pruning

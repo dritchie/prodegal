@@ -13,7 +13,7 @@ if '--mixture-pilot' in sys.argv and sys.argv[1]=='250':
     out=out.parent/'pilot250-data'
     arms=arms[:3]
 if "--continuous" in sys.argv:
-    run="mmd9" if "--mmd" in sys.argv else "prune9" if "--prune" in sys.argv else "sat9" if "--sat" in sys.argv else "triple9" if "--triple" in sys.argv else "continuous9"
+    run="sl9" if "--supervised" in sys.argv else "mmd9" if "--mmd" in sys.argv else "prune9" if "--prune" in sys.argv else "sat9" if "--sat" in sys.argv else "triple9" if "--triple" in sys.argv else "continuous9"
     root=root.parent/("grammar_"+run)/sys.argv[1]
     out=out.parent/run/sys.argv[1]
     arms=["reuse"]
@@ -95,9 +95,9 @@ def report():
     write(out/'trends.json',result)
     if '--mmd' in sys.argv:
         from radial_study import checkpoint
-        checkpoint(int(sys.argv[1]))
+        checkpoint(int(sys.argv[1]),run)
         from mmd_history_sync import update
-        update(out.parent,range(0,int(sys.argv[1])+1,250))
+        update(out.parent,[0,int(sys.argv[1])] if run=='sl9' else range(0,int(sys.argv[1])+1,250))
 
 def backfill_groups():
     """Recompute graph-level unions without changing archived renders or scores."""

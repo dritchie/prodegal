@@ -4,7 +4,7 @@
 body{max-width:880px;margin:6vw auto;padding:0 5%;font:16px/1.55 system-ui;background:#141516;color:#eeeae2}
 h1{font:42px Georgia}a,b{color:#c4ecbd}progress{width:100%;accent-color:#c4ecbd}small{color:#bbb}table{width:100%;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:6px 0;border-bottom:1px solid #393a3b}th:first-child,td:first-child{text-align:left}
 
-#plots{background:#1c1e20;border:1px solid #353839;border-radius:14px;padding:0 16px}
+#plots,#evalPlots{background:#1c1e20;border:1px solid #353839;border-radius:14px;padding:0 16px}
 section{padding:12px 0;border-bottom:1px solid #383b3d}
 section:last-child{border:none}
 section header,.legend{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -15,7 +15,7 @@ svg text{fill:#bbb;font:12px system-ui}
 td,th{padding:7px 8px;white-space:nowrap}
 tbody tr:hover{background:#25292b}
 h2{font-weight:500}
-@media(max-width:540px){#plots{padding:0 8px}section header{font-size:14px}output{font-size:12px}}
+@media(max-width:540px){#plots,#evalPlots{padding:0 8px}section header{font-size:14px}output{font-size:12px}}
 #histogram{background:#1c1e20;border:1px solid #353839;border-radius:14px;padding:16px}
 #bars{height:210px;cursor:default}
 #bars rect:hover{fill:#fff}
@@ -43,7 +43,8 @@ h2{font-weight:500}
 <script type="module">
 const $=s=>document.querySelector(s)
 const branch=new URLSearchParams(location.search).get('run')
-const mmd=branch==='mmd9'
+const sl=branch==='sl9'
+const mmd=sl||branch==='mmd9'
 const prune=branch==='prune9'
 const sat=prune||branch==='sat9'
 const triple=sat||branch==='triple9'
@@ -94,9 +95,19 @@ if(live){
  $('#histogram > small').textContent='Rendered graphs grouped by four nodes. Drag the slider or use the arrow keys.'
  $('h2:last-of-type').insertAdjacentHTML('beforebegin','<h2 id="unfiltered">Unfiltered draws</h2><select id="drawStep" aria-label="Checkpoint"><option value="">Latest</option></select> · <a id="report">Image and graph trends ↗</a><p id="caption"></p><div id="draws" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px"></div><button id="more">Show more</button>')
 }
+if(sl){
+  document.title=$('h1').textContent='Supervised training · Epoch 9'
+  $(".legend small").textContent="Each point averages 5,000 training updates."
+  $("#histogram .legend small").textContent="Step 5000"
+  $('#summary + small').textContent='Each update uses 64 keepers and 64 non-keepers sampled with density correction. Log-likelihoods are in nats per predicted decision, averaged per graph.'
+  $('#variety').innerHTML='Loss measures how well likelihoods move up for keepers and down for non-keepers relative to epoch 9. Keeper score and MMD are evaluated separately every 5,000 updates. Loss and likelihoods are means over each 5,000-step block.'
+  $('thead tr').innerHTML='<th>Update</th><th>Loss</th><th>Keeper LL</th><th>Non-keeper LL</th><th>Rendered</th><th>Keeper score</th><th>MMD term</th><th>Mean nodes</th>'
+  $('#histogram small').textContent='Step 5000'
+  $('#batch').textContent='Awaiting the first evaluation'
+}
 async function gallery(ready){
  if(!ready.length){
-  $('#caption').textContent='First 512 draws will appear after step 250.'
+  $('#caption').textContent='First 512 draws will appear after the first evaluation.'
   $('#report').href='continuous9-trends.html?run='+branch
   $('#more').hidden=true
   return
@@ -106,11 +117,11 @@ async function gallery(ready){
  for(const n of ready)if(!menu.querySelector('option[value="'+n+'"]'))menu.add(new Option('Step '+n,n))
  menu.onchange=()=>gallery(ready)
  const n=menu.value||ready.at(-1)
+ $('#report').href='continuous9-trends.html?run='+branch+(sl&&!menu.value?'':'&step='+n)
  if(n===shown)return
  const base=branch+'/'+n+'/'
  const draws=await fetch(base+'gallery.json').then(r=>r.json())
  shown=n
- $('#report').href='continuous9-trends.html?run='+branch+'&step='+n
  const grid=$('#draws')
  grid.replaceChildren()
  let i=0
@@ -147,17 +158,32 @@ if(mmd)metrics.splice(0,metrics.length,
  ['mmdTerm','MMD contribution (−11.2 × MMD²)','#81d7ea',v=>v.toFixed(4)],
  ['reward','Overall reward','#ace5b3',v=>v.toFixed(4)],
  ['generatedNodes','Mean node count','#f6a69e',v=>v.toFixed(1)])
+if(sl)metrics.unshift(['loss','Total loss','#c8afff',v=>v.toFixed(4)],['keeperLL','Keeper log-likelihood','#ace5b3',v=>v.toFixed(4)],['nonkeeperLL','Non-keeper log-likelihood','#f6a69e',v=>v.toFixed(4)])
 let historyRows=[],selected=null
-const plots=$('#plots')
+if(sl){
+ metrics.splice(metrics.findIndex(m=>m[0]==='reward'),1)
+ $('#plots').insertAdjacentHTML('afterend','<h2 id="evaluations">Checkpoint evaluations</h2><p id="evalNote"></p><div id="evalPlots" tabindex="0" aria-label="Evaluation history. Use arrow keys to inspect checkpoints."></div>')
+}
+let evalSelected=null
 function average(rows,key){
  const values=rows.map(r=>r[key]).filter(Number.isFinite)
  return values.length?values.reduce((a,b)=>a+b,0)/values.length:null
 }
+let liveStep=0
 function plot(rows){
  historyRows=rows
+ if(sl){
+  const ev=rows.filter(r=>r.valid!=null)
+  const next=(Math.floor((ev.at(-1)?.step||0)/5000)+1)*5000
+  $('#evalNote').textContent='512 attempts every 5,000 updates · '+ev.length+' published'+(liveStep>=next?' · Step '+next+' pending':'')
+  if(ev.length)drawPlots(ev,$('#evalPlots'),metrics.slice(3),true)
+ }
+ drawPlots(rows,$('#plots'),sl?metrics.slice(0,3):metrics,sl)
+}
+function drawPlots(rows,plots,metrics,sparse){
  if(!rows.length)return
- const width=plots.clientWidth-32,left=70,right=width-16,n=rows.length
- const x=i=>left+(right-left)*i/Math.max(1,n-1)
+ const width=plots.clientWidth-32,left=70,right=width-24,n=rows.length
+ const x=i=>n===1?(left+right)/2:left+(right-left)*(sparse?(rows[i].step-rows[0].step)/(rows[n-1].step-rows[0].step):i/(n-1))
  const tickCount=Math.min(n,width<500?4:8)
  const ticks=Array.from({length:tickCount},(_,i)=>Math.round(i*(n-1)/Math.max(1,tickCount-1)))
  plots.innerHTML=metrics.map(([key,label,color,fmt])=>{
@@ -165,29 +191,35 @@ function plot(rows){
   const mean=raw.map((_,i)=>average(rows.slice(Math.max(0,i-9),i+1),key))
   const lo=Math.min(...raw.filter(Number.isFinite),raw.find(Number.isFinite)??0),hi=Math.max(...raw.filter(Number.isFinite),raw.find(Number.isFinite)??0)
   const pad=(hi-lo)*.08||Math.abs(hi)*.05||.0001
-  const min=key==='mmdTerm'||key==='reward'||key==='utility'?lo-pad:Math.max(0,lo-pad),max=hi+pad
+  const min=sl||key==='mmdTerm'||key==='reward'||key==='utility'?lo-pad:Math.max(0,lo-pad),max=hi+pad
   const y=v=>100-90*(v-min)/(max-min)
   const line=(vs,w,opacity)=>`<polyline fill="none" stroke="${color}" stroke-width="${w}" opacity="${opacity}" stroke-linejoin="round" points="${vs.map((v,i)=>x(i)+','+y(v??mean[i]??min)).join(' ')}"/>`
+  const dots=sparse?raw.map((v,i)=>v==null?'':`<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${color}"><title>Step ${rows[i].step} · ${fmt(v)}</title></circle>`).join(''):''
   const grid=[min,(min+max)/2,max].map(v=>`<path d="M${left} ${y(v)}H${right}" stroke="#393e40"/><text x="60" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`).join('')
-  const axis=ticks.map(i=>`<text x="${x(i)}" y="120" text-anchor="middle">${offset+i+1}</text>`).join('')
-  return `<section><header><strong style="color:${color}">${label}</strong><output></output></header><svg viewBox="0 0 ${width} 128" preserveAspectRatio="none" role="img" aria-label="${label} by update">${grid}${axis}${line(raw,1.3,.55)}${line(mean,2.6,1)}<g><path d="M0 8V102" stroke="#ddd" opacity=".4"/><circle r="4" fill="${color}" stroke="#141516"/></g></svg></section>`
+  const axis=ticks.map(i=>`<text x="${x(i)}" y="120" text-anchor="middle">${sparse?rows[i].step:offset+i+1}</text>`).join('')
+  return `<section><header><strong style="color:${color}">${label}</strong><output></output></header><svg viewBox="0 0 ${width} 128" preserveAspectRatio="none" role="img" aria-label="${label} by update">${grid}${axis}${sparse?line(raw,2,1)+dots:line(raw,1.3,.55)+line(mean,2.6,1)}<g><path d="M0 8V102" stroke="#ddd" opacity=".4"/><circle r="4" fill="${color}" stroke="#141516"/></g></svg></section>`
  }).join('')
  function inspect(index){
-  selected=index
+  if(sparse)evalSelected=index;else selected=index
   const i=index??n-1
-  $('#cursor').textContent='Update '+(offset+i+1)
+  if(!sparse)$('#cursor').textContent='Update '+(offset+i+1)
   plots.querySelectorAll('section').forEach((el,j)=>{
    const [key,,,fmt]=metrics[j]
    const raw=rows[i][key],windowRows=rows.slice(Math.max(0,i-9),i+1)
-   el.querySelector('output').textContent=raw==null?'Insufficient renders':fmt(raw)+' · mean '+fmt(average(windowRows,key))
+   el.querySelector('output').textContent=sparse?'Step '+rows[i].step+' · '+fmt(raw):raw==null?'Insufficient renders':fmt(raw)+' · mean '+fmt(average(windowRows,key))
    const svg=el.querySelector('svg')
    svg.querySelector('g').setAttribute('transform','translate('+x(i)+' 0)')
-   svg.querySelector('circle').setAttribute('cy',svg.querySelector('polyline').points.getItem(i).y)
+   svg.querySelector('g > circle').setAttribute('cy',svg.querySelector('polyline').points.getItem(i).y)
   })
  }
  plots.onpointermove=e=>{
   const rect=plots.querySelector('svg').getBoundingClientRect()
   const fraction=((e.clientX-rect.left)*width/rect.width-left)/(right-left)
+  if(sparse){
+   const at=left+fraction*(right-left)
+   inspect(rows.reduce((best,_,i)=>Math.abs(x(i)-at)<Math.abs(x(best)-at)?i:best,0))
+   return
+  }
   inspect(Math.round(Math.min(1,Math.max(0,fraction))*(n-1)))
  }
  plots.onpointerdown=plots.onpointermove
@@ -195,19 +227,19 @@ function plot(rows){
  plots.onkeydown=e=>{
   if(!['ArrowLeft','ArrowRight'].includes(e.key))return
   e.preventDefault()
-  inspect(Math.max(0,Math.min(n-1,(selected??n-1)+(e.key==='ArrowLeft'?-1:1))))
+  inspect(Math.max(0,Math.min(n-1,((sparse?evalSelected:selected)??n-1)+(e.key==='ArrowLeft'?-1:1))))
  }
- inspect(selected)
+ inspect(sparse?evalSelected:selected)
 }
 addEventListener('resize',()=>plot(historyRows))
 const slider=$('#slider'),bars=$('#bars')
-let batches=[],follow=true,ceiling=40
+let batchSteps=[],batches=[],follow=true,ceiling=40
 function histogram(){
  const a=batches[slider.value-1]
  if(!a)return
  const n=a.length,mid=Math.floor(n/2)
- $('#batch').textContent='Update '+(offset+Number(slider.value))+' · '+n+' graphs'
- $('#latest').textContent='Latest · '+(offset+batches.length)
+ $('#batch').textContent='Update '+(sl?batchSteps[slider.value-1]:offset+Number(slider.value))+' · '+n+' graphs'
+ $('#latest').textContent='Latest · '+(sl?batchSteps.at(-1):offset+batches.length)
  const w=bars.clientWidth,dx=(w-48)/25
  const counts=Array(25).fill(0)
  for(const v of a)counts[Math.min(24,Math.floor(v/(live?4:10)))]++
@@ -229,6 +261,10 @@ async function refreshCounts(){
  try{
   const data=await fetch(live?branch+'/counts.json':dpp?'live/'+branch+'-nodes.json':'live/continuous-nodes.json',{cache:'no-store'}).then(r=>r.json())
   if(!data.length)return
+  if(sl){
+   batchSteps=(await fetch(branch+'/dashboard.json',{cache:'no-store'}).then(r=>r.json())).ready
+   if(batchSteps.length!==data.length)return
+  }
   batches=data
   for(const row of data){const bins=Array(25).fill(0);for(const v of row)bins[Math.min(24,Math.floor(v/(live?4:10)))]++;ceiling=Math.max(ceiling,20*Math.ceil(Math.max(...bins)/20))}
   slider.disabled=false
@@ -241,11 +277,12 @@ refreshCounts()
 setInterval(refreshCounts,15000)
 async function refresh(){
  try{
- const {rows,updated,limit,ready,stopped,alive,complete}=await fetch(live?branch+'/run.json':dpp?'live/'+branch+'-run.json':'live/continuous.json',{cache:'no-store'}).then(r=>r.json())
+ const {current,rows,updated,limit,ready,stopped,alive,complete}=await fetch(sl?branch+'/dashboard.json':live?branch+'/run.json':dpp?'live/'+branch+'-run.json':'live/continuous.json',{cache:'no-store'}).then(r=>r.json())
  if(live){
-  for(const x of rows)Object.assign(x,{batch:x.step-1,rendered:x.valid,generatedNodes:x.nodes,distance:x.diversity,seconds:x.generate+x.render+x.score+x.update+(x.auditSeconds||0),nearRate:x.probes?x.negligible/x.probes:null,exactRate:x.probes?x.invisible/x.probes:null})
+  for(const x of rows)Object.assign(x,{batch:x.step-1,rendered:x.valid,generatedNodes:x.nodes,distance:x.diversity,seconds:sl?x.update:x.generate+x.render+x.score+x.update+(x.auditSeconds||0),nearRate:x.probes?x.negligible/x.probes:null,exactRate:x.probes?x.invisible/x.probes:null})
   gallery(ready).catch(console.error)
  }
+ if(sl)liveStep=current
  const steps=rows.filter(x=>x.grad!=null),recent=steps.slice(-10)
  $('progress').max=limit-offset
  $('progress').value=steps.length
@@ -259,6 +296,18 @@ async function refresh(){
  }
  const avg=k=>recent.reduce((s,x)=>s+x[k],0)/recent.length
  $('#summary').textContent='Last '+recent.length+' updates · '+avg('seconds').toFixed(1)+' s/update · '+(100*avg('quality')).toFixed(2)+'% mean prediction'
+ if(sl){
+  const latest=steps.findLast(x=>x.valid!=null)
+  $('#status').textContent='Step '+current+' · '+(stopped?'Stopped':!alive?'Feed delayed':current>=limit?'Publishing evaluation':'Training')+' · Next report '+limit
+  $('progress').max=5000
+  $('progress').value=Math.max(0,Math.min(5000,current-limit+5000))
+  $('#summary').textContent='Last 5,000-step block · '+latest.seconds.toFixed(3)+' s/update · Loss '+latest.loss.toFixed(4)+' · Keeper LL '+latest.keeperLL.toFixed(4)+' · Non-keeper LL '+latest.nonkeeperLL.toFixed(4)
+  $('#parts').textContent=latest?'Step '+latest.step+' evaluation · '+latest.valid+'/512 rendered · Keeper score '+(latest.quality*100).toFixed(2)+'% · MMD term '+latest.mmdTerm.toFixed(4):'First evaluation at step 5000'
+  $('#sync').textContent='Last sync '+new Date(updated*5000).toLocaleTimeString()
+  plot(steps)
+  $('tbody').innerHTML=steps.slice().reverse().map(x=>'<tr>'+[x.step,x.loss.toFixed(4),x.keeperLL.toFixed(4),x.nonkeeperLL.toFixed(4),...(x.valid?[x.valid+'/512',(100*x.quality).toFixed(2)+'%',x.mmdTerm.toFixed(4),x.nodes.toFixed(1)]:Array(4).fill('—'))].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
+  return
+ }
  $('#parts').textContent=dpp?'Last '+recent.length+' · Marginal gain '+avg('gain').toFixed(4)+' · Mean node cost '+avg('penalty').toFixed(3)+' · Mean net reward '+avg('reward').toFixed(3):'Mean reward = '+avg('aesthetic').toFixed(3)+' keeper + ('+avg('diversity').toFixed(3)+') diversity − '+avg('penalty').toFixed(3)+' node cost = '+avg('reward').toFixed(3)
  plot(steps)
  $('tbody').innerHTML=steps.slice().reverse().map(x=>'<tr>'+[x.batch+1,x.rendered+'/128',(100*x.quality).toFixed(2)+'%',...(mmd?[x.mmdTerm.toFixed(4),x.reward.toFixed(4)]:[x.reward.toFixed(3),x.kl.toFixed(5),...(sat?breadth.map(([k,,,fmt])=>x[k]==null?"—":fmt(x[k])):[x.distance.toFixed(5)])]),x.generatedNodes.toFixed(1),...(prune?[x.probes,x.invisible,x.negligible,x.pruneCost.toFixed(4)]:[])].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')

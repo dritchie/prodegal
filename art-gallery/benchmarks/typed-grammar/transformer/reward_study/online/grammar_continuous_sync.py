@@ -8,7 +8,8 @@ prune='--prune' in sys.argv
 assert not prune or sat
 assert not sat or triple
 mmd='--mmd' in sys.argv
-sync.run='mmd9' if mmd else 'prune9' if prune else 'sat9' if sat else 'triple9' if triple else 'continuous9'
+sl='--supervised' in sys.argv
+sync.run='sl9' if sl else 'mmd9' if mmd else 'prune9' if prune else 'sat9' if sat else 'triple9' if triple else 'continuous9'
 root=Path('grammar_'+sync.run)
 out=sync.out.parent/sync.run
 out.mkdir(exist_ok=True)
@@ -35,7 +36,7 @@ def publish(n,files):
             (local/'complete').touch()
     write(p/'progress.json',json.dumps(dict(files=files)).encode())
     for name in ['freeze_blind','blind_results']:
-        subprocess.run([sys.executable,'online/'+name+'.py',str(n),'--mixture-pilot','--continuous']+(['--triple'] if triple else [])+(['--sat'] if sat else [])+(['--prune'] if prune else [])+(['--mmd'] if mmd else []),cwd='..',check=True)
+        subprocess.run([sys.executable,'online/'+name+'.py',str(n),'--mixture-pilot','--continuous']+(['--triple'] if triple else [])+(['--sat'] if sat else [])+(['--prune'] if prune else [])+(['--mmd'] if mmd else [])+(['--supervised'] if sl else []),cwd='..',check=True)
     gallery=[]
     for j in range(4):
         folder=d/'reuse'/f'eval{j}'
@@ -52,6 +53,7 @@ def publish(n,files):
     print('Published',n,flush=True)
 def mirror():
     ready=sorted(int(x.parent.name) for x in out.glob('*/gallery.json'))
+    if sl:ready=[n for n in ready if n%5000==0]
     cmd="""import json,time,glob,os,shutil
 h=json.load(open('history.json'))
 reports={k.split('/')[0]:{'config.json':json.load(open('config.json')),'done.json':{},'reuse/eval.json':json.load(open(k.replace('done.json','reuse/eval.json')))} for k in glob.glob('*/done.json') if int(k.split('/')[0])>LAST}
@@ -60,18 +62,37 @@ print(json.dumps(dict(history=h,reports=reports,age=time.time()-os.stat('history
     rows=data['history']
     if not rows:return
     assert len(rows)==rows[-1]['step']
-    counts=[r.pop('counts') for r in rows]
-    write(out/'counts.json',json.dumps(counts).encode())
+    if not sl:
+        counts=[r.pop('counts') for r in rows]
+        write(out/'counts.json',json.dumps(counts).encode())
     def update():
-        write(out/'run.json',json.dumps(dict(rows=rows,ready=ready,limit=250+max(ready or [0 if triple or mmd else 250]),updated=time.time(),alive=data['age']<180,stopped=data['stopped'],free=data['free'])).encode())
+        if sl:
+            counts=[]
+            for n in ready:
+                ev=json.loads((out/str(n)/'progress.json').read_bytes())['files']['reuse/eval.json']
+                batch=sorted(c for e in ev for c in e['counts'])
+                counts.append(batch)
+                if n<=len(rows):
+                    rows[n-1].update(valid=len(batch),nodes=sum(batch)/len(batch),
+                        **{k:sum(e[k] for e in ev)/4 for k in ['quality','mmdTerm','reward']})
+            write(out/'counts.json',json.dumps(counts).encode())
+            checkpoints=[]
+            for n in ready:
+                if n>len(rows):continue
+                block=rows[n-5000:n]
+                checkpoints.append(dict(rows[n-1],**{k:sum(r[k] for r in block)/5000 for k in ('loss','keeperLL','nonkeeperLL','update')}))
+            write(out/'dashboard.json',json.dumps(dict(rows=checkpoints,ready=ready,current=len(rows),
+                limit=max(ready or [0])+5000,updated=time.time(),alive=data['age']<180,stopped=data['stopped'])).encode())
+        write(out/'run.json',json.dumps(dict(rows=rows,ready=ready,limit=(max(ready or [0])//5000+1)*5000 if sl else 250+max(ready or [0 if triple or mmd else 250]),updated=time.time(),alive=data['age']<180,stopped=data['stopped'],free=data['free'])).encode())
     update()
     print(time.ctime(),len(rows),ready,flush=True)
     if not ready and not (triple or mmd):publish(250,None);ready.append(250);update()
     for n in sorted(map(int,data['reports'])):
+        if sl and n%5000:continue
         publish(n,data['reports'][str(n)])
         ready.append(n);update()
 if __name__=='__main__':
     while True:
         mirror()
         if (out/"run.json").exists() and json.loads((out/"run.json").read_text()).get("stopped"):break
-        time.sleep(25)
+        time.sleep(5 if sl else 25)

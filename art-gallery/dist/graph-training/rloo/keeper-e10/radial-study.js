@@ -1,9 +1,10 @@
-export async function radialStudy(container,ready){
+export async function radialStudy(container,ready,run='mmd9'){
  const keys=['keepers',0,...ready]
- const data=await Promise.all(keys.map(async k=>{
-   const a=await (await fetch('radial-study/'+k+'.json')).json()
+ async function load(k){
+   const a=await (await fetch((run==='sl9'&&Number(k)>0?'sl9/radial/':'radial-study/')+k+'.json')).json()
    return a.sort((x,y)=>y.q-x.q)
- }))
+ }
+ const data=await Promise.all(keys.map(load))
  container.hidden=false
  container.innerHTML=`<nav><h2>Radial symmetry</h2><select aria-label="Symmetry threshold"><option>Standard</option><option>Strict</option><option>Broad</option></select></nav>
  <p class="baseline"></p>
@@ -48,4 +49,13 @@ export async function radialStudy(container,ready){
  }
  threshold.onchange=paint;bank.onchange=filter.onchange=gallery;paint()
  if(location.hash==="#radial")container.scrollIntoView()
+ return async steps=>{
+  const added=steps.filter(k=>!keys.includes(k))
+  const rows=await Promise.all(added.map(load))
+  const latest=bank.selectedIndex===keys.length-1
+  for(const k of added)bank.add(new Option(label(k),keys.push(k)-1))
+  data.push(...rows)
+  if(latest)bank.selectedIndex=keys.length-1
+  paint()
+ }
 }

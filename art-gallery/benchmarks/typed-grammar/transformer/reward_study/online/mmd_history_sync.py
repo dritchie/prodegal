@@ -7,7 +7,7 @@ def update(folder,steps):
     rows=json.loads(dest.read_bytes()) if dest.exists() else []
     missing=sorted(set(steps)-{r['step'] for r in rows})
     if not missing:return
-    cmd='cd ~/prodegal/benchmarks/typed-grammar/portable/runtime/scratch/keeper12088 && source ../../../env.sh && python grammar_mmd_history.py '+' '.join(str(int(n)) for n in missing)
+    cmd='cd ~/prodegal/benchmarks/typed-grammar/portable/runtime/scratch/keeper12088 && source ../../../env.sh && python grammar_mmd_history.py '+('--supervised ' if folder.name=='sl9' else '')+' '.join(str(int(n)) for n in missing)
     raw=subprocess.check_output([sys.executable,'../../../../title-lora/cuda/remote.py','--host','kalachakra',cmd],cwd=here,timeout=300)
     added=json.loads(raw.splitlines()[-1])
     assert [r['step'] for r in added]==missing
