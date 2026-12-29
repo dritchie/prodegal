@@ -52,7 +52,8 @@ def image_features(im):
         edge=float((np.abs(np.diff(light,axis=0)).mean()+np.abs(np.diff(light,axis=1)).mean())/2),
         dark=float((light<.05).mean()>.95),solid=float((a==a[0,0]).all()))
 def summary(rows):
-    result={k:float(np.mean([r[k] for r in rows])) for k in ('q','nodes','bright','contrast','color','edge','dark','solid','near')}
+    result={k:float(np.mean([r[k] for r in rows])) for k in ('q','nodes','bright','contrast','color','edge','dark','solid')}
+    if 'near' in rows[0]:result['near']=float(np.mean([r['near'] for r in rows]))
     result['groups']=grouped_rates(rows)
     result['ops']={k:v/len(rows) for k,v in Counter(op for r in rows for op in set(r['ops'])).items()}
     result["hybrid"]=sum(any(op.startswith("hybrid/") for op in r["ops"]) for r in rows)/len(rows)
@@ -69,7 +70,7 @@ def report():
             folder=root/arm/f'eval{j}'
             rows=json.loads(gzip.decompress((folder/'rows.gz').read_bytes()))
             data=np.load(folder/'features.npz')
-            vectors.extend(data['x'])
+            if '--mmd' not in sys.argv:vectors.extend(data['x'])
             errors.update(str(r.get('error','unknown')) for r in rows if 'q' not in r)
             for i in data['ix']:
                 src=folder/f'{i}.webp';r=rows[i]
@@ -77,10 +78,11 @@ def report():
                 assert lookup[key]['sha']==hashlib.sha256(src.read_bytes()).hexdigest() and r['q']==lookup[key]['q']
                 with Image.open(src) as im:stats=image_features(im)
                 records.append(dict(file=key,q=r['q'],nodes=r['nodes'],ops=r['ops'],**stats))
-        x=np.array(vectors,dtype=float)
-        x/=np.linalg.norm(x,axis=1,keepdims=True)
-        sim=x@x.T;np.fill_diagonal(sim,-np.inf)
-        for i,r in enumerate(records):r['near']=float(sim[i].max())
+        if vectors:
+            x=np.array(vectors,dtype=float)
+            x/=np.linalg.norm(x,axis=1,keepdims=True)
+            sim=x@x.T;np.fill_diagonal(sim,-np.inf)
+            for i,r in enumerate(records):r['near']=float(sim[i].max())
         records.sort(key=lambda r:r['q'])
         selected=records[:24]+records[-24:]+records[24:-24:20]
         for r in selected:
@@ -91,6 +93,11 @@ def report():
                 high=records[-24:][::-1],low=records[:24],middle=records[24:-24:20],
                 duplicates=len(records)-len(set(r['sha'] for r in lookup.values())),errors=errors)
     write(out/'trends.json',result)
+    if '--mmd' in sys.argv:
+        from radial_study import checkpoint
+        checkpoint(int(sys.argv[1]))
+        from mmd_history_sync import update
+        update(out.parent,range(0,int(sys.argv[1])+1,250))
 
 def backfill_groups():
     """Recompute graph-level unions without changing archived renders or scores."""

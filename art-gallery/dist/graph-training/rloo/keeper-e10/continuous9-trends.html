@@ -14,10 +14,11 @@ main{grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr))}main a{b
 <nav><a href="training.html?run=continuous9">← Live training</a><a href="grammar-active3-results.html">Reward model ↗</a></nav>
 <h1>What changed after 250 batches?</h1>
 <p>Four evaluation batches per policy, using the same seed schedule. Each starts with 512 unfiltered attempts. The Round 3 four-expert classifier scores successful renders. These 384 × 384 diagnostic images have no human votes.</p>
+<div id="mmdHistory" hidden></div><div id="radial" hidden></div>
 <nav><h2>Image and graph summary</h2><select id="slice" aria-label="Score range"><option value="all">All successful draws</option><option value="top">Highest 50</option><option value="bottom">Lowest 50</option></select></nav>
 <section id="stats"></section>
 <details><summary>How to read the measurements</summary>
-<p>Dark counts images with more than 95% of pixels below 5% luminance. Solid requires exactly one RGB value. Color measures opponent-channel variation and mean chroma. Edge is mean absolute adjacent luminance change. Contrast is luminance standard deviation. Nearest similarity averages the largest DINO cosine against another draw from that policy, before centering. Node counts include generated operations that may be unreachable.</p></details>
+<p>Dark counts images with more than 95% of pixels below 5% luminance. Solid requires exactly one RGB value. Color measures opponent-channel variation and mean chroma. Edge is mean absolute adjacent luminance change. Contrast is luminance standard deviation. <span id="nearestNote">Nearest similarity averages the largest DINO cosine against another draw from that policy, before centering.</span> Node counts include generated operations that may be unreachable.</p></details>
 <nav><h2>Operation frequency</h2><label>Compare epoch 9 with <select id="step" aria-label="Reported checkpoint"></select></label></nav>
 <p>Each graph counts once per operation across all roles. Differences show the selected step minus each reference in percentage points. Select a column to sort. The score filter applies only to generated draws. Training keepers include all <span id="nkeep"></span> positive examples used to fit the classifier across four studies.</p>
 <section id="ops"></section>
@@ -54,6 +55,7 @@ async function selectStep(n){
   labels.push('Step '+k)
   dirs.push(run+'/'+k+'/')
  })
+ showDistance?.(n)
  step=n;data=next;names=labels;paths=dirs;arms=Object.keys(data)
  const url=new URL(location.href)
  if(n)url.searchParams.set('step',n)
@@ -93,7 +95,7 @@ function render(){
  const base=paths[$('#arm').selectedIndex]
  const stats=arms.map(k=>data[k][$('#slice').value])
  $('#hybrids').textContent='Hybrid prevalence · '+stats.map((s,i)=>names[i]+' '+(s.hybrid==null?'—':pct(s.hybrid))).join(' · ')
- table('#stats',['Policy','Score','Nodes','Dark','Solid','Light','Contrast','Color','Edge','Nearest similarity'],stats.map((s,i)=>[names[i],pct(s.q),s.nodes.toFixed(1),pct(s.dark),pct(s.solid),...[s.bright,s.contrast,s.color,s.edge,s.near].map(num)]))
+ table('#stats',['Policy','Score','Nodes','Dark','Solid','Light','Contrast','Color','Edge',...(run==='mmd9'?[]:['Nearest similarity'])],stats.map((s,i)=>[names[i],pct(s.q),s.nodes.toFixed(1),pct(s.dark),pct(s.solid),...[s.bright,s.contrast,s.color,s.edge,...(run==='mmd9'?[]:[s.near])].map(num)]))
  if(step)operations()
  $('#errors').replaceChildren(...arms.map((k,i)=>{const p=document.createElement('p');p.textContent=names[i]+' · '+data[k].duplicates+' exact repeats · '+Object.entries(data[k].errors).map(([error,n])=>n+' × '+error).join(' · ');return p}))
  const rows=data[$('#arm').value][$('#which').value]
@@ -101,6 +103,13 @@ function render(){
 }
 for(const id of ['#slice','#arm','#which'])$(id).onchange=render
 picker.onchange=()=>selectStep(Number(picker.value))
+let showDistance
+if(run==='mmd9'){
+ $('#nearestNote').hidden=true
+ import('./radial-study.js').then(m=>m.radialStudy($('#radial'),ready)).catch(console.error)
+ try{showDistance=await (await import('./mmd-history.js')).historyPlot($('#mmdHistory'),selectStep)}
+ catch(e){console.error(e)}
+}
 const requested=Number(new URLSearchParams(location.search).get('step'))
 if(!ready.length){
  for(const el of [picker.closest('nav'),$('#ops').previousElementSibling,$('#ops')])el.style.display="none"
