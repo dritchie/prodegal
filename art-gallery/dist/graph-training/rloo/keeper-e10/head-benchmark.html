@@ -1,0 +1,79 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>How well do keeper heads hold up?</title>
+<style>
+:root{color-scheme:dark;background:#101514;color:#e6eae4;font:15px/1.5 system-ui}body{max-width:1440px;margin:3vw auto;padding:0 3vw 6vw}a,summary{color:#a4e6c3}h1,h2{font:normal clamp(32px,4vw,55px) Georgia;letter-spacing:-.03em;margin:24px 0 6px}h2{font-size:30px;margin-top:38px}p{max-width:92ch;color:#c2cdca}b,strong{color:#f2f5ed}nav{display:flex;align-items:center;gap:15px;flex-wrap:wrap}select,button{font:inherit;padding:7px 11px;color:inherit;background:#202d29;border-radius:6px;border:1px solid #4c635b;cursor:pointer}table{border-collapse:collapse;font-size:14px;width:100%;font-variant-numeric:tabular-nums}th,td{padding:8px;text-align:right;white-space:nowrap;border-bottom:1px solid #303e39}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#141b19}th{color:#b6d6c8}tr:hover td{background:#253b32}article{overflow:auto}summary{cursor:pointer;margin:14px 0}.ok,.best{color:#a2f4be}.no{color:#ffba93}.best{background:#203e30;font-weight:bold}.dim,small{color:#a4b2ae}#plots{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}svg{background:#161e1c;border-radius:8px;width:100%;display:block}text{fill:#c6d1cd;font:12px system-ui}#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(154px,1fr));gap:15px;margin-top:18px}#cards img{width:100%;aspect-ratio:1;display:block;margin-bottom:5px}#cards a{text-decoration:none;font-size:13px}#legend{display:flex;gap:15px;flex-wrap:wrap}#op{max-height:400px}#op th{position:sticky;top:0;background:#24302b;z-index:1}@media(max-width:820px){#plots{grid-template-columns:1fr}}
+</style>
+<nav><a href="training-keepers.html">Training keepers</a><a href="training.html?run=prune9">Live training</a><a href="epoch9-node-scores.html">Node associations</a><a href="head-bench/results.csv" download>Download results ↓</a></nav>
+<h1>How well do keeper heads hold up?</h1>
+<p>Each head learned from the same 21,725 judgments. We tested it on 5,363 held-out images and 3,000 blind votes from four RL checkpoints. The live model is the original MoE.</p>
+<nav><label>Blind survey <select id="arm"><option value="all">All four checkpoints</option><option value="recent">Both step 6000 runs</option><option value="old">Both older runs</option></select></label><label><input type="checkbox" id="extra"> Show individual encoders and optimizer control</label></nav>
+<h2>Ranking and calibration</h2>
+<p>AP is average precision. Higher is better. The first two columns use the original holdout and its random subset. Remaining columns use the selected blind surveys. Each checkpoint contributes equally. Top 50 compares the average prediction with the fraction you actually kept.</p>
+<article id="metrics"></article>
+<p class="dim" id="summary"></p>
+<h2>What happens under stronger selection?</h2>
+<p>Draw N different images at random from one checkpoint and choose the highest-scoring one. The curves give the exact expected outcomes over those draws. Breadth counts effective visual clusters among winners, using the same 48 frozen DINO clusters as the dashboard.</p>
+<div id="legend"></div><div id="plots"></div><article id="sim"></article>
+<p class="dim">Intervals show paired 95% bootstrap differences in percentage points versus the current MoE. They resample images within each fixed checkpoint 1,500 times. They do not cover variation across future policies or multiple model comparisons. Large N puts most of the weight on very few images.</p>
+<h2>Inspect the picks</h2>
+<nav><select id="model" aria-label="Reward head"></select><select id="filter" aria-label="Filter"><option value="all">All top 50</option><option value="diff">Outside the original MoE top 50</option><option value="miss">You passed</option><option value="keep">You kept</option><option value="shared">All six picked, you passed</option></select></nav>
+<p id="caption"></p><div id="cards"></div>
+<h2>Epoch 9 operation associations</h2>
+<p>For 1,142 unfiltered epoch 9 renders, each column correlates node presence with the raw predicted score. The first row compares those 80 correlations with your training keeper gaps. The second counts effective clusters in the top 100 epoch 9 images. The final column is your keeper-minus-non-keeper frequency gap in percentage points.</p>
+<article id="op"></article>
+<details><summary>Training and evaluation details</summary>
+<p>The production MoE combines a global linear score with four gated linear corrections. Spectral uses a squared-logit penalty of 0.001 on mean BCE in place of global weight decay, retaining the gate and expert regularizers. The optimizer control fits the original weight penalty with the same Adam procedure. The deployed baseline used L-BFGS.</p>
+<p>The 32 learned projections use tanh, a Gaussian response, or a piecewise-linear spline with nine knots and constant tails. All use frozen TIPS and SigLIP features. Three seeds are averaged in logit space for each nonlinear head. The ensemble averages three separately fitted linear logits from TIPS, SigLIP and DINOv2. Conservative subtracts one standard deviation before the sigmoid. These are experimental settings, not exhaustive hyperparameter searches.</p>
+<p>New fits select epoch using an internal family split, then refit on the full training set. The original holdout includes 2,363 random images and 3,000 held-out survey images. The four later-policy tests use 750 images each. Each was reviewed at 900 px and scored from a 384 px render or downsample. The older two use the earlier grammar. Results are retrospective. A fixed candidate pool cannot show how RL would adapt to a new reward.</p>
+</details>
+<script type="module">
+const $=s=>document.querySelector(s),{models:m,arms,sizes,names,gaps}=await(await fetch('head-bench/results.json')).json()
+const labels={base:'Current MoE',spectral:'Spectral MoE',tanh:'Tanh',gaussian:'Gaussian',spline:'Spline',ensemble:'Encoder mean',conservative:'Conservative',control:'Adam MoE',tips:'TIPS',siglip:'SigLIP',dino:'DINOv2'}
+const armName={'1750':'Older · 1750','3620':'Older · 3620',Single:'Single · 6000',Triple:'Triple · 6000'}
+const colors=['#f3f6ec','#ffc67d','#76ccff','#72f1a6','#be9fff','#ff9797','#8ba7aa','#f1a7da','#bebe76','#98afff','#c6b09a']
+const all=Object.keys(labels),avg=a=>a.reduce((s,x)=>s+x,0)/a.length,pct=x=>(x*100).toFixed(1)+'%',f=x=>x.toFixed(3),interval=a=>a.map(x=>(x*100).toFixed(1)).join(' to ')
+arms.forEach(k=>$('#arm').add(new Option(armName[k],k)))
+let subset,keys,group
+const mean=(k,fn)=>avg(subset.map(a=>fn(m[k].arms[a])))
+function table(selector,header,rows){
+ $(selector).innerHTML='<table><thead><tr>'+header.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+function plot(j,title){
+ let s='<svg viewBox="0 0 540 255"><text x="16" y="23" style="font-weight:bold">'+title+'</text>'
+ const max=j?30:1,Y=v=>218-174*v/max,X=i=>48+i*66
+ for(let i=0;i<=4;i++){
+ const v=max*i/4,y=Y(v)
+ s+='<path d="M45 '+y+'H515" stroke="#36433e"/><text x="38" y="'+(y+4)+'" text-anchor="end">'+(j?v:pct(v).replace('.0',''))+'</text>'
+ }
+ sizes.forEach((n,i)=>s+='<text x="'+X(i)+'" y="240" text-anchor="middle">'+n+'</text>')
+ for(const k of keys){
+ const vals=sizes.map((n,i)=>mean(k,v=>v.curve[i][j])),c=colors[all.indexOf(k)]
+ s+='<polyline fill="none" stroke="'+c+'" stroke-width="2" points="'+vals.map((v,i)=>X(i)+','+Y(v)).join(' ')+'"><title>'+labels[k]+'</title></polyline>'
+ vals.forEach((v,i)=>s+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3" fill="'+c+'"><title>'+labels[k]+' · '+sizes[i]+' draws · '+(j?v.toFixed(2):pct(v))+'</title></circle>')
+ }
+ return s+'</svg>'
+}
+function gallery(){
+ const k=$('#model').value,mode=$('#filter').value
+ const arr=subset.flatMap(a=>m[k].arms[a].top.map(([path,y,p],i)=>({path,y,p,i,a})))
+ const matches=(k,t)=>m[k].arms[t.a].top.some(v=>v[0]===t.path)
+ const rows=arr.filter(t=>mode==='all'||mode==='diff'&&!matches('base',t)||mode==='miss'&&!t.y||mode==='keep'&&t.y||mode==='shared'&&!t.y&&all.slice(0,6).every(k=>matches(k,t))).sort((a,b)=>b.p-a.p)
+ $('#caption').textContent=rows.length+' images · '+rows.filter(t=>t.y).length+' kept. Open any image at 900 × 900.'
+ $('#cards').innerHTML=rows.map(t=>'<a target="_blank" href="'+t.path+'"><img loading="lazy" src="'+t.path+'" alt="Draw from '+armName[t.a]+'"><span class="'+(t.y?'ok':'no')+'">'+(t.y?'Kept':'Passed')+'</span> · '+pct(t.p)+'<br><small>'+armName[t.a]+' · #'+(t.i+1)+'</small></a>').join('')
+}
+function show(){
+ group=$('#arm').value;subset=({all:arms,old:arms.slice(0,2),recent:arms.slice(2)})[group]||[group]
+ keys=all.slice(0,$('#extra').checked?11:7)
+ const prev=$('#model').value
+ $('#model').replaceChildren(...keys.map(k=>new Option(labels[k],k)))
+ $('#model').value=keys.includes(prev)?prev:'gaussian'
+ const ci=(k,i)=>k==='base'?'Reference':m[k][group]?interval(m[k][group][i]):'—'
+ table('#metrics',['Head','Held-out AP','Random AP','Blind AP','Δ AP interval','ROC AUC','Log loss ↓','Top 50 predicted','Top 50 kept','Effective clusters'],keys.map(k=>[labels[k],f(m[k].full.ap),f(m[k].random.ap),f(mean(k,v=>v.ap)),ci(k,0),f(mean(k,v=>v.auc)),f(mean(k,v=>v.loss)),pct(mean(k,v=>v.score)),pct(mean(k,v=>v.kept/50)),mean(k,v=>v.breadth).toFixed(2)]))
+ $('#summary').textContent=subset.map(a=>armName[a]+' · '+m.base.arms[a].positive+' of 750 kept').join('　')
+ $('#legend').innerHTML=keys.map(k=>'<span style="color:'+colors[all.indexOf(k)]+'">● '+labels[k]+'</span>').join('')
+ $('#plots').innerHTML=plot(0,'Keeper rate by candidate count')+plot(1,'Effective clusters by candidate count')
+ table('#sim',['Head',...sizes.map(n=>'N = '+n),'Δ at 64 interval','Clusters at 64'],keys.map(k=>[labels[k],...sizes.map((n,i)=>pct(mean(k,v=>v.curve[i][0]))),ci(k,1),mean(k,v=>v.curve[6][1]).toFixed(2)]))
+ table('#op',['Family',...keys.map(k=>labels[k]),'Gap (pp)'],[['Correlation with gap',...keys.map(k=>f(m[k].corr)),'—'],['Effective clusters',...keys.map(k=>m[k].breadth.toFixed(1)),'—'],...names.map((n,i)=>[n,...keys.map(k=>f(m[k].ops[i])),gaps[i].toFixed(2)])])
+ gallery()
+}
+$('#arm').onchange=$('#extra').onchange=show;$('#model').onchange=$('#filter').onchange=gallery;show()
+</script>

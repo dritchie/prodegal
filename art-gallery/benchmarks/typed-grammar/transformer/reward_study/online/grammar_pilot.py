@@ -14,8 +14,16 @@ guard_palette()
 
 extended='--to250' in sys.argv
 triple='--triple' in sys.argv
-out=Path('triple9' if triple else 'continuous9' if '--continuous' in sys.argv else 'pilot250' if extended else 'pilot50')
+sat='--sat' in sys.argv
+prune='--prune' in sys.argv
+assert not prune or sat
+assert not sat or triple
+out=Path('prune9' if prune else 'sat9' if sat else 'triple9' if triple else 'continuous9' if '--continuous' in sys.argv else 'pilot250' if extended else 'pilot50')
 out.mkdir(exist_ok=True)
+if prune:
+    import grammar_prune_reward as pruning
+    bridge=pruning.pruning_bridge
+    prior=json.loads((out/'prior.json').read_text())
 guard=(out/'lock').open('a')
 fcntl.flock(guard,fcntl.LOCK_EX|fcntl.LOCK_NB)
 original_hidden=Network.hidden
@@ -29,7 +37,10 @@ ids={v:i for i,v in enumerate(data.vocab)}
 dino=DinoDPP('.')
 if triple:
     from grammar_triple import Triple
-    mixture=Triple(dino,ref,data.vocab,original_hidden)
+    mixture=Triple(dino,ref,data.vocab,original_hidden,saturated=sat)
+    if sat:
+        from grammar_breadth import Breadth
+        breadth=Breadth(out/'reference.npz')
 head=np.load('active3/combo_moe10-0.npz')
 assert np.array_equal(head['config'],[4,1,.01])
 arms={'baseline':(1,1e-6),'reuse':(2,1e-6),'double':(1,2e-6)}
@@ -68,6 +79,7 @@ def trace(proc,row):
             if isinstance(r,list):hist[i].append((ids[x],0.,r))
             elif r and 'k' in r:hist[i].append((2,values.pop(0),[]))
         assert not values
+    if prune and 'init' in row:row['retainNodes']=True
     state=original(proc,row)
     return state
 def physical_trace(x,s):
@@ -84,9 +96,9 @@ def draw(js,seed):
     assert all(len(h)==r['length'] for h,r in zip(hist,rows))
     return rows,hist
 
-def pixels(renderer,rows,folder):
+def pixels(renderer,rows,folder,auditing=False):
     images={}
-    crash=folder/'cuda-recovery.json'
+    crash=folder/('audit-recovery.json' if auditing else 'cuda-recovery.json')
     bad=json.loads(crash.read_bytes()) if crash.exists() else []
     def run(ix):
         if ix in bad:
@@ -108,7 +120,7 @@ def pixels(renderer,rows,folder):
             else:run(ix[:len(ix)//2]);run(ix[len(ix)//2:])
     valid=[i for i,r in enumerate(rows) if 'g' in r]
     for j in range(0,len(valid),16):run(valid[j:j+16])
-    assert len(images)>=.9*B
+    if not auditing:assert len(images)>=.9*B
     return images
 def predict(x,m):
     h=x-m['center']
@@ -162,6 +174,16 @@ def collect(renderer,js,folder,seed,keep):
         if keep:np.savez(folder/'kernels.npz',early=mixture.features[1],graph=mixture.features[2])
     else:
         r,v,g,c,u=credit(q,x,nodes,cfg['scale'],center=dino.center)
+    diagnostics={}
+    if prune:
+        start=time.monotonic()
+        costs,diagnostics=pruning.audit(rows,ix,images,seed,prior,lambda msg:original(js,msg),
+            lambda alt:pixels(renderer,alt,folder,auditing=True))
+        base=v.copy()
+        r,v=pruning.subtract(r,v,costs)
+        c=c+costs
+        assert np.allclose(v-base,(costs.mean()-costs)*len(v)/(len(v)-1))
+        diagnostics.update(auditSeconds=time.monotonic()-start,advShift=float(np.std(v-base)))
     adv=np.full(B,-10.)
     adv[ix]=v
     assert np.isfinite(adv).all()
@@ -172,6 +194,8 @@ def collect(renderer,js,folder,seed,keep):
         utility=float((u*cfg['scale']*len(ix)-c.sum()-10*(B-len(ix)))/B),
         nodes=float(nodes.mean()),diversity=float(1-sim.max(1).mean()),generate=generated-tick,render=rendered-generated,score=scored-rendered,
         solid=sum(im.getextrema()[0][0]==im.getextrema()[0][1] and all(l==h for l,h in im.getextrema()) for im in images.values()))
+    meta.update(diagnostics)
+    if sat:meta.update(breadth.measure(x,q))
     for k,i in enumerate(ix):
         rows[i].update(q=float(q[k]),reward=float(r[k]),nodes=int(nodes[k]))
         if keep:images[i].save(folder/f'{i}.webp','WEBP',lossless=True,method=1)

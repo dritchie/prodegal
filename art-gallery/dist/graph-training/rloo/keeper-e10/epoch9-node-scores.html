@@ -1,0 +1,77 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Epoch 9 · Node correlations</title>
+<style>
+:root{color-scheme:dark;background:#121615;color:#eeeae2;font:15px/1.5 system-ui}
+body{margin:3vw auto;width:94%;max-width:1750px}h1{font:normal clamp(32px,4vw,58px) Georgia;margin:25px 0 8px}p,details{color:#b9c9bf;max-width:95ch}a,summary{color:#96dfb0}nav{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:18px 0}button,select,input{font:inherit;color:inherit;background:#222a28;border:1px solid #475750;border-radius:5px;padding:8px;cursor:pointer}table{width:100%;border-spacing:0;font-variant-numeric:tabular-nums;font-size:14px}th,td{padding:8px;border-bottom:1px solid #343e3b;text-align:right;white-space:nowrap}th{position:sticky;top:0;background:#212926;z-index:1;cursor:pointer}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#171c1a}th:first-child{z-index:2}tr:hover td{background-color:#2c3933}summary{cursor:pointer}.up{color:#9de2b1}.down{color:#ffaf89}.rare{color:#edca82}#wrap{overflow:auto;max-height:68vh}#count{margin-left:auto}td:nth-child(3){min-width:126px;font-weight:bold}small{color:#aebdb6}
+</style>
+<a href="training.html?run=prune9">← Training</a>　<a href="epoch9-node-scores.csv" download>Download all rows ↓</a>
+<h1>Node presence and keeper choices</h1>
+<p id="stats"></p>
+<p><b>Training votes</b> · 2,513 keepers and 19,212 non-keepers, excluding held-out examples. <b>Keeper gap</b> is the percentage of keepers containing the node minus the percentage of non-keepers containing it. Positive values mean the node appeared more often in your keepers.</p>
+<p><b>Disagreement</b> is the absolute gap in percentile ranks. Sort high for disagreement or low for agreement. “Score ↑” and “Votes ↑” identify which ranks the node higher. Ranks use the full grouping, so filtering keeps them stable.</p>
+<details><summary>How to read the estimates</summary>
+<p>Compare the direction of the keeper gap with <b>Score r</b>, the correlation in unfiltered epoch 9 draws. They have different units and come from different samples. The training surveys included active sampling.</p>
+<p><b>Vote r</b> correlates presence with the binary training label. <b>Kept with / without</b> are your selection rates conditional on node presence. The prediction and vote correlations have different outcome scales. The adjusted p column tests only the prediction correlation.</p><p>Each graph counts once, even if a node appears repeatedly. Exact types are grammar operations. Families use the trends dashboard’s grouping, including a single hybrid family. Scores are raw probabilities from the same frozen Round 3 keeper classifier at 384 × 384. The nine batches come from the first pre-update draw and both pilot evaluation sets. No trained-policy draws are included.</p>
+<p><b>r</b> is the Pearson correlation between presence (0 or 1) and predicted probability. <b>Gap</b> is mean with minus mean without in percentage points. <b>Rank r</b> uses score ranks to reduce the influence of extreme predictions. <b>Size r</b> removes each exact node count’s mean from both variables first. None isolates causal effects or controls for accompanying operations.</p>
+<p><b>Adjusted p</b> uses 20,000 two-sided score permutations and Benjamini–Hochberg correction over 253 variable rows across both views. Green values meet the exploratory 5% threshold. Amber counts mark fewer than 20 draws on one side. A dash means the comparison is undefined. <span id="cut"></span></p></details>
+<nav><select id="mode" aria-label="Analysis"><option>Comparison</option><option>Predictions</option><option>Training votes</option></select><select id="view" aria-label="Grouping"><option>Family</option><option>Exact</option></select><input type="search" id="search" placeholder="Search nodes" aria-label="Search nodes"><label><input type="checkbox" id="common"> ≥20 on each side in epoch 9</label><label><input type="checkbox" id="sig"> Score p (adjusted) ≤ .05</label><span id="count"></span></nav>
+<div id="wrap"><table><caption style="text-align:left;background:#202e29;padding:12px;font-size:15px"><b>Score r vs. keeper gap</b>　<span class="up" id="correlations" aria-live="polite"></span></caption><thead><tr></tr></thead><tbody></tbody></table></div>
+<small>Click a column to sort. Green bars indicate positive correlation and orange bars indicate negative correlation. The bar scale spans −0.25 to +0.25.</small>
+<script type="module">
+const $=s=>document.querySelector(s),a=await (await fetch('epoch9-node-scores.json')).json()
+$('#stats').textContent='Epoch 9 before RL · '+a.n.toLocaleString()+' unfiltered renders from '+a.total.toLocaleString()+' draws · Mean prediction '+a.mean.toFixed(2)+'% · Median '+a.median.toFixed(2)+'%. These are model predictions, not votes.'
+$('#cut').textContent='Top 10% reports the share of graphs with this node scoring at least '+a.threshold.toFixed(2)+'%.'
+const predictions={node:'Node',present:'With',r:'r',mean_with:'Mean with',mean_without:'Without',gap_pp:'Gap (pp)',adjusted_p:'Adjusted p',rank_r:'Rank r',size_r:'Size r',median_with:'Median with',median_without:'Without',top_decile_pct:'Top 10%',absent:'Absent'}
+let key='r',dir=-1
+function ranks(values){
+ const sorted=[...values].sort((a,b)=>a-b)
+ return values.map(v=>(sorted.indexOf(v)+sorted.lastIndexOf(v))/2)
+}
+for(const view of ['Family','Exact']){
+ const group=a.rows.filter(d=>d.view===view&&Number.isFinite(d.r)&&Number.isFinite(d.keeper_gap_pp))
+ const score=ranks(group.map(d=>d.r)),votes=ranks(group.map(d=>d.keeper_gap_pp))
+ group.forEach((d,i)=>{
+  d.scoreRank=100*score[i]/(group.length-1)
+  d.voteRank=100*votes[i]/(group.length-1)
+  d.disagreement=Math.abs(d.scoreRank-d.voteRank)
+ })
+}
+function correlation(x,y){
+ if(new Set(x).size<2||new Set(y).size<2)return '—'
+ const mean=v=>v.reduce((s,t)=>s+t,0)/v.length
+ const mx=mean(x),my=mean(y)
+ let xx=0,yy=0,xy=0
+ x.forEach((v,i)=>{const a=v-mx,b=y[i]-my;xx+=a*a;yy+=b*b;xy+=a*b})
+ return (xy/Math.sqrt(xx*yy)).toFixed(3)
+}
+function render(){
+ const columns=$('#mode').value==='Comparison'?{node:'Node',present:'Epoch 9 n',r:'Score r',keeper_gap_pp:'Keeper gap (pp)',disagreement:'Disagreement',keeper_pct:'Keepers',nonkeeper_pct:'Non-keepers',epoch_pct:'Epoch 9',vote_r:'Vote r',keeper_n:'Kept count',mean_with:'Score with',mean_without:'Without',adjusted_p:'Adjusted p'}:$('#mode').value==='Predictions'?predictions:{node:'Node',reviewed_n:'Reviewed count',vote_r:'Vote r',keeper_n:'Kept count',keeper_gap_pp:'Keeper gap (pp)',disagreement:'Disagreement',keeper_pct:'Keepers',nonkeeper_pct:'Non-keepers',reviewed_pct:'Reviewed',vote_with:'Kept with',vote_without:'Kept without',r:'Score r'}
+ if(!(key in columns)){key='r';dir=-1}
+ const rows=a.rows.filter(r=>r.view===$('#view').value&&r.node.toLowerCase().includes($('#search').value.toLowerCase())&&(!$('#common').checked||Math.min(r.present,r.absent)>=20)&&(!$('#sig').checked||r.adjusted_p!=null&&r.adjusted_p<=.05))
+ const paired=rows.filter(d=>Number.isFinite(d.r)&&Number.isFinite(d.keeper_gap_pp))
+ const x=paired.map(d=>d.r),y=paired.map(d=>d.keeper_gap_pp)
+ $('#correlations').textContent='Pearson r '+correlation(x,y)+'　·　Spearman ρ '+correlation(ranks(x),ranks(y))+'　·　'+paired.length+' of '+rows.length+' rows with both values'
+ rows.sort((a,b)=>a[key]==null?Number(b[key]!=null):b[key]==null?-1:dir*(typeof a[key]==='string'?a[key].localeCompare(b[key]):a[key]-b[key]))
+ $('#count').textContent=rows.length+' rows'
+ $('thead tr').replaceChildren(...Object.entries(columns).map(([k,t])=>{
+ const th=document.createElement('th');th.textContent=t+(key===k?(dir<0?' ↓':' ↑'):'');th.tabIndex=0
+ th.onclick=()=>{dir=key===k?-dir:['node','adjusted_p'].includes(k)?1:-1;key=k;render()}
+ th.onkeydown=e=>{if(e.key==='Enter')th.click()};return th}))
+ $('tbody').innerHTML=rows.map(r=>'<tr>'+Object.keys(columns).map(k=>{
+ const v=r[k];if(v==null)return '<td>—</td>'
+ if(k==='disagreement'){
+  const label=v===0?'Equal':r.scoreRank>r.voteRank?'Score ↑':'Votes ↑'
+  return '<td title="Score percentile '+r.scoreRank.toFixed(1)+' · Keeper gap percentile '+r.voteRank.toFixed(1)+'">'+v.toFixed(1)+' <small style="display:inline-block;width:55px">'+label+'</small></td>'
+ }
+ if(k==='r'){
+ const l=Math.min(50,Math.abs(v)*200),start=v<0?50-l:50
+ return '<td style="background-image:linear-gradient(to right,transparent '+start+'%,'+(v<0?'#84463795':'#33795195')+' '+start+'% '+(start+l)+'%,transparent '+(start+l)+'%)">'+v.toFixed(3)+'</td>'}
+ if(k==='adjusted_p')return '<td class="'+(v<=.05?'up':'')+'">'+v.toFixed(4)+'</td>'
+ if(k==='node'||k==='present'||k==='absent'||k.endsWith('_n'))return '<td class="'+(v<20?'rare':'')+'">'+v+'</td>'
+ if(k==='gap_pp'||k==='keeper_gap_pp')return '<td class="'+(v<0?'down':'up')+'">'+(v>0?'+':'')+v.toFixed(2)+'</td>'
+ return '<td>'+(k.endsWith('_r')?v.toFixed(3):v.toFixed(2)+'%')+'</td>'
+ }).join('')+'</tr>').join('')
+ $('#wrap').scrollTop=0
+}
+document.querySelectorAll('input,select').forEach(e=>e.oninput=render);render()
+</script>

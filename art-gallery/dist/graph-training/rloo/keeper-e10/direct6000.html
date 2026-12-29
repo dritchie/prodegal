@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Step 6,000 · Blind keeper results</title>
+<style>
+body{margin:3vw auto;padding:0 3vw;background:#15171a;color:#f1eee8;font:16px/1.5 system-ui;max-width:1650px}h1,h2{font:normal 2.4em Georgia;margin:.4em 0}h2{font-size:1.6em}small,a{color:#c9e4bd}p{max-width:80ch}nav{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:0;background:#15171af5;padding:12px 0}select,button{background:#25282c;color:inherit;border:1px solid #555;border-radius:5px;padding:8px;font:inherit}main{display:grid;grid-template-columns:1fr 1fr;gap:3vw}section{min-width:0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(130px,100%),1fr));gap:6px}img{display:block;width:100%;aspect-ratio:1;object-fit:contain}.grid button{padding:0;overflow:hidden;cursor:zoom-in;font-size:12px}dialog{background:#181b1e;color:inherit;max-width:94vw;border:1px solid #666}dialog::backdrop{background:#000d}dialog img{width:min(900px,88vw,72vh)}#caption{max-width:70ch}strong{color:#c9e4bd}
+</style>
+<small>BLIND KEEPER REVIEW · STEP 6,000</small>
+<h1>Original vs. triple-kernel DPP</h1>
+<p>104 of 750 kept (13.87%) vs. 94 of 750 (12.53%). The difference was −1.33 percentage points, with a 95% interval from −4.77 to +2.10.</p>
+<p>Each tile shows the review number and the frozen classifier’s estimate from the reviewed image resized to 384 px. A star marks your keepers. Click for full resolution and graph details.</p>
+<nav><select id="view" aria-label="Selection"><option>Keepers</option><option>Passes</option><option>All draws</option></select>
+<select id="filter" aria-label="Graph filter"><option>All graphs</option></select>
+<select id="order" aria-label="Sort"><option>Review order</option><option>Highest score</option><option>Lowest score</option><option>Most similar to another keeper</option><option>Most distinct from other keepers</option></select></nav>
+<main></main>
+<dialog><button id="close">Close</button> <button id="near">Nearest keeper</button><img alt="Full artwork"><div id="caption"></div></dialog>
+<script type="module">
+const $=s=>document.querySelector(s),dir='live/blind-direct6000-v2/'
+const [manifest,{rows}]=await Promise.all(['manifest','results'].map(n=>fetch(dir+n+'.json').then(r=>r.json())))
+const url=r=>dir+manifest[r.id].file+'.webp',pct=x=>(100*x).toFixed(1)+'%',label=r=>(r.keep?'★ ':'')+'#'+(r.id+1)+' · '+pct(r.q)
+const names=['Original','Triple-kernel'],dialog=$('dialog')
+function show(r){
+ dialog.querySelector('img').src=url(r)
+ $('#caption').textContent=names[r.arm]+' · '+label(r)+' · '+r.nodes+' nodes · '+r.ops.join(', ')
+ $('#near').onclick=()=>show(rows[r.closest])
+ if(!dialog.open)dialog.showModal()
+}
+$('#close').onclick=()=>dialog.close()
+const filters=[()=>true]
+for(const op of ['curl','displace','relief','fold','dihedral','fbm','hybrid'])for(const yes of [true,false]){
+ $('#filter').add(new Option((yes?'With ':'Without ')+op))
+ filters.push(r=>r.ops.includes(op)===yes)
+}
+function draw(){
+ $('main').replaceChildren()
+ names.forEach((name,arm)=>{
+  const group=rows.filter(r=>r.arm===arm&&filters[$('#filter').selectedIndex](r))
+  const kept=group.filter(r=>r.keep).length
+  const list=group.filter(r=>[r.keep,!r.keep,true][$('#view').selectedIndex])
+  const sort=r=>[r.id,-r.q,r.q,-r.similarity,r.similarity][$('#order').selectedIndex]
+  list.sort((a,b)=>sort(a)-sort(b))
+  const panel=document.createElement('section')
+  panel.innerHTML='<h2>'+name+'</h2><p>'+kept+' / '+group.length+' kept · <strong>'+pct(kept/group.length)+'</strong></p><div class="grid"></div>'
+  for(const r of list){
+   const button=document.createElement('button')
+   button.innerHTML='<img loading="lazy" alt="Draw '+(r.id+1)+'" src="'+url(r)+'">'+label(r)
+   button.onclick=()=>show(r)
+   panel.lastChild.append(button)
+  }
+  $('main').append(panel)
+ })
+}
+document.querySelectorAll('select').forEach(s=>s.onchange=draw)
+draw()
+</script></html>

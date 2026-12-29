@@ -6,7 +6,9 @@ from dpp_reward import credit
 weights=(.50,.35,.15)
 
 class Triple:
-    def __init__(self,dino,ref,vocab,hidden):
+    def __init__(self,dino,ref,vocab,hidden,saturated=False):
+        self.saturated=saturated
+        self.weights=(1/3,)*3 if saturated else weights
         self.ref,self.hidden=ref,hidden
         self.op=torch.tensor([k.startswith('op/') for k in vocab],device='cuda')
         self.early=None
@@ -43,7 +45,11 @@ class Triple:
     def compute(self,q,x,nodes,scale,traces,ix):
         self.features=[x,np.concatenate(self.early),self.graph(traces,ix)]
         assert all(len(a)==len(q) and np.isfinite(a).all() for a in self.features)
+        if self.saturated:
+            # Match previous standalone utility at p=.25, invert credit's log link.
+            utility=.4*np.log(3.5)*np.expm1(-np.asarray(q,dtype=float)/.125)/np.expm1(-.25/.125)
+            q=.1*np.expm1(utility/.4)
         parts=[credit(q,a,nodes,scale,center=c) for a,c in zip(self.features,self.centers)]
-        values=tuple(sum(w*v for w,v in zip(weights,vs)) for vs in zip(*parts))
+        values=tuple(sum(w*v for w,v in zip(self.weights,vs)) for vs in zip(*parts))
         np.testing.assert_allclose(values[0],scale*values[2]-values[3],atol=1e-7)
         return values

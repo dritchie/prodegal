@@ -30,12 +30,22 @@ function pack(graph,verify){
  if(verify)assert.deepEqual(a.value,graph)
  return seq
 }
-let pool,ids,keys
+let pool,ids,keys,retainNodes=false
 const emit=x=>console.log(JSON.stringify(x))
 for await(const line of createInterface({input:process.stdin})){
  const r=JSON.parse(line)
  if(r.graph){emit(pack(r.graph,r.verify));continue}
+ if(r.pruningSchema){
+  const {forms}=await import('../language/spec.mjs')
+  emit(Object.fromEntries(Object.entries(forms).map(([k,v])=>[k,v.optional])))
+  continue
+ }
+ if(r.pruningEdit){
+  try{emit(compile(r.pruningEdit))}catch{emit(null)}
+  continue
+ }
  if(r.init){
+  retainNodes=r.retainNodes===true
   ids=new Map(r.vocab.map((v,i)=>[v,i]));keys=new Map(r.keys.map((v,i)=>[v,i]))
   pool=Array.from({length:r.init},()=>r.byte?null:grammar())
   if(r.byte){
@@ -50,7 +60,7 @@ for await(const line of createInterface({input:process.stdin})){
    if(!it)return null
    try{
     const {done,value}=it.next(x)
-    if(done){pool[i]=null;return {g:compile(value),ops:value.map(n=>n.form)}}
+    if(done){pool[i]=null;return {g:compile(value),...(retainNodes?{typed:value}:{}),ops:value.map(n=>n.form)}}
     if(!value[0]){const k=keys.get(value[2]);if(k===undefined)throw Error('unseen field '+value[2]);return {k}}
     const a=value[0].map(s=>ids.get(s)).filter(t=>t!==undefined)
     if(!a.length)throw Error('unseen token')

@@ -1,0 +1,178 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Training keepers · Artwork gallery</title>
+<style>
+:root{color-scheme:dark;background:#101111;color:#f0eee7;font:14px/1.5 system-ui;--tile:145px}
+*{box-sizing:border-box}body{margin:0}header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:28px 2vw 12px;gap:12px}
+h1,h2{font:normal 40px/1.15 Georgia;letter-spacing:-.035em;margin:0}h2{font-size:25px}p{color:#b2b8b5;margin:6px 0}
+a{color:#a4dfbc;text-underline-offset:3px}button,select{font:inherit;color:inherit;cursor:pointer;border-radius:6px;background:#222624;border:1px solid #434b47;padding:7px 10px}
+button:hover,select:hover{background:#35433a}button:focus-visible,a:focus-visible{outline:2px solid #b2edcf;outline-offset:-3px}
+nav{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 2vw;background:#101111f7;border-bottom:1px solid #333835}
+label{display:flex;align-items:center;gap:7px;color:#c5cbc7}select{color:#f3f1ea}
+input{accent-color:#a4dfbc;max-width:100px}#count{margin-left:auto;color:#a4dfbc;font-variant-numeric:tabular-nums}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--tile)),1fr));gap:4px;padding:4px}
+.tile{border:0;padding:0;position:relative;aspect-ratio:1;overflow:hidden;border-radius:0;background:#1a1d1b;scroll-margin-top:135px}
+.tile img{display:block;width:100%;height:100%;object-fit:cover}.tile span{position:absolute;bottom:0;left:0;right:0;text-align:left;padding:25px 8px 6px;background:linear-gradient(transparent,#000c);font:12px system-ui;opacity:0;color:white}
+.tile:hover span,.tile:focus-visible span,main.scores span{opacity:1}.tile:hover{outline:2px solid #e8fff2;outline-offset:-2px}
+dialog{position:fixed;margin:auto;background:#101312;color:inherit;width:fit-content;max-width:99vw;max-height:99dvh;border:1px solid #3e4741;padding:12px;border-radius:9px}dialog::backdrop{background:#070808ee}
+body:has(dialog[open]){overflow:hidden}
+#detail{display:flex;gap:18px;align-items:center}#original{width:min(900px,calc(100vw - 360px),calc(98dvh - 30px));aspect-ratio:1;display:block}
+aside{width:284px;padding:5px 8px 5px 0}.buttons{display:flex;gap:6px;margin-bottom:16px}.buttons button:last-child{margin-left:auto}
+#scores{margin:15px 0;font-variant-numeric:tabular-nums}#scores div{display:flex;justify-content:space-between;padding:5px;border-bottom:1px solid #303734}#scores .active{background:#203d30;color:#b6efcb}
+small{color:#aeb9b2}#more{display:block;margin:22px auto}#more[hidden]{display:none}
+@media(max-width:780px){header{padding:16px 12px 6px}h1{font-size:32px}nav{gap:6px}#detail{display:block}aside{width:100%;padding:8px}#original{width:min(900px,93vw)}:root{--tile:105px}button,select{font-size:13px;padding:6px}}
+#distribution{margin:10px 2vw 15px;font-variant-numeric:tabular-nums}
+#distribution summary{cursor:pointer;color:#a4dfbc}
+#stats{color:#bcc6bf;margin-left:12px;font-size:13px}
+#bars{display:flex;height:142px;align-items:stretch;gap:3px;background:linear-gradient(transparent 49%,#343b37 50%,transparent 51%);border-bottom:1px solid #59675f}
+#bars div{flex:1;display:flex;align-items:end;cursor:crosshair;min-width:0}
+#bars i{width:50%;background:#7fbea1;border-radius:3px 3px 0 0}
+#bars i+i{background:#da9f71}
+#bars div:is(:hover,:focus){background:#ffffff0e;outline:1px solid #979c97}
+#legend{display:flex;gap:6px 22px;align-items:center;flex-wrap:wrap;font-size:13px;margin-top:6px}
+#legend b{color:#91d3b1}#legend b+b{color:#edb284}
+#legend label{margin-left:auto}
+#bars{position:relative;margin-left:37px}#axis{margin-left:37px}
+#bars small{position:absolute;right:calc(100% + 5px);font-size:11px;transform:translateY(50%)}
+#axis{display:flex;justify-content:space-between;font-size:12px;color:#b4bdb8;padding-top:3px}
+#bin{display:block;text-align:right;color:#d2dbd5;font-size:13px;margin:2px 0 4px}
+@media(max-width:650px){#stats{display:block;margin:3px 0}#bars{height:70px}}
+</style>
+<header><div><h1>Training keepers</h1><p>Your selections from four studies. Scores are in-sample predictions on images the models trained on.</p></div>
+<div><a href="head-benchmark.html">Compare models</a>　<a href="epoch9-node-scores.html">Node associations</a></div></header>
+<nav>
+<label>Sort <select id="sort"><option value="shuffle">Shuffled</option><option value="order">Study order</option><option value="spread">Rank disagreement</option></select></label>
+<button id="direction">Shuffle again</button>
+<select id="study" aria-label="Study"><option value="-1">All studies</option></select>
+<label>Size <input id="size" type="range" min="85" max="360" value="145" step="5"></label>
+<label><input id="show" type="checkbox"> Show scores</label>
+<span id="count">Loading…</span>
+</nav>
+<details open id="distribution">
+<summary><b id="histLabel">Keeper scores</b><span id="stats"></span></summary>
+<div id="legend"><b id="positive"></b><b id="negative"></b><label><input id="sqrt" type="checkbox"> Square-root scale</label></div>
+<output id="bin"></output>
+<div id="bars" role="group" aria-label="Number of keepers by score range"></div>
+<div id="axis"><span>0%</span><span>20%</span><span>40%</span><span>60%</span><span>80%</span><span>100%</span></div>
+</details>
+<main></main><button id="more">Load more</button>
+<dialog><div id="detail"><a id="raw" target="_blank"><img id="original" alt="Selected keeper"></a><aside>
+<div class="buttons"><button id="prev" aria-label="Previous">←</button><button id="next" aria-label="Next">→</button><button id="close">Close ×</button></div>
+<h2 id="title"></h2><p id="position"></p><div id="scores"></div><small id="difference"></small>
+<p>← → to browse · Esc to close<br>Open the image for native 900 × 900.</p>
+</aside></div></dialog>
+<script type="module">
+const $=s=>document.querySelector(s),grid=$('main'),modal=$('dialog')
+const labels={base:'Current MoE',spectral:'Spectral MoE',tanh:'Tanh',gaussian:'Gaussian',spline:'Spline',ensemble:'Encoder mean',conservative:'Conservative',control:'Adam MoE',tips:'TIPS',siglip:'SigLIP',dino:'DINOv2'}
+const studies=['Initial','Active 1','Active 2','Active 3']
+const negative=await fetch('keeper-atlas/nonkeepers.json').then(r=>r.json())
+const data=await fetch('keeper-atlas/data.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{$('#count').textContent='Gallery data unavailable';throw e})
+Object.entries(labels).forEach(([k,name])=>$('#sort').add(new Option(name,k)))
+studies.forEach((name,i)=>$('#study').add(new Option(name+' · '+data.filter(r=>r.study===i).length,i)))
+const params=new URLSearchParams(location.search)
+for(const k of ['sort','study'])if(params.has(k)&&[...$('#'+k).options].some(o=>o.value===params.get(k)))$('#'+k).value=params.get(k)
+let asc=params.get('low')==='1',seed=Number(params.get('seed'))||24681,list=[],index=0,shown=0
+const pct=v=>(v*100).toFixed(2)+'%',sort=()=>$('#sort').value
+function shuffle(){
+ let n=seed
+ for(let i=list.length-1;i>0;i--){n=(Math.imul(1664525,n)+1013904223)>>>0;const j=Math.floor(n/4294967296*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+}
+function updateLink(){
+ const url=new URL(location.href)
+ url.search=new URLSearchParams({sort:sort(),study:$('#study').value,low:asc?'1':'0',seed})
+ url.hash=modal.open?list[index].id:''
+ history.replaceState(null,'',url)
+}
+function more(){
+ const stop=Math.min(shown+120,list.length),frag=document.createDocumentFragment()
+ for(;shown<stop;shown++){
+  const i=shown,r=list[i],el=document.createElement('button'),k=sort()
+  el.className='tile';el.setAttribute('aria-label',studies[r.study]+' keeper '+r.id);el.onclick=()=>openAt(i)
+  const span=document.createElement('span'),img=new Image()
+  img.alt='';img.loading=i<32?'eager':'lazy';img.decoding='async';img.src='keeper-atlas/'+r.sha+'.webp'
+  span.textContent=k==='spread'?'Rank gap '+(100*r.spread).toFixed(1)+' pp':labels[k]?labels[k]+' '+pct(r.scores[k]):'MoE '+pct(r.scores.base)
+  el.append(img,span);frag.append(el)
+ }
+ grid.append(frag);$('#more').hidden=shown===list.length
+}
+function openAt(i){
+ if(i<0||i>=list.length)return
+ index=i
+ const r=list[i]
+ $('#raw').href=r.file;$('#original').src=r.file
+ $('#title').textContent=studies[r.study]+' · #'+r.id
+ $('#position').textContent=(i+1)+' of '+list.length
+ $('#scores').innerHTML=Object.entries(labels).map(([k,name])=>'<div class="'+(k===sort()?'active':'')+'"><span>'+name+'</span><b>'+pct(r.scores[k])+'</b></div>').join('')
+ $('#difference').textContent='Rank disagreement · '+(r.spread*100).toFixed(1)+' percentile points between the highest and lowest ranks across the six main heads in the full collection.'
+ $('#prev').disabled=i===0;$('#next').disabled=i===list.length-1
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0;updateLink()
+ if(i+1<list.length)new Image().src=list[i+1].file
+}
+function histogram(){
+ const key=labels[sort()]?sort():'base'
+ const scores=list.map(r=>r.scores[key]).sort((a,b)=>a-b)
+ const n=scores.length, bins=Array(20).fill(0)
+ for(const p of scores)bins[Math.min(19,Math.floor(p*20))]++
+ const other=negative[$('#study').value][key]
+ const mid=(scores[Math.floor((n-1)/2)]+scores[Math.floor(n/2)])/2
+ const sqrt=$('#sqrt').checked
+ const peak=Math.ceil(10*Math.max(...bins.map(v=>v/n),...other.bins.map(v=>v/other.n)))/10
+ $('#histLabel').textContent='Score distribution · '+labels[key]
+ $('#stats').textContent='Share within each group · 5-point score bins'
+ const legend=(label,total,mean,median)=>'■ '+label+' ('+total.toLocaleString()+') · Mean '+pct(mean)+' · Median '+pct(median)
+ $('#positive').textContent=legend('Keepers',n,scores.reduce((a,b)=>a+b,0)/n,mid)
+ $('#negative').textContent=legend('Non-keepers',other.n,other.mean,other.median)
+ const stat=(c,total)=>c.toLocaleString()+' ('+(100*c/total).toFixed(2)+'%)'
+ const describe=i=>(i*5)+'–'+(i*5+5)+'% · Keepers '+stat(bins[i],n)+' · Non-keepers '+stat(other.bins[i],other.n)
+ const clear=()=>$('#bin').textContent=describe(0)
+ clear()
+ $('#bars').setAttribute('aria-label','Share of each group by score range')
+ $('#bars').replaceChildren(...bins.map((count,i)=>{
+  const el=document.createElement('div')
+  el.tabIndex=0;el.setAttribute('role','img');el.setAttribute('aria-label',describe(i))
+  el.onmouseenter=el.onfocus=()=>$('#bin').textContent=describe(i)
+  el.onmouseleave=el.onblur=clear
+  for(const frac of [count/n,other.bins[i]/other.n]){
+   const bar=document.createElement('i')
+   bar.style.height=(100*Math.pow(frac/peak,sqrt ? .5 : 1))+'%'
+   el.append(bar)
+  }
+  return el
+ }))
+ for(const p of [0,.5,1]){
+  const tick=document.createElement('small')
+  tick.textContent=Number((peak*100*(sqrt?p*p:p)).toFixed(1))+'%'
+  tick.style.bottom=(100*p)+'%';$('#bars').append(tick)
+ }
+}
+$('#sqrt').onchange=histogram
+function reset(){
+ const k=sort(),s=Number($('#study').value)
+ list=data.filter(r=>s<0||r.study===s)
+ if(k==='shuffle')shuffle()
+ else if(k==='order'){if(asc)list.reverse()}
+ else{
+  const value=r=>k==='spread'?r.spread:r.scores[k]
+  list.sort((a,b)=>(asc?1:-1)*(value(a)-value(b)))
+ }
+ $('#direction').textContent=k==='shuffle'?'Shuffle again':k==='order'?(asc?'Reverse order':'Original order'):asc?'↑ Lowest first':'↓ Highest first'
+ $('#count').textContent=list.length.toLocaleString()+' keepers'
+ histogram();grid.replaceChildren();shown=0;more();window.scrollTo(0,0);updateLink()
+}
+$('#sort').onchange=()=>{asc=false;reset()};$('#study').onchange=reset
+$('#direction').onclick=()=>{if(sort()==='shuffle')seed=Date.now()>>>0;else asc=!asc;reset()}
+$('#show').onchange=e=>grid.classList.toggle('scores',e.target.checked)
+$('#size').value=innerWidth<780?105:145
+$('#size').oninput=e=>document.documentElement.style.setProperty('--tile',e.target.value+'px')
+$('#more').onclick=more
+new IntersectionObserver(([entry])=>{if(entry.isIntersecting&&shown<list.length)more()},{rootMargin:'1200px'}).observe($('#more'))
+$('#prev').onclick=()=>openAt(index-1);$('#next').onclick=()=>openAt(index+1)
+$('#close').onclick=()=>modal.close()
+modal.onclick=e=>{if(e.target===modal)modal.close()}
+modal.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();openAt(index+(e.key==='ArrowLeft'?-1:1))}}
+modal.onclose=()=>{while(shown<=index&&shown<list.length)more();grid.children[index]?.focus({preventScroll:true});grid.children[index]?.scrollIntoView({block:'nearest'});updateLink()}
+const requested=location.hash.slice(1)
+reset()
+if(requested)openAt(list.findIndex(r=>String(r.id)===requested))
+</script>

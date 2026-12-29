@@ -10,7 +10,13 @@ source=Path('pilot250')
 cfg=json.loads((source/'config.json').read_bytes())
 passes,lr=cfg['arms']['reuse']
 assert (passes,lr)==(2,1e-6) and cfg['dino']==REV and cfg['batch']==B
-save(out/'config.json',dict(cfg,arms={'reuse':[passes,lr]},target=None,from_step=0 if triple else 250,weights=[.5,.35,.15] if triple else [1.]))
+config=dict(cfg,arms={'reuse':[passes,lr]},target=None,from_step=0 if triple else 250,weights=list(mixture.weights) if triple else [1.])
+if prune:
+    config.update(pruning=pruning.SETTINGS,prior=hashlib.sha256((out/'prior.json').read_bytes()).hexdigest())
+if sat:
+    config.update(curve='saturating exponential',tau=.125,anchor=.25)
+    if (out/'config.json').exists():assert json.loads((out/'config.json').read_bytes())==config
+save(out/'config.json',config)
 ck=out/'latest.pt'
 if triple and not ck.exists():
     state=dict(step=0,history=[],model=policy.initial)

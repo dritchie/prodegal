@@ -7,7 +7,8 @@ const complete=()=>active&&items.length===5000
 const grammar=active||review==='grammar'
 const endpoint=active?'http://localhost:'+(8790+roundId)+'/':grammar?'http://localhost:8789/':'http://localhost:8787/'
 let restored=false
-const direct=review==="-direct1750-3620"
+const kernels=review==="-direct6000"
+const direct=kernels||review==="-direct1750-3620"
 const blind=direct||/^-floor(1250|1500|1750|3620)$/.test(review)||/^[1-9][0-9]*$/.test(review)
 const study=active?'grammar-active-v'+roundId:grammar?'grammar-keepers-v1':blind?'keeper-blind'+review+'-v2':'epoch10-keepers-v1'
 const stored=JSON.parse(localStorage.getItem(study)||'{}')
@@ -54,7 +55,7 @@ function counts(){
  $('counts').innerHTML='<b>'+kept.size+' kept</b> · '+viewed.size+(active?' / 5,000 viewed':' viewed')
  $('download').disabled=!viewed.size||!items.length
  if(blind){
-  $('status').textContent=(items.length-viewed.size)+' remaining'
+  $('status').textContent=((kernels?1500:items.length)-viewed.size)+' remaining'
   $('nextUnseen').disabled=items.length===viewed.size
  }
  $('evaluate').disabled=!online||locked&&training!=='failed'
@@ -321,9 +322,9 @@ if(grammar){
 }
 if(blind){
  paused=true
- const label=direct?'1750 vs 3620':review.startsWith('-floor')?review.slice(6)+' (Floor)':review
+ const label=kernels?'Step 6,000 · Two DPP runs':direct?'1750 vs 3620':review.startsWith('-floor')?review.slice(6)+' (Floor)':review
  document.title='Blind keeper review · '+label
- document.querySelector('.eyebrow').textContent=direct?'Step 1750 / Step 3620':'Epoch 10 / Step '+label
+ document.querySelector('.eyebrow').textContent=kernels?'Step 6,000 · Two DPP runs':direct?'Step 1750 / Step 3620':'Epoch 10 / Step '+label
  document.querySelector('h1').textContent='Blind keeper review'
  $('evaluate').hidden=$('pause').hidden=true
  $('download').classList.add('accent')
@@ -339,6 +340,23 @@ if(blind){
  next.onclick=()=>{filter(false);const row=items.find(r=>!viewed.has(r.id));if(row)inspect(row.id)}
  $('pause').before(next)
  $('status').textContent='Loading…'
- items=await fetch('live/blind'+review+'-v2/manifest.json',{cache:'no-store'}).then(r=>r.json())
- paint()
+ async function refreshBlind(){
+  try{
+   const response=await fetch('live/blind'+review+'-v2/manifest.json',{cache:'no-store'})
+   if(!response.ok)throw Error('Manifest unavailable')
+   const next=await response.json()
+   if(next.length>=items.length){
+    items=next
+    paint()
+    if(viewer.open)controls()
+   }
+   if(kernels&&items.length<1500)$('message').textContent='Rendering more in the background · '+items.length+' of 1,500 ready'
+  }catch{
+   $('message').textContent='Unable to load the survey. Retrying…'
+   setTimeout(refreshBlind,10000)
+   return
+  }
+  if(kernels&&items.length<1500)setTimeout(refreshBlind,10000)
+ }
+ await refreshBlind()
 }else{paint();poll();setInterval(poll,1800)}

@@ -26,7 +26,7 @@ main{grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr))}main a{b
 <main></main>
 <script type=module>
 const $=s=>document.querySelector(s)
-const run=new URLSearchParams(location.search).get('run')==='triple9'?'triple9':'continuous9'
+const run=new URLSearchParams(location.search).get('run')==='prune9'?'prune9':new URLSearchParams(location.search).get('run')==='sat9'?'sat9':new URLSearchParams(location.search).get('run')==='triple9'?'triple9':'continuous9'
 $('nav a').href='training.html?run='+run
 const ready=(await fetch(run+'/run.json',{cache:'no-store'}).then(r=>r.json())).ready
 const picker=$('#step')
@@ -58,7 +58,7 @@ async function selectStep(n){
  const url=new URL(location.href)
  if(n)url.searchParams.set('step',n)
  history.replaceState(null,'',url)
- $('h1').textContent=(run==='triple9'?'Three kernels · ':'')+(n?'What changed after '+n+' batches?':'Epoch 9 baseline · first report at step 250')
+ $('h1').textContent=(run==='prune9'?'Pruning penalty · ':run==='sat9'?'Saturating · ':run==='triple9'?'Three kernels · ':'')+(n?'What changed after '+n+' batches?':'Epoch 9 baseline · first report at step 250')
  $('#arm').replaceChildren(...arms.map((k,i)=>new Option(names[i],k)))
  $('#arm').value=arms.at(-1)
  render()

@@ -3,7 +3,11 @@ import grammar_pilot_sync as sync
 from grammar_pilot_sync import Path,write,json,sys,time,subprocess,tarfile,io
 import gzip,shutil
 triple='--triple' in sys.argv
-sync.run='triple9' if triple else 'continuous9'
+sat='--sat' in sys.argv
+prune='--prune' in sys.argv
+assert not prune or sat
+assert not sat or triple
+sync.run='prune9' if prune else 'sat9' if sat else 'triple9' if triple else 'continuous9'
 root=Path('grammar_'+sync.run)
 out=sync.out.parent/sync.run
 out.mkdir(exist_ok=True)
@@ -30,7 +34,7 @@ def publish(n,files):
             (local/'complete').touch()
     write(p/'progress.json',json.dumps(dict(files=files)).encode())
     for name in ['freeze_blind','blind_results']:
-        subprocess.run([sys.executable,'online/'+name+'.py',str(n),'--mixture-pilot','--continuous']+(['--triple'] if triple else []),cwd='..',check=True)
+        subprocess.run([sys.executable,'online/'+name+'.py',str(n),'--mixture-pilot','--continuous']+(['--triple'] if triple else [])+(['--sat'] if sat else [])+(['--prune'] if prune else []),cwd='..',check=True)
     gallery=[]
     for j in range(4):
         folder=d/'reuse'/f'eval{j}'

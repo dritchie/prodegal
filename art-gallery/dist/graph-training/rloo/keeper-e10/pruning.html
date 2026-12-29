@@ -1,0 +1,82 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Branch audit · Keeper RL</title>
+<style>
+:root{color-scheme:dark;font:15px/1.5 system-ui;background:#131616;color:#eae8df}
+body{margin:3vw auto;width:94%;max-width:1820px}h1{font:normal clamp(32px,4vw,58px) Georgia;margin:18px 0 8px}
+a,summary{color:#a4e9c7}small,p{color:#b8c1bf}p{max-width:86ch}table{border-collapse:collapse;width:100%;max-width:980px;font-variant-numeric:tabular-nums}th,td{padding:9px;text-align:right;border-bottom:1px solid #3d4342}th:first-child,td:first-child{text-align:left}button,select{font:inherit;border-radius:6px;background:#262e2c;border:1px solid #465551;color:inherit;padding:7px 12px;cursor:pointer}button:hover,select:hover{background:#365447}
+nav{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:18px 0}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}img{width:100%;aspect-ratio:1;display:block;background:#181c1c;margin:8px 0}
+h3{margin:4px 0}strong{color:#a4e9c7}.warn{color:#ffc17e}pre{overflow:auto;font:13px/1.7 monospace;background:#1d2222;padding:14px}#facts{min-height:24px}details{margin-top:18px}#rail{display:flex;gap:6px;overflow:auto;padding:6px 0}#rail button{padding:0;min-width:65px;border:2px solid transparent;overflow:hidden}#rail img{margin:0}#rail .selected{border-color:#a4e9c7}summary{cursor:pointer}
+@media(max-width:640px){main{grid-template-columns:100%}th,td{font-size:12px;padding:4px}}
+</style>
+<a href="training.html?run=sat9">← Live training</a>
+<h1>How much of the graph matters?</h1>
+<p>64 rendered draws per checkpoint. Each edit bypasses an operation or disconnects an optional input. We take the largest passing cut, remove unreachable nodes, and repeat against the original image. Only final graphs that pass again at 900 × 900 count toward savings.</p>
+<table><thead><tr><th>Source</th><th>Pass at 384</th><th>Pass at 900</th><th>Pixel-identical at 900</th><th>Nodes saved</th></tr></thead><tbody></tbody></table>
+<details><summary>Method and limits</summary><p>First 64 valid draws from the first fixed evaluation batch per checkpoint. Every edit must compile. Shared dependencies still in use survive. We test every supported single edit at each greedy step. This gives a lower bound on possible simplification under this test. A rejected final graph might have a smaller safe cut. The gallery accepts RGB RMS ≤ 1%, or ≤ 2% with luminance SSIM ≥ 0.975. Small accents can still disappear. Use the original-size images to check the difference.</p></details>
+<details id="timing" hidden>
+<summary>Runtime benchmark · Python pruning and the JavaScript bridge</summary>
+<p id="matched"></p>
+<table><thead><tr><th>Generation · 128 graphs</th><th>Standard</th><th>Return typed nodes</th></tr></thead><tbody id="decoder"></tbody></table>
+<p>Six paired epoch 9 batches on Kalachakra, with alternating order after warmup. Bridge time includes compiler, grammar and communication. The remainder includes model inference, sampling and Python work.</p>
+<table><thead><tr><th>Pruning · 32 draws</th><th>Enumerate and compile all</th><th>Select in Python</th></tr></thead><tbody id="pruneTimes"></tbody></table>
+<p>Eight batches of archived graphs. The same selected edits were rendered once per batch at 384 × 384 for both estimates. Medians are computed separately. These timings exclude the original renders. <a href="prune-audit/bridge.json">Raw measurements ↗</a></p>
+</details>
+<nav><select id="source" aria-label="Checkpoint"><option value="all">All checkpoints</option><option value="0">Epoch 9</option><option value="1">Single · 6000</option><option value="2">Triple · 6750</option></select>
+<select id="filter" aria-label="Verification"><option value="all">All proposed reductions</option><option value="pass">Verified</option><option value="branch">Verified · multi-node cut</option><option value="same">Pixel-identical</option><option value="fail">Failed at 900</option></select>
+<button id="prev">← Back</button><button id="next">Next →</button><span id="count"></span></nav>
+<div id="rail"></div><h3 id="facts"></h3><div id="edits"></div>
+<main><section></section><section></section></main>
+<script type="module">
+const $=s=>document.querySelector(s),names=['Epoch 9','Single · 6000','Triple · 6750'],base='prune-audit/'
+const openTiming=location.hash==='#timing'
+const rows=await fetch(base+'data.json').then(r=>r.json())
+$('tbody').innerHTML=names.map((s,k)=>{
+ const a=rows.filter(r=>r.k===k),b=a.filter(r=>r.ok),sum=(arr,key)=>arr.reduce((x,y)=>x+y[key],0)
+ return '<tr>'+[s,a.filter(r=>r.d).length,b.length,b.filter(r=>r.check[1]===0).length,sum(b,'d')+' / '+sum(a,'n')+' · '+(100*sum(b,'d')/sum(a,'n')).toFixed(1)+'%'].map(v=>'<td>'+v+'</td>').join('')+'</tr>'
+}).join('')
+let list,pos
+const path=(r,j)=>base+[r.k,r.i,j].join('-')
+function show(i){
+ if(!list.length)return
+ pos=(i+list.length)%list.length
+ const r=list[pos]
+ history.replaceState(null,'','#'+r.k+'-'+r.i)
+ $('#count').textContent=(pos+1)+' / '+list.length
+ const el=$('#rail').children[pos]
+ $('#rail .selected')?.classList.remove('selected');el.classList.add('selected')
+ $('#rail').scrollLeft=el.offsetLeft-$('#rail').offsetLeft-$('#rail').clientWidth/2+32
+ $('#facts').innerHTML=names[r.k]+' · Draw '+r.i+' · '+r.n+' → '+(r.n-r.d)+' nodes · '+(r.ok?'<strong>Verified</strong>':'<span class="warn">Rejected at full resolution</span>')+' · RMS '+(100*r.check[1]).toFixed(3)+'% · Keeper prediction '+(100*r.q).toFixed(1)+'%'
+ $('#edits').textContent=r.steps.map(([label,d])=>label+' (−'+d+')').join('  ·  ')
+ document.querySelectorAll('section').forEach((s,j)=>{
+ const url=path(r,j),side=j?'Simplified candidate':'Original'
+ s.innerHTML='<a target="_blank" href="'+url+'.webp"><img alt="'+side+'" src="'+url+'.webp"></a><b>'+side+'</b> · <a href="'+url+'.json" target="_blank">Graph JSON ↗</a><pre></pre>'
+ s.querySelector('pre').textContent=(j?r.final:r.ops).map(({form,inputs},i)=>i+'  '+form+'  '+Object.entries(inputs).map(([k,v])=>k+' ← '+v).join(', ')).join('\n')
+ })
+}
+function reset(){
+ const f=$('#filter').value,k=$('#source').value
+ list=rows.filter(r=>r.d&&r.check[1]!=null&&(k==='all'||k==r.k)&&({all:true,pass:r.ok,branch:r.ok&&r.steps.some(s=>s[1]>=2),same:r.check[1]===0,fail:!r.ok})[f]).sort((a,b)=>b.d-a.d)
+ $('main').hidden=!list.length
+ $('#facts').textContent=$('#edits').textContent='';$('#count').textContent='No matches'
+ document.querySelectorAll('section').forEach(s=>s.replaceChildren())
+ $('#rail').innerHTML=list.map((r,i)=>'<button aria-label="Pair '+(i+1)+'"><img loading="lazy" alt="" src="'+path(r,0)+'.webp"></button>').join('')
+ Array.from($('#rail').children).forEach((b,i)=>b.onclick=()=>show(i))
+ show(Math.max(0,list.findIndex(r=>'#'+r.k+'-'+r.i===location.hash)))
+}
+$('#source').onchange=$('#filter').onchange=reset
+$('#prev').onclick=()=>show(pos-1);$('#next').onclick=()=>show(pos+1)
+onkeydown=e=>{if(e.target.tagName!=='SELECT'&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();show(pos+(e.key==='ArrowRight'?1:-1))}}
+reset()
+fetch(base+'bridge.json').then(r=>r.ok?r.json():null).then(data=>{
+ if(!data)return
+ const {parity,baseline,typed,prune}=data
+ const median=arr=>{arr.sort((a,b)=>a-b);return ((arr[arr.length/2-1]+arr[arr.length/2])/2).toFixed(3)+' s'}
+ const row=(label,a,b)=>'<tr><td>'+label+'</td><td>'+median(a)+'</td><td>'+median(b)+'</td></tr>'
+ $('#matched').textContent=parity.edits.toLocaleString()+' legal edits matched the original compiler. All '+typed.reduce((a,x)=>a+x.matched,0)+' valid generated graphs recompiled identically from the returned nodes.'
+ $('#decoder').innerHTML=Object.entries({total:'Generation',bridge:'Time in bridge',compiler:'Compilation',grammar:'Grammar and worker bookkeeping',transport:'Communication and serialization'}).map(([k,v])=>row(v,baseline.map(r=>r[k]),typed.map(r=>r[k]))).join('')
+ $('#pruneTimes').innerHTML=row('Proposal handling',prune.map(r=>r.old),prune.map(r=>r.new))+row('Render and compare',prune.map(r=>r.render),prune.map(r=>r.render))+row('Combined',prune.map(r=>r.old+r.render),prune.map(r=>r.new+r.render))
+ $('#timing').hidden=false
+ if(openTiming){$('#timing').open=true;history.replaceState(null,'','#timing');$('#timing').scrollIntoView()}
+})
+</script>
