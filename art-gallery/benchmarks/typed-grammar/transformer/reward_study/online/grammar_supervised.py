@@ -24,6 +24,7 @@ legal=torch.from_numpy(legal).cuda()
 pools=[w*mask/(w*mask).sum() for mask in (y,~y)]
 print('Training examples',len(y),y.sum(),'effective sizes',[1/(p@p) for p in pools])
 ck=out/'latest.pt'
+(out/'.backup-latest').touch()
 opt=torch.optim.AdamW(net.parameters(),lr=lr,weight_decay=0.,fused=True)
 step=0
 history=[]

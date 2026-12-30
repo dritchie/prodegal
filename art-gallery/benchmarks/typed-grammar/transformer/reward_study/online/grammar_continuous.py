@@ -23,6 +23,7 @@ if sat:
     if (out/'config.json').exists():assert json.loads((out/'config.json').read_bytes())==config
 save(out/'config.json',config)
 ck=out/'latest.pt'
+(out/'.backup-latest').touch()
 if (triple or mmd) and not ck.exists():
     state=dict(step=0,history=[],model=policy.initial)
 else:

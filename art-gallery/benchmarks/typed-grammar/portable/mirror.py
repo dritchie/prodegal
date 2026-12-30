@@ -26,6 +26,16 @@ def send(p,name):
             out.write(chunk)
             left-=len(chunk)
         out.write(h.digest())
+# Scratch contains millions of disposable renders. Read only named inputs
+# and the atomic rolling checkpoint for opted-in experiments.
+if 'training' in FOLDERS:
+    runs={p.parent for p in root.glob('scratch/*/*/.backup-latest') if p.is_file() and not p.is_symlink()}
+    runs.add(root/'scratch/keeper12088/mmd9')  # launched before opt-in existed
+    for run in sorted(runs):
+        if run.resolve()!=root.resolve()/run.relative_to(root):continue
+        for name in ('config.json','target.npz','dataset.npz','latest.pt'):
+            p=run/name
+            if p.is_file() and not p.is_symlink():send(p,str(p.relative_to(root)))
 for folder in FOLDERS:
     base=root/folder
     if not base.exists():continue

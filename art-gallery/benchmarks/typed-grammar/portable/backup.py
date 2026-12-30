@@ -158,6 +158,8 @@ def snapshot_files(dest):
         prev=files.get(name,{})
         if prev.get('stamp')==[st.st_size,st.st_mtime_ns] and prev.get('pack') in existing:continue
         priority=0 if 'vote' in p.name or p.name in ('keeper.npz','source.tar.gz','manifest.json') else 2 if p.suffix in ('.webp','.onnx') else 1
+        # Isolate rolling checkpoints so each update leaves static packs alone.
+        if p.name=='latest.pt' and 'scratch' in p.parts and 'mirrors' in p.parts:priority=-1
         changed.append((priority,name,st.st_size))
     if not live:raise RuntimeError('Empty source set')
     # Repack surviving members separately from the files that churn.

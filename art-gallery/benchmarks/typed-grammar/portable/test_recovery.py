@@ -73,16 +73,24 @@ class TestRecovery(unittest.TestCase):
             root=Path(tmp)
             remote=root/'remote'
             local=root/'local'
-            test=remote/'training/e1/latest.pt'
+            key='scratch/keeper12088/mmd9/latest.pt'
+            test=remote/key
             test.parent.mkdir(parents=True)
             test.write_bytes(os.urandom(5000))
+            for name in ['training/e1/latest.pt','scratch/new/run/.backup-latest',
+                         'scratch/new/run/latest.pt','scratch/unmarked/run/latest.pt',
+                         'scratch/keeper12088/mmd9/policy-6250.pt','scratch/new/run/latest.tmp']:
+                f=remote/name
+                f.parent.mkdir(parents=True,exist_ok=True)
+                f.write_bytes(b'fixture')
             ssh=root/'ssh'
             ssh.write_text('#!/bin/bash\nexec bash -c "${!#}"\n')
             ssh.chmod(0o700)
             with patch.dict(os.environ,PATH=str(root)+':'+os.environ['PATH']):
                 mirror.sync('machine',str(remote),local)
                 mirror.sync('machine',str(remote),local)
-                key='training/e1/latest.pt'
+                self.assertEqual({p.relative_to(local) for p in local.rglob('*') if p.is_file()},
+                                 {Path(key),Path('training/e1/latest.pt'),Path('scratch/new/run/latest.pt')})
                 self.assertEqual(test.read_bytes(),(local/key).read_bytes())
                 with patch.multiple(backup,state=root/'state',root=local,sources=lambda:[local/key]):
                     dest=root/'drive'

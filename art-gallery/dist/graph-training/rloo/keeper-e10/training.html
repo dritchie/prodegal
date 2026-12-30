@@ -2,7 +2,7 @@
 <title>Keeper RL · Run 2 · Epoch 10</title>
 <style>
 body{max-width:880px;margin:6vw auto;padding:0 5%;font:16px/1.55 system-ui;background:#141516;color:#eeeae2}
-h1{font:42px Georgia}a,b{color:#c4ecbd}progress{width:100%;accent-color:#c4ecbd}small{color:#bbb}table{width:100%;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:6px 0;border-bottom:1px solid #393a3b}th:first-child,td:first-child{text-align:left}
+h1{font:42px Georgia}a,b{color:#c4ecbd}progress{width:100%;accent-color:#c4ecbd}small{color:#bbb}
 
 #plots,#evalPlots{background:#1c1e20;border:1px solid #353839;border-radius:14px;padding:0 16px}
 section{padding:12px 0;border-bottom:1px solid #383b3d}
@@ -12,8 +12,6 @@ section header,.legend{display:flex;justify-content:space-between;align-items:ba
 output{font-variant-numeric:tabular-nums;font-size:14px}
 svg{display:block;width:100%;height:128px;cursor:crosshair;touch-action:pan-y}
 svg text{fill:#bbb;font:12px system-ui}
-td,th{padding:7px 8px;white-space:nowrap}
-tbody tr:hover{background:#25292b}
 h2{font-weight:500}
 @media(max-width:540px){#plots,#evalPlots{padding:0 8px}section header{font-size:14px}output{font-size:12px}}
 #histogram{background:#1c1e20;border:1px solid #353839;border-radius:14px;padding:16px}
@@ -39,7 +37,6 @@ h2{font-weight:500}
 <div class="legend"><small>Update 1</small><button id="latest">Latest</button></div>
 <small>One batch per update. Bars count rendered graphs in groups of 10 nodes before dead-code removal. Drag the slider or use the arrow keys.</small>
 </div>
-<h2>All updates</h2><div style="overflow:auto"><table><thead><tr><th>Update</th><th>Rendered</th><th>Score</th><th>Reward</th><th>KL</th><th>Variety</th><th>Generated nodes</th></tr></thead><tbody></tbody></table></div>
 <script type="module">
 const $=s=>document.querySelector(s)
 const branch=new URLSearchParams(location.search).get('run')
@@ -72,13 +69,11 @@ if(live){
   $('#summary + small').textContent=$('#summary + small').textContent.replace('centered DINOv2 DPP','Equal thirds DPP · final DINO, block 4, frozen epoch 9 graph · exponential utility τ = 0.125, matched at 25% · Score shows raw predictions')
   $('h1').insertAdjacentHTML('afterend','<p><a href="?run=triple9">Previous three-kernel run ↗</a></p>')
   $('#variety').innerHTML='<strong>Visual vocabulary breadth</strong> · First 120 rendered images per step and the 32 highest scores among them. Occupancy counts how many of 48 fixed epoch 9 DINO clusters appear. Effective count discounts uneven use (exp of entropy). Coverage is the fraction of 507 reference images reached within their fourth-neighbor radius. Higher means broader representation in this feature space. These diagnostics do not affect training.'
-  $('thead th:nth-child(6)').outerHTML=['Occupied','Effective','Coverage','Top occupied','Top effective','Top coverage'].map(t=>'<th>'+t+'</th>').join('')
   if(prune){
    document.title=$('h1').textContent='Keeper RL · Pruning penalty · Epoch 9'
    $('h1 + p').innerHTML='<a href="?run=sat9">Previous run without pruning ↗</a> · <a href="pruning.html">Pruning study ↗</a>'
    $('#summary + small').textContent+=' We sample 32 valid graphs per step and test one edit where possible. Cost = 0.8 × log₂(original nodes / remaining nodes) × exp(−(RGB RMS / 0.005)²).'
    $('#variety').insertAdjacentHTML('beforeend','<p><strong>Pruning</strong> · Cost is averaged across all 128 draws. Hit rates use successful probes only. Near-identical includes exact matches and means RMS ≤ 0.005 at 384 px. One probe can miss other removable branches.</p>')
-   $('thead tr').insertAdjacentHTML('beforeend','<th>Probes</th><th>Exact</th><th>Near-identical</th><th>Pruning cost</th>')
   }
  }else if(triple){
   document.title=$('h1').textContent='Keeper RL · Three kernels · Epoch 9'
@@ -89,11 +84,10 @@ if(live){
   document.title=$('h1').textContent='Keeper RL · TIPS MMD · Epoch 9'
   $('#summary + small').textContent='Kalachakra · 128 draws per step · Raw keeper probability − 11.2 × MMD². Only rendered graphs contribute.'
   $('#variety').innerHTML='MMD compares this batch with 2,513 frequency-corrected keepers. The chart shows its signed contribution to reward. <a href="?run=prune9">Previous run ↗</a>'
-  $('thead tr').innerHTML='<th>Update</th><th>Rendered</th><th>Keeper score</th><th>MMD term</th><th>Reward</th><th>Mean nodes</th>'
  }
  $('#histogram small').textContent='Step 1'
  $('#histogram > small').textContent='Rendered graphs grouped by four nodes. Drag the slider or use the arrow keys.'
- $('h2:last-of-type').insertAdjacentHTML('beforebegin','<h2 id="unfiltered">Unfiltered draws</h2><select id="drawStep" aria-label="Checkpoint"><option value="">Latest</option></select> · <a id="report">Image and graph trends ↗</a><p id="caption"></p><div id="draws" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px"></div><button id="more">Show more</button>')
+ $('#histogram').insertAdjacentHTML('afterend','<h2 id="unfiltered">Unfiltered draws</h2><select id="drawStep" aria-label="Checkpoint"><option value="">Latest</option></select> · <a id="report">Image and graph trends ↗</a><p id="caption"></p><div id="draws" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px"></div><button id="more">Show more</button>')
 }
 if(sl){
   document.title=$('h1').textContent='Supervised training · Epoch 9'
@@ -101,7 +95,6 @@ if(sl){
   $("#histogram .legend small").textContent="Step 5000"
   $('#summary + small').textContent='Each update uses 64 keepers and 64 non-keepers sampled with density correction. Log-likelihoods are in nats per predicted decision, averaged per graph.'
   $('#variety').innerHTML='Loss measures how well likelihoods move up for keepers and down for non-keepers relative to epoch 9. Keeper score and MMD are evaluated separately every 5,000 updates. Loss and likelihoods are means over each 5,000-step block.'
-  $('thead tr').innerHTML='<th>Update</th><th>Loss</th><th>Keeper LL</th><th>Non-keeper LL</th><th>Rendered</th><th>Keeper score</th><th>MMD term</th><th>Mean nodes</th>'
   $('#histogram small').textContent='Step 5000'
   $('#batch').textContent='Awaiting the first evaluation'
 }
@@ -305,12 +298,10 @@ async function refresh(){
   $('#parts').textContent=latest?'Step '+latest.step+' evaluation · '+latest.valid+'/512 rendered · Keeper score '+(latest.quality*100).toFixed(2)+'% · MMD term '+latest.mmdTerm.toFixed(4):'First evaluation at step 5000'
   $('#sync').textContent='Last sync '+new Date(updated*5000).toLocaleTimeString()
   plot(steps)
-  $('tbody').innerHTML=steps.slice().reverse().map(x=>'<tr>'+[x.step,x.loss.toFixed(4),x.keeperLL.toFixed(4),x.nonkeeperLL.toFixed(4),...(x.valid?[x.valid+'/512',(100*x.quality).toFixed(2)+'%',x.mmdTerm.toFixed(4),x.nodes.toFixed(1)]:Array(4).fill('—'))].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
   return
  }
  $('#parts').textContent=dpp?'Last '+recent.length+' · Marginal gain '+avg('gain').toFixed(4)+' · Mean node cost '+avg('penalty').toFixed(3)+' · Mean net reward '+avg('reward').toFixed(3):'Mean reward = '+avg('aesthetic').toFixed(3)+' keeper + ('+avg('diversity').toFixed(3)+') diversity − '+avg('penalty').toFixed(3)+' node cost = '+avg('reward').toFixed(3)
  plot(steps)
- $('tbody').innerHTML=steps.slice().reverse().map(x=>'<tr>'+[x.batch+1,x.rendered+'/128',(100*x.quality).toFixed(2)+'%',...(mmd?[x.mmdTerm.toFixed(4),x.reward.toFixed(4)]:[x.reward.toFixed(3),x.kl.toFixed(5),...(sat?breadth.map(([k,,,fmt])=>x[k]==null?"—":fmt(x[k])):[x.distance.toFixed(5)])]),x.generatedNodes.toFixed(1),...(prune?[x.probes,x.invisible,x.negligible,x.pruneCost.toFixed(4)]:[])].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
  if(live){
   $('progress').max=250
   $('progress').value=Math.min(250,Math.max(0,steps.length-limit+250))
