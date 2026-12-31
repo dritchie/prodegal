@@ -7,9 +7,11 @@ sat='--sat' in sys.argv
 prune='--prune' in sys.argv
 assert not prune or sat
 assert not sat or triple
-mmd='--mmd' in sys.argv
+coverage='--coverage' in sys.argv
+nearest='--nearest' in sys.argv
+mmd='--mmd' in sys.argv or coverage or nearest
 sl='--supervised' in sys.argv
-sync.run='sl9' if sl else 'mmd9' if mmd else 'prune9' if prune else 'sat9' if sat else 'triple9' if triple else 'continuous9'
+sync.run='nearest9' if nearest else 'coverage9' if coverage else 'sl9' if sl else 'mmd9' if mmd else 'prune9' if prune else 'sat9' if sat else 'triple9' if triple else 'continuous9'
 root=Path('grammar_'+sync.run)
 out=sync.out.parent/sync.run
 out.mkdir(exist_ok=True)
@@ -36,7 +38,7 @@ def publish(n,files):
             (local/'complete').touch()
     write(p/'progress.json',json.dumps(dict(files=files)).encode())
     for name in ['freeze_blind','blind_results']:
-        subprocess.run([sys.executable,'online/'+name+'.py',str(n),'--mixture-pilot','--continuous']+(['--triple'] if triple else [])+(['--sat'] if sat else [])+(['--prune'] if prune else [])+(['--mmd'] if mmd else [])+(['--supervised'] if sl else []),cwd='..',check=True)
+        subprocess.run([sys.executable,'online/'+name+'.py',str(n),'--mixture-pilot','--continuous']+(['--nearest'] if nearest else [])+(['--coverage'] if coverage else [])+(['--triple'] if triple else [])+(['--sat'] if sat else [])+(['--prune'] if prune else [])+(['--mmd'] if mmd else [])+(['--supervised'] if sl else []),cwd='..',check=True)
     gallery=[]
     for j in range(4):
         folder=d/'reuse'/f'eval{j}'

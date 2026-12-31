@@ -7,11 +7,26 @@ sys.path.insert(0,"packages")
 from grammar_pilot import *
 import shutil
 source=Path('pilot250')
-cfg=json.loads((source/'config.json').read_bytes())
+cfg=(dict(arms={'reuse':[2,1e-6]},dino=REV,batch=B,evaluation_seed=932501,
+    head=hashlib.sha256(Path('active3/combo_moe10-0.npz').read_bytes()).hexdigest())
+    if tips_only else json.loads((source/'config.json').read_bytes()))
 passes,lr=cfg['arms']['reuse']
 assert (passes,lr)==(2,1e-6) and cfg['dino']==REV and cfg['batch']==B
 config=dict(cfg,arms={'reuse':[passes,lr]},target=None,from_step=0 if triple else 250,weights=list(mixture.weights) if triple else [1.])
-if mmd:
+if nearest:
+    config.pop('weights')
+    config.pop('dino')
+    config.update(from_step=0,objective='linear-exponential keeper quality minus nearest TIPS similarity',
+        threshold=.5,slope=1.8,rate=18,weight=grammar_nearest.WEIGHT,kernel_scale=grammar_nearest.SCALE)
+    if (out/'config.json').exists():assert json.loads((out/'config.json').read_bytes())==config
+elif coverage:
+    from grammar_coverage import LEVEL
+    config.pop('weights')
+    config.pop('dino')
+    config.update(from_step=0,objective='C12 marginal coverage',window=128,median_load=LEVEL,
+        target_sha256=hashlib.sha256(Path('coverage-target.npz').read_bytes()).hexdigest())
+    if (out/'config.json').exists():assert json.loads((out/'config.json').read_bytes())==config
+elif mmd:
     config.pop('weights')
     config.update(from_step=0,scale=1.,objective='raw keeper probability minus lambda times TIPS MMD squared',
         mmd_lambda=LAMBDA,target_sha256=hashlib.sha256((out/'target.npz').read_bytes()).hexdigest())
@@ -35,6 +50,7 @@ if step:assert max(int(v['step']) for v in state['optimizer']['state'].values())
 net.load_state_dict(state['model'])
 opt=torch.optim.AdamW(net.parameters(),lr=lr,weight_decay=0.,fused=True)
 if step:opt.load_state_dict(state['optimizer'])
+if coverage and step:target.history=state['coverage_load'].numpy()
 del state
 print('Restored',step,step*passes,'optimizer steps')
 def annotate(r,folder):
@@ -55,6 +71,10 @@ def publish():
         if not snap.exists():os.link(ck,snap)
 publish()
 with bridge() as js, Renderer('cuda',microbatch=16,cpu_workers=4,resolution=384) as renderer:
+    if coverage and step==0 and not (out/'STOP').exists():
+        collect(renderer,js,out/'warmup',813999,False)
+        target.history=np.load(out/'warmup/load.npy')
+        print('Coverage history initialized')
     while not (out/'STOP').exists():
         if step>0 and step%250==0:
             dest=out/str(step)
@@ -84,7 +104,11 @@ with bridge() as js, Renderer('cuda',microbatch=16,cpu_workers=4,resolution=384)
         assert np.isfinite([monitor['kl'],kl]).all()
         history.append(dict(meta,step=step,kl=kl,grad=norm,update=time.monotonic()-t,ess=monitor['ess'],clip=monitor['clip']))
         tmp=ck.with_suffix('.tmp')
-        torch.save(dict(step=step,model=net.state_dict(),optimizer=opt.state_dict(),history=history),tmp)
+        snapshot=dict(step=step,model=net.state_dict(),optimizer=opt.state_dict(),history=history)
+        if coverage:
+            target.history=np.load(folder/'load.npy')
+            snapshot['coverage_load']=torch.from_numpy(target.history)
+        torch.save(snapshot,tmp)
         tmp.replace(ck)
         publish()
         shutil.rmtree(folder)

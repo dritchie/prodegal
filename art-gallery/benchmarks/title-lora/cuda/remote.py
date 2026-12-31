@@ -12,7 +12,7 @@ import subprocess
 
 p = argparse.ArgumentParser()
 p.add_argument('command')
-p.add_argument('--host',choices=['endymion','kalachakra'],default='endymion')
+p.add_argument('--host',choices=['endymion','kalachakra','aerlevsedi','taranoke'],default='endymion')
 p.add_argument('--control', default='/private/tmp/prodegal-brown-control')
 a = p.parse_args()
 endymion = shlex.join(['ssh', '-o', 'BatchMode=yes', 'dritchie@'+a.host, a.command])

@@ -22,10 +22,11 @@ const settings=readSettings(storage);
 const epochDraw=new URLSearchParams(location.search).get('epoch9');
 const runKey=new URLSearchParams(location.search).has("prune9")?"prune9":new URLSearchParams(location.search).has("sat9")?"sat9":new URLSearchParams(location.search).has('triple9')?'triple9':'continuous9';
 const continuousDraw=new URLSearchParams(location.search).get(runKey);
-const drawId=epochDraw??continuousDraw??new URLSearchParams(location.search).get('rloo');
+const pretrainId=new URLSearchParams(location.search).get('pretraining');
+const drawId=pretrainId??epochDraw??continuousDraw??new URLSearchParams(location.search).get('rloo');
 const exampleIndex=examples.findIndex(e=>e.name===new URLSearchParams(location.search).get('example'));
 const draftKey='prodegal.graph-editor.draft'+(exampleIndex<0?'':'.'+examples[exampleIndex].name);
-const previewSize=epochDraw||continuousDraw?900:drawId?512:420;
+const previewSize=pretrainId||epochDraw||continuousDraw?900:drawId?512:420;
 if(drawId){
  canvas.width=canvas.height=previewSize;
  $('#size').textContent=previewSize+' × '+previewSize;
@@ -314,6 +315,17 @@ if(galleryMode){
    $('#examples').add(new Option(document.title,documentKey));
    $('#examples').value=documentKey;
    if(await load(restoreImageForks(renameOperations(draw.g))))fit();
+   return;
+  }
+  if(pretrainId){
+   if(!/^\d+$/.test(pretrainId))throw Error('Invalid pretraining ID.');
+   const result=await fetch('../graph-training/rloo/keeper-e10/grammar-live/score-graphs/'+pretrainId+'.json');
+   if(!result.ok)throw Error('Pretraining graph unavailable.');
+   documentKey='pretraining:'+pretrainId;
+   document.title='Pretraining · Draw '+pretrainId;
+   $('#examples').add(new Option(document.title,documentKey));
+   $('#examples').value=documentKey;
+   if(await load(restoreImageForks(renameOperations(await result.json()))))fit();
    return;
   }
   if(!/^\d+-\d+$/.test(drawId))throw Error('Invalid RLOO draw ID.');

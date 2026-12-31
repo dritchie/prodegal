@@ -9,7 +9,7 @@ out=Path('../../../../../dist/graph-training/rloo/keeper-e10/pilot-data')
 if extended:out=out.parent/'pilot250-data'
 out.mkdir(exist_ok=True)
 def remote(cmd):
-    return subprocess.check_output([sys.executable,'../../../../title-lora/cuda/remote.py','--host','kalachakra','cd ~/prodegal/benchmarks/typed-grammar/portable/runtime/scratch/keeper12088/'+run+' && '+cmd],timeout=300)
+    return subprocess.check_output([sys.executable,'../../../../title-lora/cuda/remote.py','--host','aerlevsedi' if run=='nearest9' else 'taranoke' if run=='coverage9' else 'kalachakra','cd ~/prodegal/benchmarks/typed-grammar/portable/runtime/scratch/keeper12088/'+run+' && '+cmd],timeout=300)
 def write(path,blob):
     tmp=path.with_suffix('.tmp');tmp.write_bytes(blob);tmp.replace(path)
 def sync():

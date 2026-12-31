@@ -1,7 +1,7 @@
 export async function radialStudy(container,ready,run='mmd9'){
  const keys=['keepers',0,...ready]
  async function load(k){
-   const a=await (await fetch((run==='sl9'&&Number(k)>0?'sl9/radial/':'radial-study/')+k+'.json')).json()
+   const a=await (await fetch((run!=='mmd9'&&Number(k)>0?run+'/radial/':'radial-study/')+k+'.json')).json()
    return a.sort((x,y)=>y.q-x.q)
  }
  const data=await Promise.all(keys.map(load))

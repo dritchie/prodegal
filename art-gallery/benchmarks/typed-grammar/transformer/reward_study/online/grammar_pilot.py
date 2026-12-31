@@ -16,18 +16,31 @@ extended='--to250' in sys.argv
 triple='--triple' in sys.argv
 sat='--sat' in sys.argv
 prune='--prune' in sys.argv
-mmd='--mmd' in sys.argv
+coverage='--coverage' in sys.argv
+nearest='--nearest' in sys.argv
+assert not (coverage and nearest)
+tips_only=coverage or nearest
+mmd='--mmd' in sys.argv or tips_only
 assert not mmd or ('--continuous' in sys.argv and not (triple or sat or prune or extended))
 assert not prune or sat
 assert not sat or triple
-out=Path('sl9' if '--supervised' in sys.argv else 'mmd9' if mmd else 'prune9' if prune else 'sat9' if sat else 'triple9' if triple else 'continuous9' if '--continuous' in sys.argv else 'pilot250' if extended else 'pilot50')
+out=Path('nearest9' if nearest else 'coverage9' if tips_only else 'sl9' if '--supervised' in sys.argv else 'mmd9' if mmd else 'prune9' if prune else 'sat9' if sat else 'triple9' if triple else 'continuous9' if '--continuous' in sys.argv else 'pilot250' if extended else 'pilot50')
 out.mkdir(exist_ok=True)
 if prune:
     import grammar_prune_reward as pruning
     bridge=pruning.pruning_bridge
     prior=json.loads((out/'prior.json').read_text())
-guard=(out/'lock').open('a')
-fcntl.flock(guard,fcntl.LOCK_EX|fcntl.LOCK_NB)
+worker='PRODEGAL_RENDER_FD' in os.environ
+dual='--dual-render' in sys.argv
+split_generation='--split-generation' in sys.argv
+if split_generation:
+    assert dual and coverage
+if not worker:
+    guard=(out/'lock').open('a')
+    fcntl.flock(guard,fcntl.LOCK_EX|fcntl.LOCK_NB)
+if dual or worker:
+    assert coverage
+    import grammar_dual
 original_hidden=Network.hidden
 enable_fp32()
 policy.amp=False
@@ -36,8 +49,13 @@ ref=copy.deepcopy(net).requires_grad_(False)
 schema=json.loads((root/'schema.json').read_bytes())
 data=SimpleNamespace(schema=schema,vocab=schema['vocab'])
 ids={v:i for i,v in enumerate(data.vocab)}
-dino=DinoDPP('.')
-if mmd:
+dino=None if tips_only else DinoDPP('.')
+if nearest:
+    import grammar_nearest
+elif coverage:
+    from grammar_coverage import Coverage
+    target=Coverage('coverage-target.npz')
+elif mmd:
     from grammar_mmd import Target,LAMBDA
     target=Target(out/'target.npz')
 if triple:
@@ -93,11 +111,11 @@ def physical_trace(x,s):
 ev.ask=trace
 ev.physical=physical_trace
 values=[]
-def draw(js,seed):
+def draw(js,seed,count=B):
     global hist
-    hist=[[] for _ in range(B)]
+    hist=[[] for _ in range(count)]
     torch.manual_seed(seed)
-    rows=ev.generate(net,data,js,B,2560)
+    rows=ev.generate(net,data,js,count,2560)
     assert all(len(h)==r['length'] for h,r in zip(hist,rows))
     return rows,hist
 
@@ -125,7 +143,7 @@ def pixels(renderer,rows,folder,auditing=False):
             else:run(ix[:len(ix)//2]);run(ix[len(ix)//2:])
     valid=[i for i,r in enumerate(rows) if 'g' in r]
     for j in range(0,len(valid),16):run(valid[j:j+16])
-    if not auditing:assert len(images)>=.9*B
+    if not auditing and not dual:assert len(images)>=.9*B
     return images
 def predict(x,m):
     h=x-m['center']
@@ -152,19 +170,39 @@ def score(imgs):
             parts.append(torch.stack([F.normalize(v.mean(1),dim=1),*mid],1))
         emb.append((torch.cat(parts,2).flatten(1)/math.sqrt(2)/math.sqrt(5)).cpu().numpy())
     features=np.concatenate(emb)
-    return predict(features,head),dino.encode(imgs),features
+    return predict(features,head),(None if tips_only else dino.encode(imgs)),features
+if worker:
+    if split_generation:
+        with bridge() as worker_js:
+            grammar_dual.serve(Renderer,pixels,score,net,worker_js,draw)
+    else:
+        grammar_dual.serve(Renderer,pixels,score)
+    sys.exit(0)
+pair=None
 def collect(renderer,js,folder,seed,keep):
+    global pair
+    if dual and pair is None:pair=grammar_dual.Pair(split_generation)
     folder.mkdir(exist_ok=True,parents=True)
     cache=folder/'rollout.pt'
     if cache.exists():return torch.load(cache,weights_only=False)
     tick=time.monotonic()
-    rows,traces=draw(js,seed)
+    # Preserve the historical 128-wide seeded evaluation for direct comparisons.
+    split=split_generation and not keep
+    if split:
+        rows,traces=pair.generate(net,js,seed,draw)
+    else:
+        rows,traces=draw(js,seed)
     generated=time.monotonic()
-    images=pixels(renderer,rows,folder)
-    rendered=time.monotonic()
-    ix=sorted(images)
-    if triple:mixture.early=[]
-    q,x,features=score([images[i] for i in ix])
+    if dual:
+        images,rendered,q,features=pair.collect(renderer,rows,folder,pixels,score,predict,head)
+        ix=sorted(images)
+        x=None
+    else:
+        images=pixels(renderer,rows,folder)
+        rendered=time.monotonic()
+        ix=sorted(images)
+        if triple:mixture.early=[]
+        q,x,features=score([images[i] for i in ix])
     scored=time.monotonic()
     nodes=np.array([len(rows[i]['ops']) for i in ix])
     if not (out/'config.json').exists():
@@ -173,9 +211,13 @@ def collect(renderer,js,folder,seed,keep):
         save(out/'config.json',dict(scale=float(1/g.std()),arms=arms,dino=REV,batch=B,seed=seed,
             center=hashlib.sha256(dino.center.tobytes()).hexdigest(),head=hashlib.sha256(Path('active3/combo_moe10-0.npz').read_bytes()).hexdigest()))
     cfg=json.load(open(out/'config.json'))
-    assert cfg['center']==hashlib.sha256(dino.center.tobytes()).hexdigest()
+    if not tips_only:assert cfg['center']==hashlib.sha256(dino.center.tobytes()).hexdigest()
     assert cfg['head']==hashlib.sha256(Path('active3/combo_moe10-0.npz').read_bytes()).hexdigest()
-    if mmd:
+    if nearest:
+        r,v,nn_stats=grammar_nearest.compute(q,features)
+    elif coverage:
+        r,v,factor=target.compute(q,features,folder)
+    elif mmd:
         r,v,discrepancy=target.compute(q,features)
         assert np.isclose(r.mean(),q.mean()-LAMBDA*discrepancy)
     elif triple:
@@ -196,20 +238,26 @@ def collect(renderer,js,folder,seed,keep):
     adv=np.zeros(B) if mmd else np.full(B,-10.)
     adv[ix]=v
     assert np.isfinite(adv).all()
-    z=x/np.linalg.norm(x,axis=1,keepdims=True)
-    z-=dino.center;z/=np.linalg.norm(z,axis=1,keepdims=True)
-    sim=z@z.T;np.fill_diagonal(sim,-1)
+    if not tips_only:
+        z=x/np.linalg.norm(x,axis=1,keepdims=True)
+        z-=dino.center;z/=np.linalg.norm(z,axis=1,keepdims=True)
+        sim=z@z.T;np.fill_diagonal(sim,-1)
     meta=dict(valid=len(ix),quality=float(q.mean()),reward=float(r.mean()) if mmd else float((r.sum()-10*(B-len(ix)))/B),
         utility=float(r.mean()) if mmd else float((u*cfg['scale']*len(ix)-c.sum()-10*(B-len(ix)))/B),
-        nodes=float(nodes.mean()),diversity=float(1-sim.max(1).mean()),generate=generated-tick,render=rendered-generated,score=scored-rendered,
+        nodes=float(nodes.mean()),diversity=None if tips_only else float(1-sim.max(1).mean()),generate=generated-tick,render=rendered-generated,score=scored-rendered,
         solid=sum(im.getextrema()[0][0]==im.getextrema()[0][1] and all(l==h for l,h in im.getextrema()) for im in images.values()))
-    if mmd:meta.update(mmd2=discrepancy,mmdTerm=-LAMBDA*discrepancy)
+    if split:
+        meta.update(splitGeneration=True,weightSync=pair.sync_seconds,
+                    shardLengths=[max(map(len,h)) for h in (traces[:64],traces[64:])])
+    if nearest:meta.update(nn_stats)
+    elif coverage:meta.update(calibration=factor,creditStd=float(r.std()))
+    elif mmd:meta.update(mmd2=discrepancy,mmdTerm=-LAMBDA*discrepancy)
     meta.update(diagnostics)
     if sat:meta.update(breadth.measure(x,q))
     for k,i in enumerate(ix):
         rows[i].update(q=float(q[k]),reward=float(r[k]),nodes=int(nodes[k]))
         if keep:images[i].save(folder/f'{i}.webp','WEBP',lossless=True,method=1)
-    np.savez(folder/'features.npz',x=x,q=q,ix=ix,nodes=nodes)
+    np.savez(folder/'features.npz',x=features if tips_only else x,q=q,ix=ix,nodes=nodes)
     with gzip.open(folder/'rows.gz','wt') as f:json.dump(rows,f)
     tmp=cache.with_suffix('.tmp')
     torch.save((traces,adv,meta),tmp);tmp.replace(cache)

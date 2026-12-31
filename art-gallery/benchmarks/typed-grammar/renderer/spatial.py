@@ -394,7 +394,10 @@ def alternate(a, s, u, v, x, y):
         palette = a.new_tensor([[int(c[i : i + 2], 16) / 255 for i in (1, 3, 5)] for c in colors])
         r, g, b = a.unbind(-1)
         pos = ((0.2126 * r + 0.7152 * g + 0.0722 * b) * 4).clamp(0, 3.999)
-        i = pos.long()
+        # Converting NaN to an integer index would invalidate the entire CUDA context.
+        if len(colors) < 5 or not torch.isfinite(pos).all().item():
+            raise ValueError("Invalid alternate palette or nonfinite luminance")
+        i = pos.long().clamp_max(3)
         other = f(torch.lerp(palette[i], palette[i + 1], (pos - i)[..., None]))
 
     def read(z):

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Draws by score</title>
+<style>
+:root{color-scheme:dark;font:15px/1.5 system-ui;background:#101111;color:#f4f2eb}
+body{margin:0 2vw 4rem}header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header{justify-content:space-between;padding:24px 0 8px}
+h1{font:normal 38px Georgia;letter-spacing:-1px;margin:0}
+nav{position:sticky;top:0;background:#101111f7;padding:14px 0;z-index:1}
+a,select{color:#a4dfbc}a{text-underline-offset:4px}
+button,select{font:inherit;cursor:pointer;padding:6px 12px;border-radius:6px;background:#202422;border:1px solid #49504c}
+button:hover,select:hover{background:#344239}small,output{color:#bdc6bf}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(185px,46%),1fr));gap:10px}
+main button{padding:0;background:none;border:none;overflow:hidden}
+img{display:block;width:100%;aspect-ratio:1}
+small{display:flex;justify-content:space-between;padding:5px;font-variant-numeric:tabular-nums}
+dialog{background:#171918;border:1px solid #454945;border-radius:10px;padding:12px;width:min(76vh,88vw,740px)}
+dialog::backdrop{background:#000d}
+footer{justify-content:space-between;margin-top:10px}
+#more{display:block;margin:22px auto}#more[hidden]{display:none}
+</style>
+<header><h1>Draws by score</h1><a href="continuous9-trends.html?run=mmd9&step=6250">MMD image &amp; graph trends</a></header>
+<nav><label>Source <select id="source"><option value="mmd9">MMD training</option><option value="random">Random pretraining</option></select></label>
+<label>Predicted keeper probability <select id="score"></select></label>
+<button id="shuffle">Shuffle</button><output id="status">Loading evaluation sets…</output></nav>
+<main></main><button id="more" hidden>Show more</button>
+<dialog><img alt="Selected draw"><footer><button id="prev" aria-label="Previous draw">←</button>
+<span></span><button id="next" aria-label="Next draw">→</button>
+<a target="_blank" rel="noopener">Open graph ↗</a><button id="close">Close</button></footer></dialog>
+<script type="module">
+const $=s=>document.querySelector(s), score=$('#score'), grid=$('main'), modal=$('dialog'), more=$('#more')
+for(let n=10;n<=90;n+=10)score.add(new Option(n+'%',n))
+const requested=new URLSearchParams(location.search).get('score')
+score.value=Array.from(score.options).some(o=>o.value===requested)?requested:'50'
+const source=$('#source')
+if(new URLSearchParams(location.search).get('source')==='random')source.value='random'
+let pool=[], draws=[], index=0
+const caption=d=>d.step?'Step '+d.step:'Draw '+d.id
+function inspect(i){
+ index=(i+draws.length)%draws.length
+ const d=draws[index]
+ $('dialog img').src=d.src
+ $('footer span').textContent=d.label+' · '+caption(d)+(d.step?' · Draw '+d.id:'')
+ $('footer a').href='../../../graph-editor/?'+(d.step?'mmd9='+d.step+'-'+d.id:'pretraining='+d.id)
+ if(!modal.open)modal.showModal()
+}
+$('#prev').onclick=()=>inspect(index-1)
+$('#next').onclick=()=>inspect(index+1)
+$('#close').onclick=()=>modal.close()
+modal.onkeydown=e=>{
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();inspect(index+(e.key==='ArrowLeft'?-1:1))}
+}
+function add(){
+ const end=Math.min(grid.childElementCount+96,draws.length)
+ for(let i=grid.childElementCount;i<end;i++){
+  const d=draws[i], button=document.createElement('button')
+  button.innerHTML='<img loading="lazy" alt="Draw '+d.id+'"><small><strong>'+d.label+'</strong>'+caption(d)+'</small>'
+  button.firstChild.src=d.src
+  button.onclick=()=>inspect(i)
+  grid.append(button)
+ }
+ more.hidden=end===draws.length
+}
+function refresh(){
+ const n=Number(score.value)
+ history.replaceState(null,'','?score='+n+'&source='+source.value)
+ draws=pool.filter(d=>d.q>=(n-5)/100 && d.q<(n+5)/100)
+ for(let i=draws.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1))
+  ;[draws[i],draws[j]]=[draws[j],draws[i]]
+ }
+ $('#status').textContent=(n-5)+'–'+(n+5)+'% · '+draws.length.toLocaleString()+' draws'+(source.value==='random'?'':' · '+new Set(draws.map(d=>d.step)).size+' checkpoints')
+ grid.replaceChildren()
+ scrollTo(0,0)
+ add()
+}
+more.onclick=add
+new IntersectionObserver(([entry])=>{if(entry.isIntersecting)add()},{rootMargin:'600px'}).observe(more)
+async function read(path){
+ const response=await fetch(path,{cache:'no-cache'})
+ if(!response.ok)throw Error(path)
+ return response.json()
+}
+async function loadSource(){
+ source.disabled=score.disabled=$('#shuffle').disabled=true
+ grid.replaceChildren()
+ draws=[]
+ more.hidden=true
+ $('#status').textContent='Loading draws…'
+ try{
+ if(source.value==='random'){
+  pool=(await read('grammar-live/scores.json')).map(([id,q])=>({id,q,label:(100*q).toFixed(2)+'%',src:'grammar-live/'+id+'.webp'}))
+ }else{
+ const {ready}=await read('mmd9/run.json')
+ pool=(await Promise.all(ready.map(async step=>{
+  const rows=await read('mmd9/'+step+'/gallery.json')
+  return rows.flatMap((d,id)=>d&&Number.isFinite(d.q)?[{step,id,q:d.q,label:(100*d.q).toFixed(2)+'%',src:'mmd9/'+step+'/'+d.file}]:[])
+ }))).flat()
+ }
+ refresh()
+ }catch(e){$('#status').textContent='Could not load draws. Reload to retry.'}
+ source.disabled=false
+ score.disabled=$('#shuffle').disabled=!draws.length
+}
+source.onchange=loadSource
+score.onchange=$('#shuffle').onclick=refresh
+loadSource()
+</script>
+</html>

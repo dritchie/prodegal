@@ -28,7 +28,9 @@ main{grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr))}main a{b
 <script type=module>
 const $=s=>document.querySelector(s)
 const supervised=new URLSearchParams(location.search).get('run')==='sl9'
-const run=supervised?'sl9':new URLSearchParams(location.search).get("run")==="mmd9"?"mmd9":new URLSearchParams(location.search).get('run')==='prune9'?'prune9':new URLSearchParams(location.search).get('run')==='sat9'?'sat9':new URLSearchParams(location.search).get('run')==='triple9'?'triple9':'continuous9'
+const coverage=new URLSearchParams(location.search).get('run')==='coverage9'
+const nearest=new URLSearchParams(location.search).get('run')==='nearest9'
+const run=nearest?'nearest9':coverage?'coverage9':supervised?'sl9':new URLSearchParams(location.search).get("run")==="mmd9"?"mmd9":new URLSearchParams(location.search).get('run')==='prune9'?'prune9':new URLSearchParams(location.search).get('run')==='sat9'?'sat9':new URLSearchParams(location.search).get('run')==='triple9'?'triple9':'continuous9'
 $('nav a').href='training.html?run='+run
 const ready=(await fetch(run+(supervised?'/dashboard.json':'/run.json'),{cache:'no-store'}).then(r=>r.json())).ready
 const picker=$('#step')
@@ -82,7 +84,7 @@ async function selectStep(n,follow=false){
  if(following)url.searchParams.delete('step')
  else if(n)url.searchParams.set('step',n)
  history.replaceState(null,'',url)
- $('h1').textContent=(supervised?'Supervised · ':(run==='mmd9')?'TIPS MMD · ':run==='prune9'?'Pruning penalty · ':run==='sat9'?'Saturating · ':run==='triple9'?'Three kernels · ':'')+(n?'What changed after '+n+' batches?':'Epoch 9 baseline · first report at step 250')
+ $('h1').textContent=(nearest?'Nearest neighbor · ':coverage?'Coverage · ':supervised?'Supervised · ':(run==='mmd9')?'TIPS MMD · ':run==='prune9'?'Pruning penalty · ':run==='sat9'?'Saturating · ':run==='triple9'?'Three kernels · ':'')+(n?'What changed after '+n+' batches?':'Epoch 9 baseline · first report at step 250')
  if(supervised)$('h1').textContent='Supervised training · Step '+n
  $('#arm').replaceChildren(...arms.map((k,i)=>new Option(names[i],k)))
  $('#arm').value=arms.at(-1)
@@ -118,7 +120,7 @@ function render(){
  const base=paths[$('#arm').selectedIndex]
  const stats=arms.map(k=>data[k][$('#slice').value])
  $('#hybrids').textContent='Hybrid prevalence · '+stats.map((s,i)=>names[i]+' '+(s.hybrid==null?'—':pct(s.hybrid))).join(' · ')
- table('#stats',['Policy','Score','Nodes','Dark','Solid','Light','Contrast','Color','Edge',...((supervised||run==='mmd9')?[]:['Nearest similarity'])],stats.map((s,i)=>[names[i],pct(s.q),s.nodes.toFixed(1),pct(s.dark),pct(s.solid),...[s.bright,s.contrast,s.color,s.edge,...((supervised||run==='mmd9')?[]:[s.near])].map(num)]))
+ table('#stats',['Policy','Score','Nodes','Dark','Solid','Light','Contrast','Color','Edge',...((nearest||coverage||supervised||run==='mmd9')?[]:['Nearest similarity'])],stats.map((s,i)=>[names[i],pct(s.q),s.nodes.toFixed(1),pct(s.dark),pct(s.solid),...[s.bright,s.contrast,s.color,s.edge,...((nearest||coverage||supervised||run==='mmd9')?[]:[s.near])].map(num)]))
  if(step)operations()
  $('#errors').replaceChildren(...arms.map((k,i)=>{const p=document.createElement('p');p.textContent=names[i]+' · '+data[k].duplicates+' exact repeats · '+Object.entries(data[k].errors).map(([error,n])=>n+' × '+error).join(' · ');return p}))
  const rows=data[$('#arm').value][$('#which').value]
@@ -127,7 +129,7 @@ function render(){
 for(const id of ['#slice','#arm','#which'])$(id).onchange=render
 picker.onchange=()=>picker.value==='latest'?selectStep(ready.at(-1),true):selectStep(Number(picker.value))
 let showDistance,showScores,refreshRadial
-if((supervised||run==='mmd9')){
+if((nearest||coverage||supervised||run==='mmd9')){
  $('#nearestNote').hidden=true
  if(ready.length)try{showScores=(await import('./score-history.js')).scoreHistory($('#scores'),ready,selectStep,run)}
  catch(e){console.error(e)}

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coverage objectives · Offline replay</title>
+<style>
+:root{font:15px/1.48 system-ui;color-scheme:dark;background:#101212;color:#eeeae3;--green:#a7e1c4}
+body{margin:24px auto;padding:0 3vw;max-width:1450px}
+h1,h2{font:normal 36px Georgia;margin:0}h2{font-size:25px}
+header,nav,footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+nav{justify-content:flex-start;padding:12px 0;background:#101212;position:sticky;top:0;z-index:2}
+a,summary,.up{color:var(--green)}.down{color:#ffa98f}
+p{max-width:95ch;color:#b8c3be;margin:7px 0}button,select{font:inherit;cursor:pointer;background:#232827;color:inherit;border:1px solid #414c47;border-radius:6px;padding:6px 9px}
+button:hover,button:focus-visible{border-color:var(--green)}summary{cursor:pointer}
+table{border-collapse:collapse;text-align:right;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:7px;border-bottom:1px solid #353b3a}td:first-child,th:first-child{text-align:left}
+th,small{font-size:13px;color:#aebcb5}tr.active{background:#1e342c;color:var(--green)}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(215px,45%),1fr));gap:14px;margin-top:16px}
+main button{text-align:left;padding:6px}img{width:100%;aspect-ratio:1;display:block;border-radius:4px}main span{display:flex;justify-content:space-between;margin:4px 2px}
+dialog{color:inherit;background:#161a19;border:1px solid #46554e;border-radius:10px;width:min(850px,90vw)}
+dialog::backdrop{background:#000c}section{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}section img{max-height:44vh;object-fit:contain}
+.wrap{overflow:auto}footer{margin-top:12px}#count{margin-left:auto}
+</style>
+<header><h1>Coverage objectives</h1><a href="mmd-neighbors.html?view=draws">Draw neighborhoods ↗</a></header>
+<p>Offline replay · Same evaluation draws, five ways to assign credit. Choose a method to see which draws it would encourage. Click a draw to see all five ranks and its closest keeper.</p>
+<details><summary>Methods and interpretation</summary>
+<p>MMD uses the reconstructed leave-one-out advantage with λ = 11.2. A–D use the marginal gain from adding a draw to its batch and history. Rankings use raw gains before any common running baseline or rescaling. Values across objectives are on different scales.</p>
+<p>A uses 1 − exp(−score / 0.2). B uses (score + .02) / (score + keeper score + .04). C and D use the geometric mean of A and B. Match strength is 600 × TIPS similarity¹² × goodness. A–C sum strengths for each keeper and apply 1 − exp(−sum). D takes the largest strength. All use the original keeper density weights. The exponent of 12 sharpens local matches. At similarity 0.5 and goodness 0.5, one draw satisfies about 7% of remaining demand. At similarity 0.7 it satisfies about 98%. These settings are exploratory.</p>
+<p>Each draw competes with its own evaluation batch. History adds the indicated number of successful draws from earlier checkpoints, newest first. These evaluations reuse seeds across checkpoints and approximate a rolling buffer. MMD always uses just its batch.</p>
+<p>Summary statistics use each method’s top 24 across four batches. Coverage averages the best similarity each keeper gets from those 24, weighted by density. Low-score coverage restricts this to the 453 keepers scoring under 20%. Neither is a human quality rating. Radial uses the existing centered symmetry detector. Rank gains are relative to MMD.</p>
+</details>
+<nav><label>Step <select id="step"></select></label><label>History <select id="history"></select></label>
+<select id="method" aria-label="Objective"></select><select id="order" aria-label="Sort"><option>Highest credit</option><option>Lowest credit</option><option>Biggest gains vs MMD</option><option>Biggest drops vs MMD</option><option>Lowest nearest keeper score</option></select><small id="count"></small></nav>
+<div class="wrap"><table><thead><tr><th>Top 24</th><th>Mean score</th><th>Radial</th><th>Relief</th><th>Curl</th><th>Nearest similarity</th><th>Coverage</th><th>Low-score coverage</th><th>Also in MMD</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<p id="credit"></p>
+<main></main><dialog><header><h2></h2><button id="close">Close</button></header>
+<section></section><div class="wrap"><table><thead><tr><th>Objective</th><th>Rank</th><th>Gain vs MMD</th><th>Raw credit</th></tr></thead><tbody id="ranks"></tbody></table></div>
+<footer><button id="back">← Previous</button><small id="dist"></small><button id="next">Next →</button></footer></dialog>
+<script type="module">
+const $=s=>document.querySelector(s),step=$('#step'),hist=$('#history'),method=$('#method'),order=$('#order'),dialog=$('dialog')
+const names=['MMD','A · Absolute','B · Relative','C · Combined','D · Max combined']
+const pct=x=>(100*x).toFixed(1)+'%',num=x=>x.toFixed(3),rank=x=>String(x),delta=x=>'<b class="'+(x>0?'up':x<0?'down':'')+'">'+(x>0?'+':'')+x+'</b>'
+const params=new URLSearchParams(location.search)
+const [data,keepers]=await Promise.all(['mmd-neighbors/coverage.json','keeper-atlas/data.json'].map(async f=>(await fetch(f)).json()))
+let list,active,view,pos,rows
+for(const s of Object.keys(data).reverse())step.add(new Option(+s?Number(s).toLocaleString():'Epoch 9',s))
+names.forEach((s,i)=>method.add(new Option(s,i)))
+step.value=data[params.get('step')]?params.get('step'):'6250'
+method.selectedIndex=names[params.get('method')]?+params.get('method'):3
+order.selectedIndex=+params.get('order')||0
+function reset(){
+ const h=hist.value||params.get('history')||'4096'
+ hist.replaceChildren()
+ for(const k of Object.keys(data[step.value].windows))hist.add(new Option(+k?Number(k).toLocaleString():'None',k))
+ hist.value=data[step.value].windows[h]?h:hist.lastChild.value
+ render()
+}
+function render(){
+ active=+method.value
+ rows=data[step.value].rows
+ view=data[step.value].windows[hist.value]
+ const mode=order.selectedIndex
+ window.history.replaceState(null,'','?step='+step.value+'&history='+hist.value+'&method='+active+'&order='+mode)
+ $('#count').textContent=rows.length+' draws'
+ $('#metrics').innerHTML=view.stats.map((s,j)=>'<tr class="'+(j===active?'active':'')+'"><td><button data-m="'+j+'">'+names[j]+'</button></td>'+[pct(s.q),...[s.rad,s.relief,s.curl].map(x=>Math.round(24*x)),num(s.sim),num(s.coverage),num(s.lowcov),s.overlap].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')
+ const s=view.stats[active]
+ $('#credit').textContent=active?names[active]+' across all draws · '+s.zero+' zero gains · '+pct(s.peak)+' of total credit to the top draw · '+pct(s.lowshare)+' to keepers scoring under 20% (20.5% of target weight).':'MMD uses signed advantages centered within each batch. Changing history affects only A–D.'
+ const key=i=>{const r=view.ranks[i],a=r[active];return [a,-a,a-r[0],r[0]-a,rows[i].kq][mode]}
+ list=rows.map((_,i)=>i).sort((i,j)=>key(i)-key(j))
+ $('main').innerHTML=list.map((i,j)=>{
+ const r=rows[i],v=view.ranks[i]
+ return '<button data-pos="'+j+'"><img loading="lazy" alt="Draw '+r.id+'" src="'+r.file+'"><span>Rank '+rank(v[active])+' '+delta(v[0]-v[active])+'</span><small>#'+r.id+' · Score '+pct(r.q)+' · Match '+num(r.sim)+'</small></button>'
+ }).join('')
+ scrollTo(0,0)
+}
+function inspect(j){
+ pos=(j+list.length)%list.length
+ const i=list[pos],r=rows[i],k=keepers[r.k],v=view.ranks[i]
+ $('h2').textContent='Draw #'+r.id+' · '+names[active]
+ $('section').innerHTML='<div><img src="'+r.file+'" alt="Draw">Draw · '+pct(r.q)+'</div><div><img src="'+k.file+'" alt="Closest keeper">Keeper #'+k.id+' · '+pct(r.kq)+'</div>'
+ $('#dist').textContent='Similarity '+num(r.sim)
+ $('#ranks').innerHTML=names.map((name,m)=>'<tr class="'+(m===active?'active':'')+'"><td>'+name+'</td><td>'+v[m]+'</td><td>'+delta(v[0]-v[m])+'</td><td>'+view.scores[i][m].toPrecision(5)+'</td></tr>').join('')
+ if(!dialog.open)dialog.showModal()
+}
+$('main').onclick=e=>{const b=e.target.closest('button');if(b)inspect(+b.dataset.pos)}
+$('#metrics').onclick=e=>{if(e.target.dataset.m){method.value=e.target.dataset.m;render()}}
+$('#close').onclick=()=>dialog.close()
+$('#back').onclick=()=>inspect(pos-1)
+$('#next').onclick=()=>inspect(pos+1)
+dialog.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key))inspect(pos+(e.key==='ArrowRight'?1:-1))}
+step.onchange=reset
+hist.onchange=method.onchange=order.onchange=render
+reset()
+</script>
+</html>

@@ -41,7 +41,9 @@ h2{font-weight:500}
 const $=s=>document.querySelector(s)
 const branch=new URLSearchParams(location.search).get('run')
 const sl=branch==='sl9'
-const mmd=sl||branch==='mmd9'
+const coverage=branch==='coverage9'
+const nearest=branch==='nearest9'
+const mmd=nearest||coverage||sl||branch==='mmd9'
 const prune=branch==='prune9'
 const sat=prune||branch==='sat9'
 const triple=sat||branch==='triple9'
@@ -88,6 +90,16 @@ if(live){
  $('#histogram small').textContent='Step 1'
  $('#histogram > small').textContent='Rendered graphs grouped by four nodes. Drag the slider or use the arrow keys.'
  $('#histogram').insertAdjacentHTML('afterend','<h2 id="unfiltered">Unfiltered draws</h2><select id="drawStep" aria-label="Checkpoint"><option value="">Latest</option></select> · <a id="report">Image and graph trends ↗</a><p id="caption"></p><div id="draws" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px"></div><button id="more">Show more</button>')
+}
+if(nearest){
+ document.title=$('h1').textContent='Keeper RL · Nearest neighbor · Epoch 9'
+ $('#summary + small').textContent='Aerlevsedi · 128 draws per step · Two AdamW passes · 384 px'
+ $('#variety').textContent='Quality rises linearly to 0.9 at a 50% keeper score, then approaches 1. Reward subtracts twice the TIPS similarity to the closest other render in the same batch. Failed renders receive zero advantage.'
+}
+if(coverage){
+ document.title=$('h1').textContent='Keeper RL · Coverage · Epoch 9'
+ $('#summary + small').textContent='Taranoke · Resumed from Endymion step 961 · 128 draws per step · Two AdamW passes · 384 px · TIPS coverage'
+ $('#variety').textContent='Reward measures the additional coverage each draw contributes across 2,513 keepers given its peers and the previous batch. The policy uses standardized credit. Failed renders receive zero advantage.'
 }
 if(sl){
   document.title=$('h1').textContent='Supervised training · Epoch 9'
@@ -151,6 +163,8 @@ if(mmd)metrics.splice(0,metrics.length,
  ['mmdTerm','MMD contribution (−11.2 × MMD²)','#81d7ea',v=>v.toFixed(4)],
  ['reward','Overall reward','#ace5b3',v=>v.toFixed(4)],
  ['generatedNodes','Mean node count','#f6a69e',v=>v.toFixed(1)])
+if(nearest)metrics.splice(1,1,['saturated','Saturating quality','#81d7ea',v=>v.toFixed(4)],['nnPenalty','Nearest neighbor penalty','#c4b0ff',v=>v.toFixed(4)],['kl','KL per token','#e2d493',v=>v.toFixed(5)])
+if(coverage)metrics.splice(1,2,['reward','Mean marginal coverage (× 1,000)','#81d7ea',v=>(v*1000).toFixed(3)],['kl','KL per token','#ace5b3',v=>v.toFixed(5)])
 if(sl)metrics.unshift(['loss','Total loss','#c8afff',v=>v.toFixed(4)],['keeperLL','Keeper log-likelihood','#ace5b3',v=>v.toFixed(4)],['nonkeeperLL','Non-keeper log-likelihood','#f6a69e',v=>v.toFixed(4)])
 let historyRows=[],selected=null
 if(sl){
@@ -184,7 +198,7 @@ function drawPlots(rows,plots,metrics,sparse){
   const mean=raw.map((_,i)=>average(rows.slice(Math.max(0,i-9),i+1),key))
   const lo=Math.min(...raw.filter(Number.isFinite),raw.find(Number.isFinite)??0),hi=Math.max(...raw.filter(Number.isFinite),raw.find(Number.isFinite)??0)
   const pad=(hi-lo)*.08||Math.abs(hi)*.05||.0001
-  const min=sl||key==='mmdTerm'||key==='reward'||key==='utility'?lo-pad:Math.max(0,lo-pad),max=hi+pad
+  const min=sl||key==='nnPenalty'||key==='mmdTerm'||key==='reward'||key==='utility'?lo-pad:Math.max(0,lo-pad),max=hi+pad
   const y=v=>100-90*(v-min)/(max-min)
   const line=(vs,w,opacity)=>`<polyline fill="none" stroke="${color}" stroke-width="${w}" opacity="${opacity}" stroke-linejoin="round" points="${vs.map((v,i)=>x(i)+','+y(v??mean[i]??min)).join(' ')}"/>`
   const dots=sparse?raw.map((v,i)=>v==null?'':`<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${color}"><title>Step ${rows[i].step} · ${fmt(v)}</title></circle>`).join(''):''
@@ -308,6 +322,8 @@ async function refresh(){
   $('#status').textContent='Step '+steps.length+' · '+(stopped?'Stopped':!alive?'Feed delayed':steps.length>=limit?'Publishing evaluation':'Training')+' · Next report '+limit
   $('#parts').textContent='Last 10 · Mean utility '+avg('utility').toFixed(3)+' · Mean node cost '+avg('penalty').toFixed(4)+' · Failures '+recent.reduce((s,r)=>s+128-r.valid,0)+' / '+recent.length*128
   if(mmd)$('#parts').textContent='Recent mean reward = '+avg('quality').toFixed(4)+' + ('+avg('mmdTerm').toFixed(4)+') = '+avg('reward').toFixed(4)
+  if(nearest)$('#parts').textContent='Recent quality '+avg('saturated').toFixed(4)+' − '+(-avg('nnPenalty')).toFixed(4)+' = '+avg('reward').toFixed(4)+' · Rendered '+recent.reduce((s,r)=>s+r.valid,0)+' / '+recent.length*128
+  if(coverage)$('#parts').textContent='Mean marginal coverage '+avg('reward').toFixed(7)+' · Rendered '+recent.reduce((s,r)=>s+r.valid,0)+' / '+recent.length*128
   if(prune)$('#parts').textContent+=' · Mean pruning cost '+avg('pruneCost').toFixed(4)+' · Probes '+recent.reduce((s,x)=>s+x.probes,0)+' · Failed edits '+recent.reduce((s,x)=>s+x.probeFailed,0)
  }
  $('#sync').textContent='Last sync '+new Date(updated*1000).toLocaleString()+(!complete&&!stopped&&Date.now()/1000-updated>130?' · Feed delayed':'')

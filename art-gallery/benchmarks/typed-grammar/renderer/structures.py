@@ -76,10 +76,14 @@ def _flame_grid(s, guide, n=192):
         # Procedural transforms use five draws each before the first orbit step.
         draws = 5 * len(table) if s.get("transforms") is None else 0
         seed = (s["seed"] + draws * 0x6D2B79F5) & 0xFFFFFFFF
-        return _growth.flame(
+        result = _growth.flame(
             table, seed, _host_array(guide), n, s["samplesPerPixel"], s["burnIn"],
             s["viewScale"], s["guideBase"],
         )
+        # Older prebuilt extensions apply log1p before clamping. A frozen
+        # guide gives every visit to a pixel the same sign, so negative,
+        # -inf and NaN deposits all correspond to zero emitted intensity.
+        return np.fmax(result, 0, out=result)
     x = y = 0
     visits = [0] * (n * n)
     for i in range(n * n * s["samplesPerPixel"] + s["burnIn"]):
@@ -101,7 +105,8 @@ def _flame_grid(s, guide, n=192):
     z = np.zeros(n * n, np.float32)
     for i, count in enumerate(visits):
         if count:
-            inc = s["guideBase"] + at(i % n / n, i // n / n)
+            # Signed drivers may suppress a visit, but cannot deposit negative intensity.
+            inc = max(0.0, s["guideBase"] + at(i % n / n, i // n / n))
             val = 0.0
             for _ in range(count):
                 val = float(np.float32(val + inc))

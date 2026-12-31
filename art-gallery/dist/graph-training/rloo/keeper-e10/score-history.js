@@ -1,4 +1,5 @@
 export function scoreHistory(root, steps, selectStep, run='mmd9') {
+  const runLabel={coverage9:'Coverage',nearest9:'Nearest neighbor',mmd9:'MMD',sl9:'Supervised'}[run]
   root.hidden=false
   root.innerHTML=`<style>
   #scores section{padding:16px 20px}
@@ -19,6 +20,7 @@ export function scoreHistory(root, steps, selectStep, run='mmd9') {
   </style>
   <nav><h2>Predicted keeper probabilities</h2>
   ${run==='sl9'?'':`<select aria-label="Comparison run">
+    ${run==='coverage9'||run==='nearest9'?'<option value="mmd9" selected>MMD</option>':''}
     <option value="triple9">Three-kernel DPP</option>
     <option value="continuous9">Original DPP</option>
     <option value="prune9">DPP with pruning</option>
@@ -53,7 +55,7 @@ export function scoreHistory(root, steps, selectStep, run='mmd9') {
     find('strong').textContent='Step '+n
     slider.setAttribute('aria-valuetext','Step '+n)
     const legend=find('.legend'),plot=find('.plot'),out=find('output')
-    const labels=compare?['MMD',compare.selectedOptions[0].text]:['Supervised']
+    const labels=compare?[runLabel,compare.selectedOptions[0].text]:[runLabel]
     legend.textContent='Loading…';plot.replaceChildren();out.textContent=''
     const results=await Promise.allSettled(compare?[load(run,n),load(compare.value,n)]:[load(run,n)])
     if(ticket!==version)return

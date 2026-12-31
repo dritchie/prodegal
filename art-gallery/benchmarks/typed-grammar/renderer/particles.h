@@ -51,7 +51,7 @@ static py::array_t<float> flame(const std::vector<Transform> &table, uint32_t se
     for (size_t i = 0; i < visits.size(); ++i) {
         float val = 0;
         if (visits[i]) {
-            double inc = base + field.sample<true>(double(i % n) / n, double(i / n) / n);
+            double inc = std::max(0.0, base + field.sample<true>(double(i % n) / n, double(i / n) / n));
             for (size_t j = 0; j < visits[i]; ++j)
                 val = float(val + inc);
         }

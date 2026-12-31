@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Balanced keeper benchmark</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#121516;color:#e6eae9}
+body{margin:3vw auto;padding:0 3vw;max-width:1320px}
+h1{font-size:clamp(26px,4vw,42px);letter-spacing:-.04em;margin:.3em 0}
+p,summary{color:#b9c4c2;max-width:85ch;line-height:1.55}
+label,small,a{color:#a7dfca}select{padding:.5em;border:1px solid #526460;border-radius:6px;font:inherit;background:#202729}
+header{display:flex;gap:1em;flex-wrap:wrap;align-items:center;margin:2em 0 1em}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}
+td,th{text-align:right;padding:.8em;border-bottom:1px solid #333b3b}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#171c1e}
+tr:hover td{background:#263132}th{font-size:14px;color:#b8c8c6}
+.up{color:#9be0bf}.down{color:#ffac95}.bar{display:inline-block;height:.6em;border-radius:2px;margin-right:.5em}
+section{overflow:auto;border-radius:10px;border:1px solid #343e40;background:#191f20}
+details{margin:1.4em 0}summary{cursor:pointer}b{color:#fff}
+</style>
+<small>KEEPER CLASSIFIER &nbsp; / &nbsp; 27,088 JUDGMENTS</small>
+<h1>Does balancing the classes help?</h1>
+<p>Each row compares the same head trained at the original keeper rate of 11.57% and with exactly 50% keepers. The evaluation images and their labels stay fixed.</p>
+<header><label>Evaluation <select id="set"></select></label>
+<label>Metric <select id="metric"></select></label>
+<label><input id="raw" type="checkbox"> Raw balanced scores</label></header>
+<p id="info"></p>
+<section><table><thead><tr><th>Model</th><th>Original</th><th>Balanced</th><th>Change</th><th id="extra">95% interval</th></tr></thead><tbody></tbody></table></section>
+<p id="help"></p>
+<details open><summary>How to read this</summary>
+<p>Average precision measures how effectively a model puts keepers first. Compare models within the same evaluation set. The original random test contains 2,363 images and the three later survey test sets contribute 3,000. The two historical blind RL studies supply another 3,000 images evaluated separately.</p>
+<p>Balanced scores default to a logit adjustment of log(2,513 / 19,212) to restore the training pool’s keeper rate. This leaves rankings unchanged. It does not guarantee calibration on a population with a different keeper rate. Toggle raw scores to see the effect.</p>
+<p>Intervals on average precision use 1,500 paired family bootstrap samples from the combined test. They describe test sampling uncertainty for fixed fits. Repeated experiments on this test set make small wins exploratory.</p>
+</details>
+<details><summary>Fit details</summary><p>Validation uses the original family split of 3,596 images, including 422 keepers. Adam and AdamW fits select the step with lowest validation log loss, then refit on all 21,725 development images. Production L-BFGS fits use the original fixed regularization and convergence rule. Balanced full batches include all negatives and repeat positives evenly, assigning extra copies by seeded shuffle. Logits shared by repeated rows are computed once. Penalty normalization uses the count of unique images.</p>
+<p>Nonlinear and MoE heads average three fits. The individual encoder linear models use one seed each. The ensemble averages the three encoder logits and the conservative variant subtracts their standard deviation.</p></details>
+<a href="balanced-heads/results.json">Download metrics</a> · <a href="head-benchmark.html">Original benchmark</a>
+<script type="module">
+const $=id=>document.getElementById(id), data=await(await fetch('balanced-heads/results.json')).json()
+const metrics={ap:'Average precision ↑',auc:'ROC AUC ↑',recall:'Keeper recall in top 10% ↑',top:'Precision at 100 ↑',missed:'Keepers scoring below 5% ↓',loss:'Log loss ↓',mean:'Mean predicted probability'}
+for(const title of Object.keys(data))$('set').add(new Option(title,title))
+for(const [k,label] of Object.entries(metrics))$('metric').add(new Option(label,k))
+function render(){
+ const m=$('metric').value,g=data[$('set').value], b=$('raw').checked?'raw':'balanced',sign=['loss','missed'].includes(m)?-1:1
+ const pct=x=>(100*x).toFixed(2)+'%', fmt=x=>m==='loss'?x.toFixed(4):pct(x)
+ const delta=x=>(x>0?'+':'')+(m==='loss'?x.toFixed(4):(100*x).toFixed(2)+' pp')
+ const ci=m==='ap'&&g===data['All test']
+ $('info').textContent=g.positives+' keepers among '+g.n.toLocaleString()+' images ('+pct(g.positives/g.n)+')'
+ $('extra').textContent=ci?'95% interval':'Balanced value'
+ $('help').textContent=['loss','mean','missed'].includes(m)?'Probability metrics depend on the base rate. Compare raw and adjusted scores using the checkbox.':'Ranking metrics are unchanged by the probability adjustment. Changes are in percentage points.'
+ const rows=g.entries.slice().sort((x,y)=>sign*(y[b][m]-x[b][m]))
+ const max=Math.max(...rows.map(x=>x[b][m]))
+ document.querySelector('tbody').innerHTML=rows.map(x=>{
+ const v=x[b][m],a=x.natural[m],diff=v-a
+ return '<tr><td>'+x.name+'</td><td>'+fmt(a)+'</td><td><b>'+fmt(v)+'</b></td><td class="'+(m==='mean'||!diff?'':sign*diff>0?'up':'down')+'">'+delta(diff)+'</td><td>'+(ci?x.ci.map(delta).join(' to '):'<span class="bar" style="background:#88bfb9;width:'+120*v/(max||1)+'px"></span>')+'</td></tr>'
+ }).join('')
+}
+document.querySelector('header').onchange=render;render()
+</script></html>

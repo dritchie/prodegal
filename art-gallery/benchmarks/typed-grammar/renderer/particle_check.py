@@ -33,6 +33,8 @@ def main():
             "guideBase": 0.4,
         }
         compare(structures._flame_grid, flame, field, 65)
+        compare(structures._flame_grid, flame, field - 0.9, 65)
+        assert not structures._flame_grid(flame, -1.5, 65).any()
         flame["transforms"] = [
             {"angle": i, "scale": 0.6, "variation": i, "x": 0.1, "y": -0.2}
             for i in range(4)
@@ -56,7 +58,7 @@ def main():
             trail["iterations"] = steps
             compare(structures._trail_grid, trail, field, (field - 0.5, 0.5 - field.T))
             compare(structures._trail_grid, trail, 0.5, (0.0, 0.0))
-    print("30 particle grids matched byte for byte")
+    print("33 particle grids matched byte for byte")
 
 
 if __name__ == "__main__":

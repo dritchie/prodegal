@@ -28,9 +28,10 @@ def send(p,name):
         out.write(h.digest())
 # Scratch contains millions of disposable renders. Read only named inputs
 # and the atomic rolling checkpoint for opted-in experiments.
-if 'training' in FOLDERS:
-    runs={p.parent for p in root.glob('scratch/*/*/.backup-latest') if p.is_file() and not p.is_symlink()}
-    runs.add(root/'scratch/keeper12088/mmd9')  # launched before opt-in existed
+runtime=root if 'training' in FOLDERS else root/'benchmarks/typed-grammar/portable/runtime'
+if runtime.is_dir():
+    runs={p.parent for p in runtime.glob('scratch/*/*/.backup-latest') if p.is_file() and not p.is_symlink()}
+    runs.add(runtime/'scratch/keeper12088/mmd9')  # launched before opt-in existed
     for run in sorted(runs):
         if run.resolve()!=root.resolve()/run.relative_to(root):continue
         for name in ('config.json','target.npz','dataset.npz','latest.pt'):
@@ -61,7 +62,9 @@ def sync(machine,folder,local):
     folders=['data/grammar-v2-million','runs'] if old else ['graphs','filter192','refill192','tokens','training','metadata','environment.txt']
     script=remote.replace('FOLDERS',repr(folders)).replace('ROOT',repr(folder))
     cmd="python3 -c 'exec(bytes.fromhex(\""+script.encode().hex()+"\"))'"
-    if machine in ('endymion','kalachakra'):args=[sys.executable,str(here/'../../title-lora/cuda/remote.py'),'--host',machine,cmd]
+    if machine=='taranoke':
+        cmd='~/prodegal/benchmarks/typed-grammar/portable/state/venv/bin/'+cmd
+    if machine in ('endymion','kalachakra','aerlevsedi','taranoke'):args=[sys.executable,str(here/'../../title-lora/cuda/remote.py'),'--host',machine,cmd]
     else:
         if not re.fullmatch('[a-zA-Z0-9][a-zA-Z0-9._@-]*',machine):raise ValueError('Use an SSH alias')
         args=['ssh','-T','-oBatchMode=yes','-oConnectTimeout=15','-oServerAliveInterval=30','-oServerAliveCountMax=3',machine,cmd]

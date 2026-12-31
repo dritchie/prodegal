@@ -5,10 +5,11 @@ from grammar_dino import REV
 torch.set_num_threads(3)
 net=load9()
 initial={k:v.clone() for k,v in net.state_dict().items()}
-a=np.load(d/'scores.npz')
-din=np.load(d/'dinov2.npz')
-assert din['revision']==REV
-traces=sum([json.load(gzip.open(d/f'{j}.gz')) for j in range(4)],[])
+if '--continuous' not in sys.argv:
+    a=np.load(d/'scores.npz')
+    din=np.load(d/'dinov2.npz')
+    assert din['revision']==REV
+    traces=sum([json.load(gzip.open(d/f'{j}.gz')) for j in range(4)],[])
 def inputs(ids):
     n=max(len(traces[i]) for i in ids)
     t=np.zeros((len(ids),n+1),np.int64);u=np.zeros_like(t,dtype=np.float32)

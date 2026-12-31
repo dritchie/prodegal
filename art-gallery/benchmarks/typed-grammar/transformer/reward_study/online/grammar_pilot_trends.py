@@ -13,7 +13,7 @@ if '--mixture-pilot' in sys.argv and sys.argv[1]=='250':
     out=out.parent/'pilot250-data'
     arms=arms[:3]
 if "--continuous" in sys.argv:
-    run="sl9" if "--supervised" in sys.argv else "mmd9" if "--mmd" in sys.argv else "prune9" if "--prune" in sys.argv else "sat9" if "--sat" in sys.argv else "triple9" if "--triple" in sys.argv else "continuous9"
+    run="nearest9" if "--nearest" in sys.argv else "coverage9" if "--coverage" in sys.argv else "sl9" if "--supervised" in sys.argv else "mmd9" if "--mmd" in sys.argv else "prune9" if "--prune" in sys.argv else "sat9" if "--sat" in sys.argv else "triple9" if "--triple" in sys.argv else "continuous9"
     root=root.parent/("grammar_"+run)/sys.argv[1]
     out=out.parent/run/sys.argv[1]
     arms=["reuse"]
@@ -40,7 +40,7 @@ def freeze():
                 assert r['q']==a['q'][k] and r['nodes']==a['nodes'][k]
                 records.append(dict(file=f'{arm}/eval{j}/{i}.webp',q=r['q'],sha=hashlib.sha256((folder/f'{i}.webp').read_bytes()).hexdigest()))
         manifest[arm]=records
-    write(root/'frozen.json',dict(head=config['head'],dino=config['dino'],scores=manifest))
+    write(root/'frozen.json',dict(head=config['head'],dino=config.get('dino'),scores=manifest))
 
 def image_features(im):
     assert im.size==(384,384)
@@ -96,6 +96,20 @@ def report():
     if '--mmd' in sys.argv:
         from radial_study import checkpoint
         checkpoint(int(sys.argv[1]),run)
+        if run in ('coverage9','nearest9'):
+            step=int(sys.argv[1])
+            # Keep pooled MMD as an evaluation diagnostic only.
+            from coverage_compare import kernel,keep,w
+            x=np.concatenate([np.load(root/'reuse'/f'eval{j}'/'features.npz')['x'] for j in range(4)])
+            x=x.reshape(len(x),5,2,768)[:,:,0].reshape(len(x),-1)
+            x=x/np.linalg.norm(x,axis=1,keepdims=True)
+            k=kernel(x,x)
+            weights=np.stack([w,np.ones(len(w))/len(w)],axis=1)
+            values=(k.sum(dtype=float)-k.trace())/(len(x)*(len(x)-1))-2*(kernel(x,keep)@weights).mean(0)+(weights*(kernel(keep,keep)@weights)).sum(0)
+            path=out.parent/'mmd-history.json'
+            hist=json.loads(path.read_bytes()) if path.exists() else [json.loads((out.parents[1]/'mmd9/mmd-history.json').read_bytes())[0]]
+            write(path,[z for z in hist if z['step']!=step]+[dict(step=step,n=len(x),weighted=values[0],equal=values[1])])
+            return
         from mmd_history_sync import update
         update(out.parent,[0,int(sys.argv[1])] if run=='sl9' else range(0,int(sys.argv[1])+1,250))
 

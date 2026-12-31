@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keeper coverage · TIPS MMD</title>
+<style>
+:root{color-scheme:dark;background:#101212;color:#ecefe9;font:15px/1.45 system-ui;--mint:#9ce2be;--peach:#ffb498}
+*{box-sizing:border-box}body{margin:0 auto;padding:24px 3vw;max-width:1500px}
+h1,h2{font:normal 38px Georgia;letter-spacing:-1px;margin:0}h2{font-size:26px}
+p{color:#c1cac6;margin:8px 0;max-width:90ch}a,select,.pos{color:var(--mint)}.neg{color:var(--peach)}
+header,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+nav{margin:18px 0 10px}button,select{font:inherit;cursor:pointer;color:inherit;background:none;border:0;padding:0}
+select,#close{background:#232928;border:1px solid #4b5953;border-radius:6px;padding:6px 10px;color:var(--mint)}
+summary,th button:hover{cursor:pointer;color:var(--mint)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums;text-align:right}
+th{position:sticky;top:0;background:#242928;color:#ced6d2;font-size:14px;z-index:1}
+th,td{padding:9px 10px;border-bottom:1px solid #343938}
+th button{font-weight:600}th[aria-sort] button{color:var(--mint)}
+tr:hover td{background:#1b2120}
+td:nth-child(1),td:nth-child(4),th:nth-child(1),th:nth-child(4){text-align:center}
+img{display:block;aspect-ratio:1;width:100%;border-radius:4px}
+td img{width:clamp(82px,9vw,128px)}td button{display:block;margin:auto;cursor:zoom-in}
+small{display:block;color:#aab6b1;font-size:12px;margin-top:3px}
+td:last-child button{margin-right:0;font-weight:600;cursor:pointer;text-decoration:underline dotted;text-underline-offset:5px}
+dialog{width:min(900px,94vw);border:1px solid #48534f;border-radius:12px;padding:20px;background:#171a19;color:inherit}
+dialog::backdrop{background:#000c}
+#pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
+#pair img{max-height:48vh;object-fit:contain;background:#101111}
+#math{display:flex;gap:14px;flex-wrap:wrap;font-size:18px;font-variant-numeric:tabular-nums}
+@media(max-width:850px){body{padding:12px}td,th{padding:6px;font-size:13px}}
+.byDraw :is(th,td):nth-child(3){text-align:center}
+#neighbors{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0;font-variant-numeric:tabular-nums}
+#neighbors figure{margin:0;min-width:0}
+#neighbors img{object-fit:contain;max-height:24vh}
+#neighbors .focus{grid-column:1/-1;display:flex;gap:16px;align-items:center}
+#neighbors .focus img{width:min(25vw,16vh)}
+#neighbors b{color:var(--mint);font-weight:500}
+@media(max-width:650px){#neighbors{grid-template-columns:repeat(2,1fr)}}
+</style>
+<header><h1>Keeper coverage</h1><a id="toggle"></a><a href="coverage.html">Compare objectives ↗</a><a href="score-gallery.html">Draws by score ↗</a></header>
+<p>TIPS MMD · Evaluation draws · Reconstructed advantages</p>
+<p id="intro">Each keeper is paired with its closest generated draw. MMD uses <strong>every pair</strong>. The advantage belongs to the draw and can be negative even for a close match.</p>
+<details><summary>How to read the numbers</summary>
+<p id="scores">Both scores are predicted keeper probabilities. Weight is the keeper’s share of the density-adjusted target. The percentages sum to 100% before rounding.</p>
+<p>Distance is cosine distance divided by the fixed TIPS scale σ, recovered from the kernel. For step 6,250, the original TIPS encoder was rerun on the saved renders. The scale was estimated from the archived epoch 9 kernel, so near ties can change order. Similarity is the mean of exp(−s × distance) for s = 0.5, 2 and 8. Larger values indicate closer matches.</p>
+<p>Each batch excludes failed renders. The pooled option recomputes credit as if all successful draws formed one batch. These are evaluation examples, so no policy updates were made from these advantages.</p>
+<p id="instructions">Click a column to sort. Select either image or the advantage to compare the pair and inspect the calculation. Use ← and → to move through the sorted table.</p></details>
+<nav><label>Checkpoint <select id="step"><option value="6250">MMD · Step 6,250</option><option value="0">Epoch 9</option></select></label>
+<label>Generated draws <select id="batch"></select></label><output>Loading…</output></nav>
+<table><thead><tr></tr></thead><tbody></tbody></table>
+<div id="sentinel"></div>
+<dialog><header><h2>Advantage breakdown</h2><button id="close">Close</button></header>
+<div id="neighbors"></div><section id="breakdown"><div id="pair"></div><p id="description"></p><div id="math"></div>
+<p id="explain"></p><small>← Previous pair &nbsp; · &nbsp; → Next pair &nbsp; · &nbsp; Esc Close</small></section></dialog>
+<script type="module">
+const $=s=>document.querySelector(s), select=$('#batch'), body=$('tbody'), popup=$('dialog')
+const pct=x=>(100*x).toFixed(2)+'%', signed=x=>(x>=0?'+':'−')+Math.abs(x).toFixed(4), color=x=>x>=0?'pos':'neg'
+const byDraw=new URLSearchParams(location.search).get('view')==='draws'
+if(byDraw){
+ document.body.classList.add('byDraw')
+ document.title=$('h1').textContent='Draw neighborhoods'
+ $('#intro').textContent='Select a nearest keeper or peer to see the eight closest matches. Distances below the thumbnails use the TIPS kernel scale. Advantage uses every keeper and every other draw in the selected batch.'
+ $('#scores').textContent='Score is the predicted keeper probability. Keeper weights in the detail view are shares of the density-adjusted target. Matches are ranked by distance alone.'
+ $('#instructions').textContent='Sort by either neighbor column to rank by distance. Click a draw or its advantage for the breakdown. Use ← and → to step through the sorted draws.'
+}
+$('#toggle').textContent=byDraw?'View by keeper':'View by draw'
+const columns=byDraw?['Draw','Predicted score','Nearest keeper','Nearest peer','Relative quality','Keeper attraction','Peer repulsion','Total advantage']:['Keeper','Keeper score','Weight','Nearest draw','Draw score','Distance d/σ','Relative quality','Keeper attraction','Peer repulsion','Total advantage']
+const checkpoint=$('#step')
+const params=new URLSearchParams(location.search)
+checkpoint.value=params.get('step')==='0'?'0':'6250'
+function drawImage(b){
+ return checkpoint.value==='0'?'mmd-neighbors/'+b.id+'.webp':'mmd9/'+checkpoint.value+'/reuse/eval'+(b.batch-1)+'/'+(b.id%128)+'.webp'
+}
+let rows=[],key=columns.length-1,dir=-1,current=0,views,keepers
+let mode=''
+function inspect(i,kind=mode){
+ mode=kind
+ current=(i+rows.length)%rows.length
+ const {a,b,dist,sim,count,idx}=rows[current]
+ $('#breakdown').hidden=!!kind
+ $('#neighbors').replaceChildren()
+ $('h2').textContent='Advantage breakdown'
+ if(kind){
+  const view=views[select.value], peer=kind==='peer'
+  const list=peer?view.nearPeers[idx]:view.nearKeepers[idx]
+  $('h2').textContent='Eight nearest '+(peer?'other draws':'keepers')
+  $('#neighbors').innerHTML='<div class="focus"><img src="'+drawImage(b)+'" alt="Selected draw"><div>Draw #'+b.id+' · '+pct(b.q)+'<small>Scaled cosine distance (d/σ) · closest first</small><small>← Previous draw · → Next draw · Esc Close</small></div></div>'+
+    list.map(([j,d],rank)=>{
+     const item=peer?view.samples[j]:keepers[j]
+     return '<figure><img src="'+(peer?drawImage(item):item.file)+'" alt="Match '+(rank+1)+'"><figcaption><small>'+(rank+1)+'. '+(peer?'Draw':'Keeper')+' #'+item.id+'</small>Distance <b>'+d.toFixed(4)+'</b>'+(peer?'':'<br>Weight '+(item.weight*100).toFixed(4)+'%')+'</figcaption></figure>'
+    }).join('')
+  if(!popup.open)popup.showModal()
+  popup.scrollTop=0
+  return
+ }
+ $('#pair').innerHTML='<div><img src="'+a.file+'" alt="Keeper">Keeper '+a.id+' · '+pct(a.q)+'</div><div><img src="'+drawImage(b)+'" alt="Generated draw">Draw '+b.id+' · '+pct(b.q)+'</div>'
+ $('#description').textContent='Distance '+dist.toFixed(4)+' · Similarity '+sim.toFixed(4)+(byDraw?' · Closest keeper. ':' · Nearest to '+count+' keepers. ')+'This keeper contributes '+(a.weight*sim).toFixed(7)+' to the draw’s weighted mean similarity of '+b.t.toFixed(5)+'.'
+ $('#math').innerHTML=[['Relative quality',b.quality],['Keeper attraction',b.attraction],['Peer repulsion',b.repulsion],['Total advantage',b.adv]].map(([label,v])=>'<div class="'+color(v)+'"><small>'+label+'</small>'+signed(v)+'</div>').join('')
+ $('#explain').textContent='The draw is '+(b.attraction>0?'closer to':'farther from')+' the keeper distribution than average. Its mean similarity to peers is '+b.peer.toFixed(5)+', '+(b.repulsion<0?'above average, which reduces':'below average, which raises')+' its advantage.'
+ if(!popup.open)popup.showModal()
+}
+$('#close').onclick=()=>popup.close()
+popup.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();inspect(current+(e.key==='ArrowRight'?1:-1))}}
+function append(){
+ const start=body.rows.length
+ function thumb(item,kind='',distance=null){
+  const label=(item.file?'Keeper ':'Draw ')+item.id
+  return '<td><button data-kind="'+kind+'"><img loading="lazy" src="'+(item.file||drawImage(item))+'" alt="'+label+'"><small>#'+item.id+(distance===null?'':' · '+distance.toFixed(4))+'</small></button></td>'
+ }
+ body.insertAdjacentHTML('beforeend',rows.slice(start,start+60).map(({a,b,dist,peer,peerDist},j)=>{
+  const cells=byDraw
+   ?thumb(b)+'<td>'+pct(b.q)+'</td>'+thumb(a,'keeper',dist)+thumb(peer,'peer',peerDist)
+   :thumb(a)+'<td>'+pct(a.q)+'</td><td>'+(a.weight*100).toFixed(4)+'%</td>'+thumb(b)+'<td>'+pct(b.q)+'</td><td>'+dist.toFixed(4)+'</td>'
+  return '<tr data-i="'+(start+j)+'">'+cells+[b.quality,b.attraction,b.repulsion].map(v=>'<td class="'+color(v)+'">'+signed(v)+'</td>').join('')+'<td><button class="'+color(b.adv)+'">'+signed(b.adv)+'</button></td></tr>'
+ }).join(''))
+}
+body.onclick=e=>{const btn=e.target.closest('button');if(btn)inspect(+btn.closest('tr').dataset.i,btn.dataset.kind||'')}
+function sort(){
+ rows.sort((a,b)=>dir*(a.values[key]-b.values[key]))
+ $('thead tr').innerHTML=columns.map((name,i)=>'<th '+(key===i?'aria-sort="'+(dir===1?'ascending':'descending')+'"':'')+'><button data-key="'+i+'">'+name+(key===i?(dir===1?' ↑':' ↓'):'')+'</button></th>').join('')
+ body.replaceChildren()
+ append()
+ if($('table').getBoundingClientRect().top<0)$('table').scrollIntoView()
+}
+$('thead').onclick=e=>{const t=e.target.closest('button');if(!t)return;const k=+t.dataset.key;dir=key===k?-dir:(byDraw?[0,2,3]:[0,3,5]).includes(k)?1:-1;key=k;sort()}
+function load(){
+ const {samples,matches}=views[select.value],counts=new Map()
+ if(byDraw){
+  const {nearPeers,nearKeepers}=views[select.value]
+  rows=samples.map((b,idx)=>{
+   const [k,dist]=nearKeepers[idx][0], [p,peerDist]=nearPeers[idx][0]
+   const sim=(Math.exp(-.5*dist)+Math.exp(-2*dist)+Math.exp(-8*dist))/3
+   return {idx,b,a:keepers[k],peer:samples[p],dist,peerDist,sim,values:[b.id,b.q,dist,peerDist,b.quality,b.attraction,b.repulsion,b.adv]}
+  })
+  $('output').textContent=rows.length+' draws · '+keepers.length.toLocaleString()+' reference keepers'
+ }else{
+ for(const [i] of matches)counts.set(i,(counts.get(i)||0)+1)
+ rows=matches.map(([i,dist,sim],j)=>{
+  const a=keepers[j],b=samples[i]
+  return {a,b,dist,sim,count:counts.get(i),values:[a.id,a.q,a.weight,b.id,b.q,dist,b.quality,b.attraction,b.repulsion,b.adv]}
+ })
+ $('output').textContent=rows.length.toLocaleString()+' keepers · '+counts.size+' distinct nearest draws'
+ }
+ const query='?step='+checkpoint.value+'&batch='+select.value
+ $('#toggle').href=query+(byDraw?'':'&view=draws')
+ history.replaceState(null,'',query+(byDraw?'&view=draws':''))
+ sort()
+}
+async function changeStep(){
+ const requested=select.value||params.get('batch')
+ checkpoint.disabled=select.disabled=true
+ body.replaceChildren()
+ rows=[]
+ $('output').textContent='Loading…'
+ try{
+ const res=await fetch('mmd-neighbors/'+(checkpoint.value==='0'?'':checkpoint.value+'/')+'data.json')
+ select.replaceChildren()
+ ;({views,keepers}=await res.json())
+ views.forEach(({samples},i)=>select.add(new Option((i?'Batch '+i:'All four pooled')+' · '+samples.length+' draws',i)))
+
+ select.value=/^[0-4]$/.test(requested)?requested:'3'
+ select.onchange=load
+ load()
+ select.disabled=false
+}catch(e){$('output').textContent='Could not load the keeper data. Reload to retry.';console.error(e)}
+ checkpoint.disabled=false
+}
+new IntersectionObserver(([e])=>{if(e.isIntersecting)append()},{rootMargin:'1000px'}).observe($('#sentinel'))
+checkpoint.onchange=changeStep
+changeStep()
+</script>
+</html>
