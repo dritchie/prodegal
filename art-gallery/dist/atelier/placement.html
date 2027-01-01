@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where the shape falls · Atelier</title>
+<style>
+:root{color-scheme:dark;background:#171715;color:#eeeae0;font:16px/1.55 system-ui}
+body{margin:auto;max-width:1440px;padding:3vw 5vw 8vw}
+a,summary{color:#e4cc99;text-underline-offset:.2em}
+nav,figcaption,.controls{display:flex;align-items:baseline;gap:.7em 1.25em;flex-wrap:wrap}
+h1,h2,h3{font:normal clamp(36px,5vw,74px)/1.13 Georgia,serif;letter-spacing:-.03em;margin:.65em 0 .4em}
+h2{font-size:clamp(28px,4vw,49px)}h3{font-size:1.45em}
+p{max-width:78ch}
+.hero,.grid,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
+.hero{max-width:1100px;margin:2em 0}
+.grid{gap:2em;margin-bottom:4em}.grid article{border-top:1px solid #504d43}
+figure{margin:0;min-width:0}img{width:100%;height:auto;display:block}
+figcaption,small,output{color:#c1bdb2;font:14px/1.55 system-ui}
+figcaption{justify-content:space-between;gap:.3em;margin:.5em 0}
+select{background:#272722;border:1px solid #79766b;color:inherit;font:inherit;padding:.4em;max-width:100%}
+.controls{margin:1em 0}summary{cursor:pointer}
+@media(max-width:830px){.grid{grid-template-columns:1fr}.pair,.hero{gap:.4em}}
+</style>
+<nav><a href="best.html">Current generator</a><a href="./">Studies</a><a href="/">Main gallery</a><a href="compare.html">Gallery and RL</a><a href="#frame">Lighting at the frame ↓</a></nav>
+<h1>Where the shape falls</h1>
+<p>One keeper provides a broad landscape. Another supplies rotations and scales for a branching shape. We place unequal groups along a contour in the landscape, then turn the whole group a quarter turn around the center. Both images keep the same palette, lighting and background.</p>
+<div class="hero" id="example"></div>
+<p>In 53 the turned branch crosses the light instead of following it. Its dark outline becomes a glow as the ground darkens. This was the only version both critics marked strong and novel.</p>
+<p>The critics both preferred the aligned version in 18 pairs and the turned one in 19. The first chose 31 aligned and 31 turned. The second chose 30 aligned and 32 turned. Each tied two pairs. The lobed outlines repeat too often for this to join the current generator.</p>
+<details><summary>How the pairs were made</summary>
+<p>We used 128 different keeper graphs. On a 60 × 60 map averaged from a full-resolution field, the generator samples three to six separated points near one contour. It uses the local tangents and a second keeper’s transforms to direct smaller copies in an iterated function system. Distance from the result determines the width of a line or the softness of a solid shape. Each control rotates the system’s translations by 90 degrees. Its lighting stays fixed, so shadows can move relative to the shapes.</p>
+<p>We fitted one continuous palette per pair, alternating which version set the colors. Both methods showed two distinct hues over at least 5% each in 42 of 64 images. Each critic saw randomized left and right assignments. Strong original work earned double credit without a quota.</p>
+</details>
+<div class="controls"><label for="placement-filter">Show</label><select id="placement-filter"><option value="examples">Selected comparisons</option><option value="all">All 64 pairs</option><option value="first">Both preferred aligned</option><option value="second">Both preferred turned</option><option value="novel">Either critic awarded double credit</option></select><output id="placement-count"></output></div>
+<div class="grid" id="placement-grid"></div>
+<section id="frame">
+<h2>Lighting at the frame</h2>
+<p>In a tiled surface, the left and right edges meet. On a single canvas, using light from the opposite edge can create a thin strip. The revised calculation estimates the slope from the available surface and compensates for the shorter distance at the edge.</p>
+<div class="hero" id="edge"></div>
+<p>The reviewer preferred the revised lighting in 57 of 64 shuffled pairs, the original in three, and tied four. In 33 the bright cyan break reaches the edge cleanly. In 56 curved seams remain farther inside the frame. Every original replayed exactly. No pixels changed inside the central 890 × 890 square.</p>
+<p>Since study <a href="./#1398">1398</a> the studio uses this option on eligible final reliefs and iridescent surfaces. Earlier graphs keep their original lighting. The study includes 16 cases each from the three <a href="facets.html">facet treatments</a> and the <a href="routing.html#chains">broad input experiment</a>, including four reported problems.</p>
+<div class="controls"><label for="frame-filter">Show</label><select id="frame-filter"><option value="examples">Examples and exceptions</option><option value="all">All 64 pairs</option><option value="first">Preferred original</option><option value="second">Preferred revised</option><option value="ties">Ties</option></select><output id="frame-count"></output></div>
+<div class="grid" id="frame-grid"></div>
+</section>
+<script type="module">
+const el=id=>document.getElementById(id)
+const num=i=>String(i).padStart(2,'0')
+function image(path,title){
+ return '<figure><a href="runs/'+path+'.png"><img loading="lazy" width="900" height="900" alt="'+title+'" src="runs/'+path+'.png"></a><figcaption>'+title+'<a href="runs/'+path+'.json" download>Graph ↓</a></figcaption></figure>'
+}
+el('example').innerHTML=image('placeAligned/53','53 · Aligned')+image('placeTurned/53','53 · Turned')
+el('edge').innerHTML=image('facetLight/44','33 · Original')+image('frame/33','33 · Revised')
+async function load(name){
+ const [rows,votes]=await Promise.all(['pairs','votes'].map(k=>fetch('runs/'+name+'/'+k+'.json').then(r=>r.json())))
+ const frame=name==='frame'
+ const labels=frame?['Original','Revised']:['Aligned','Turned']
+ const select=el(name+'-filter')
+ function show(){
+  const mode=select.value
+  const items=[]
+  rows.forEach((row,i)=>{
+   const id=num(i),second=frame?row.frame:row.aligned==='A'?'B':'A'
+   const paths=frame?[row.source,'frame/'+id]:['placeAligned/'+id,'placeTurned/'+id]
+   const choices=votes.map(v=>v.choices[i]==='-'?'Tie':labels[Number(v.choices[i]===second)])
+   if(mode==='examples'&&!(frame?[16,33,42,53,56,59]:[25,26,28,29,31,53,49,61]).includes(i))return
+   if(mode==='first'&&!choices.every(c=>c===labels[0]))return
+   if(mode==='second'&&!choices.every(c=>c===labels[1]))return
+   if(mode==='ties'&&!choices.includes('Tie'))return
+   if(mode==='novel'&&!votes.some(v=>v.novel.some(s=>s.startsWith(id))))return
+   const heading=frame?row.source:row.sites.length+' sites · '+row.method
+   const pics=paths.map((path,j)=>{
+    const code=id+(j?second:second==='A'?'B':'A')
+    const stars=votes.filter(v=>v.novel.includes(code)).length
+    return image(path,labels[j]+(stars?' · '+stars+' × double credit':''))
+   })
+   items.push('<article><h3>'+id+' · '+heading+'</h3><div class="pair">'+pics.join('')+'</div><small>Preferred · '+choices.join(' / ')+'</small></article>')
+  })
+  el(name+'-grid').innerHTML=items.join('')
+  el(name+'-count').textContent=items.length+' of 64 pairs'
+ }
+ select.onchange=show
+ show()
+}
+await Promise.all(['placement','frame'].map(load))
+if(location.hash==='#frame')el('frame').scrollIntoView()
+</script>
+</html>

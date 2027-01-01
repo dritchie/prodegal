@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growing curves · Atelier</title>
+<style>
+:root{color-scheme:dark;background:#171715;color:#eeeae0;font:16px/1.55 system-ui}
+body{margin:auto;max-width:1440px;padding:3vw 5vw 8vw}
+a,summary{color:#e4cc99;text-underline-offset:.2em}
+nav,figcaption,.controls{display:flex;align-items:baseline;gap:.7em 1.25em;flex-wrap:wrap}
+h1,h2,h3{font:normal clamp(36px,5vw,74px)/1.13 Georgia,serif;letter-spacing:-.03em;margin:.65em 0 .4em}
+h2{font-size:clamp(28px,4vw,49px)}h3{font-size:1.45em}
+p{max-width:78ch}
+.hero,.grid,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
+.hero{max-width:1100px;margin:2em 0}
+.grid{gap:2em;margin-bottom:4em}.grid article{border-top:1px solid #504d43}
+figure{margin:0;min-width:0}img{width:100%;height:auto;display:block}
+figcaption,small,output{color:#c1bdb2;font:14px/1.55 system-ui}
+figcaption{justify-content:space-between;gap:.3em;margin:.5em 0}
+select{background:#272722;border:1px solid #79766b;color:inherit;font:inherit;padding:.4em;max-width:100%}
+.controls{margin:1em 0}summary{cursor:pointer}
+@media(max-width:830px){.grid{grid-template-columns:1fr}.pair,.hero{gap:.4em}}
+
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4em}
+.pair a,.hero a{position:relative;display:block}
+h2{margin-top:1.7em}h3{margin:.6em 0}
+@media(max-width:830px){.grid.three{grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}}
+@media(max-width:460px){.grid.three{grid-template-columns:1fr}}
+
+section{padding-top:1em;border-top:1px solid #7b7062;margin:3em auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:.55em .9em .55em 0;border-bottom:1px solid #504d43;text-align:right}
+th:first-child,td:first-child{text-align:left}
+
+.grid.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:1em;margin:1em 0}
+#maps a{position:relative;display:block}
+.point{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font:26px/1 system-ui;color:white;text-shadow:0 1px 2px #000,0 -1px 2px #000}
+#inspect{margin:1.6em auto;border:1px solid #484942;padding:1em}
+@media(max-width:850px){.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+table{border-collapse:collapse; width:min(100%,75ch);font-size:clamp(14px,1.1vw,16px);font-variant-numeric:tabular-nums}td,th{padding:.6em .4em;text-align:right;border-bottom:1px solid #504d43}td:first-child,th:first-child{text-align:left}th{color:#e4cc99;font-weight:500}
+</style><body><nav><a href="best.html">Current generator</a><a href="./">All studies</a><a href="/">Main gallery</a><a href="rim.html#rim">Previous study</a></nav>
+<h1>Growing curves</h1>
+<p><a href="best.html">Generator v1582</a> keeps one of these growing drawings per page. See the <a href="#repair">three changes in the gallery</a> and the <a href="#confirm">independent second test</a>.</p>
+<p>The golden arcs of <a href="runs/1572/19.png">Batch #1572, drawing 19</a> came from growing lines along the edges of a twisted strip. The <a href="rim.html#gear">radial lighting study</a> had a different problem. It repeated an attractive outline so faithfully that most arms looked the same. Could the generator repeat just the starting curves and let the detail grow differently on each arm?</p>
+<p>Each experiment has 64 matched pairs. Two critics independently reviewed them against the saved favorites, the keepers, gallery v7, RL and recent studio batches. They saw the two sides in random order. A strong composition earned a second point for genuine novelty. Shared discoveries require agreement on both. Open a drawing for the native 900 × 900 image or download its graph.</p><nav><a href="#whorl">Growing curves</a><a href="#color">Shadow color</a><a href="#beam">Side light</a><a href="#spindle">Matched gallery</a><a href="#mix">Full pages</a><a href="#spacing">Smoother curves</a><a href="#repair">Three changes</a><a href="#confirm">Second test</a></nav><section id="whorl"><h2>One starting pattern, two ways to grow</h2><div class="hero"></div><p>Each drawing starts with a circle just off the center. A mirror repeats it around an axis. Depending on the overlap, these copies form a chain, a single scalloped outline or separate loops. A twist bends the arrangement before the generator traces its edges. The lines grow together and push one another apart.</p>
+<p>A different keeper supplies a field that colors the ground and varies the spacing. On the left, the lines all drift in the same direction. On the right, the ground also sets the direction at each point. All 192 source keepers are distinct. The donors from Batch #1572’s golden arcs are excluded.</p>
+<p>Both critics preferred steady movement in 25 pairs, local movement in 21. They agreed on five strong works on the left and four on the right. All three shared discoveries came from local growth. In 39, an indigo channel separates copper folds. In 43 the corners lift away from a pale field. In 57 a knotted ring becomes an open flower. The steady lines in 51 make two cylinders appear to float together.</p>
+<p>The ring keeps returning in both versions. Neither has the strict half-turn symmetry of many saved favorites. Inspect 17 and 55 for sawtooth edges cutting through the highlights. The heavy background in 38 competes with the linework.</p></section>
+<section id="color"><h2>When a second hue costs too much depth</h2><div class="hero"></div><p>The <a href="rim.html#rim">previous trial</a> found very little broad color separation in the currents. I tested all 32 currents from that comparison and every other drawing from the earlier fleck study. The experiment holds the drawing, mask, stipple ink and continuous palette inputs fixed. It raises lightness and color intensity in the lowest stops of the ground and shifts the middle hues.</p>
+<p>At pixel scale the number of two-hue works rose from 32 to 53. After averaging over 30 × 30 pixel patches it rose from 9 to 38. The critics preferred the original in 58 pairs and the new version in just one. They agreed on six strong originals and one strong recoloring. They marked both sides of 39 strong.</p>
+<p>The darkest ground makes the violet light seem further away in 14. In 21 and 24 the stronger red competes with the cyan, and 51 buzzes where red meets green. The counts capture a real change in color, yet completely miss the loss of depth. I kept the original palette.</p></section>
+<section id="beam"><h2>Which part of the current catches light?</h2><div class="hero"></div><p>Here the palette stays fixed. A soft circle sits near an outer arm of the Julia shape. It limits the area that contributes to both the halo and the spray of dots, leaving the structure of the current untouched.</p>
+<p>Side light won 30 pairs, the original won 17 and the critics split on 17. Both liked the new 02 and 14, where the spray settles inside one turn of the current. They preferred the original 08 and 29 for novelty. The narrow light loses the long diagonal spray in 08 and the bridge between the pools in 29.</p>
+<p>Bright centers fell from 52 to 13. The number of drawings with broad areas of distinct hues fell from nine to six. The new light can also leave the middle empty, especially in 57. I left it out of the gallery.</p></section>
+<section id="spindle"><h2>What changed in Generator v1580?</h2><div class="hero"></div><p>I adopted <a href="best.html">Generator v1580</a>. It replaces one of four fiber constructions per page with curves grown under local forces. It rotates through the four positions and retains all 14 freely assembled graphs. The 64 comparisons here come from 64 additional gallery seeds. I checked all 4,032 unchanged programs before the final per-drawing adjustments. Only the two drawings being compared were rendered for each key.</p>
+<p>Both critics preferred the curves in 52 pairs and the fibers in four. They split on eight. They agreed on 11 strong drawings among the curves and three among the fibers. Five curves were shared discoveries. All 15 of their sources were distinct.</p>
+<p>In 08 a small knot pulls two tips in opposite directions. In 15 a low foundation gives the silver arch weight. In 18 a coral lattice projects from dark blue. In 35 a pale ground shows through the curled green form. In 53 a silver flock sweeps around a gap. Among the fibers, 59 makes a tiny recursive structure the center of attention.</p>
+<table><thead><tr><th>Field guiding the curves</th><th>Drawings</th><th>Both preferred</th><th>Strong</th><th>Novel</th></tr></thead><tbody>
+<tr><td>Waves</td><td>10</td><td>9</td><td>6</td><td>3</td></tr><tr><td>Gyroid</td><td>12</td><td>10</td><td>4</td><td>2</td></tr><tr><td>Cells</td><td>18</td><td>16</td><td>0</td><td>0</td></tr><tr><td>Ridged noise</td><td>9</td><td>6</td><td>0</td><td>0</td></tr><tr><td>Fractal noise</td><td>15</td><td>11</td><td>1</td><td>0</td></tr></tbody></table>
+<p>The cells won 16 pairs without a single shared strong rating. The distinction matters when the goal is to discover something new. This table is a clue about which fields to test next. Each row uses different starting shapes and colors.</p>
+<p>Broad regions of distinct hues rose from 23 drawings to 34 of 64. Both methods still repeat recognizable formulas, from fingerprint fields to double rings. In 33 and 43 the jagged edges are too prominent at full size.</p></section>
+<section id="mix"><h2>Generator v1580 and its controls</h2><p>Three critics reviewed a pair of full pages each. Another three reviewed the same pairs with all 128 works shuffled. Both generators drew from fresh, different seeds. The whole-page test checks the range across the entire gallery. The <a href="#spindle">matched comparisons</a> isolate the effect of the replacement.</p>
+<div class="pair" id="examples"></div>
+<p>Two whole-page critics preferred v1570, by two points on the first page and one point on the third. The second preferred v1580 by six. With every novel work counted twice, the total was 81 to 78 for v1580. The shuffled critics favored v1580 on all three pages, 39 to 26 in total.</p>
+<table><thead><tr><th>Review</th><th>v1570 strong</th><th>Novel</th><th>v1580 strong</th><th>Novel</th></tr></thead><tbody><tr><td>Whole pages</td><td>57</td><td>21</td><td>59</td><td>22</td></tr><tr><td>Shuffled</td><td>18</td><td>8</td><td>31</td><td>8</td></tr></tbody></table>
+<p>The three new curves are at 11, 07 and 36 respectively. Only 07 received a strong mark, from the whole-page critic. The third set’s 37, made by an existing print method, was a shared discovery. Repeated ridges in the first set’s 54 and 56 and clipped edges in the last set’s 06 and 23 limit the range. The remaining 63 positions account for most of what the critics saw on each page.</p>
+<p>The two galleries each had 74 drawings with two broad areas of distinct hue. The pixel count fell from 102 to 99. The number with strong half-turn symmetry fell from 15 to 14, still far below the 43 in 132 saved favorites.</p><details><summary>See all 384 unfiltered drawings</summary><p>Fresh control sets from v1570 and trial sets from v1580. Each includes all 64 works in original order.</p><label>Set <select id="set"><option value="">Choose a set</option></select></label><div id="comparison" class="grid four"></div></details></section>
+<section id="spacing"><h2>Why the growing lines developed teeth</h2><div class="hero"></div><p>When the simulation splits a long segment, the two shorter segments can immediately push their neighbors apart again. I reduced the preferred distance between neighbors and shortened the range over which other points push them away. The starting curves, colors and forces from the underlying field stay fixed.</p>
+<p>The shorter spacing won 58 pairs and the original won one. The critics agreed on seven strong works in the new version and none in the old. All three discoveries from the local growth test earned shared novelty credit again, along with 00. Notice the pause between the two sails in that drawing, and the clean peach opening in 28.</p>
+<p>This treatment trades some surface texture for clearer folds. In 29 and 54 the texture helped to separate the petals. Clipped fragments remain in 13 and 21. Broad two-hue areas slipped from 29 to 26 of 64.</p></section>
+<section id="repair"><h2>The same three pages, with shorter spacing</h2><p>I regenerated all 192 programs from v1580 with just the new spacing rule. All 189 unrelated programs and their images matched exactly once I accounted for the version number. A separate critic saw these three pairs at native size with the sides shuffled. The critic preferred the shorter spacing in all three and rated the gold and teal loops strong.</p>
+<div id="repair-grid"></div><p>The navy ribs spread more cleanly across the pink in the first pair. There are still breaks near the top right. The second gains a quieter interval between its two turns. The last retains some of the original mottled texture, and the outer ring still crowds the right edge. Two hues remained visible in 99 of 192 drawings by pixel count and 73 after spatial averaging.</p></section>
+<section id="confirm"><h2>How the smoother lines held up</h2><div class="hero"></div><p>I adopted <a href="best.html">Generator v1582</a> after a second comparison using the 64 curves from the fiber replacement study. These tests are separate from the 192 drawings in the gallery. Two new critics preferred the shorter spacing together 57 times, and the old spacing twice. Five pairs had no consensus.</p>
+<p>Eight new drawings and one old drawing earned strong ratings from both critics. Four of the new ones also earned novelty credit from both. Look at the gap between the two strokes in 04, the lilac counterturns of 08, the deep violet shapes in 16 and the green leaf folding into itself in 35. The gaps within the folds are easier to read. A few lines still disappear where they cross.</p>
+<p>The old, rougher edge suggests surf in 60. Both versions leave stray marks at the edge of 52 and repeat the same double loop in 06, 14, 28, 45 and 48. This limits how much variety the technique adds. The two-hue pixel count held at 45 of 64, while the count across broad areas rose from 34 to 36.</p></section><script type="module">
+import {render,work,pad,get} from './pair-grid.js'
+const studies=[["whorl","whorl",["whorlSteady","whorlLocal"],["Steady movement","Local movement"],43,[0,2,5,7,8,11,13,17,19,22,24,27,28,30,36,38,39,41,43,45,46,51,55,57,58,61]],["color","swell",["swellOld","swellInk"],["Original paper","More chroma"],24,[0,1,2,3,5,6,7,8,14,21,22,24,29,30,34,39,46,47,51,52,57,59,62]],["beam","swellBeam",["swellOld","swellSide"],["Original light","Side light"],14,[1,2,3,7,8,14,17,19,21,24,29,30,36,39,46,47,48,51,52,57,59]],["spindle","spindle",["spindleOld","spindleNew"],["Generator v1570","Generator v1580"],35,[0,3,5,6,8,10,11,15,16,18,19,21,22,27,28,33,35,37,39,43,44,46,51,53,58,59,60]],["spacing","whorlSpace",["whorlLocal","whorlShort"],["Original spacing","Shorter spacing"],28,[0,3,5,6,7,8,12,13,17,19,21,22,28,29,30,33,35,36,39,41,43,50,54,55,57,59]],["confirm","spindleSpace",["spindleNew","spindleShort"],["Generator v1580","Generator v1582"],35,[3,4,8,10,15,16,18,21,22,28,35,37,38,39,43,52,53,55,58,59,60]]]
+await Promise.all(studies.map(render))
+document.getElementById('repair-grid').innerHTML=[11,7,36].map((i,j)=>'<div class="pair">'+[1580,1582].map(v=>work('best-'+v+'-'+j,i,'v'+v+' · Set '+(j+1)+' · '+pad(i))).join('')+'</div>').join('')
+const set=document.getElementById('set')
+if(set){
+ for(let i=0;i<3;i++)for(const v of [1570,1580])set.add(new Option(v+' · Set '+(i+1),'best-'+v+'-'+(i+(v===1570?4:0))))
+ set.onchange=()=>document.getElementById('comparison').innerHTML=set.value?Array.from({length:64},(_,i)=>work(set.value,i,pad(i))).join(''):''
+ document.getElementById('examples').innerHTML=work('best-1580-1',7,'Set 2 · 07 · New curves')+work('best-1580-2',37,'Set 3 · 37 · Counterchange')
+}
+function go(){
+ if(!location.hash)return
+ const target=document.getElementById(location.hash.slice(1))
+ if(target?.tagName==='DETAILS')target.open=true
+ target?.scrollIntoView()
+}
+window.addEventListener('hashchange',go)
+go()
+</script></html>

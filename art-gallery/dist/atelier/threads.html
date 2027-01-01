@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where the lines lead · Atelier</title>
+<style>
+:root{color-scheme:dark;background:#171715;color:#eeeae0;font:16px/1.55 system-ui}
+body{margin:auto;max-width:1440px;padding:3vw 5vw 8vw}
+a,summary{color:#e4cc99;text-underline-offset:.2em}
+nav,figcaption,.controls{display:flex;align-items:baseline;gap:.7em 1.25em;flex-wrap:wrap}
+h1,h2,h3{font:normal clamp(36px,5vw,74px)/1.13 Georgia,serif;letter-spacing:-.03em;margin:.65em 0 .4em}
+h2{font-size:clamp(28px,4vw,49px)}h3{font-size:1.45em}
+p{max-width:78ch}
+.hero,.grid,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
+.hero{max-width:1100px;margin:2em 0}
+.grid{gap:2em;margin-bottom:4em}.grid article{border-top:1px solid #504d43}
+figure{margin:0;min-width:0}img{width:100%;height:auto;display:block}
+figcaption,small,output{color:#c1bdb2;font:14px/1.55 system-ui}
+figcaption{justify-content:space-between;gap:.3em;margin:.5em 0}
+select{background:#272722;border:1px solid #79766b;color:inherit;font:inherit;padding:.4em;max-width:100%}
+.controls{margin:1em 0}summary{cursor:pointer}
+@media(max-width:830px){.grid{grid-template-columns:1fr}.pair,.hero{gap:.4em}}
+
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4em}
+.pair a,.hero a{position:relative;display:block}
+h2{margin-top:1.7em}h3{margin:.6em 0}
+@media(max-width:830px){.grid.three{grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}}
+@media(max-width:460px){.grid.three{grid-template-columns:1fr}}
+
+section{padding-top:1em;border-top:1px solid #7b7062;margin:3em auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:.55em .9em .55em 0;border-bottom:1px solid #504d43;text-align:right}
+th:first-child,td:first-child{text-align:left}
+
+.grid.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:1em;margin:1em 0}
+#maps a{position:relative;display:block}
+.point{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font:26px/1 system-ui;color:white;text-shadow:0 1px 2px #000,0 -1px 2px #000}
+#inspect{margin:1.6em auto;border:1px solid #484942;padding:1em}
+@media(max-width:850px){.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<nav><a href="best.html">Current generator</a><a href="./">All studies</a><a href="/">Main gallery</a><a href="surfaces.html#favorites">Saved collection analysis</a></nav>
+<h1>Where the lines lead</h1>
+<p>Eleven of the 18 works in the saved December 16 collection use flowing strokes to let color through. In nine, one field feeds both paint and stroke inputs. Eight also use layer symmetry. How much of that symmetry does the finished image need?</p>
+<p>Two independent critics saw all 64 randomized pairs in each study alongside the 132 saved favorites, keeper panels, gallery v7, RL and recent studio drawings. They gave double credit to each strong new composition. The counts below show where both preferred the same side. Open any image at 900 × 900 or download its graph.</p>
+<nav><a href="#field">Loose symmetry</a><a href="#frame">Frame</a><a href="#open">Openings</a><a href="#planes">Fractures</a><a href="#aligned">Double lines</a><a href="#mix">Gallery test</a></nav><section id="field"><h2>Order the shapes, let the marks wander</h2><div class="hero"></div><p>Each drawing combines a keeper’s shape with a different keeper’s paint recipe. One field controls the color and steers the strokes. On the left we repeat the entire drawing. On the right we repeat just the field, then draw the strokes and light the surface.</p>
+<p><strong>Both critics favored the field alone in 35 pairs and the full repeat in 17.</strong> The other 12 were ties or splits. The three turquoise hooks in 13 hold a pocket of darkness. In 24, muted pink spines nearly disappear as they turn across deep blue. The identical gold ribs in 53 show where the whole repeat works better.</p>
+<p>Of 64 drawings on the right, 33 had a strong half-turn resemblance in the large shapes with weaker agreement in the detail. None on the left did. We saw that combination in 12 of the 132 saved favorites. The new drawings still overuse centered stars and radiating combs. Compare 28 with 34, or look at the hard cuts in 63.</p></section>
+<section id="frame"><h2>Follow the line to the edge</h2><div class="hero"></div><p>The path through the last strip of the drawing used to depend on values from the opposite side. Look at the flat coral ends in 58 or the broken rectangle in 62. The new graphs use the last two samples on the same side for the slope and keep the velocity inside the frame.</p>
+<p><strong>Both critics preferred the finite frame in 28 pairs. Neither side had a shared win in the other 36.</strong> In the outer 20 pixels, 21.2% of the mask changed by more than a tenth. More than 100 pixels in, just 0.14% did. In 44 the false border clears, but the fronds are still lost in the olive ground. Sharp radial joins in 31 remain.</p>
+<details id="inspect"><summary>Inspect the changes to the stroke mask</summary><p>Coral shows removed ink and turquoise shows added ink. Gray is shared coverage. The map measures the mask before compositing, so changes in dark regions can be hard to see in the painting.</p>
+<label>Drawing <select id="diagram"></select></label> <output id="plateData"></output><div class="grid three" id="maps"></div></details></section>
+<section id="open"><h2>When the line belongs to the shape</h2><div class="hero"></div><p>An offset circle with a soft rim interacts with a keeper field to make an uneven opening. The fine strokes on the left follow that form. On the right a third keeper steers them independently. Both versions use the same continuous palette, light, stroke count and surface.</p>
+<p><strong>Both critics preferred following the form in 43 pairs and crossing it in six.</strong> Fifteen were ties or disagreements. The median stroke coverage was only 3.8% and 3.4% respectively. In 38 the long lines cut through the smaller petals. In 49 they give the crescent a second rhythm.</p>
+<p>The critics agreed on eight strong new compositions, six on the left and two on the right. <strong>All eight came from the 18 pairs without a rotational or mirror repeat.</strong> In 27 two blue masses nearly meet around a triangular gap. In 59 the sweep of pink has its own center of gravity. We also see clipped highlights in 00 and obvious reuse of shapes in 09 and 57.</p>
+<p>Both versions put two distinct hues over substantial areas in 45 of 64 drawings, up from 24 in the loose stroke study. We count a pair of hues at least 70° apart with each covering at least 5% of the image at OKLCH chroma of 0.055 or above. Color variety can coexist with very repetitive layouts.</p></section>
+<section id="planes"><h2>How a fracture moves the light</h2><div class="hero"></div><p>One saved star bends diamond bands around a fracture. We changed the outline, borrowed a fracture recipe and a light from different keepers, and used another keeper to direct the cracks. The same fracture supplies either the thickness of the cracks or the identity of the regions between them. The former bends the bands locally. The latter moves entire planes.</p>
+<p><strong>Both critics favored the cracks in 27 pairs and whole regions in 18.</strong> They split on 19. They agreed on nine strong new compositions, including both versions of 59. The glass hangs from the upper left and sends a single needle toward the distant pool of light. In 41, three arms grip a solid or enclose an opening.</p>
+<p>In 49, a dark canopy opens over a diagonal band of peach. At full size some of those bright intersections have several faint outlines. The white in 28 obliterates some joints. The recipe also makes the same chrome rods recur across very different shapes. Only five works per side had a dark average tone, compared with 93 of the 132 saved pieces.</p></section>
+<section id="aligned"><h2>One location for both directions</h2><div class="hero"></div><p>On the left the horizontal displacement reads the fracture at the current point, while the vertical displacement reads it a short distance away. This can turn one crack into two overlapping outlines. On the right both directions use the same point, which also constrains movement to a diagonal. The even pairs use crack thickness and the odd pairs use whole regions.</p>
+<p><strong>Both critics favored the same position in 36 pairs and offset samples in 13.</strong> There were 15 ties or splits. Seven of their eight shared novelty awards went to the aligned versions. Look at the single gold hinge in 15, the open chambers in 41 and the silver tunnel in 53. In 34, the offset copper glints in shadow are worth keeping.</p>
+<p>Alignment clears the displaced branches in 19 and 55. It leaves some jagged highlights and blunt ends. White glare still swallows much of 28. A range of dark grain, diffuse color and thin etched marks would bring the material closer to the saved collection. These fractures remain a separate study.</p></section>
+<section id="mix"><h2>Which drawings earned a place?</h2><p><strong>1464 stays in the <a href="best.html">current gallery</a>.</strong> We tried replacing one of the two partitions and the plain contour drawing in each set of 64. The candidate, 1475, used one freely drawn rotational structure and one irregular opening without symmetry. Both used the new frame treatment. This comparison used fresh draws throughout, so most of the variation comes from the seeds.</p>
+<div id="examples" class="pair"></div>
+<p>On the left a tiny pink center opens into large combs of light. On the right bright turquoise lines float above a washed-out yellow center. Of the six new drawings across the three pages, three were rated strong and none earned double credit for novelty. All six irregular partitions in the 1464 sample were rated strong, four of them novel.</p>
+<table><thead><tr><th>192 draws</th><th>Strong</th><th>Novel</th><th>Two hues</th></tr></thead>
+<tbody><tr><td>1464</td><td>58</td><td>19</td><td>113</td></tr><tr><td>1475</td><td>55</td><td>17</td><td>105</td></tr></tbody></table>
+<p>Novel drawings are included in the strong count. Giving each of them double credit yields 77 and 72. Two of three independent page critics preferred 1464. Two more critics saw all 384 images with the sides swapped between reviews. They split. All five chose the side labeled B, so the margin may reflect side bias.</p><p><strong>We then hid the side labels.</strong> Three fresh critics saw all 384 works shuffled individually, with equal numbers from both generators on every sheet. They found more strong drawings in 1475 (34 versus 30) and more novel ones in 1464 (12 versus nine). With double credit that is 43 versus 42 for 1475. These critics used a stricter threshold overall, so we keep their scores separate. Again none of the six new drawings received a novelty award. The mixed result looks too close to justify switching. Neither sample contained a blank image, and no recorded keeper source appeared more than three times across the three pages of either sample. Only 12 of the 192 works from 1475 showed strong half-turn structure, still far below 43 of the 132 favorites.</p>
+<details><summary>Browse all six sets in their original order</summary><p>1464 and 1475 each have three fresh sets. The study includes the weak draws. Each image links to its full-size original.</p>
+<label>Set <select id="set"><option value="">Choose a set</option></select></label><div id="comparison" class="grid four"></div></details></section><script type="module">
+import {render,work,pad,get} from './pair-grid.js'
+const studies=[["field","threads",["threadsAll","threadsField"],["Whole drawing","Field only"],13,[2,5,9,21,24,25,28,32,34,41,44,53,58,63]],["frame","threadFlow",["threadsField","threadsFinite"],["Wraparound","Finite frame"],58,[2,9,15,24,31,34,40,44,50,53,62,63]],["open","halo",["haloFollow","haloCross"],["Follow the form","Cross the form"],21,[0,3,5,8,9,10,19,24,27,34,38,43,49,55,57,58,59]],["planes","prisms",["prismRib","prismPane"],["Along cracks","Whole regions"],59,[1,4,7,8,12,15,16,24,28,34,38,40,41,42,48,49,51,57,60]],["aligned","aligned",["prismOffsets","prismAligned"],["Offset samples","Same position"],49,[0,2,15,19,23,24,28,34,36,40,41,42,44,51,53,55,59,63]]]
+await Promise.all(studies.map(render))
+const maps=await get('threadFlow/maps/index')
+const selector=document.getElementById('diagram')
+for(const m of maps)selector.add(new Option(m.key,m.key))
+selector.value='62'
+function show(){
+ const t=maps[Number(selector.value)],src='runs/threadFlow/maps/'+t.key+'.png'
+ document.getElementById('plateData').textContent='Change over 0.1 in the outer 20 pixels · '+(100*t.delta[0]/t.totals[0]).toFixed(1)+'%'
+ document.getElementById('maps').innerHTML=work('threadsField',+t.key,'Wraparound')+'<figure><a href="'+src+'"><img src="'+src+'" width="900" height="900" alt="Removed and added strokes"></a><figcaption>Coral removed · Turquoise added</figcaption></figure>'+work('threadsFinite',+t.key,'Finite frame')
+}
+selector.onchange=show
+show()
+const set=document.getElementById('set')
+if(set){
+ for(let i=0;i<3;i++)for(const v of [1464,1475])set.add(new Option(v+' · Set '+(i+1),'best-'+v+'-'+(i+(v===1464?8:0))))
+ set.onchange=()=>document.getElementById('comparison').innerHTML=set.value?Array.from({length:64},(_,i)=>work(set.value,i,pad(i))).join(''):''
+ document.getElementById('examples').innerHTML=work('best-1475-1',8,'1475 · Set 2 · 08')+work('best-1475-0',11,'1475 · Set 1 · 11')
+}
+
+function go(){
+ if(!location.hash)return
+ const target=document.getElementById(location.hash.slice(1))
+ if(target?.tagName==='DETAILS')target.open=true
+ target?.scrollIntoView()
+}
+window.addEventListener('hashchange',go)
+go()
+</script></html>

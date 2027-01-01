@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where the marks disappear · Atelier</title>
+<style>
+:root{color-scheme:dark;background:#171715;color:#eeeae0;font:16px/1.55 system-ui}
+body{margin:auto;max-width:1440px;padding:3vw 5vw 8vw}
+a,summary{color:#e4cc99;text-underline-offset:.2em}
+nav,figcaption,.controls{display:flex;align-items:baseline;gap:.7em 1.25em;flex-wrap:wrap}
+h1,h2,h3{font:normal clamp(36px,5vw,74px)/1.13 Georgia,serif;letter-spacing:-.03em;margin:.65em 0 .4em}
+h2{font-size:clamp(28px,4vw,49px)}h3{font-size:1.45em}
+p{max-width:78ch}
+.hero,.grid,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
+.hero{max-width:1100px;margin:2em 0}
+.grid{gap:2em;margin-bottom:4em}.grid article{border-top:1px solid #504d43}
+figure{margin:0;min-width:0}img{width:100%;height:auto;display:block}
+figcaption,small,output{color:#c1bdb2;font:14px/1.55 system-ui}
+figcaption{justify-content:space-between;gap:.3em;margin:.5em 0}
+select{background:#272722;border:1px solid #79766b;color:inherit;font:inherit;padding:.4em;max-width:100%}
+.controls{margin:1em 0}summary{cursor:pointer}
+@media(max-width:830px){.grid{grid-template-columns:1fr}.pair,.hero{gap:.4em}}
+
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4em}
+.pair a,.hero a{position:relative;display:block}
+h2{margin-top:1.7em}h3{margin:.6em 0}
+@media(max-width:830px){.grid.three{grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}}
+@media(max-width:460px){.grid.three{grid-template-columns:1fr}}
+
+section{padding-top:1em;border-top:1px solid #7b7062;margin:3em auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:.55em .9em .55em 0;border-bottom:1px solid #504d43;text-align:right}
+th:first-child,td:first-child{text-align:left}
+</style>
+<nav><a href="best.html">Current generator</a><a href="./">All studies</a><a href="/">Main gallery</a><a href="#mix">Gallery comparison</a><a href="#wedge">Empty wedge</a><a href="#pockets">Changing scale</a><a href="#paint">Paint</a><a href="#edge">Border</a><a href="#axis">Seams</a></nav>
+<h1>Where the marks disappear</h1>
+<p>A graft can preserve the shapes and colors of a keeper yet leave almost no trace of them in the final drawing. We followed the paint back through the graph, then tested which details were worth bringing forward.</p>
+<section id="paint">
+<div class="hero"></div>
+<h2>When the last layer is the only layer</h2>
+<p>In 50 the two burgundy shapes curl around an empty center. Both versions use exactly the same palette. The layer on the left kept the low opacity of an overlay after it lost the painting beneath it. On the right the layer is opaque. Faint spirals now echo the larger forms across the pale ground.</p>
+<p>We took 64 eligible single-layer graphs in order from previous runs. In 57 the only paint was between 10% and 40% opaque. In 00 and 01 the range reaching the paint was very narrow. We spread those distances across the palette. Five others stayed unchanged. Masked layers, nested color sources and multi-layer drawings were left alone.</p>
+<p>Both critics preferred all 59 changes. Across the 64 pairs, the number showing two substantial hues rose from 4 to 27. This group was chosen to find weak paint, so the gain across a typical batch will be smaller. More contrast also reveals rough edges. Look at the fluorescent specks in 08 and the thin slivers in 61.</p>
+</section>
+<section id="edge">
+<h2>A turn at the edge</h2>
+<div class="hero"></div>
+<p>One keeper sets the broad shapes, another steers the strokes and a third supplies the mark settings. In 27, strokes against the outer frame were turning back toward a distant part of the image. Keeping the direction lookup inside the frame repairs the border. In the same pass, we reflected the input to a folded coordinate map so the two sides of its seam agree where possible.</p>
+<p>Two critics preferred the repair together in 00, 06, 27, 28 and 44. No pair received two votes for the original. The counts of strong and novel drawings stayed level. This improves the finish, with little effect on the range of compositions. Compare <a href="orbit.html#fibers">continuous and localized strokes</a>.</p>
+</section>
+<section id="axis">
+<h2>Following a diagonal seam</h2>
+<div class="hero"></div>
+<p>A faint dotted line in 06 survived the reflection. Two neighboring samples used to estimate the local scale could still fall on opposite sides. We moved the seam between rows or columns of pixels and mirrored the outer boundary.</p>
+<p>Only three pairs changed. Both critics preferred the cleaner 06 despite some loss of sweep, and the clustered green openings in 28. They split on 44. A different mapping removed the slash but created a pinched knot left of center. For the full generator test we chose compatible source graphs before drawing so that this fallback is unnecessary.</p>
+</section>
+<section id="pockets">
+<h2>Can the spaces inside a drawing determine its next scale?</h2>
+<div class="hero"></div>
+<p>We chose the light or dark side of a keeper and fitted the largest disk that would fit there. Then we repeated that step in the remaining space. Each disk sets the size and position of a smaller, turned copy of the whole arrangement. A second keeper provides the ground. The two versions paint the resulting shapes as solid bodies or glowing outlines.</p>
+<p>Both critics preferred outlines in 44 pairs and fills in nine. Only two compositions earned double credit from both critics. In 62 the eye can follow a narrowing spiral through the gaps between cells. In 45 the open arch frames a separate curl. Work 40 has a distracting ghost ring across the middle. Too many drawings resemble the same soft clump. This experiment stays outside the current generator.</p>
+</section>
+<section id="mix">
+<h2>A broader range of silhouettes</h2>
+<p>Each of three critics compared two anonymous sets of 64 new drawings against keeper panels, gallery v7, RL and a recent studio run. All three preferred 1434. Its strongest works used concentrated areas of detail to shape the empty space around them.</p>
+<div class="hero" id="examples"></div>
+<p>In set one, 15 leaves a dark figure between ribbons of coral. In set three, 43 pushes a crisp spiral to the right of a broad, soft ridge. The same pair of hues works in both, though the two pictures reveal how often this method leans on a dark blue ground. In set two, 21 leaves almost the entire field empty. In the earlier generator, 44 from that set has a particularly convincing change of scale along a slanted horizon.</p>
+<table><thead><tr><th>192 fresh works each</th><th>1421</th><th>1434</th></tr></thead><tbody>
+<tr><th>Strong</th><td>65</td><td>77</td></tr>
+<tr><th>Of those, novel</th><td>19</td><td>23</td></tr>
+<tr><th>Points with novelty counted twice</th><td>84</td><td>100</td></tr>
+<tr><th>Two substantial hues</th><td>97</td><td>103</td></tr>
+<tr><th>Sets preferred</th><td>0</td><td>3</td></tr></tbody></table>
+<p>Each batch includes four drawings with directional marks, some continuous and others concentrated inside one shape. Eight of the 12 were rated strong. All three <a href="orbit.html#orbit">turned contours</a> were rated strong. The new generator also uses smaller time steps for two of three moving contours, preserves 20 freely assembled graphs and checks for missing paint and unreachable distance thresholds. No draw in this comparison triggered the paint or distance repairs.</p>
+<details><summary>Inspect the six sets in draw order</summary>
+<div class="controls"><label for="set">Generator and set</label><select id="set"><option value="">Choose a set</option></select></div>
+<div class="grid three" id="comparison"></div>
+</details>
+</section>
+<section id="wedge">
+<h2>One empty slice</h2>
+<div class="hero" id="tiles"></div>
+<p>Set three, 09 was a single color. The original tile pattern had marks, but its eightfold reflection kept copying an empty wedge. Turning the finished pattern could never change what the wedge contained. The new check tests the field after reflection and takes the first grid size with a visible signal, trying up to three larger sizes. This one went from three tiles across to four.</p>
+<p>The first attempt, 1438, only ran that test on freely assembled graphs. All 192 renders were identical to 1434. The corrected version, 1439, also checks tile patterns routed through a keeper transformation. We generated the same 192 programs again. Exactly one changed. The other 191 images match byte for byte. The table above preserves the original blind scores.</p>
+<p>A separate blind reviewer preferred the correction, noting rough white highlights and doubled edges. It earned no strong or novelty credit. We adopted <a href="best.html">1439 with all 192 draws</a>, including the nearly empty 21 in set two. No drawings were handpicked.</p>
+</section>
+<details><summary>How we compared the drawings</summary>
+<p>All images and individual inspection links use the same 900 × 900 originals. In each paired study, two independent critics saw all 64 pairs with sides randomized. The border and seam studies follow the same images through successive changes. Every novel strong composition earns double credit, with no quota.</p>
+<p>The hue count measures visible color after rendering. Two 30° ranges must each cover at least 5% of sampled pixels with OKLab chroma of at least 0.055. Their mean hues must be separated by at least 70°. Restrained color can work equally well. In the gallery comparison, the generators use independent seeds, so the counts reflect both the changes and the luck of each draw.</p>
+</details>
+<script type="module">
+import {render,work,pad} from './pair-grid.js'
+document.getElementById('examples').innerHTML=work('best-1434-0',15,'Set 1 · 15')+work('best-1434-2',43,'Set 3 · 43')
+document.getElementById('tiles').innerHTML=work('best-1434-2',9,'1434 · Set 3 · 09')+work('best-1439-2',9,'1439 · Set 3 · 09')
+const studies=[
+ ['pockets','pockets',['pocketBodies','pocketShells'],['Filled','Outlined'],62,[3,15,22,40,43,45,49,50,55]],
+ ['edge','fiberFrame',['fibersRaw','fibersFrame'],['Original','Border repair'],27,[0,3,6,28,44,61]],
+ ['axis','axis',['fibersFrame','fibersAxial'],['Reflected','Aligned'],6,[28,44]],
+ ['paint','paintSpan',['paintRef','paintSpan'],['Original','Adjusted'],50,[0,1,5,8,22,38,61]]
+]
+const set=document.getElementById('set')
+for(let i=0;i<3;i++)for(const v of [1421,1434])set.add(new Option(v+' · Set '+(i+1),'best-'+v+'-'+(i+(v===1421?16:0))))
+set.onchange=()=>document.getElementById('comparison').innerHTML=set.value?Array.from({length:64},(_,i)=>work(set.value,i,pad(i))).join(''):''
+await Promise.all(studies.map(render))
+if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()
+</script>
+</html>

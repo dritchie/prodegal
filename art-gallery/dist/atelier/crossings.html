@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where two contours cross · Atelier</title>
+<style>
+:root{color-scheme:dark;background:#171715;color:#eeeae0;font:16px/1.55 system-ui}
+body{margin:auto;max-width:1440px;padding:3vw 5vw 8vw}
+a,summary{color:#e4cc99;text-underline-offset:.2em}
+nav,figcaption,.controls{display:flex;align-items:baseline;gap:.7em 1.25em;flex-wrap:wrap}
+h1,h2,h3{font:normal clamp(36px,5vw,74px)/1.13 Georgia,serif;letter-spacing:-.03em;margin:.65em 0 .4em}
+h2{font-size:clamp(28px,4vw,49px)}h3{font-size:1.45em}
+p{max-width:78ch}
+.hero,.grid,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
+.hero{max-width:1100px;margin:2em 0}
+.grid{gap:2em;margin-bottom:4em}.grid article{border-top:1px solid #504d43}
+figure{margin:0;min-width:0}img{width:100%;height:auto;display:block}
+figcaption,small,output{color:#c1bdb2;font:14px/1.55 system-ui}
+figcaption{justify-content:space-between;gap:.3em;margin:.5em 0}
+select{background:#272722;border:1px solid #79766b;color:inherit;font:inherit;padding:.4em;max-width:100%}
+.controls{margin:1em 0}summary{cursor:pointer}
+@media(max-width:830px){.grid{grid-template-columns:1fr}.pair,.hero{gap:.4em}}
+
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4em}
+.pair a,.hero a{position:relative;display:block}
+h2{margin-top:1.7em}h3{margin:.6em 0}
+@media(max-width:830px){.grid.three{grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}}
+@media(max-width:460px){.grid.three{grid-template-columns:1fr}}
+
+section{padding-top:1em;border-top:1px solid #7b7062;margin:3em auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:.55em .9em .55em 0;border-bottom:1px solid #504d43;text-align:right}
+th:first-child,td:first-child{text-align:left}
+
+.grid.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:1em;margin:1em 0}
+#maps a{position:relative;display:block}
+.point{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font:26px/1 system-ui;color:white;text-shadow:0 1px 2px #000,0 -1px 2px #000}
+#anatomy{margin:1.6em auto;border:1px solid #484942;padding:1em}
+@media(max-width:850px){.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<nav><a href="best.html">Current generator</a><a href="./">All studies</a><a href="/">Main gallery</a><a href="#mix">Gallery comparison</a><a href="#anatomy">Inside a crossing</a><a href="#sweep">Moving branches</a><a href="#basin">Outlines</a><a href="#time">Reaction time</a></nav>
+<h1>Where two contours cross</h1>
+<p>Start with the outline of a shape in one keeper. Find a line in a second keeper that cuts across it at an angle. Now let both lines decide where the light and dark shapes go. A third drawing supplies the texture.</p>
+<section id="cross">
+<div class="hero"></div>
+<h2>One shape frames another</h2>
+<p>In 43 a chain of dark forms sets off two coral shapes of unequal size. Both use the same underlying curves and palette. On the right, abrupt changes of tone give the open spaces edges of their own. In 44, the same treatment makes gold blades interlock on a purple ground.</p>
+<p>Both critics preferred the stepped version in 39 pairs and the smooth version in 13. The stepped drawings earned 12 votes for strong new compositions across the two reviews, compared with four for the smooth drawings. The small bright knot in 42 stands out more clearly without extra outlines. In 09 stray marks compete with the main form in both versions.</p>
+<details id="anatomy"><summary>Explore how the two shapes divide the page</summary>
+<p>Each input has two sides. Where the outlines cross, the generator multiplies the two signed values, making opposite regions agree in tone. The maps below show which side each pixel falls on. The distance from the first contour and the strength of the second field control the transitions between colors.</p>
+<div class="controls"><label for="diagram">Drawing</label><select id="diagram"></select><output id="regions"></output></div>
+<div class="grid four" id="maps"></div>
+<p>The small cross marks the intended intersection. At full resolution all 64 pairs show all four regions within the 91 × 91 square around that point. Every region occupies at least 2% of its whole drawing. The final painting can still look crowded.</p>
+</details>
+</section>
+<section id="sweep">
+<h2>Let the edge of a branch move</h2>
+<div class="hero"></div>
+<p>In 58, a sliver of gold points toward a small star across a wide dark space. The tree on the left is the starting point. For the drawing on the right a line follows the outer edge, then travels toward the center. Nearby points on the line push apart. The age of each mark determines its color, so overlapping folds catch the light.</p>
+<p>Both critics preferred the folds in 55 pairs and the original branches in three. Each rated 17 swept drawings strong. In 04 a pair of unequal arches opens into teal. In 25, lilac ridges climb into pink space. The tradeoff is clearest in 35 and 42, where parts of the branch break into streaks. The repeated serrations also limit how often this fits into a mixed set.</p>
+</section>
+<section id="basin">
+<h2>Start in an opening</h2>
+<div class="hero"></div>
+<p>One keeper supplies a map of dense and open areas. The tree starts in a gap, with room to grow toward nearby concentrations of points. Branching settings and the ground come from two more keepers. In 16 a pink shape hangs just inside the upper edge of the branches.</p>
+<p>Outlines won both votes in 47 pairs, filled branches in five. A clear preference can conceal a low success rate. One critic rated only four outlined drawings strong, the other ten. The silhouette repeats, tips run into the frame and some negative spaces get pinched shut. This motivated the moving edge above.</p>
+</section>
+<section id="time">
+<h2>Strokes that pick up almost no color</h2>
+<div class="hero"></div>
+<p>In set two, drawing 21 of <a href="fabric.html#mix">the previous comparison</a>, less than a quarter of one percent of the input to the strokes cleared a value of 0.18. On the right the reaction runs for 72 steps instead of 578. Now 21% of the input reaches that level. The two currents of lavender and lime frame a diagonal gap, although the strokes bend sharply at the lower and right edges.</p>
+<p>The repair checks both the source and the field after its transformations. It tries earlier points in the same simulation when both have almost died out. The direction and opacity of the strokes stay fixed. Sixteen controls use only stroke coverage, which ignores this field.</p>
+<p>Both critics liked both changes, in 00 and 12. The other 62 images matched byte for byte. The two changes share a reaction setting, so this is limited evidence. The older, completely flat examples in 41, 42, 44 and 47 stayed flat in this isolated test. The <a href="routing.html#repairs">earlier check for constant sources</a> runs separately in the full generator.</p>
+</section>
+<section id="mix"><h2>Gallery comparison</h2>
+<p>The <a href="best.html">current gallery</a> stays on 1439. In each 64 drawings, 1446 uses two stepped crossings, one smooth crossing and one moving branch. These take the places of a cast, a bough and two free constructions. The earlier reaction time is available to free constructions.</p>
+
+<p>Three critics each saw a different pair of unlabeled sets, with 64 fresh works on each side. Two preferred 1439 and the third preferred 1446. Across 192 drawings per version, the critics marked 53 strong for 1439, including 18 novel compositions. They marked 51 strong for 1446, including 17 novel. With novel work counted twice the totals were 71 and 68. The difference is small and the seeds differ. There is little reason to change the gallery on this evidence.</p>
+<p>Both versions produced 110 works with two substantial hues. All 192 palettes in the trial were distinct continuous draws. Among nine crossings, the critics marked two strong and neither novel. One of the three moving branches earned double credit. No trial drawing triggered the change to reaction time.</p>
+<div class="hero" id="examples"></div>
+<p>The third critic liked the way violet fragments gather into a loop in 1439. In 1446, copper folds gather on the right, leaving over half the drawing to a deep green. At full size the tiny steps along the folds are also easy to see. Other draws lost nearly all their structure. In <a href="runs/best-1439-10/55.png">1439 set 3, drawing 55</a>, the wallpaper transformation missed a narrow ring. In <a href="runs/best-1446-0/03.png">1446 set 1, drawing 03</a>, the reaction started with no spots and a few broken traces survive.</p><details><summary>Inspect all six sets in draw order</summary>
+<div class="controls"><label for="set">Generator and set</label><select id="set"><option value="">Choose a set</option></select></div>
+<div class="grid three" id="comparison"></div>
+</details>
+</section>
+<details><summary>How the reviews work</summary>
+<p>All pairs and inspection links use the same native 900 × 900 images. Two independent critics saw each group of 64 pairs in randomized order. They compared them with fixed and rotating keeper panels, gallery v7, RL and a recent studio run, then checked successes and failures at full size. Every genuinely new strong composition earns double credit. There is no quota. The two branch experiments share their control drawings.</p>
+<p>Each continuous palette can include quiet tones. We count two substantial hues when each of two 30° ranges covers at least 5% of sampled pixels with OKLab chroma of at least 0.055, and their mean hues differ by at least 70°. This is a description of the colors, independent of the judgments.</p>
+</details>
+<script type="module">
+import {render,work,pad,get} from './pair-grid.js'
+const studies=[
+ ['cross','crossings',['crossSoft','crossCut'],['Smooth','Stepped'],43,[2,7,9,13,24,42,44,48,60]],
+ ['sweep','sweeps',['basinBody','basinSweep'],['Original','Moving'],58,[4,16,25,34,35,42,53,61]],
+ ['basin','basins',['basinBody','basinLines'],['Filled','Outlined'],16,[2,24,26,43,47,53,58]],
+ ['time','reactionTime',['reactionLate','reactionTime'],['Original','Retimed'],0,[12,18,29,31,41,42,44,47]]
+]
+const controls=document.getElementById('diagram')
+const signs=await get('crossings/signs/index')
+for(const {key} of signs)controls.add(new Option('Drawing '+key,key))
+function show(){
+ const {key,site,shares}=signs[Number(controls.value)]
+ const items=[['first','First contour'],['second','Second contour'],['both','Four regions']]
+ const map=([id,name])=>{
+  const path='runs/crossings/signs/'+key+'-'+id+'.png'
+  return '<figure><a href="'+path+'"><img width="900" height="900" alt="'+name+'" src="'+path+'"><span aria-hidden="true" class="point" style="left:'+((site.x+.5)*100/60)+'%;top:'+((site.y+.5)*100/60)+'%">+</span></a><figcaption>'+name+'</figcaption></figure>'
+ }
+ document.getElementById('maps').innerHTML=items.map(map).join('')+work('crossCut',Number(key),'Stepped drawing')
+ document.getElementById('regions').textContent='Smallest region '+(100*Math.min(...shares)/810000).toFixed(1)+'%'
+}
+controls.value='43'
+controls.onchange=show
+show()
+const set=document.getElementById('set')
+document.getElementById('examples').innerHTML=work('best-1439-10',53,'1439 · Set 3 · 53')+work('best-1446-2',35,'1446 · Set 3 · 35')
+if(set){
+ for(let i=0;i<3;i++)for(const v of [1439,1446])set.add(new Option(v+' · Set '+(i+1),'best-'+v+'-'+(i+(v===1439?8:0))))
+ set.onchange=()=>document.getElementById('comparison').innerHTML=set.value?Array.from({length:64},(_,i)=>work(set.value,i,pad(i))).join(''):''
+}
+await Promise.all(studies.map(render))
+function focusSection(){ if(location.hash){
+ const anchor=document.getElementById(location.hash.slice(1))
+ if(anchor?.tagName==='DETAILS')anchor.open=true
+ anchor?.scrollIntoView()
+}
+}
+window.addEventListener('hashchange',focusSection)
+focusSection()
+</script>
+</html>

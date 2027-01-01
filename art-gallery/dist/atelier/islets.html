@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Islets · Atelier</title>
+<style>
+:root{color-scheme:dark;background:#171715;color:#eeeae0;font:16px/1.55 system-ui}
+body{margin:auto;max-width:1440px;padding:3vw 5vw 8vw}
+a,summary{color:#e4cc99;text-underline-offset:.2em}
+nav,figcaption,.controls{display:flex;align-items:baseline;gap:.7em 1.25em;flex-wrap:wrap}
+h1,h2,h3{font:normal clamp(36px,5vw,74px)/1.13 Georgia,serif;letter-spacing:-.03em;margin:.65em 0 .4em}
+h2{font-size:clamp(28px,4vw,49px)}h3{font-size:1.45em}
+p{max-width:78ch}
+.hero,.grid,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
+.hero{max-width:1100px;margin:2em 0}
+.grid{gap:2em;margin-bottom:4em}.grid article{border-top:1px solid #504d43}
+figure{margin:0;min-width:0}img{width:100%;height:auto;display:block}
+figcaption,small,output{color:#c1bdb2;font:14px/1.55 system-ui}
+figcaption{justify-content:space-between;gap:.3em;margin:.5em 0}
+select{background:#272722;border:1px solid #79766b;color:inherit;font:inherit;padding:.4em;max-width:100%}
+.controls{margin:1em 0}summary{cursor:pointer}
+@media(max-width:830px){.grid{grid-template-columns:1fr}.pair,.hero{gap:.4em}}
+
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4em}
+.pair a,.hero a{position:relative;display:block}
+h2{margin-top:1.7em}h3{margin:.6em 0}
+@media(max-width:830px){.grid.three{grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}}
+@media(max-width:460px){.grid.three{grid-template-columns:1fr}}
+
+section{padding-top:1em;border-top:1px solid #7b7062;margin:3em auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:.55em .9em .55em 0;border-bottom:1px solid #504d43;text-align:right}
+th:first-child,td:first-child{text-align:left}
+
+.grid.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:1em;margin:1em 0}
+#maps a{position:relative;display:block}
+.point{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font:26px/1 system-ui;color:white;text-shadow:0 1px 2px #000,0 -1px 2px #000}
+#inspect{margin:1.6em auto;border:1px solid #484942;padding:1em}
+@media(max-width:850px){.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+table{border-collapse:collapse; width:min(100%,75ch);font-size:clamp(14px,1.1vw,16px);font-variant-numeric:tabular-nums}td,th{padding:.6em .4em;text-align:right;border-bottom:1px solid #504d43}td:first-child,th:first-child{text-align:left}th{color:#e4cc99;font-weight:500}
+</style><body><nav><a href="best.html">Current generator</a><a href="./">Atelier</a><a href="/">Main gallery</a><a href="planes.html">Previous study</a></nav>
+<h1>Islets</h1>
+<p>Where should the smaller marks go? In recent favorites the marks pick out an edge, bring a shadow into focus or follow a ridge on a larger form. Here the node graphs decide where that larger form should be and which of its details survive.</p>
+<p>Every test keeps all 64 pairs. Two independent critics saw the images with left and right randomized against keeper panels, saved favorites, gallery v7, RL and recent draws. Each strong work earns a point. An original composition that is also strong earns two. The text counts agreements. The double credit filter finds discoveries by either reviewer.</p>
+<p>Open any drawing for the native 900 × 900 image or download its graph. The <a href="best.html">current gallery</a> shows the complete output of the accepted generator.</p><nav><a href="#stipple">Missing dots</a><a href="#cuts">Two seams</a><a href="#islets">Two sources</a><a href="#harbor">Matched replacements</a><a href="#mix">Whole galleries</a></nav><section id="stipple"><h2>When the field is too weak to print</h2><div class="hero"></div><p>Look at 41. A dark opening takes shape as the white points sweep out into a broken wave. Around its core you can also see a pinched seam. The same shape recurs in 42 and 63. In 57 the brush already describes a complete arc with very few strokes, so both panels are identical.</p>
+<p>Two unfiltered gallery draws led to this test. In 00, a tile field supplied a signed distance where a probability was needed. In 32, an age field from a tree was already sparse before a threshold cut most of each dot away. The first was likely to accept just 130 dots, the second 422. Of 811 uses in 11,022 free procedural drawings, only these two met the full set of conditions for the repair.</p>
+<table><thead><tr><th>Draw</th><th>Earlier</th><th>Adjusted</th></tr></thead><tbody><tr><td>00 · Distance between tiles</td><td>0.18%</td><td>18.52%</td></tr><tr><td>32 · Branches in a current</td><td>0.45%</td><td>11.03%</td></tr></tbody></table>
+<p>The percentages count pixels that differ from the median by more than 12 out of 255 in at least one channel. They describe the two drawings after the test. The generator only sees a 192 × 192 input, the dot settings and the next reader. It stretches the usable range between tiles or draws along a narrow band around each branch. It then sizes the points for that reader.</p>
+<p>Both reviewers preferred the change in every affected pair. Four new works were strong for both, including two discoveries, 38 and 41. They found the tiled group repetitive, with little hierarchy even in the denser versions. All 32 larger-mark controls in 16–31 and 48–63 were byte-identical. The precise repair applies to free compositions starting with Batch #1681. Earlier galleries keep their original drawings.</p></section>
+<section id="cuts"><h2>A line across the print</h2><div class="hero" id="faults"></div>
+<p>In Generator v1680, set one, drawing 13 has a thread that crosses the teal corner. Drawing 26 has a horizontal cut across the pink folds at the upper right. I checked each branch of the two graphs at full size.</p>
+<p>In 13 the diagonal follows the branch cut of an inverse Joukowski map. Across 116 adjacent columns near the lower right, the mean step between neighboring rows reaches 0.325 in that input and zero in the hyperbolic tiles. The border of the tiles is a separate diagonal.</p>
+<p>In 26 the abrupt step is in the age of the growing curves. Near the right edge at row 214, the mean step reaches 0.129 there and about 0.004 in the blue ground. Where two ages meet at full coverage, the first stroke can fix the value. These need separate tests. I kept both drawings as generated.</p></section>
+<section id="islets"><h2>Which graph draws the opening?</h2><div class="hero"></div><p>In 13, a green striped wall runs down the left side. Letting both fields shape it folds the stripes around a dark silhouette and opens three tiny chambers. In 38 the effect goes the other way. The purple tree loses its trunk in a checkerboard. The first version holds two rhythms in tension.</p>
+<p>Each pair uses two different keeper subgraphs, with 128 distinct sources across the set. One becomes the ground in low relief. The other supplies the subject and the ink. I measured each field on a 60 × 60 grid before combining them, so the two openings would occupy comparable areas. One version traces a level of the subject. The other lets the ground shift that level.</p>
+<p>The opening also tells the smaller marks where to go. A short border gets nested contours. Longer ones get hatching, then a brush whose angle changes with the distance to the edge. The two versions of a pair share the same brush, light and continuous palette.</p>
+<table><thead><tr><th>Out of 64</th><th>One outline</th><th>Shared outline</th></tr></thead><tbody>
+<tr><td>Both preferred</td><td>29</td><td>22</td></tr>
+<tr><td>Both strong</td><td>11</td><td>7</td></tr>
+<tr><td>Including discoveries</td><td>4</td><td>5</td></tr>
+<tr><td>Points with double credit</td><td>15</td><td>12</td></tr>
+<tr><td>Two broad hues</td><td>58</td><td>46</td></tr></tbody></table>
+<p>The clearest discoveries for one outline were 12, 22, 38 and 52. For the shared outline they were 04, 13, 40, 50 and 56. The strong color on the two sides often reads even at a distance. I counted hues at least 70° apart covering 5% of the drawing each after 30 × 30 pixel averaging. Median local contrast in the darks was 5.9% and 5.3%.</p>
+<p>The image in 35 doubles back in a translucent echo. The lines in 04 and 07 break abruptly. In 17, a diagonal cuts across the green. Its source is exactly the same keeper fragment as <a href="#cuts">drawing 13 in the current study of seams</a>. I excluded inverse Joukowski maps from the next construction.</p>
+<p>Among ten contour pairs the shared outline won five to three. Among 33 with a directional brush the independent outline won 17 to eight. The 21 hatched pairs tied at nine each. That suggested sharing the outline in simple shapes, retaining the single outline in busy ones, and alternating for intermediate shapes. These groups informed the next experiment and need a separate test.</p></section>
+<section id="harbor"><h2>A place in the gallery</h2><div class="hero"></div><p>In 40 two garlands hang over a dark opening. You can follow the smaller orange fronds into a network of faint lines behind them. In 43 a single large green form balances a tight spiral of gold. In 50 red contours shrink into a ring of embers among blue facets. Look closely at the stair steps along the finer lines.</p>
+<p>In 24 live batches from #1656 through #1679, four of the 24 paired banks were judged strong and one was new. The serrated curves often crossed the paper at the same angle. For each of 64 fresh page seeds I changed just this position and checked that the other 63 graphs stayed identical. I kept the displaced sources out of the replacement.</p>
+<table><thead><tr><th>Out of 64</th><th>Paired banks</th><th>Islets</th></tr></thead><tbody>
+<tr><td>Both preferred</td><td>11</td><td>47</td></tr>
+<tr><td>Both strong</td><td>1</td><td>21</td></tr>
+<tr><td>Including discoveries</td><td>0</td><td>9</td></tr>
+<tr><td>Points with double credit</td><td>1</td><td>30</td></tr>
+<tr><td>Two broad hues</td><td>14</td><td>48</td></tr></tbody></table>
+<p>Both critics counted 02, 06, 13, 15, 19, 25, 40, 43 and 50 as discoveries. They also agreed on the strength of the old version of 03. In 15 the curled strands of the earlier design have more room to breathe than the bright orange pieces on the right. This is a reason to keep both constructions.</p>
+<p>Median local contrast in shadows rose from 0.9% to 5.7%. The median resemblance to the closest of the other 63 positions on three fresh pages fell from 0.376 to 0.346. This measure compares light and detail over a coarse grid. It can flag possible repetitions even across a change in color.</p>
+<h3>Where the new designs repeat</h3>
+<p>There were 98 distinct keeper sources for 128 roles across the 64 different pages. In 11 of the 24 closest pairs within the Islets group, the subjects came from the same source. Compare 32 with 61, 10 with 44 and 08 with 30. In 32 and 61 the angle of the green stripes almost determines the whole picture. The pale highlights in 36 and 52 are washed out. Both critics missed the subtle dark surfaces and depth of the saved work.</p></section>
+<section id="mix"><h2>Generator v1690 in context</h2><p>Only sets one and three use the new construction. Here are the two positions alongside the original banks, reconstructed with the same keys. In 42 the blue strokes create a strong current around a copper island but end abruptly in dark pools. Both critics passed on it. In 15 thin lines run from a bright rim into the shadows of the neighboring forms. The whole-page critic counted it as a discovery. The shuffled reviewer passed.</p>
+<div class="hero" id="examples"></div>
+<h3>Six fresh reviews</h3>
+<p>Three independent reviewers compared whole pages from each generator. Three more saw the same works shuffled together without labels. Two of the whole-page reviewers preferred Generator v1680. The one who preferred Generator v1690 saw set two, which contains no Islets drawing.</p>
+<table><thead><tr><th>Review</th><th>Strong</th><th>Discoveries</th><th>Points</th></tr></thead><tbody>
+<tr><td>v1680 · Whole sets</td><td>65</td><td>21</td><td>86</td></tr>
+<tr><td>v1690 · Whole sets</td><td>67</td><td>21</td><td>88</td></tr>
+<tr><td>v1680 · Shuffled</td><td>64</td><td>26</td><td>90</td></tr>
+<tr><td>v1690 · Shuffled</td><td>59</td><td>23</td><td>82</td></tr></tbody></table>
+<p>Both groups recognized 13 of the same discoveries for v1680 and 11 for v1690. Broad pairs of hues appeared in 74 and 71 works. The sets have different seeds, so these totals cannot isolate the effect of a change in two positions. The <a href="#harbor">64 direct comparisons</a> hold the rest of the page fixed.</p>
+<p>In the candidate, compare the tiny cyan crest of 07 and the orange plume in 33 of set one with the narrow green edge of 05 in set two. In set three the light breaks into loops in 06 and a small magenta crescent in 20. Set one also shows a failure in an unrelated free drawing. The 49 colors of 22 are so close in value that its twist is barely visible. A low-opacity painting supplies a luminance reader inside a glaze. I left the original in place.</p><p>I adopted <a href="best.html">Generator v1690</a> on the strength of the matched replacements, especially the nine discoveries and greater variety in large areas of color. The comparisons of entire sets give no clear advantage. Islets takes one position on even pages. The paired banks remain on odd pages. All 192 works are in generation order.</p><details><summary>See all 384 unfiltered drawings</summary><p>These are the three fresh comparison sets from v1680 and all three sets from v1690. The two reconstructions above are separate.</p><label>Set <select id="set"><option value="">Choose a set</option></select></label><div id="comparison" class="grid four"></div></details></section><script type="module">
+import {render,work,pad,get} from './pair-grid.js'
+const studies=[["stipple","stipple",["stippleDry","stippleWet"],["Earlier","Adjusted"],41,[0,3,5,8,11,12,16,17,28,32,34,36,38,41,42,43,45,47,50,56,57,63]],["islets","islets",["isletAlone","isletJoint"],["One outline","Shared outline"],13,[0,4,7,10,11,12,13,15,17,18,20,22,25,26,29,31,32,33,35,38,40,42,46,47,49,50,52,54,56,62]],["harbor","harbor",["harborOld","harborNew"],["Paired banks","Islets"],40,[0,2,3,5,6,8,10,12,13,15,19,21,25,26,28,30,31,32,34,36,37,40,41,42,43,44,45,46,47,48,50,52,54,55,56,57,60,61,62,63]]]
+await Promise.all(studies.map(render))
+document.getElementById('faults').innerHTML=work('best-1680-0',13,'13 · Inverse map')+work('best-1680-0',26,'26 · Growing curves')
+const set=document.getElementById('set')
+if(set){
+ for(let i=0;i<3;i++)for(const v of [1680,1690])set.add(new Option(v+' · Set '+(i+1),'best-'+v+'-'+(i+(v===1680?8:0))))
+ set.onchange=()=>document.getElementById('comparison').innerHTML=set.value?Array.from({length:64},(_,i)=>work(set.value,i,pad(i))).join(''):''
+ document.getElementById('examples').innerHTML=[0,2].map((i,j)=>work('harborPrior',i,'v1680 · Same key · '+[42,15][j])+work('best-1690-'+i,[42,15][j],'v1690 · Set '+(i+1)+' · '+[42,15][j])).join('')
+}
+function go(){
+ if(!location.hash)return
+ const target=document.getElementById(location.hash.slice(1))
+ if(target?.tagName==='DETAILS')target.open=true
+ target?.scrollIntoView()
+}
+window.addEventListener('hashchange',go)
+go()
+</script></html>

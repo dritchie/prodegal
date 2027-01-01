@@ -1,0 +1,60 @@
+<!doctype html>
+<meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Atelier · Hybrid studies</title>
+<style>
+body{background:#161615;color:#ede9df;margin:4vw auto;padding:0 4vw;max-width:1350px;font:16px/1.55 system-ui}a{color:#ded2ad}h1,h2{font:normal clamp(32px,5vw,62px) Georgia}h2{font-size:32px;margin-bottom:0}p{max-width:72ch}.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1vw;margin-bottom:2em}img{display:block;width:100%;aspect-ratio:1;margin-bottom:.3em}small{color:#bcb8af}nav{display:flex;gap:1.25em;flex-wrap:wrap}section{margin-top:3em;border-top:1px solid #4f4b43}header{position:sticky;top:0;background:#161615ec;padding:.6em 0;font-weight:600}header.row{margin-bottom:1em}section{scroll-margin:65px}
+</style>
+<a href="./#1220">← All 64 draws</a> · <a href="paths.html">Keeper graph analysis</a>
+<h1>When two designs meet</h1>
+<p>24 crosses from study 1220. The left input comes from study 1216. The middle input is a fresh draw. Open any image at 900 × 900 or download the graph beneath it. The other 40 draws in the batch follow the existing generator.</p>
+<p><strong>Four hybrids preferred over both inputs.</strong> A second critic chose cross-advections <a href="runs/1220/27.png">27</a> and <a href="runs/1220/59.png">59</a> and carvings <a href="runs/1220/31.png">31</a> and <a href="runs/1220/63.png">63</a>. The first pair repeats a similar silhouette. The batch critic awarded 31 the novelty bonus for its copper enclosure across quiet facets.</p>
+<p>Several embossed surfaces scored well on their own, but the second critic found that the ring lost definition. Transferred mappings often compressed fine ridges into seams. Sixteen crosses reuse two rings, so these results describe a narrow set of pairings.</p>
+<p><a href="#paired">Jump to study 1223 · Matched pairs</a></p>
+<nav></nav><p id="status"></p>
+<header class="row"><span>Earlier design</span><span>Fresh design</span><span>Hybrid</span></header>
+<main></main>
+<script type="module">
+const kinds=[
+ ['Transform chip',[6,14],'The Mixing Board transfers the first design’s displacement and coordinate mapping to the second design’s Gabor ridges. Its color and material stay intact.'],
+ ['Emboss',[8,10],'The original two-input relief renderer uses the density of a broken ring to raise or recess the second surface. Both full designs contribute color.'],
+ ['Cross-advection',[11],'The ring moves along the contours of the cell field. The new shape gets relief shading and a fresh continuous palette.'],
+ ['Carve',[15],'The same pair of fields forms valleys where their heights agree. Compare with cross-advection to see how the junction changes the composition. Color is sampled independently.']
+]
+const fmt=i=>String(i).padStart(2,'0')
+const figure=(p,label)=>'<div><a href="'+p+'.png"><img loading="lazy" alt="'+label+'" src="'+p+'.png"></a><small>'+label+' · <a download href="'+p+'.json">Graph</a></small></div>'
+const latest=(await fetch('runs/latest.json').then(r=>r.json())).revision
+const review=latest>=1220?await fetch('runs/1220/review.json').then(r=>r.json()):null
+document.querySelector('#status').textContent=review?'Stars mark the batch critic’s picks. Double stars indicate strong new compositions.':'Rendering or under review. Refresh to see newly completed crosses.'
+for(const [name,slots,description] of kinds){
+ const id='method-'+slots[0]
+ document.querySelector('nav').insertAdjacentHTML('beforeend','<a href="#'+id+'">'+name+'</a>')
+ const section=document.createElement('section')
+ section.id=id
+ section.innerHTML='<h2>'+name+'</h2><p>'+description+'</p>'
+ document.querySelector('main').append(section)
+ for(let i=0;i<64;i++){
+  if(!slots.includes(i%16))continue
+  const p='runs/1220/'+fmt(i)
+  const res=await fetch(p+'.json')
+  if(!res.ok)continue
+  const {lineage:l}=await res.json()
+  if(l.strategy!==name)throw Error('Study mismatch')
+  const rating=review?.novel.includes(i)?' ★★':review?.strong.includes(i)?' ★':''
+  section.insertAdjacentHTML('beforeend','<div class="row">'+figure('runs/'+l.donor,l.donor)+figure('runs/1220/partners/'+fmt(i),'Seed '+l.partnerSeed)+figure(p,'Draw '+fmt(i)+rating)+'</div>')
+ }
+}
+if(latest>=1223){
+ const section=document.createElement('section')
+ section.id='paired'
+ section.innerHTML='<h2>Matched pairs · 1223</h2><p>Compare two junctions on identical inputs with the same continuous palette, lighting and framing. Each pair shares a fresh cell design. The donor contributes its field before final image transforms. Four donors rotate per batch from a pool of 16.</p><a href="./#1223">Review all 64 draws</a>'
+ document.querySelector('main').after(section)
+ const review=await fetch('runs/1223/review.json').then(r=>r.json())
+ for(const i of [11,27,43,59]){
+  const path='runs/1223/',g=await fetch(path+i+'.json').then(r=>r.json())
+  const rating=n=>review.novel.includes(n)?' ★★':review.strong.includes(n)?' ★':''
+  section.insertAdjacentHTML('beforeend','<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1vw;margin:2em 0">'+figure('runs/'+g.lineage.donor,g.lineage.donor)+figure(path+'partners/'+i,'Cells')+figure(path+i,'Carry '+i+rating(i))+figure(path+(i+4),'Carve '+(i+4)+rating(i+4))+'</div>')
+ }
+ document.querySelector('header').style.position='static'
+ if(location.hash==='#paired')section.scrollIntoView()
+}
+</script>

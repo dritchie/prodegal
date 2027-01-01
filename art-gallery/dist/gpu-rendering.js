@@ -3,18 +3,30 @@ import {operationSettings,hybridSettings,structuralSettings} from './operation-s
 import {grainValues} from './resolution.js?v=warp-distance-1';
 import {rng} from './genetics.js?v=warp-distance-1';
 import {gpuRun} from './gpu.js?v=warp-distance-1';
-const shade=`uniform float lineFrequency,lineWidth,lineSharpness,hatchSlope,baseCoverage,slopeStrength,lightElevation,ambient,diffuse,specular,shininess,refractiveIndex,baseThickness,thicknessRange,baseAbsorption,concentrationScale;uniform sampler2D field;uniform vec3 c0,c1,c2,c3,c4;uniform float size,frequency,lightAngle,treatment,firstLayer,nativeScale;
+// Share edge behavior with materialSlope and with pipeline lighting.
+export const normalShader=`
+uniform float frameNormals;
+vec2 materialSlope(sampler2D src,vec2 p,float delta){
+ vec2 d=vec2(delta,0.);
+ if(frameNormals<.5 || (all(greaterThanEqual(p,vec2(delta))) && all(lessThanEqual(p,vec2(textureSize(src,0))-1.-delta))))
+  return vec2(sampleGrid(src,p+d).r-sampleGrid(src,p-d).r,sampleGrid(src,p+d.yx).r-sampleGrid(src,p-d.yx).r);
+ vec2 lo=max(vec2(0),p-delta),hi=min(vec2(textureSize(src,0))-1.,p+delta);
+ vec2 diff=vec2(sampleGrid(src,vec2(hi.x,p.y)).r-sampleGrid(src,vec2(lo.x,p.y)).r,
+                sampleGrid(src,vec2(p.x,hi.y)).r-sampleGrid(src,vec2(p.x,lo.y)).r);
+ return diff*(2.*delta/max(hi-lo,vec2(1e-6)));
+}`;
+const shade=normalShader+`uniform float lineFrequency,lineWidth,lineSharpness,hatchSlope,baseCoverage,slopeStrength,lightElevation,ambient,diffuse,specular,shininess,refractiveIndex,baseThickness,thicknessRange,baseAbsorption,concentrationScale;uniform sampler2D field;uniform vec3 c0,c1,c2,c3,c4;uniform float size,frequency,lightAngle,treatment,firstLayer,nativeScale;
 vec3 color(float v){float t=clamp(v,0.,1.)*3.999;int i=int(floor(t));vec3 a=i==0?c0:i==1?c1:i==2?c2:c3,b=i==0?c1:i==1?c2:i==2?c3:c4;return mix(a,b,fract(t));}
 void main(){vec2 xy=floor(gl_FragCoord.xy),p=xy/size*float(textureSize(field,0).x);float fn=float(textureSize(field,0).x),v=sampleClamped(field,p).r,a=1.,freq=lineFrequency;vec3 col=color(v);
 if(treatment==1.){float wave=abs(sin(v*freq*3.141592653589793)),edge=clamp((lineWidth-wave)*lineSharpness,0.,1.);a=edge;col=color(.3+v*.7);if(firstLayer>.5){a=1.;col=c0*(1.-edge)+col*edge;}}
 if(treatment==2.){float edge=clamp((lineWidth-abs(sin((v*freq+xy.x/size*hatchSlope)*3.141592653589793)))*lineSharpness,0.,1.);col=color(.1+edge*.85);a=baseCoverage+edge*(1.-baseCoverage);}
-float step=(treatment==3.||treatment==4.)?fn/192.:1.;vec2 grad=vec2(sampleGrid(field,p+vec2(step,0)).r-sampleGrid(field,p-vec2(step,0)).r,sampleGrid(field,p+vec2(0,step)).r-sampleGrid(field,p-vec2(0,step)).r);
+float step=(treatment==3.||treatment==4.)?fn/192.:1.;vec2 grad=materialSlope(field,p,step);
 if(treatment==3.){vec2 d=grad*slopeStrength;float light=clamp((dot(d,vec2(cos(lightAngle*6.283),sin(lightAngle*6.283)))+lightElevation)/sqrt(dot(d,d)+1.),0.,1.);col=col*(ambient+light*diffuse)+pow(light,shininess)*specular;}
 if(treatment==4.){vec2 d=grad*slopeStrength;float co=1./sqrt(1.+dot(d,d)),inside=sqrt(1.-(1.-co*co)/(refractiveIndex*refractiveIndex)),thickness=baseThickness+v*thicknessRange,fresnel=.04+.96*pow(1.-co,5.);vec3 interference=.5+.5*cos(4.*3.141592653589793*refractiveIndex*thickness*inside/vec3(650,510,440));col=clamp(col*(.35+.45*co)+(.15+.55*interference)*(.35+fresnel*.65),0.,1.);}
 if(treatment==5.)col=exp(-(1.-col)*(baseAbsorption+v*concentrationScale))*(.65+.35*col);
 result=vec4(col,a);}`;
 export function gpuShade(f,fn,n,l,p,first,nativeResolution,resident=false){if(n<192||['filaments','stipple'].includes(l.treatment))return null;return gpuRun('shade',gpu=>{
- const key=previewRetentionEnabled()?JSON.stringify(['shade',fn,n,l.field,l.treatment,operationSettings(l),l.frequency,l.light,p,l.treatment==='contours'?first:false,!!nativeResolution]):null,cacheable=previewRetentionEnabled()&&resident&&l.field&&!/"op":"(?:channel|vectorChannel)"/.test(JSON.stringify(l.field)),hit=cacheable?retainedTexture(gpu,key):null;if(hit)return hit;const input=gpu.upload(f,fn),out=gpu.texture(n);gpu.draw(shade,out,{field:input},{...operationSettings(l),size:n,frequency:l.frequency,lightAngle:l.light,treatment:Math.max(0,['wash','contours','ink','relief','iridescent','glaze'].indexOf(l.treatment)),firstLayer:first?1:0,nativeScale:nativeResolution?fn/192:1,c0:p[0],c1:p[1],c2:p[2],c3:p[3],c4:p[4]});
+ const key=previewRetentionEnabled()?JSON.stringify(['shade',fn,n,l.field,l.treatment,l.normalBoundary,operationSettings(l),l.frequency,l.light,p,l.treatment==='contours'?first:false,!!nativeResolution]):null,cacheable=previewRetentionEnabled()&&resident&&l.field&&!/"op":"(?:channel|vectorChannel)"/.test(JSON.stringify(l.field)),hit=cacheable?retainedTexture(gpu,key):null;if(hit)return hit;const input=gpu.upload(f,fn),out=gpu.texture(n);gpu.draw(shade,out,{field:input},{...operationSettings(l),frameNormals:l.normalBoundary==='frame'?1:0,size:n,frequency:l.frequency,lightAngle:l.light,treatment:Math.max(0,['wash','contours','ink','relief','iridescent','glaze'].indexOf(l.treatment)),firstLayer:first?1:0,nativeScale:nativeResolution?fn/192:1,c0:p[0],c1:p[1],c2:p[2],c3:p[3],c4:p[4]});
  if(resident){if(cacheable)retainTexture(gpu,key,out);return out;}const data=gpu.read(out),rgb=new Float32Array(n*n*3),alpha=new Float32Array(n*n);for(let i=0;i<n*n;i++){for(let c=0;c<3;c++)rgb[i*3+c]=data[i*4+c];alpha[i]=data[i*4+3];}return {rgb,alpha};
 });}
 const blurShader=`uniform sampler2D inputMap;uniform vec2 direction;uniform float radius;void main(){ivec2 p=ivec2(gl_FragCoord.xy),n=textureSize(inputMap,0);vec4 sum=vec4(0);for(int k=-64;k<=64;k++){if(abs(k)>int(radius))continue;sum+=texelFetch(inputMap,clamp(p+ivec2(direction)*k,ivec2(0),n-1),0);}result=sum/(radius*2.+1.);}`;

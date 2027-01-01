@@ -1,0 +1,79 @@
+from keeper_opbias_report import *
+from keeper_opaudit import attach
+out=out.parent/'keeper-layercontrast'
+out.mkdir(exist_ok=True)
+data=np.load(out.parent/'keeper-selectreplay/inputs.npz')
+for key in ['s','y','val','te','blind']:np.testing.assert_array_equal(data[key],globals()[key])
+leader,later,files=[data[k] for k in ['leader','later','files']]
+models={'Original':s,'Peak agree':anchor,'Experiment 165':leader}
+neg=val[~y[val]]
+rows=[]
+cache=np.load(out.parent/'keeper-flowlift/inputs.npz')
+base,flow,near=[cache[k] for k in ['base','flow','near']]
+models['178']=base
+ev=np.r_[val,te,blind]
+from itertools import combinations
+x=enc['parts'].astype(float)
+x=(x-x[val].mean(0))/x[val].std(0)
+names=[f'{e}{i}' for i in range(5) for e in ['TIPS','SigLIP']]
+early=np.arange(1500)
+late=early+1500
+def gap(d,j,m):
+    v=d[blind[j]]
+    return v[m[j]].mean()-v[~m[j]].mean()
+diag=[]
+signals=[]
+for key in ['relief treatment','symmetry']:
+    m=ops[key]
+    bank=[]
+    for i,k in combinations(range(10),2):
+        d=x[:,i]-x[:,k]
+        d-=np.cov(d[val],s[val])[0,1]/np.var(s[val],ddof=1)*(s-s[val].mean())
+        d/=d[val].std()
+        if gap(d,early,m)<0:i,k,d=k,i,-d
+        bank.append((gap(d,early,m),i,k,d))
+    g,i,k,d=max(bank,key=lambda item:item[0])
+    signals.append(d)
+    diag.append([key,names[i],names[k],*[round(gap(d,j,m),3) for j in [early,late,late[base[blind[late]]>0]]]])
+print('Signals',diag)
+for name,d in [('Paint',signals[0]),('Symmetry',signals[1]),('Both',np.mean(signals,axis=0))]:
+    for t in [.15,.35,.7]:
+        z=base-np.maximum(0,base-np.log(1.5))*(1-np.exp(-t*np.maximum(d,0)))
+        assert np.array_equal(z>=0,base>=0)
+        models[f'{name} {t}']=z
+primary='Both 0.35'
+for name,z in models.items():
+    for n in [10,25,50]:
+        j=np.argsort(-z[blind])[:n]
+        rows.append([name,n,keep[j].sum(),*[int(ops[k][j].sum()) for k in ['relief treatment','symmetry']],round(expit(z[blind[j[0]]]),4)])
+        if name in ('178',primary):print('Top',rows[-1])
+html=header+"""<h1>193 · Encoder layer contrasts</h1><p>For each operation choose the largest standardized mean difference in the first 1,500 draws among 45 pairs of cached layer contributions. Standardize contributions and remove linear association of each contrast with original logits on selection. Compare the later half and its positive predictions. Slots 0 are final. Compress the portion of 178 logits above 60% using exp(−strength × positive contrast). Both averages the two contrasts before clipping. Simulated adjustments, reused evaluations. Equal FP retrospective. Hard hits originally below 26.9%.</p>"""+table(['Operation','Plus','Minus','Early','Late','Late positives'],diag)+table(['Rule','Top','Hits','Paint','Symmetry','Maximum probability'],rows)
+sheet=Image.new('RGB',(800,320))
+for row,(label,v) in enumerate([('178',base),(primary,models[primary])]):
+    html+=f'<h2>{label} · top 50 false positives</h2><article>'
+    top=np.argsort(-v[blind])[:50]
+    for col,i in enumerate(top[~keep[top]][:5]):
+        path=paths[i]
+        sheet.paste(Image.open(out.parent/path).resize((160,160)),(160*col,160*row))
+        html+=f'<div><a href="{path}"><img src="{path}"></a>{expit(base[blind[i]]):.1%} → {expit(models[primary][blind[i]]):.1%}</div>'
+    html+='</article>'
+sheet.save(out/'review.jpg')
+for label,j in [('Review',blind),('Survey',te)]:
+    metrics=[[k,*result(v,j)] for k,v in models.items()]
+    print(next(x for x in metrics if x[0]==primary))
+    html+=f'<h2>{label}</h2>'+table(['Model','Hits','Recovered','Lost','FP','Bias only','Equal FP','Hard'],metrics)
+for title,i in [('Early',np.arange(1500)),('Late',np.arange(1500,3000))]:
+    rows=[]
+    for name,z in models.items():
+        top=i[np.argsort(-z[blind[i]])[:25]]
+        row=[name,keep[top].sum()]
+        for key in ['relief treatment','symmetry']:
+            m=ops[key]
+            k=i[keep[i]]
+            p=expit(z[blind])
+            row.extend([m[top].sum(),round(100*(p[k[m[k]]].mean()-p[k[~m[k]]].mean()),2)])
+        rows.append(row)
+    print(title,rows)
+    html+=f'<h2>{title} archive</h2><p>Top counts are out of 25. Gaps are mean score differences in percentage points within human keepers.</p>'+table(['Model','Hits','Paint','Gap','Symmetry','Gap'],rows)
+(out.parent/(out.name+'.html')).write_text(html+'</html>')
+attach(out,models,primary)

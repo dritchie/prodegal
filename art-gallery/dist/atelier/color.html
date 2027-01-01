@@ -1,0 +1,87 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where does the second hue go? · Atelier</title>
+<style>
+:root{color-scheme:dark;background:#181817;color:#f0ede5;font:16px/1.55 system-ui}body{max-width:1260px;margin:auto;padding:3vw 4vw 7vw}a{color:#e9ce93;text-underline-offset:.19em}nav,#controls{display:flex;flex-wrap:wrap;gap:1em;align-items:center}h1,h2{font:normal clamp(36px,6vw,74px)/1.12 Georgia;letter-spacing:-.04em;margin:.7em 0 .3em}h2{font-size:clamp(26px,4vw,39px)}p{max-width:77ch}small,figcaption{color:#cbc8c1}summary{cursor:pointer;color:#e9ce93}#controls{position:sticky;top:0;background:#181817;padding:.8em 0}select{font:inherit;background:#292826;padding:.36em .6em;border:1px solid #69655c}article{margin:1em 0 2em;scroll-margin-top:6em}figure{margin:0;min-width:0}article>div{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}img{width:100%;height:auto;aspect-ratio:1;display:block}figure div{display:flex;gap:1px;margin-top:4px}span{height:13px;flex:1}figcaption{font-size:14px;padding:.3em 0}table{border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;border-bottom:1px solid #47443c;padding:.5em 1em}th:first-child,td:first-child{text-align:left;padding-left:0}th{color:#e9ce93;font-weight:500}section{overflow:auto}#live,#picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}input{accent-color:#e9ce93}body.hide article figure div{display:none}@media(max-width:750px){#live,#picks{grid-template-columns:repeat(2,1fr)}article>div{gap:4px}td,th{padding:.4em;font-size:.84em}figcaption{font-size:12px}#controls{position:static}}
+#edge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 3vw}#edge-grid article>div{grid-template-columns:1fr 1fr}#edge-grid article{margin:.7em 0}#edge-grid b{font-weight:500}#edge-filter{max-width:100%}
+@media(max-width:760px){#edge-grid{grid-template-columns:1fr}}
+</style>
+<nav><a href="./">Atelier</a><a href="/">Gallery</a><a href="routing.html">Graph experiments</a><a href="#edges">Line crossings ↓</a><a href="#all">Palette comparisons ↓</a></nav>
+<h1>Where does the second hue go?</h1>
+<p>The original sampler drew from a continuous range, but the median ramp spanned only 49° in studies 1351–1356. Of 384 ramps, only 57 contained two colorful stops separated by 70° or more. Just 33 finished images showed two substantial hue regions.</p>
+<div id="picks"></div>
+<h2>Same graph, different color decisions</h2>
+<p>All three versions use the same 64 graphs from <a href="./#1356">1356</a>. The wider ramps move the hue change into the middle, sweep over a longer arc or introduce a third hue. The accent version measures which part of each ramp the surface actually uses, then places a contrasting hue over a smaller share.</p>
+<section><table><thead><tr><th>Version</th><th>At least 2% each</th><th>5% each</th><th>10% each</th></tr></thead><tbody id="stats"></tbody></table></section>
+<details><summary>How the colors were measured</summary>
+<p>Each original PNG is 900 × 900. A regular grid samples 22,500 pixels. We ignore pixels with OKLCH chroma below 0.055, then look for two 30° hue ranges whose mean angles differ by at least 70°. Each must occupy the listed share of the entire picture. Small accents can still be effective below these thresholds.</p>
+<p>Only the colors change in the graph files. In seven graphs, an internal layer’s luminance drives later operations. Changing its colors in the wider version can also move the marks. The accent version preserves all internal inputs. Blank or almost blank images remain in the set.</p></details>
+<div id="verdict"></div>
+<h2>Fresh draws</h2>
+<p><a href="./#1361">Study 1361</a> mixed 34 placed accents, 17 wider ramps and 13 draws from the original prior. No graph was selected for its color. Across this new set, 32 of 64 cleared the 5% test. Each draw kept its own continuous palette and every internal field was preserved.</p>
+<div id="live"></div>
+<h2>Did it persist?</h2>
+<p>Across <a href="./#1361">1361</a> through <a href="./#1366">1366</a>, 189 of 384 unfiltered draws showed two distinct hues covering at least 5% each. The six earlier batches had 33 of 384. Over all twelve batches through <a href="./#1372">1372</a>, 378 of 768 passed the same test. These are fresh graphs, so the matched comparison below gives a better sense of the effect on an individual artwork.</p>
+<p>Color can separate shapes, as in the mint marks around the <a href="runs/1366/52.png">faceted center of 1366/52</a>. It can also indicate depth, as in the <a href="runs/1369/50.png">burgundy shadows of 1369/50</a>. The dotted seam through that image remains visible at full size. The <a href="runs/1363/40.png">restrained spirals of 1363/40</a> rely on fading edges instead. They miss the two-hue threshold and still earned a composition bonus.</p>
+<p>In <a href="./#1371">1371</a> and <a href="./#1372">1372</a>, 20 prints give lines different colors on either side of a boundary. Nineteen cleared the 5% test. The batch reviewers rated seven of the first ten strong and just two of the next ten. In <a href="runs/1371/35.png">1371/35</a>, gold and violet reverse roles as the crescent crosses the rings. In <a href="runs/1371/56.png">1371/56</a>, the gray centers make several lines hard to follow. In <a href="runs/1372/25.png">1372/25</a>, a single current runs through several nested triangles. Thin halos along those edges are visible at full size.</p>
+<h2 id="edges">Can a line change color without a halo?</h2>
+<p>A soft boundary sometimes sent a line through several bright and dark colors before reaching the other side. We kept the five colors, moved the dark stops together, and used the absolute difference between the ground and the line field. The line changes from light to dark across the same shapes.</p>
+<p>Two critics reviewed 64 pairs with randomly assigned sides. They preferred the new edges in 55 and 51 cases respectively. They agreed on 46 winners, all from the new method. The other 18 pairs drew split votes or ties. The clearest gains appear in the <a href="runs/edgeTrial/08.png">woven green and tan print</a> and the <a href="runs/edgeTrial/50.png">pink and indigo rosette</a>. The change can leave a dark rim, especially where two soft transitions meet.</p>
+<p>These are the first 64 compatible prints from 1371–1378 in generation order. Prints that already use a difference operation keep their original mapping. These comparisons measure preference within a pair. Some pairs contain two weak prints.</p>
+<p>The two-hue count moved only from 59 to 60 of 64. The clearer crossings mattered more to the critics. In <a href="./#1380">1380</a> five fresh prints use the revised mapping. You can still see a dark rim on <a href="runs/1380/38.png">38</a>. Across 1371–1380, including all methods and failed draws, 348 of 640 images showed two substantial hues.</p>
+<label>Show <select id="edge-filter"><option value="selected">Selected comparisons</option><option value="all">All 64 pairs</option><option value="agree">Both chose the new edges</option><option value="split">Split votes and ties</option></select></label>
+<div id="edge-grid"></div>
+<h2 id="all">All 64 palette comparisons</h2>
+<p>Open an image at full size. The strips show the actual five-stop ramps in each graph, including those used inside other operations. Download the individual graphs for replay.</p>
+<div id="controls"><select aria-label="Draws" id="which"><option value="all">All draws</option><option value="won">Both critics prefer the accent</option><option value="lost">Both prefer the original over the accent</option><option value="gain">Second hue gained</option></select><label><input id="show" type="checkbox" checked> Show ramps</label></div>
+<main></main>
+<script type="module">
+const el=k=>document.getElementById(k)
+const get=k=>fetch('runs/hues/'+k+'.json').then(r=>r.json())
+const runs=['1356','hueTrial','hueAccent'], titles=['Original','Wider ramp','Placed accent']
+const sizes=await Promise.all(runs.map(get)),cases=await Promise.all(runs.slice(1).map(k=>get(k+'-pairs')))
+const votes=await Promise.all(runs.slice(1).map(k=>Promise.all([0,1].map(j=>get(k+'-r'+j)))))
+function score(j,i){
+ const answer=cases[j][i].new
+ return votes[j].map(s=>s[i]==='-'?0:s[i]===answer?1:-1)
+}
+const n=i=>String(i).padStart(2,'0')
+const [edges,edgeVotes]=await Promise.all(['pairs','votes'].map(k=>fetch('runs/edgeTrial/'+k+'.json').then(r=>r.json())))
+function renderEdges(){
+ const filter=el('edge-filter').value
+ el('edge-grid').innerHTML=edges.map(({source,test},i)=>{
+  const wins=edgeVotes.filter(s=>s[i]===test).length
+  const ties=edgeVotes.filter(s=>s[i]==='-').length
+  if(filter==='selected'&&![4,8,22,50].includes(i)||filter==='agree'&&wins!==2||filter==='split'&&wins===2)return ''
+  const label=wins===2?'Both chose new edges':ties===2?'Two ties':ties?(wins?'New edges and tie':'Original and tie'):'Split vote'
+  const pair=[source,'edgeTrial/'+n(i)].map((id,j)=>{
+   const caption=j?'New edges':'Original'
+   return '<figure><a href="runs/'+id+'.png"><img loading="lazy" width="900" height="900" alt="'+caption+' for '+source+'" src="runs/'+id+'.png"></a><figcaption>'+caption+' · <a download href="runs/'+id+'.json">Graph ↓</a></figcaption></figure>'
+  }).join('')
+  return '<article><b>'+n(i)+' · '+source+' · '+label+'</b><div>'+pair+'</div></article>'
+ }).join('')
+}
+el('edge-filter').onchange=renderEdges
+renderEdges()
+const url=(j,i)=>'runs/'+runs[j]+'/'+n(i)
+el('stats').innerHTML=sizes.map((a,j)=>'<tr><td>'+titles[j]+'</td>'+[.02,.05,.10].map(t=>'<td>'+a.filter(([x])=>x>=t).length+' / 64</td>').join('')+'</tr>').join('')
+el('picks').innerHTML=[[20,1,'Amber marks'],[42,2,'A second rhythm'],[57,1,'Violet and orange'],[62,2,'Light across folds']].map(([i,j,title])=>'<figure><a href="#draw'+i+'"><img width="900" height="900" alt="'+title+'" src="'+url(j,i)+'.png"></a><figcaption>'+n(i)+' · '+title+'</figcaption></figure>').join('')
+el('live').innerHTML=[3,18,21,60].map(i=>'<figure><a href="runs/1361/'+n(i)+'.png"><img src="runs/1361/'+n(i)+'.png" alt="Draw '+n(i)+'" width="900" height="900" loading="lazy"></a><figcaption>1361 · '+n(i)+'</figcaption></figure>').join('')
+const count=(j,k)=>cases[j].filter((r,i)=>score(j,i).every(x=>x===k)).length
+el('verdict').innerHTML='<h2>What the critics preferred</h2><p>Two independent reviewers compared each experiment with the original in shuffled left and right positions. They agreed on the wider ramp '+count(0,1)+' times and the original '+count(0,-1)+' times. For placed accents they agreed on the new version '+count(1,1)+' times and the original '+count(1,-1)+' times. The remaining comparisons include ties and disagreements.</p><p>The orange clusters in 42 give the repeated blue pattern a larger rhythm. The wider palette in 57 gives a ring of lights more depth. In 36, the bright green competes with the whole field. In 02, changing an internal input thins the marks. The accent approach preserves them. A high color count alone does not make a better image.</p>'
+function render(){
+ document.querySelector('main').innerHTML=cases[0].map((r,i)=>{
+  const f=el('which').value
+  if(f==='won'&&!score(1,i).every(x=>x===1)||f==='lost'&&!score(1,i).every(x=>x===-1)||f==='gain'&&!(sizes[0][i][0]<.05&&sizes[2][i][0]>=.05))return ''
+  return '<article id="draw'+i+'"><b>'+n(i)+'</b><div>'+runs.map((run,j)=>{
+   const base=url(j,i),ramps=j?cases[j-1][i].after:r.before
+   const vote=j?score(j-1,i):[]
+   const result=!j?'':vote.every(x=>x===1)?'Both prefer this':vote.every(x=>x===-1)?'Both prefer original':'Split or tied'
+   return '<figure><a href="'+base+'.png"><img alt="'+n(i)+' '+titles[j]+'" width="900" height="900" loading="lazy" src="'+base+'.png"></a>'+ramps.map(colors=>'<div>'+colors.map(c=>'<span title="'+c+'" style="background:'+c+'"></span>').join('')+'</div>').join('')+'<figcaption><a download href="'+base+'.json">'+(j===1?r.method:titles[j])+'</a><br>'+result+'</figcaption></figure>'
+  }).join('')+'</div></article>'
+ }).join('')
+}
+el('which').onchange=render
+el('show').onchange=()=>document.body.classList.toggle('hide',!el('show').checked)
+render()
+if(location.hash)el(location.hash.slice(1))?.scrollIntoView()
+</script>

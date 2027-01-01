@@ -1,0 +1,39 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Keeper graph analysis</title>
+<style>body{background:#161615;color:#ede9df;margin:4vw auto;padding:0 4vw;max-width:1100px;font:16px/1.55 system-ui}a{color:#ded2ad}h1,h2{font:normal clamp(32px,5vw,58px) Georgia}h2{font-size:30px}p{max-width:77ch}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:22px}img{width:49%;margin-right:1%;vertical-align:middle;margin-bottom:1%}td,th{padding:8px;text-align:right;border-bottom:1px solid #444}td:first-child,th:first-child{text-align:left}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}select{padding:6px;background:#32322e;color:inherit}small{color:#c9c6bb}</style>
+<a href="./">← Composition studies</a> · <a href="/">Gallery</a>
+<h1>Which operations go together?</h1>
+<p>Across four studies, 1,355 of 2,513 keepers used relief shading. Three paths leading into relief stood out even after accounting for the popularity of relief itself. Each panel shows one keeper from each study, in study order.</p>
+<section id="examples"></section>
+<h2>Connected paths</h2>
+<p>Each graph counts once per path, even if the path repeats. Arrows follow direct inputs toward the output. A path may be only one part of a complex graph. The examples show the whole artwork.</p>
+<label>Show <select id="filter"><option value="trial">Three tested paths</option><option value="2">All pairs</option><option value="3">All triples</option><option value="1">Individual operations</option></select></label>
+<div style="overflow:auto"><table><thead><tr><th>Path</th><th>Keepers</th><th>Expected</th><th>Ratio</th><th>Studies above expected</th></tr></thead><tbody></tbody></table></div>
+<p>Expected counts use path frequencies in 19,212 non-keepers, weighted to match keeper counts by study, sampling group or fold, and reachable graph size (up to 4, 7, 12, 20, 32, or larger). Held-out votes are excluded. The table includes paths in at least 20 keepers, ordered by excess count. These exploratory associations do not establish causation.</p>
+<h2>Testing the ideas</h2>
+<p>In <a href="./#1214">study 1214</a>, eight draws each test folded fields, traced currents and Gabor textures with relief. The other 40 follow the existing generator. Colors use the continuous prior. The critic reviews the complete grid before this section updates.</p>
+<p>The batch reviewer rated all eight traced currents strong. A second reviewer chose four (05, 21, 37 and 61), citing repeated eddies and broken strokes. Both identified soft or torn Gabor textures. None of the three groups earned a novelty bonus from the batch reviewer.</p>
+<section id="trial"></section>
+<h2>Refining the paths</h2>
+<p><a href="./#1216">Study 1216</a> limits folded sampling to the inscribed disk, guides finer Gabor ridges with a continuous field and tests currents around an opening. Draws 00–31 reuse seeds, while the others sample fresh seeds. Counts below come from the regular batch critic.</p>
+<section id="refined"></section>
+<script type="module">
+const data=await fetch('runs/paths.json').then(r=>r.json())
+const tested=data.paths.filter(r=>r.path.length===2&&r.path[1]==='relief'&&['fold','traceFlow','gabor'].includes(r.path[0]))
+const title=r=>r.path.join(' → ')
+const link=(url,label)=>'<a href="'+url+'"><img loading="lazy" alt="'+label+'" src="'+url+'"></a>'
+document.querySelector('#examples').innerHTML=tested.map(r=>'<article><h3>'+title(r)+'</h3>'+r.examples.map(([j,sha])=>link('../graph-training/rloo/keeper-e10/keeper-atlas/'+sha+'.webp','Study '+(j+1))).join('')+'<p>'+r.support+' keepers vs '+r.conditional+' expected when comparing only graphs that use relief.</p></article>').join('')
+const select=document.querySelector('#filter')
+select.onchange=()=>document.querySelector('tbody').innerHTML=(select.value==='trial'?tested:data.paths.filter(r=>r.path.length==select.value)).map(r=>'<tr><td>'+title(r)+'</td><td>'+r.keepers+'</td><td>'+r.expected+'</td><td>'+(r.expected?(r.keepers/r.expected).toFixed(2)+'×':'—')+'</td><td>'+r.studies+' / 4</td></tr>').join('')
+select.onchange()
+const latest=(await fetch('runs/latest.json').then(r=>r.json())).revision
+for(const [version,container] of [[1214,'#trial'],[1216,'#refined']]){
+ if(latest<version)continue
+ const review=await fetch('runs/'+version+'/review.json').then(r=>r.json())
+ document.querySelector(container).innerHTML=tested.map((r,j)=>{
+  const ids=Array.from({length:8},(_,i)=>8*i+4+j)
+  const count=k=>ids.filter(i=>review[k].includes(i)).length
+  return '<article><h3>'+title(r)+'</h3><p>'+count('strong')+' of 8 strong · '+count('novel')+' novel</p>'+ids.map(i=>link('runs/'+version+'/'+String(i).padStart(2,'0')+'.png','Draw '+i)).join('')+'</article>'
+ }).join('')
+}
+</script>

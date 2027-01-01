@@ -1,0 +1,2 @@
+set -eu
+python3 ../../../../title-lora/cuda/remote.py --host aerlevsedi 'cd ~/prodegal/benchmarks/typed-grammar/portable/runtime/scratch/keeper12088/balanced && source ../../../../env.sh && mkdir -p ../keeper-spatial && cat > ../keeper-spatial/extract.tmp && mv ../keeper-spatial/extract.tmp ../keeper-spatial/extract.py && OPENBLAS_NUM_THREADS=2 python ../keeper-spatial/extract.py' <keeper_spatial_extract.py

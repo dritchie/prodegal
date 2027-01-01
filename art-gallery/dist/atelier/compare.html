@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Composition study · Four generators</title>
+<style>
+body{background:#181817;color:#eee9df;margin:3vw;font:15px/1.5 system-ui}a{color:#eedcb3}h1{font:normal clamp(30px,4vw,56px) Georgia;margin:.4em 0}main{display:grid;grid-template-columns:repeat(4,1fr);gap:1vw}section{min-width:0}h2{position:sticky;top:0;background:#181817;padding:.6em 0;font-size:clamp(11px,1.3vw,20px);font-weight:500}div{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}img{width:100%;display:block}div a{font:12px monospace;text-decoration:none}p{max-width:80ch}@media(max-width:760px){div{grid-template-columns:1fr}}
+</style>
+<a href="best.html">Current generator</a> · <a href="/">Gallery</a> · <a href="./">Composition studies</a>
+<h1>How different are the draws?</h1>
+<p>64 per column in generation order. Open any image at 900 × 900. Rows are independent. The gallery starts with an empty board and seed 4319. The RL sample uses the first 64 saved evaluation graphs from continuous9 at step 6000. No aesthetic ranking or voting.</p>
+<p id="summary"></p>
+<details><summary>How to read this comparison</summary>
+<p>Starting in 1401, eight draws use counterchange, twenty use keeper fields with spatial transforms or hybrids, eight explore relief, and 28 recombine branches freely, through motion or as collages.</p>
+<p>Starting in 1388, four of the eight relief slots explore faceted surfaces. <a href="facets.html">Compare 64 matched trios</a> to see how the same pattern can shape the surface or control the lighting.</p>
+<p>Starting in 1378, eight draws form reliefs by measuring distance from the edge of an irregular shape. Six use counterchange, reversing the contrast of a line where it crosses a boundary.</p>
+<p>From 1361, many draws place accents using the distribution of surface values. Studies 1368–1370 try to place contours in quieter areas after lighting. From 1371, ten draws change the colors of lines where they cross a larger shape.</p>
+<p>The earlier generator repeats half its seeds across batches. Study 1333 draws fresh graphs by connecting compatible branches from different keeper graphs. From 1334, some draws independently design a mask and place two materials on either side. From 1336, a third approach uses a large field to steer marks or transport a second field along its contours. Starting at 1351, some draws aim for two or three unequal groups by solving for the boundary between two fields. Others test parent order and map placement. The other draws retain freer connections. Each uses a continuous palette.</p>
+<p>Look for changes in how the eye moves, how forms occupy space, and how detail varies within a composition. Low luminance contrast can signal a failed draw, but also occurs in subtle images and small subjects.</p></details>
+<main></main>
+<script type=module>
+const v=Number(location.hash.slice(1))||Math.max(1333,(await (await fetch('runs/latest.json')).json()).revision)
+if(v===1333||v===1334)document.querySelector('#summary').textContent='Low luminance contrast in '+(v===1333?12:9)+' of 64 forest draws, 0 earlier, 0 gallery and 3 RL. Measured as grayscale standard deviation below 4% after reducing each native image to 128 × 128.'
+for(const [label,id] of [['Earlier · 1332',1332],[(v>=1401?'Combined generator':v>=1398?'Frame lighting':v>=1388?'Faceted studies':v>=1378?'Relief studies':v>=1371?'Counterchange':v>=1368?'Contour studies':v>=1361?'Color studies':v>=1351?'Spatial plans':v>=1336?'Flow + forest':v===1333?'Keeper forest':'Forest + collage')+' · '+v,v],['Gallery · v7','gallery'],['RL · 6000','rl']]){
+ const s=document.createElement('section')
+ s.innerHTML='<h2>'+label+'</h2><div></div>'
+ document.querySelector('main').append(s)
+ for(let i=0;i<64;i++){
+  const n=String(i).padStart(2,'0'),p='runs/'+id+'/'+n+'.png'
+  s.lastChild.insertAdjacentHTML('beforeend','<a href="'+p+'"><img loading="lazy" width="900" height="900" style="height:auto" src="'+p+'" alt="'+label+' draw '+n+'">'+n+'</a>')
+ }
+}
+</script>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light across a shape · Atelier</title>
+<style>
+:root{color-scheme:dark;background:#171715;color:#eeeae0;font:16px/1.55 system-ui}
+body{margin:auto;max-width:1440px;padding:3vw 5vw 8vw}
+a,summary{color:#e4cc99;text-underline-offset:.2em}
+nav,figcaption,.controls{display:flex;align-items:baseline;gap:.7em 1.25em;flex-wrap:wrap}
+h1,h2,h3{font:normal clamp(36px,5vw,74px)/1.13 Georgia,serif;letter-spacing:-.03em;margin:.65em 0 .4em}
+h2{font-size:clamp(28px,4vw,49px)}h3{font-size:1.45em}
+p{max-width:78ch}
+.hero,.grid,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
+.hero{max-width:1100px;margin:2em 0}
+.grid{gap:2em;margin-bottom:4em}.grid article{border-top:1px solid #504d43}
+figure{margin:0;min-width:0}img{width:100%;height:auto;display:block}
+figcaption,small,output{color:#c1bdb2;font:14px/1.55 system-ui}
+figcaption{justify-content:space-between;gap:.3em;margin:.5em 0}
+select{background:#272722;border:1px solid #79766b;color:inherit;font:inherit;padding:.4em;max-width:100%}
+.controls{margin:1em 0}summary{cursor:pointer}
+@media(max-width:830px){.grid{grid-template-columns:1fr}.pair,.hero{gap:.4em}}
+
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4em}
+.pair a,.hero a{position:relative;display:block}
+.pivot{display:none}#plane:has(#marks:checked) .pivot{display:block;position:absolute;width:14px;height:14px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 2px #111, inset 0 0 0 1px #111;transform:translate(-50%,-50%);pointer-events:none}
+h2{margin-top:1.7em}h3{margin:.6em 0}
+@media(max-width:830px){.grid.three{grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}}
+@media(max-width:460px){.grid.three{grid-template-columns:1fr}}
+</style>
+<nav><a href="best.html">Current generator</a><a href="./">Studies</a><a href="/">Main gallery</a><a href="compare.html">Gallery and RL</a><a href="#mix">Gallery decision</a><a href="#tint">Color trial</a><a href="#paths">Branching shapes</a><a href="#plane">Pattern placement</a></nav>
+<h1>Light across a shape</h1>
+<p>The glow in <a href="placement.html">placement 53</a> changes as a branch crosses a light and a dark area. Can that relationship work with very different shapes? Here are two trials using the same library of keeper graphs. Open any image at 900 × 900 or download its graph.</p>
+<section id="mix">
+<h2>What joined the gallery</h2>
+<p><a href="best.html">Generator 1410</a> includes three slender branching shapes and one crossing pattern in each batch of 64. They sit among 29 freely combined keeper graphs, 16 experiments in routing fields through different operations, eight counterchanged prints, two distance reliefs and five faceted compositions.</p>
+<div class="hero" id="chosen"></div>
+<p>In 82 the blue shape changes the color of the textured strip. In 159 the pattern recedes into a corner, leaving room for the soft shadow. Both earned double credit. The numbered images correspond to the original gallery order for 1410.</p>
+<p>We compared three sets of 64 unfiltered draws per generator, with a different critic on each set. Two of three preferred 1410. They marked 94 strong, including 21 novel compositions, against 86 strong and 19 novel for 1398. The reviewers recognized the older images, so we gave all three a second comparison with the same 64 unseen draws per generator. Two again preferred 1410. The dissenting critic preferred 1398’s looser asymmetry to 1410’s repeated rings and nearly empty images.</p>
+<details><summary>See the full comparison</summary>
+<p>The menus show all the images used in each comparison, in generation order. These are independent draws. Matching numbers have no special relationship. In the fresh comparison, the three critics marked 36, 23 and 40 strong for 1410 and 28, 21 and 35 for 1398. Their double-credit counts were 7, 3 and 15 against 4, 4 and 11.</p>
+<div class="controls"><label for="mix-filter">Show</label><select id="mix-filter"><option value="">Choose a set</option></select></div><div class="grid three" id="mix-grid"></div>
+</details>
+</section>
+<section id="tint">
+<h2>The cost of brighter color</h2>
+<p>Two substantial hues appeared in 83 of 192 gallery images for 1410, down from 102 for 1398. This separate trial moves both ends of the palette toward the middle of the lightness range, where richer colors are available. We kept the underlying fields, lighting and masks identical.</p>
+<p>We took the first 64 eligible single paints from the freely combined graphs, skipping neutral palettes. Two substantial hues appeared in 36 revised images and 15 originals. This measure describes color coverage and cannot tell us which composition works better.</p>
+<p id="tint-verdict">Both critics preferred the original in 45 pairs and the trial in seven. They split or tied in the other 12. In 26 the orange sweeps and the little mark opposite them stand out on blue. In 09 the red rims distract from the facets and emphasize a seam. The brighter treatment stays experimental.</p>
+<div class="controls"><label for="tint-filter">Show</label><select id="tint-filter"><option value="examples">Examples and weak spots</option><option value="all">All 64 pairs</option></select></div>
+<div class="grid" id="tint-grid"></div>
+</section>
+<section id="paths">
+<h2>Where the branches grow</h2>
+<div class="hero" id="branchHero"></div>
+<p>In 30, metallic ridges change direction and catch the light against lavender rings. In 38, pink stripes light up only parts of a thin blue fork. One independent critic marked 22 of 64 strong, including nine original compositions that earned double credit. The thick, rounded forks repeat often. In 45 the gray form almost disappears.</p>
+<details><summary>From three keepers to one image</summary>
+<p>One graph supplies fracture settings, another supplies texture, and a third sets the background. The generator simulates angular, wandering or fan-shaped paths, measures their spread, and uses distance from the paths to control how far the texture extends. All 64 draws are here, with 157 distinct keeper sources. No source repeats within a block of 16 drawings.</p>
+<p>The critic favored 12 of the 23 drawings with a branch radius between 2% and 3% of the frame width, versus three of the 23 with a larger radius. Other features varied too. Two substantial hues were visible in 43 of 64. We measured two hue ranges at least 70° apart in OKLCH, each covering at least 5% of the image with chroma of 0.055 or higher.</p>
+</details>
+<div class="controls"><label for="branch-filter">Show</label><select id="branch-filter"><option value="examples">Examples and weak spots</option><option value="all">All 64 drawings</option><option value="novel">Double credit</option><option value="strong">All strong</option><option value="angular">Angular paths</option><option value="drift">Wandering paths</option><option value="spray">Fans</option></select><output id="branch-count"></output></div>
+<div class="grid three" id="branch-grid"></div>
+</section>
+<section id="plane">
+<h2>Follow the contour or cross it?</h2>
+<p>The patterned edge in <a href="runs/1396/38.png">1396 · 38</a> leaves a quiet lilac corner. In each pair here, one keeper supplies a large shape and another provides the repeating motif. We turn the pattern a quarter turn about one point on the large shape. The shape, colors and lighting stay fixed.</p>
+<div class="hero" id="tileHero"></div>
+<p>Both critics preferred the crossing in 25 and 30 and gave both double credit. In 25, green light spills past the edge of the band on both sides. In 30, tiny facets settle into a diagonal horizon. Overall, the critics agreed on 20 following and 18 crossing versions. In the other 26, they disagreed or at least one tied. The same straight divide returns too often, and in 03 its fine detail makes the blocky edges behind it more noticeable.</p>
+<details><summary>How the pair test works</summary>
+<p>The generator measures a slope on a 60 × 60 map of averages from a full-size field. The edge of a hyperbolic half-plane or the middle of a strip runs through that point. We alternate which image sets the continuous palette. Two substantial hues appeared in 40 following and 41 crossing images.</p>
+<p>Each critic reviewed the same shuffled pairs independently. Across the two reviews, following received 25 strong marks and crossing received 24. One following mark and seven crossing marks earned double credit for novel composition. These are counts of votes, so a drawing can contribute twice. Both critics gave the extra credit to just two drawings.</p>
+</details>
+<div class="controls"><label for="plane-filter">Show</label><select id="plane-filter"><option value="examples">Examples and weak spots</option><option value="all">All 64 pairs</option><option value="along">Both preferred following</option><option value="across">Both preferred crossing</option><option value="novel">Either gave double credit</option><option value="strip">Strips</option><option value="halfPlane">Half-planes</option></select><label><input type="checkbox" id="marks"> Show pivot</label><output id="plane-count"></output></div>
+<div class="grid" id="plane-grid"></div>
+</section>
+<script type="module">
+const el=id=>document.getElementById(id)
+const pad=i=>String(i).padStart(2,'0')
+const json=async id=>{
+ const r=await fetch('runs/'+id+'.json')
+ if(!r.ok)throw Error(id+' missing')
+ return r.json()
+}
+const [pairs,votes,review,branches]=await Promise.all([
+ json('tiling/pairs'),json('tiling/votes'),json('boughStudy/review'),
+ Promise.all(Array.from({length:64},(_,i)=>json('boughStudy/'+pad(i)).then(g=>g.lineage)))
+])
+function work(folder,i,label,pt){
+ const link='runs/'+folder+'/'+pad(i)
+ const pivot=pt?'<span class="pivot" style="left:'+((pt.x+.5)*100)+'%;top:'+((pt.y+.5)*100)+'%"></span>':''
+ return '<figure><a href="'+link+'.png"><img width="900" height="900" alt="'+label+'" loading="lazy" src="'+link+'.png">'+pivot+'</a><figcaption>'+label+'<a href="'+link+'.json" download="'+folder+'-'+pad(i)+'.json">Graph</a></figcaption></figure>'
+}
+function branch(i){
+ const method={angular:'Angular',drift:'Wandering',spray:'Fan'}[branches[i].habit]
+ const rating=review.novel.includes(i)?' · Double credit':review.strong.includes(i)?' · Strong':''
+ return work('boughStudy',i,pad(i)+' · '+method+rating)
+}
+function both(i){
+ return work('tileAlong',i,pad(i)+' · Following',pairs[i].point)+work('tileAcross',i,pad(i)+' · Crossing',pairs[i].point)
+}
+function verdict(i){
+ const row=pairs[i]
+ const sides=votes.map(v=>v.choices[i]==='-'?'tie':v.choices[i]===row.along?'along':'across')
+ const novel=votes.map(v=>v.novel.filter(id=>+id.slice(0,2)===i).map(id=>id[2]===row.along?'following':'crossing'))
+ return {choice:sides[0]===sides[1]?sides[0]:'split',novel:novel.flat()}
+}
+function draw(){
+ const bs=el('branch-filter').value,ts=el('plane-filter').value
+ const b=branches.flatMap((g,i)=>{
+  if(bs==='all'||bs===g.habit||review[bs]?.includes(i)||bs==='examples'&&[5,11,23,34,45,49,54,55,57].includes(i))return [branch(i)]
+  return []
+ })
+ const tiles=pairs.flatMap((p,i)=>{
+  const {choice,novel}=verdict(i)
+  if(!(ts==='all'||ts===choice||ts===p.view||ts==='novel'&&novel.length||ts==='examples'&&[3,6,18,25,38,41,52,63].includes(i)))return []
+  const preference={along:'Both preferred following',across:'Both preferred crossing',tie:'Two ties',split:'No shared preference'}[choice]
+  const award=novel.length?' · Double credit for '+novel[0]+(novel.length>1?' from both critics':''):''
+  return ['<article><h3>'+pad(i)+' · '+(p.view==='strip'?'Strip':'Half-plane')+'</h3><div class="pair">'+both(i)+'</div><small>'+preference+award+'</small></article>']
+ })
+ el('branch-grid').innerHTML=b.join('')
+ el('plane-grid').innerHTML=tiles.join('')
+ el('branch-count').textContent=b.length+' drawings'
+ el('plane-count').textContent=tiles.length+' pairs'
+}
+el('chosen').innerHTML=work('best-1410-1',17,'082 · Crossing a strip')+work('best-1410-2',30,'159 · Receding half-plane')
+for(const page of [8,0,1,2])for(const v of [1410,1398]){
+ const label=page===8?'Unseen set':'Set '+(page+1)
+ el('mix-filter').add(new Option(v+' · '+label,'best-'+v+'-'+page))
+}
+el('mix-filter').onchange=e=>{
+ const folder=e.target.value
+ el('mix-grid').innerHTML=folder?Array.from({length:64},(_,i)=>work(folder,i,pad(i))).join(''):''
+}
+const tints=await json('tintStudy/pairs')
+function tint(){
+ el('tint-grid').innerHTML=tints.map(({ref},i)=>{
+  if(el('tint-filter').value!=='all'&&![4,9,14,26,49,55].includes(i))return ''
+  const [folder,index]=ref.split('/')
+  return '<article><h3>'+pad(i)+'</h3><div class="pair">'+work(folder,index,'Original')+work('tintStudy',i,'Trial')+'</div></article>'
+ }).join('')
+}
+el('tint-filter').onchange=tint
+tint()
+el('branchHero').innerHTML=[30,38].map(branch).join('')
+el('tileHero').innerHTML=both(30)
+for(const id of ['branch-filter','plane-filter'])el(id).onchange=draw
+draw()
+if(location.hash)el(location.hash.slice(1))?.scrollIntoView()
+</script>
+</html>

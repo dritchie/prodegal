@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where the light falls · Atelier</title>
+<style>
+:root{color-scheme:dark;background:#171715;color:#eeeae0;font:16px/1.55 system-ui}
+body{margin:auto;max-width:1440px;padding:3vw 5vw 8vw}
+a{color:#e4cc99;text-underline-offset:.2em}
+nav,.bar,figcaption,header{display:flex;flex-wrap:wrap;align-items:baseline;gap:.55em 1.2em}
+h1,h2,h3{font:normal 2rem/1.08 Georgia,serif;letter-spacing:-.03em;margin:.55em 0}
+h1{font-size:clamp(42px,6vw,88px);margin-bottom:.3em}
+p{max-width:74ch;margin:.75em 0}
+.intro{font:normal clamp(19px,1.8vw,26px)/1.45 Georgia,serif;max-width:61ch;color:#d5d1c8}
+.grid,#picks{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1vw}
+#picks{grid-template-columns:repeat(4,1fr);margin:2.2em 0}
+figure{min-width:0;margin:0}
+img{display:block;width:100%;height:auto;aspect-ratio:1;background:#242321}
+figcaption,small,.muted{font:14px/1.5 system-ui;color:#bebaae}
+figcaption{margin:.65em 0;justify-content:space-between;gap:4px}
+b,em{font-weight:500;font-style:normal;color:#eeeae0}
+.gold,.gold b{color:#f6cc84}
+.study{display:grid;grid-template-columns:1fr 1fr;gap:5vw}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;font-weight:normal;padding:.45em .2em;border-bottom:1px solid #46453e}
+th:first-child{text-align:left}
+thead{color:#c9c4b7;font-size:14px}
+section{margin:2em 0}
+select{max-width:100%;background:#272722;border:1px solid #79766b;color:inherit;font:inherit;padding:.4em}
+article{border-top:1px solid #48473e;padding-bottom:2em;scroll-margin-top:1em}
+article:target{border-top-color:#f6cc84}
+h3{font-size:1.6rem}
+header a{text-decoration:none}
+.bar{padding:1em 0}
+.bar a{margin-left:auto}
+.bar output{font-variant-numeric:tabular-nums}
+@media(max-width:820px){.study{display:block}#picks{grid-template-columns:repeat(2,1fr);gap:10px}}
+@media(max-width:610px){.grid{grid-template-columns:1fr;gap:1em}nav,table{font-size:14px}.bar a{margin-left:0}}
+</style>
+<nav><a href="/">Gallery</a><a href="./">Atelier</a><a href="compare.html#1388">Gallery and RL comparison</a><a href="routing.html#casts">Reliefs</a><a href="#compare">All 64 trios ↓</a></nav>
+<h1>Where the light falls</h1>
+<p class="intro">A second keeper graph can decide which facets rise from the surface, or where the light catches them. Both critics found their favorite new compositions in those changes.</p>
+<div id="picks" aria-label="Strong and novel according to both critics"></div>
+<div class="study">
+<div>
+<h2>One surface, three treatments</h2>
+<p>In the keeper graphs, 44 connections run from the distance to cell boundaries directly into relief shading. We kept that connection as a starting point, with fresh cell positions, scale and light direction.</p>
+<p><b>Plain</b> lights the entire surface. <b>Height</b> uses another keeper’s pattern to raise and lower parts of it. <b>Light</b> uses that same pattern for pigment and for the strength of the lighting. Each trio shares the cells, lighting parameters and continuous palette, fitted once to the height version.</p>
+<p>The study pairs 40 sources of faceted surfaces with 49 sources of broad shapes. All 64 pairings are distinct. Two critics reviewed shuffled trios independently, with the methods hidden.</p>
+</div>
+<div>
+<h2>Two readings</h2>
+<table aria-label="Counts by method, first and second critic">
+<thead><tr><th>Method</th><th>Favorite</th><th>Strong</th><th>Also novel</th><th>Two hues</th></tr></thead>
+<tbody id="tally"></tbody>
+</table>
+<p class="muted">Each pair shows critic 1 / critic 2. The second critic tied two trios. A favorite can be the best of three weak images. Every strong image earns one point, and every strong, novel composition earns two in total. Neither category has a quota.</p>
+<p>Both critics chose Plain most often. They differed sharply on how many were strong. Only the altered versions earned double credit, and the critics agreed on four of them.</p>
+<p class="muted">The last column counts images with two distinct hues, each covering at least 5% of the picture. We measure 30° hue bands at least 70° apart with OKLab chroma of at least 0.055. This measures area. It misses small accents and says little about harmony.</p>
+</div>
+</div>
+<section>
+<h2>What to look for</h2>
+<p>Follow the small blue echo of the copper ring in <a href="#draw18">18</a> and the sharp turn of cyan in <a href="#draw44">44</a>. In <a href="#draw50">50</a> the brightest shards sit low, leaving a large quiet area above them. Narrow strips along the frame are still visible in several images. Almost all of the structure disappears into glare in <a href="#draw05">05</a>.</p>
+<p>Starting with <a href="./#1388">batch 1388</a>, four of the 64 slots explore this construction. One uses Plain, one uses Height and two use Light. These are fresh draws. The comparison below includes every study image in seed order.</p>
+<p>Across batches 1388–1392, the batch critics marked eight of 20 new faceted draws strong. None earned double credit. Gold traces the edges of the blue clouds in <a href="runs/1389/03.png">1389/03</a>, and emerald highlights separate violet planes in <a href="runs/1389/23.png">1389/23</a>. How often this construction produces an original composition remains an open question.</p>
+<p>Across all five batches, 153 of 320 images had two hues each covering at least 5% of the picture. The same test found 33 of 384 in batches 1351–1356. Several changes to the palette and graph generator separate those two periods. <a href="color.html">See the matched color study</a> or <a href="routing.html#chains">compare a single input change</a>.</p>
+</section>
+<section id="compare">
+<h2>Matched trios</h2>
+<p>Open an image at its native 900 × 900 resolution. The graph link saves the replay file. Each caption lists both critics’ decisions in order.</p>
+<div class="bar"><label for="filter">Show</label><select id="filter">
+<option value="all">All trios</option><option value="both">Both found the same novel work</option>
+<option value="split">Different favorites</option><option value="none">Neither found a strong image</option>
+<option value="plain">Both preferred Plain</option><option value="body">Both preferred Height</option><option value="light">Both preferred Light</option>
+</select><output id="count" aria-live="polite"></output><a href="#">Back to top ↑</a></div>
+<main></main>
+</section>
+<script type="module">
+const el=id=>document.getElementById(id)
+const main=document.querySelector('main')
+const read=async file=>{
+ const res=await fetch('runs/'+file+'.json')
+ if(!res.ok)throw Error('Missing '+file)
+ return res.json()
+}
+const names=['Plain','Height','Light'],methods=['facetPlain','facetBody','facetLight']
+const filters=['plain','body','light']
+const captions={'16':'Bronze and green','18':'A ring and its echo','44':'A seam of light','50':'Shards in shadow'}
+try{
+ const [pairs,votes,...hues]=await Promise.all([read('facets/pairs'),read('facets/votes'),...methods.map(m=>read('hues/'+m))])
+ if(pairs.length!==64||votes.length!==2||votes.some(v=>v.choices.length!==64)||hues.some(h=>h.length!==64))throw Error('Partial study')
+ const rows=pairs.map(({order,shape,parents,sites},i)=>{
+  const id=String(i).padStart(2,'0')
+  const versions=methods.map((method,j)=>{
+   const letter='ABC'[order.indexOf(method)]
+   const ratings=votes.map(v=>({
+    favorite:v.choices[i]===letter,strong:v.strong.includes(id+letter),novel:v.novel.includes(id+letter)
+   }))
+   return {path:'runs/'+method+'/'+id,name:names[j],ratings,both:ratings.every(a=>a.novel)}
+  })
+  return {id,shape,sites,parents,versions}
+ })
+ const image=(v,id,href)=>'<a href="'+href+'"><img loading="lazy" width="900" height="900" src="'+v.path+'.png" alt="Trio '+id+', '+v.name+'"></a>'
+ el('picks').innerHTML=rows.flatMap(({id,versions})=>versions.filter(v=>v.both).map(v=>
+  '<figure>'+image(v,id,'#draw'+id)+'<figcaption><a href="#draw'+id+'">'+id+' · '+captions[id]+'</a> '+v.name+'</figcaption></figure>')).join('')
+ el('tally').innerHTML=names.map((name,j)=>{
+  const score=k=>votes.map((_,i)=>rows.filter(r=>r.versions[j].ratings[i][k]).length).join(' / ')
+  return '<tr><th>'+name+'</th>'+['favorite','strong','novel'].map(k=>'<td>'+score(k)+'</td>').join('')+'<td>'+hues[j].filter(([area])=>area>=.05).length+' / 64</td></tr>'
+ }).join('')
+ const label=a=>[a.favorite?'Pick':'',a.novel?'Strong + novel':a.strong?'Strong':''].filter(Boolean).join(' · ')||'—'
+ const card=(v,id)=>'<figure>'+image(v,id,v.path+'.png')+'<figcaption><b>'+v.name+'</b><a download href="'+v.path+'.json">Graph ↓</a></figcaption><div class="muted'+(v.both?' gold':'')+'">'+v.ratings.map(label).join(' / ')+'</div></figure>'
+ function matches({versions},value){
+  if(value==='all')return true
+  if(value==='both')return versions.some(v=>v.both)
+  if(value==='none')return versions.every(v=>v.ratings.every(a=>!a.strong))
+  if(value==='split')return versions.filter(v=>v.ratings.some(a=>a.favorite)).length===2
+  return versions[filters.indexOf(value)].ratings.every(a=>a.favorite)
+ }
+ function show(value){
+  const visible=rows.filter(row=>matches(row,value))
+  el('count').textContent=visible.length+' of 64'
+  main.innerHTML=visible.map(({id,sites,shape,parents,versions})=>
+   '<article id="draw'+id+'"><header><h3><a href="#draw'+id+'">'+id+'</a></h3><small>'+sites+' sites · '+shape+' · keeper graphs '+parents.join(' and ')+'</small></header><div class="grid">'+versions.map(v=>card(v,id)).join('')+'</div></article>').join('')
+ }
+ el('filter').onchange=()=>{history.replaceState(null,'','#compare');show(el('filter').value)}
+ function jump(){
+  if(!/^#draw\d\d$/.test(location.hash))return
+  if(!el(location.hash.slice(1))){el('filter').value='all';show('all')}
+  el(location.hash.slice(1))?.scrollIntoView()
+ }
+ show('all')
+ jump()
+ window.addEventListener('hashchange',jump)
+}catch(e){
+ main.textContent='The comparison files could not be read. Please reload this page.'
+ console.error(e)
+}
+</script>
+</html>

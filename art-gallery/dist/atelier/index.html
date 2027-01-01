@@ -1,0 +1,328 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Atelier · Composition studies</title>
+<style>
+body{background:#161615;color:#ede9df;margin:4vw;font:16px/1.55 system-ui}a{color:#ded2ad}h1{font:normal clamp(32px,5vw,74px) Georgia;margin:.5em 0}nav{display:flex;flex-wrap:wrap;gap:1.4em}p{max-width:76ch}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:24px 12px;margin-top:2em}img{width:100%;display:block;margin-bottom:.4em}article{font:14px monospace;color:#bab6aa}article>a:last-child{float:right}nav a[aria-current=true]{color:white;text-decoration-thickness:3px}
+table{text-align:left;border-collapse:collapse;margin-bottom:.75em}th,td{padding:.35em .8em .35em 0;border-bottom:1px solid #444}td a{display:inline-block;margin-right:.6em}td:first-child{text-transform:capitalize}h2{font:normal 28px Georgia}
+details{margin-top:1em}summary{cursor:pointer;color:#ded2ad}body:has(#ramps:not([open])) article>div{display:none!important}
+.variants{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;font-size:14px}.variants img{aspect-ratio:1}
+@media(max-width:700px){.variants{grid-template-columns:repeat(2,1fr)}}
+#studio{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem 1.5rem;border-block:1px solid #524f47;padding:1rem 0;margin:0 0 1.25rem;font-variant-numeric:tabular-nums}
+#studio strong{font-weight:500;color:#bcd9b7}
+#studio small{color:#c5c0b6;flex-basis:100%}
+#tabs{gap:.5rem 1rem;align-items:center}
+#tabs select{max-width:100%;font:inherit;color:inherit;background:#252522;border:1px solid #696457;padding:.25rem .5rem}
+#tabs a{white-space:nowrap}
+#tabs a[aria-current=true]{font-weight:600}
+#studies{margin:0 0 1em}
+#studies a{display:inline-block}
+#audit{overflow-x:auto}
+</style>
+<a href="/">Main gallery</a> · <a href="best.html">Current generator gallery</a>
+<h1>Composition studies</h1>
+<section id="studio" aria-label="Studio status">
+ <strong id="published">Checking reviewed batches…</strong>
+ <span id="progress" role="status"></span>
+ <a id="adopted" href="best.html">Adopted generator</a>
+ <small>Each batch is a studio run. We test generator changes separately, so a version can reach the gallery before the batch with the same number.</small>
+ <small id="following"></small>
+</section>
+<div id="recent">Latest studies · </div>
+<details id="studies"><summary>All experiment reports</summary><a href="brocade.html">Brocade</a> · <a href="radii.html">Radii</a> · <a href="soundings.html">Soundings</a> · <a href="islets.html">Islets</a> · <a href="planes.html">Cut paper</a> · <a href="joints.html">Joints and light</a> · <a href="sedge.html">Water and grain</a> · <a href="weave.html">Woven color</a> · <a href="air.html">Points of light</a> · <a href="flights.html">In flight</a> · <a href="bloom.html">In bloom</a> · <a href="shallows.html">In the shallows</a> · <a href="coast.html">At the waterline</a> · <a href="inlay.html">Engraved light</a> · <a href="estuary-lines.html">Lines of growth</a> · <a href="spindle.html">Growing curves</a> · <a href="rim.html">Receding patterns</a> · <a href="pools.html">Pools of light</a> · <a href="currents-and-cells.html">Currents and cells</a> · <a href="embers.html">Glints and tension</a> · <a href="shale.html">Fault lines</a> · <a href="quills.html">Branching light</a> · <a href="arcs.html">Open arcs</a> · <a href="minerals.html">Stone and current</a> · <a href="threads.html">Where the lines lead</a> · <a href="surfaces.html">Light and surface</a> · <a href="inlets.html">Small forms</a> · <a href="crossings.html">Interlocking shapes</a> · <a href="fabric.html">Directional marks and empty space</a> · <a href="orbit.html">Recursive contours</a> · <a href="tides.html">Following the current</a> · <a href="tiling.html">Branches and patterns</a> · <a href="placement.html">Placement and lighting</a> · <a href="routing.html#chains">Replacing one input</a> · <a href="facets.html">Facets and light</a> · <a href="color.html">Color comparisons</a> · <a href="routing.html">Graph experiments</a> · <a href="paths.html">Keeper graph analysis</a> · <a href="hybrids.html">Hybrid comparisons</a></details>
+<nav id="tabs" aria-label="Reviewed batches"></nav><p id="notes"></p>
+<small>64 unfiltered draws per new batch · Open an artwork at 900 × 900 or download its graph. Numbers start at 00. Baseline draws use independent seeds.</small>
+<p>Each batch gets an independent visual review against keeper examples. Strong new compositions count twice. Ratings are estimates from different reviewers. In the earlier layout studies from 1179, draws 00–31 share seeds across revisions and 32–63 use fresh seeds. The keeper forest resamples all 64. <a href="compare.html">Compare gallery and RL draws</a></p><section hidden id="audit"></section><main></main>
+<script type="module">
+const runs=[
+ [1178,'Open contours','24 strong, including six novel compositions (05, 08, 18, 28, 33, 48). The diagonal procession in 18 holds together between sharp corners. Broken lines in 36 and stair steps in 44 still need work.'],
+ [1177,'Dense contours','12 strong, including three novel compositions (18, 51, 59). Rejected. Excessive contour frequency buried the larger shapes in noise.'],
+ [1176,'Islands and bands','The reviewer marked 19 of 64 strong, including five distinctive compositions (29, 36, 43, 44, 48). Soft regions give the marks space and remove the radial cuts. In 38 and 51 the subject almost leaves the frame. Compare 44 across versions for a trade between intricate rhythm and a quieter silhouette.'],
+ [1175,'Shifting centers','Four field families pass through a displacement and a spatial map. The reviewer marked 15 of 64 strong, including four distinctive compositions (16, 20, 44, 53). Look for the broken wedge in 04 and nearly invisible lines in 03.'],
+ [1174,'Baseline','All six saved draws in the accepted search manifest, rendered again at native size.']
+]
+const byId=id=>document.getElementById(id)
+const label=id=>id>=1620&&id%2===0?'In the shallows':
+ id>=1610&&id%4===1?'At the waterline':
+ id===1600?'Engraved light':
+ id>=1590?'Lines of growth':
+ id>=1580?'Growing curves':
+ id>=1570?'Receding patterns':
+ id>=1556?'Pools of light':
+ id>=1543?'Currents and cells':
+ id>=1527?'Glints and tension':id>=1520?'Fault lines':id>=1513?'Reflected corners':id>=1506?'Branching light':id>=1495?'Open arcs':id>=1486?'Stone and current':id>=1464?'Light and surface':id>=1454?'Small forms':id>=1446?'Interlocking shapes':id>=1434?'Directional marks':id>=1427?'Recursive contours':id>=1419?'Growing contours':id>=1410?'Branches and patterns':id>=1401?'Combined generator':id>=1398?'Frame lighting':id>=1388?'Faceted studies':id>=1378?'Relief studies':id>=1371?'Counterchange':id>=1368?'Contour studies':id>=1361?'Color studies':id>=1351?'Spatial plans':id>=1336?'Flow + forest':id>=1334?'Collage + forest':id===1333?'Forest':'Study'
+async function read(name){
+ const res=await fetch('runs/'+name+'.json',{cache:'no-store',signal:AbortSignal.timeout(8000)})
+ if(!res.ok)throw Error(name+' unavailable')
+ return res.json()
+}
+let shown,updating=false
+const tabs=byId('tabs')
+const recent=byId('recent')
+for(const [i,link] of [...byId('studies').querySelectorAll('a')].slice(0,3).entries()){
+ if(i)recent.append(' · ')
+ recent.append(link.cloneNode(true))
+}
+function navigation(selected){
+ tabs.replaceChildren()
+ const follow=document.createElement('a')
+ follow.href=location.pathname+location.search
+ follow.textContent='Follow latest'
+ follow.setAttribute('aria-current',String(!location.hash))
+ tabs.append(follow)
+ for(const [id] of runs.slice(0,6)){
+  const link=document.createElement('a')
+  link.href='#'+id
+  link.textContent='Batch #'+id
+  link.setAttribute('aria-current',String(!!location.hash&&id===selected))
+  tabs.append(link)
+ }
+ const menu=document.createElement('select')
+ menu.setAttribute('aria-label','All studies')
+ for(const [id,title] of runs)menu.add(new Option('Batch #'+id+' · '+title,id,false,id===selected))
+ menu.onchange=()=>location.hash=menu.value
+ tabs.append(menu)
+}
+async function refresh(){
+ if(updating||document.hidden)return
+ updating=true
+ try{
+  const [latest,info,best]=await Promise.all([read('latest'),read('progress').catch(()=>null),read('best').catch(()=>null)])
+  const id=latest.revision
+  if(!Number.isSafeInteger(id)||id<1178||id<runs[0][0])throw Error('Invalid batch')
+  const changed=runs[0][0]!==id
+  for(let k=runs[0][0]+1;k<=id;k++)runs.unshift([k,label(k),''])
+  byId('published').textContent='Last reviewed · Batch #'+id
+  if(best)byId('adopted').textContent='Generator v'+best.revision+' · Current gallery'
+  const progress=byId('progress')
+  progress.textContent=info?.batch===id+1?
+   'Batch #'+info.batch+' · '+(Date.now()-info.at>600000?'Last count '+info.count+' / 64':info.count===64?'64 / 64 rendered · Awaiting review result':info.count+' / 64 rendered'):''
+  const active=runs.find(([k])=>k==location.hash.slice(1))||runs[0]
+  if(shown!==active[0]){
+   const review=active[0]>=1179?await read(active[0]+'/review'):null
+   show(active,review)
+   shown=active[0]
+   document.title='Batch #'+shown+' · Atelier'
+   navigation(shown)
+  }else if(changed)navigation(shown)
+  byId('following').textContent=(location.hash?'Viewing batch #'+shown+' · Select Follow latest to switch automatically.':'Following new reviews · Checks every 10 seconds.')+' Last checked '+new Date().toLocaleTimeString()
+ }catch(e){
+  byId('following').textContent='Update unavailable. Retrying in 10 seconds.'
+  console.warn(e)
+ }finally{updating=false}
+}
+window.addEventListener('hashchange',()=>location.reload())
+window.addEventListener('pageshow',refresh)
+document.addEventListener('visibilitychange',refresh)
+setInterval(refresh,10000)
+refresh()
+function show(active,review){
+ const audit=byId('audit')
+ audit.hidden=true
+ audit.replaceChildren()
+ const ramps=byId('ramps')
+ const reopen=ramps?.open
+ ramps?.remove()
+ document.querySelector('a[href^="compare.html"]').href='compare.html'+(active[0]>=1333?'#'+active[0]:'')
+ const notes=review?review.strong.length+' strong, including '+review.novel.length+' novel compositions. '+review.notes:active[2]
+ byId('notes').textContent='Batch #'+active[0]+' · '+active[1]+' · '+notes
+if(review?.coverage){
+ const audit=document.querySelector('#audit')
+ audit.hidden=false
+ function add(tag,text,parent=audit){
+  const el=document.createElement(tag)
+  el.textContent=text
+  parent.append(el)
+  return el
+ }
+ if([1192,1193,1207].includes(active[0])){
+  add('h2','Structure trial')
+  const groups=active[0]===1207?[['Bounded branches',[0,1]],['Broken rings',[3,7]]]:[['Branching paths',[0,1]],['Irregular cells',[2,3]]]
+  for(const [name,slots] of groups){
+   const ids=Array.from({length:8},(_,i)=>16*Math.floor(i/2)+slots[i%2])
+   const count=key=>ids.filter(i=>review[key].includes(i)).length
+   const row=add('p',name+' · '+count('strong')+' of 8 strong · '+count('novel')+' novel · ')
+   for(const i of ids){
+    const n=String(i).padStart(2,'0')
+    add('a',n,row).href='runs/'+active[0]+'/'+n+'.png'
+    row.append(' ')
+   }
+  }
+ }
+ if([1368,1371].includes(active[0])){
+  const print=active[0]===1371
+  const choices=print?{3:'Ground',4:'Print',12:'Lines',28:'Lines',34:'Reversed',35:'Print',49:'Print',51:'Lines',56:'Reversed',61:'Print'}:{5:'Surface',14:'Surface',16:'Surface',24:'Surface',25:'Surface',27:'Surface',36:'Hybrid',41:'Surface',45:'Reversed',51:'Contour'}
+  add('h2',print?'Where do the colors trade places?':'Does the contour improve the surface?')
+  add('p',print?'A second critic preferred four prints and two reversed versions. Both critics praised 04, 35 and 61. Only 61 earned a novelty bonus from both. For 51 the batch critic liked how the diagonal band frames the square, while the second critic preferred the lines alone because of the glowing seam.':'A second critic preferred an isolated parent in eight of ten comparisons. In 36, new contours frame the rosettes. In 45, reversing the roles gives the flock a clearer silhouette. The second critic awarded neither a novelty bonus.')
+  const controls=add('details','')
+  add('summary',print?'Compare ten counterchanged prints with their two components and reversed roles':'Compare all ten contour hybrids with their parents and reversed versions',controls)
+  add('p',print?'Each print uses one field to divide the ground and another to draw the lines. A light line becomes dark where it crosses the division. Reversing the roles gives the lines control of the larger color change. Each component alone uses its two endpoint colors. Open any image at full size.':'The generator measures local contrast after lighting the first parent. It looks for an independent contour that will fall mostly in quiet areas. Reversing the pair changes which parent supplies fine detail. Open any image at full size.',controls)
+  controls.ontoggle=async()=>{
+   if(!controls.open||controls.dataset.loaded)return
+   controls.dataset.loaded='1'
+   const status=add('p','Loading comparisons…',controls)
+   const root='runs/'+active[0]+'/'
+   try{
+    const ids=await Promise.all(Array.from({length:64},async(_,i)=>{
+     const id=String(i).padStart(2,'0')
+     const {lineage}=await fetch(root+id+'.json').then(r=>r.json())
+     return lineage.experiment===(print?'counterchange':'quiet')?id:null
+    }))
+    for(const id of ids.filter(Boolean)){
+     add('h3','Draw '+id+' · '+choices[Number(id)]+' preferred',controls)
+     const grid=add('div','',controls)
+     grid.className='variants'
+     for(const [tag,label] of [['base',print?'Ground':'Surface'],['detail',print?'Lines':'Contour'],['',print?'Print':'Hybrid'],['reverse','Reversed']]){
+      const path=root+(tag?'controls/'+id+'-'+tag:id)
+      const cell=add('div','',grid),link=add('a','',cell)
+      link.href=path+'.png'
+      const img=add('img','',link)
+      img.alt=label+' for draw '+id
+      img.loading='lazy'
+      img.src=link.href
+      cell.append(label+' · ')
+      const graph=add('a','Graph ↓',cell)
+      graph.href=path+'.json'
+      graph.download=''
+     }
+    }
+    status.remove()
+   }catch{
+    status.textContent='Could not read all the graphs. Close and reopen to retry.'
+    delete controls.dataset.loaded
+   }
+  }
+ }
+ if(active[0]>=1388){
+  add('a','Compare the light and height of 64 faceted surfaces').href='facets.html'
+  audit.append(' · ')
+ }
+ if(active[0]>=1378){
+  add('a','See smooth and textured reliefs in 1378').href='routing.html#casts'
+  audit.append(' · ')
+ }
+ if(active[0]>=1380){
+  add('a','Compare 64 line crossings').href='color.html#edges'
+  audit.append(' · ')
+ }
+ if(active[0]>=1376){
+  add('a','See 15 repairs to flat images').href='routing.html#repairs'
+  audit.append(' · ')
+ }
+ if(active[0]>1371){
+  add('a','Compare line and ground colors in study 1371').href='#1371'
+ }else if(active[0]>1368){
+  add('a','Compare both parents and reversed roles in study 1368').href='#1368'
+ }
+ if(active[0]>=1333){
+  const methods=add('details','')
+  add('summary','Compare composition methods in this batch',methods)
+  methods.ontoggle=async()=>{
+   if(!methods.open||methods.dataset.loaded)return
+   methods.dataset.loaded='1'
+   const status=add('p','Reading the 64 saved graphs…',methods)
+   try{
+    const types=await Promise.all(Array.from({length:64},async(_,i)=>{
+     const {lineage}=await fetch('runs/'+active[0]+'/'+String(i).padStart(2,'0')+'.json').then(r=>r.json())
+     if(lineage.experiment==='quiet')return 'Contours guided by local contrast'
+     if(lineage.experiment==='counterchange')return lineage.edge==='difference'?'Counterchange · difference':'Counterchange'
+     if(lineage.experiment==='cast')return 'Relief · '+lineage.mode
+     if(lineage.experiment==='facets')return 'Facets · '+(lineage.mode==='body'?'height':lineage.mode)
+     if(lineage.experiment==='groups')return lineage.parts.length+' groups · '+lineage.route
+     if(lineage.experiment==='routing')return lineage.mode+' · '+lineage.label
+     if(lineage.experiment)return lineage.experiment+(lineage.mode?' · '+lineage.mode:'')
+     return lineage.current?lineage.forms.lastIndexOf('traceFlow')>lineage.forms.lastIndexOf('advect')?'Flow strokes':'Transported field':lineage.collage?'Masked collage':'Free recombination'
+    }))
+    status.textContent='The critic reviewed the whole batch. Small groups can vary considerably between batches.'
+    for(const name of new Set(types)){
+     const ids=types.flatMap((t,i)=>t===name?[i]:[])
+     const good=ids.filter(i=>review.strong.includes(i))
+     const novel=ids.filter(i=>review.novel.includes(i))
+     const row=add('p',name+' · '+good.length+' of '+ids.length+' strong · '+novel.length+' novel',methods)
+     row.append(document.createElement('br'))
+     for(const i of ids){
+      const id=String(i).padStart(2,'0')
+      add('a',id+(novel.includes(i)?' ★ ':' '),row).href='runs/'+active[0]+'/'+id+'.png'
+     }
+    }
+   }catch{
+    status.remove()
+    delete methods.dataset.loaded
+   }
+  }
+ }
+ add('h2','Keeper coverage')
+ add('p',review.breadth)
+ add('p',review.gap)
+ const refs=add('p','')
+ add('a','64 reference anchors',refs).href='runs/references/anchors.jpg'
+ refs.append(' · ')
+ add('a','Rotating keeper panel '+(review.panel+1),refs).href='runs/references/'+review.panel+'.jpg'
+ const table=add('table','')
+ const header=add('tr','',table)
+ for(const label of ['Family','Examples','Prior batches with strong examples'])add('th',label,header)
+ for(const [key,ids] of Object.entries(review.coverage)){
+  const row=add('tr','',table)
+  add('td',key,row)
+  const samples=add('td',ids.length?'':'None seen',row)
+  for(const i of ids){
+   const label=String(i).padStart(2,'0')
+   add('a',label+(review.strong.includes(i)?' ★':' '),samples).href='runs/'+active[0]+'/'+label+'.png'
+  }
+  add('td',review.previousBatchCount?review.previousStrongBatches[key]+' / '+review.previousBatchCount:'—',row)
+ }
+ add('small','★ Strong example. Families can overlap. An empty row means no convincing example was seen in this batch.')
+ add('h2','Originality')
+ add('p',review.originality)
+}
+document.querySelector('main').innerHTML=Array.from({length:active[0]===1174?6:64},(_,i)=>{
+ const label=String(i).padStart(2,'0'),p='runs/'+active[0]+'/'+label
+ return `<article><a href="${p}.png"><img loading="lazy" width="900" style="aspect-ratio:1" alt="Draw ${label}" src="${p}.png"></a>${label} ${review?.novel.includes(i)?"★ Novel":review?.strong.includes(i)?"Strong":""}<a download href="${p}.json">Graph ↓</a></article>`
+}).join('')
+if(active[0]>=1175){
+ const control=document.createElement('details')
+ control.id='ramps'
+ control.innerHTML='<summary>Show palette ramps · '+(active[0]>=1212?'continuous color':'legacy fixed colors')+'</summary><p>Each source contributes a five-color ramp. Emboss shows both source ramps. Lighting and field values affect which colors appear in the render.</p>'
+ document.querySelector('main').before(control)
+ if(reopen)control.open=true
+ control.ontoggle=async()=>{
+  if(!control.open||control.dataset.loaded)return
+  control.dataset.loaded='1'
+  const fixed=active[0]<1212?(await import('../engine.js')).palettes:null
+  const unique=new Set()
+  for(const card of document.querySelectorAll('article')){
+   if(!control.isConnected)break
+   const g=await fetch(card.querySelector('[download]').href).then(r=>r.json())
+   if(active[0]>=1361){
+    const tag=document.createElement('div')
+    tag.textContent=({counterchange:'Counterchange',accent:'Placed accent',pair:'Two hues',arc:'Wide arc',jewel:'Three hues',shale:'Fault lines',plumage:'Branching light',frond:'Growing curves',tides:'Tides',mineral:'Stone and current',eclipse:'Open arcs'})[g.lineage.colorDesign]??'Original prior'
+    card.append(tag)
+   }
+   const ramps=[]
+   function visit(value){
+    if(!value||typeof value!=='object')return
+    if(Array.isArray(value.colors)&&!ramps.some(r=>r.join()===value.colors.join()))ramps.push(value.colors)
+    for(const child of Object.values(value))visit(child)
+   }
+   if(g.lineage?.kind==='keeper-forest')visit([g.images,g.graph,g.pipeline])
+   else if(g.version===3)for(const n of Object.values(g.graph.nodes)) {
+    if(n.kind==='source')ramps.push(n.genome.layers[0].colors)
+   }
+   else ramps.push(g.layers[0].colors??fixed[g.layers[0].palette])
+   for(const colors of ramps){
+   unique.add(colors.join())
+   const strip=document.createElement('div')
+   strip.style.cssText='display:flex;clear:both;padding-top:6px'
+   for(const color of colors){
+    const chip=document.createElement('span')
+    chip.title=color
+    chip.style.cssText='height:15px;flex:1'
+    chip.style.backgroundColor=color
+    strip.append(chip)
+   }
+   card.append(strip)
+   }
+  }
+  control.querySelector('p').prepend(unique.size+' distinct ramps in 64 draws. ')
+ }
+}
+}
+</script>

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier · Current generator</title>
+<style>
+:root{color-scheme:dark;background:#141412;color:#eeeae1;font:15px/1.5 system-ui;--gold:#e2cb9e;--quiet:#b8b5ab}
+*{box-sizing:border-box}
+body{margin:0;padding:0 clamp(14px,3vw,74px) 3rem}
+header,footer,nav,.tools,.controls{display:flex;align-items:center;gap:1.3rem;flex-wrap:wrap}
+header,footer,.tools{justify-content:space-between}
+header{padding:1.7rem 0 1.3rem;gap:.8rem}
+h1{font:normal clamp(32px,4vw,58px)/1 Georgia,serif;letter-spacing:-.04em;margin:0}
+h1 small{display:block;font:500 12px/1.4 system-ui;letter-spacing:.13em;text-transform:uppercase;color:var(--gold);margin-top:.6rem}
+nav{gap:1rem;font-size:.94rem}
+a{color:var(--gold);text-underline-offset:.28rem;text-decoration-thickness:1px}
+button{background:transparent;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+button:disabled{cursor:default;opacity:.3}
+button:not(.image){border:1px solid #57554c;border-radius:5px;padding:.42rem .85rem}
+button:enabled:hover:not(.image),button[aria-pressed=true]{color:#fff4de;border-color:var(--gold);background:#302c22}
+button:focus-visible,a:focus-visible{outline:2px solid #ffe9a2;outline-offset:3px}
+.tools{border-top:1px solid #34332f;padding:.85rem 0;gap:.75rem}
+#status,footer,.controls,#info{color:var(--quiet);font-variant-numeric:tabular-nums;font-size:.92rem}
+.controls{gap:.42rem}
+div[hidden],button[hidden]{display:none}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(295px,100%),1fr));gap:clamp(6px,.75vw,18px)}
+main[data-scale="small"]{grid-template-columns:repeat(auto-fill,minmax(min(175px,100%),1fr))}
+main[data-scale="large"]{grid-template-columns:repeat(auto-fill,minmax(min(520px,100%),1fr))}
+.image{display:block;position:relative;cursor:zoom-in;min-width:0;padding:0;border:0;aspect-ratio:1;background:#1c1c19}
+.image img{width:100%;height:auto;display:block}
+.image span{position:absolute;bottom:8px;left:8px;color:#fff;background:#121210cc;padding:3px 7px;opacity:0;font:12px/1.5 ui-monospace,monospace;transition:opacity .15s}
+.image:hover span,.image:focus-visible span{opacity:1}
+footer{padding:1.4rem 0;gap:.8rem}
+dialog{padding:0;margin:auto;background:#121210;color:inherit;border:0;max-width:100vw;max-height:100dvh}
+dialog::backdrop{background:#0e0e0df7}
+body:has(dialog[open]){overflow:hidden}
+#work{display:block;width:min(900px,100vw,calc(100dvh - 115px));height:auto;aspect-ratio:1;margin:auto;touch-action:pan-y pinch-zoom}
+#caption{display:flex;justify-content:space-between;gap:.65rem;align-items:center;flex-wrap:wrap;padding:.7rem}
+#caption nav{gap:.7rem}
+#caption button{min-width:42px}
+#notice{color:var(--gold)}
+@media(max-width:660px){
+ header{padding:1.1rem 0}
+ main{grid-template-columns:1fr 1fr}
+ main[data-scale="small"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+ main[data-scale="large"]{grid-template-columns:1fr}
+ nav{font-size:.88rem}
+ #caption{font-size:13px}
+ .controls{gap:.3rem}
+ button:not(.image){padding:.4rem .68rem}
+}
+</style>
+<header>
+<h1>Atelier<small>Current generator</small></h1>
+<nav><a href="./">Studies</a><a href="../">Main gallery</a></nav>
+</header>
+<div class="tools">
+<span id="status" role="status">Loading artwork…</span>
+<button hidden id="notice">New artwork available · Refresh</button>
+<div class="controls" aria-label="Artwork size">
+<button data-size="small" aria-pressed="false">Small</button>
+<button data-size="medium" aria-pressed="true">Medium</button>
+<button data-size="large" aria-pressed="false">Large</button>
+</div>
+</div>
+<main aria-label="Unfiltered artwork in generation order"></main>
+<footer><span id="about">Full-resolution originals · 900 × 900</span><a href="#">Back to top ↑</a></footer>
+<dialog aria-label="Inspect artwork">
+<a id="original" target="_blank" rel="noopener" title="Open original image"><img width="900" height="900" id="work" alt=""></a>
+<div id="caption">
+<span id="info"></span>
+<nav><a id="png" download>PNG ↓</a><a id="graph" download>Graph ↓</a></nav>
+<div class="controls"><button aria-label="Previous artwork" id="prev">←</button><button aria-label="Next artwork" id="next">→</button><button id="close">Close</button></div>
+</div>
+</dialog>
+<script type="module">
+const el=id=>document.getElementById(id),grid=document.querySelector('main'),dialog=document.querySelector('dialog')
+const read=async()=>{
+ const r=await fetch('runs/best.json',{cache:'no-store'})
+ if(!r.ok)throw Error('Missing gallery index')
+ return r.json()
+}
+const label=i=>String(i+1).padStart(3,'0')
+let catalog,paths=[],index=0
+const setSize=size=>{
+ grid.dataset.scale=size
+ for(const button of document.querySelectorAll('[data-size]'))button.setAttribute('aria-pressed',String(size===button.dataset.size))
+}
+for(const b of document.querySelectorAll('[data-size]'))b.onclick=()=>setSize(b.dataset.size)
+function display(i){
+ if(i<0||i>=paths.length)return
+ index=i
+ const path=paths[i]
+ el('work').src=path+'.png'
+ el('work').alt='Artwork '+label(i)
+ el('original').href=path+'.png'
+ el('info').textContent=label(i)+' / '+paths.length
+ for(const [id,ext] of [['graph','json'],['png','png']]){
+  el(id).href=path+'.'+ext
+  el(id).download='atelier-'+catalog.revision+'-'+label(i)+'.'+ext
+ }
+ el('prev').disabled=i===0
+ el('next').disabled=i===paths.length-1
+ if(!dialog.open)dialog.showModal()
+}
+el('prev').onclick=()=>display(index-1)
+el('next').onclick=()=>display(index+1)
+el('close').onclick=()=>dialog.close()
+dialog.addEventListener('click',e=>{
+ const r=dialog.getBoundingClientRect()
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()
+})
+dialog.onkeydown=e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  e.preventDefault()
+  display(index+(e.key==='ArrowLeft'?-1:1))
+ }
+}
+dialog.onclose=()=>{
+ const b=grid.children[index]
+ if(b){b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'})}
+}
+let touch
+el('work').ontouchstart=e=>{touch=e.touches.length===1?e.touches[0]:null}
+el('work').ontouchend=e=>{
+ if(!touch)return
+ const d=e.changedTouches[0],dx=d.clientX-touch.clientX
+ if(Math.abs(dx)>55&&Math.abs(dx)>1.6*Math.abs(d.clientY-touch.clientY)){
+  e.preventDefault()
+  display(index+(dx<0?1:-1))
+ }
+ touch=null
+}
+function show(data){
+ catalog=data
+ paths=data.batches.flatMap(run=>Array.from({length:64},(_,i)=>'runs/'+run+'/'+String(i).padStart(2,'0')))
+ el('status').textContent=paths.length+' unfiltered works · Generator v'+data.revision
+ el('notice').hidden=true
+ grid.replaceChildren(...paths.map((path,i)=>{
+  const b=document.createElement('button')
+  b.className='image'
+  b.setAttribute('aria-label','Open artwork '+label(i))
+  const img=new Image(900,900)
+  img.alt=''
+  img.loading=i<8?'eager':'lazy'
+  img.src=path+'.png'
+  const tag=document.createElement('span')
+  tag.textContent=label(i)
+  b.append(img,tag)
+  b.onclick=()=>display(i)
+  return b
+ }))
+}
+async function check(){
+ if(document.hidden||!catalog)return
+ const update=await read()
+ if(JSON.stringify(update)===JSON.stringify(catalog))return
+ if(!dialog.open&&scrollY<10)show(update)
+ else{
+  el('notice').hidden=false
+  el('notice').onclick=()=>{show(update);scrollTo(0,0)}
+ }
+}
+try{
+ show(await read())
+ const refresh=()=>check().catch(()=>{})
+ document.addEventListener('visibilitychange',refresh)
+ setInterval(refresh,60000)
+}catch{
+ el('status').textContent='The gallery is unavailable. Reload to try again.'
+}
+</script>
+</html>

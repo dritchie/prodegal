@@ -78,3 +78,6 @@ export function samplePalette(seed,weights={},beta=1,{particles=96,moves=12}={})
  const chosen=cloud[Math.floor(r()*particles)],values=cloud.map(c=>c.u),mean=values.reduce((s,x)=>s+x,0)/particles;
  return {palette:chosen.p,diagnostics:{method:'tempered-smc',approximate:true,beta,particles,moves,stages,evaluations,acceptance:accepted/attempts,logNormalizerEstimate:logZ,utility:chosen.u,meanUtility:mean,logDensityRatio:beta*chosen.u-logZ}};
 }
+
+// Expose the same gamut mapping for alternative continuous palette designs.
+export function oklchHex(L,C,h){return hex(gamut(L,C,h))}

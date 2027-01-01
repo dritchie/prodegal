@@ -1,0 +1,235 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What should each branch do? · Atelier</title>
+<style>
+:root{color-scheme:dark;background:#171715;color:#eeeae0;font:16px/1.55 system-ui}body{margin:0 auto;max-width:1360px;padding:3vw 5vw 6vw}nav{display:flex;gap:1.5em;flex-wrap:wrap}a{color:#e4cc99;text-underline-offset:.2em}h1,h2,h3{font:normal clamp(36px,5vw,70px)/1.12 Georgia;letter-spacing:-.035em;margin:1em 0 .4em}h2{font-size:clamp(28px,3vw,44px)}h3{font-size:26px}p{max-width:79ch}small,figcaption{color:#c4c1b8}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:.5em;text-align:right;border-bottom:1px solid #484742}th:first-child,td:first-child{text-align:left}th{font-weight:500;color:#e4cc99}section{overflow:auto}summary{cursor:pointer;color:#e4cc99}details{padding:.8em 0}figure{margin:0;min-width:0}.examples{display:grid;grid-template-columns:repeat(4,1fr);gap:1em}.examples img,#pairs img{width:100%;height:auto;display:block;aspect-ratio:1}#pairs{display:grid;gap:2em 3vw;grid-template-columns:repeat(2,minmax(0,1fr))}#pairs figure{border-top:1px solid #524e43;padding-top:.5em}#pairs figure div{display:grid;grid-template-columns:1fr 1fr;gap:4px}figcaption{font-size:.9em;padding:.35em 0}#filters{padding:.7em 0;display:flex;gap:1em;flex-wrap:wrap;align-items:center;background:#171715;position:sticky;top:0}select{padding:.55em;border:1px solid #797361;background:#292823;color:white;font:inherit}input{accent-color:#e4cc99}#pairs:has(~div) img{background:#222}.hint{color:#c3c1b8;font-size:.91em}#novel{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}#hero{margin-top:1.8em}#hero figure{display:flex;flex-direction:column;gap:.3em}#hero img{max-width:100%}#hero a{display:block}#hero small{font-variant-numeric:tabular-nums}html{scroll-padding-top:6em}body:not(.labels) .answer{display:none} @media(max-width:780px){#pairs{grid-template-columns:1fr}.examples{grid-template-columns:1fr 1fr}th,td{font-size:13px}#filters{position:static}}
+#mass figure div{position:relative}#mass span{display:none;border-radius:50%;position:absolute;transform:translate(-50%,-50%);box-sizing:border-box;border:2px dashed #fff;filter:drop-shadow(0 0 2px #111);aspect-ratio:1;pointer-events:none}#mass.overlay span{display:block}#space label{display:inline-block;color:#e4cc99;padding-bottom:.75em}#mass a{display:block}</style>
+<nav><a href="./">Atelier</a><a href="/">Gallery</a><a href="compare.html">Gallery and RL comparison</a><a href="paths.html">Keeper paths</a><a href="#parents">Parent comparison ↓</a><a href="#grid">All 64 pairs ↓</a><a href="#space">Planning focal groups ↓</a></nav>
+<h1>What should each branch do?</h1>
+<nav><a href="#chains">Replacing one input</a><a href="#repairs">Flat images and repairs</a><a id="cast-link" hidden href="#casts">Relief comparisons</a><a href="facets.html">Facets and light</a></nav>
+<p>A scalar field can be a hill, a sheet of grain, a boundary or a path for a pen. All four can plug into the same socket. The experiment asks what changes when we assign the field a different job.</p>
+<div class="examples" id="hero"></div>
+<section id="chains">
+<h2>How much can one input change?</h2>
+<p>Start with a keeper, trace a path back from the paint and replace a single input. Keep at least two operations between that input and the paint. This preserves the geometry of the other branches and the way they interact. Try a broad field, then one full of fine detail.</p>
+<p>Two critics independently saw the same 64 pairs with left and right shuffled. Both gave double credit to the broad versions of <b>18</b> and <b>51</b>. Clear dark intervals separate the rotating pink blades. In the other image, quiet green folds carry two irregular groups of cyan crystals up the diagonal.</p>
+<div id="chain-highlights" class="examples"></div>
+<p>They both preferred the broad input in 25 pairs and the fine one in 17. In <b>54</b> the broad input exposes a sharp cut across the middle. The thinner strokes in the other version form a continuous weave. Several otherwise promising images show thin strips along the frame.</p>
+<p>Thirteen pairs change by less than five levels per RGB channel on average, out of 255. Pair <b>32</b> is pixel-identical. In <b>04</b>, <b>39</b> and <b>63</b>, three different replacements in the same keeper all leave a blurry target. Counting graph operations would miss that repetition.</p>
+<p>In <b>32</b>, the new input changes the values carried by brushstrokes. The next step reads only the area the strokes cover. Their paths come from an independent velocity field, so changing their values leaves every pixel untouched. To move these marks, the generator would have to change the velocity field.</p>
+<details><summary>Method, color and individual critic counts</summary>
+<p>There are 56 source keepers and 39 different spatial, pattern or simulation operations at the first such step along each path. Broad inputs have more than 67% of their variance at large scales. Fine inputs have less than 23%. We pair fields with similar brightness and variation. They also differ in shape, so changes cannot be attributed to scale alone.</p>
+<p>Each pair shares its material, illumination, and palette. We alternate which field determines the colors. Two distinct hues each cover at least 5% of the image in 34 broad and 33 fine versions, and at least 10% in 30 broad and 19 fine versions. See the <a href="color.html">color measurement</a>.</p>
+<p>The first critic preferred broad inputs 27 times and fine inputs 24 times, with 13 ties. The second preferred them 31 and 21 times, with 12 ties. They rated 22 and 37 of 128 images strong, including two and three strong novel compositions respectively. Every novel selection earns double credit. The strongest work earns a closer look, but the repeated centered stars and almost unchanged pairs make this method less useful for variety than its list of operations suggests.</p>
+</details>
+<label for="chain-filter">Compare </label><select id="chain-filter">
+<option value="guide">Six examples</option><option value="all">All 64 pairs</option>
+<option value="small">Little change</option><option value="novel">Either critic found novelty</option>
+<option value="broad">Both preferred broad</option><option value="fine">Both preferred fine</option>
+</select>
+<p class="hint" id="chain-count" aria-live="polite"></p>
+<div id="chain-grid" class="examples"></div>
+</section>
+<section hidden id="casts">
+<h2>Does surface detail help the silhouette?</h2>
+<p>In <a href="./#1378">1378</a> a small set of points and a keeper field shape a boundary. The distance inside that boundary gives a surface its height. A second keeper field adds texture before lighting. Each comparison leaves the silhouette, palette, lighting and seed fixed. Open either image at 900 × 900.</p>
+<p>Both critics gave <a href="runs/1378/50.png">50</a> double credit. The three broken forms turn toward a shared opening, and the coral lights stand out against muted green. The critic comparing pairs preferred the texture on 30 and 53, the smooth version on 21, 27 and 46, and saw a tie on 13, 50 and 61. On 21 added detail reads like a scratch. The rims of 13 and 46 are abruptly cropped.</p>
+<p>Across 1378–1380 the batch critics judged six of 24 reliefs strong. Only 1378/50 earned double credit. The edged forms in <a href="runs/1379/36.png">1379/36</a> hold together well, but several other draws repeat a row of glowing crescents or leave the focal point outside the frame.</p>
+<div class="examples" id="cast-grid"></div>
+</section>
+<h2 id="repairs">What makes an image go flat?</h2>
+<p>Fifteen of the 960 images from studies 1361–1375 varied by at most two steps in each 8-bit RGB channel. Ten graphs read a constant opacity from a material. Four used a simulation after it became uniform. In 1365/57, a quantization step flattened the faint stipple pattern.</p>
+<p>Reading luminance or stopping a simulation earlier restored variation in 13 of 15. An independent critic rated only <a href="runs/live/1363-24.png">1363/24</a> strong and awarded no novelty bonuses. Even the stronger amber spiral has some clipped highlights. The repair preserved every seed and palette. It first ran on fresh draws in <a href="./#1376">1376</a>.</p>
+<p>Very low opacity can still hide a useful signal. In <a href="runs/1380/49.png">1380/49</a> the shading input spans its full range, yet the final paint is less than half a percent opaque.</p>
+<h3>When an overlay is the only paint</h3>
+<p>Two of the 1,600 draws from 1361–1385 used a single unmasked palette layer below 10% opacity. Replaying them at full opacity exposed a blue vortex and three coral curls. The reviewer rewarded the curls for their unusual balance of marks and open space. The vortex has broken edges and a familiar composition. From 1386 the repair applies only to a sole unmasked palette layer in the keeper forest. Translucent layers in composites and internal color readers keep their original values.</p>
+<div class="examples" id="opacity"></div>
+<details id="live"><summary>Compare all 15 originals and repairs</summary><div class="examples" id="live-grid"></div></details>
+<h2>Can an extra contour improve the surface?</h2>
+<p>In <a href="./#1368">1368</a> the generator measured contrast after lighting and looked for a contour crossing quieter regions. In a separate review of ten matched sets, seven surfaces and one isolated contour beat both combinations. The critic chose <a href="runs/1368/36.png">36</a> for the way the lines frame the rosettes and <a href="runs/1368/controls/45-reverse.png">45 reversed</a> for the arc balancing the flock. Neither earned a novelty bonus.</p>
+<p>Across 1368–1370, batch reviewers marked 7 of the 30 contour hybrids strong and none novel. In <a href="runs/1368/24.png">24</a>, the fine lines compete with the starburst while blurring softens its edges. The isolated <a href="runs/1368/controls/24-base.png">surface</a> is more decisive. Choosing a quiet area on a coarse grid did little to ensure the layers shared a rhythm.</p>
+<h2>When color carries the structure</h2>
+<p>Across 60 counterchanged prints from 1371 through 1376, 56 showed two substantial hues. Critics rated 18 strong and gave nine double credit for composition. That varied from seven strong prints in 1371 to none in 1375. Seventy-two distinct keeper graphs supplied the 120 inputs. One pair repeated. The <a href="runs/1376/35.png">tilted island in 1376/35</a> shows what a deliberate change of scale can do.</p>
+<p>The alternating wedges and circles of <a href="runs/1368/32.png">1368/32</a> suggested a different way to connect two branches. In <a href="./#1371">1371</a>, one divides the surface into regions and another draws lines that change color as they cross those regions. The two signals share a single paint operation.</p>
+<p>Both reviewers singled out <a href="runs/1371/61.png">61</a> for its woven effect. They disagreed on <a href="runs/1371/49.png">49</a>, where ragged islands interrupt two targets, and <a href="runs/1371/51.png">51</a>, where a glowing seam competes with the loops. At this point the batch reviewer stopped seeing earlier verdicts and began receiving gallery and RL sheets directly. Compare the examples before drawing conclusions from score changes.</p>
+<h2>What the votes suggest</h2>
+<p>We compared 2,513 keeper graphs with 19,212 other voted graphs. Expected counts use non-keeper frequencies within each study, sampling group or fold and reachable graph size band. The first 640 forest draws are shown separately. A connected node can have little visible influence.</p>
+<section><table><thead><tr><th>Structure</th><th>Keepers</th><th>Expected</th><th>Studies above expected</th><th>Forest, per 640</th></tr></thead><tbody id="evidence"></tbody></table></section>
+<p class="hint">We count each graph once per row. Size bands end at 4, 7, 12, 20, 32 and above. Held-out votes are excluded. These exploratory associations can reflect how the original generators sampled their graphs. An em dash means we did not count that relationship in the forest.</p>
+<details><summary>See keeper examples of each structure</summary><p>One example per study when available, in study order. The whole artwork can contain many other operations.</p><select id="example"></select><div class="examples" id="keepers"></div></details>
+<h2>Reliability and surprise</h2>
+<p>In studies 1333–1342, tracing strokes was the most reliable route to a strong image. Collage produced more of the distinctive compositions and many more failures. The following four batches give a separate check on that tradeoff.</p>
+<section><table><thead><tr><th>Method</th><th>Strong / draws</th><th>Novel</th><th>Next four · strong / draws</th><th>Novel</th></tr></thead><tbody id="yield"></tbody></table></section>
+<p id="mapping"></p>
+<div class="examples" id="novel"></div>
+<p class="hint">Stars are independent critics’ judgments, not new human preferences. Novel images are a subset of strong images. A critic often selected just one per batch. Neither the sampling mix nor the critics were held constant.</p>
+<h2 id="parents">Where the usual order fails</h2>
+<p>In 1351/18 a Julia field had most of its variation at broad scales. Its smaller curls still carried a very particular rhythm. Feeding those curls to the detail input let them cross a second, much more regular radial structure. Reversing the parents gave the star the strongest edges and left very little of the spiral.</p>
+<div id="lead"></div>
+<details><summary>Inspect all eight whole-artwork hybrids from 1351</summary>
+<p>The third column shows the original draw. The fourth exchanges the same two parents. All other settings are fixed. In 42 and 44 neither order solves the poor contrast.</p><div id="rest"></div></details>
+<p>The follow-up reviewer found the reversed 38 especially promising. A chain of small flowers follows a current that neither parent could suggest alone. Some doubled outlines remain. <a href="runs/routing/parents/38-reverse.png">Inspect 38 reversed</a>.</p>
+<p>That exception suggests a more useful question for the next generator. Where in a field does the fine detail occur, and does it leave enough room for the other parent to be legible? A single scale measurement discards that information.</p>
+<h2 id="grid">64 interventions, two versions each</h2>
+<p>We took intact fields from keeper graphs and measured how much of their variation survived averaging over 60 × 60 pixel blocks. Each pair shares its inputs, seeds, palette and material parameters. The A and B positions are balanced within each method. Click an image for the 900 × 900 original.</p>
+<details><summary>What changed in each comparison?</summary>
+<p><b>Placement, 32 pairs.</b> A map repeats or bends the field before relief shading, or moves the lit image afterward. In half the pairs, a second field drives advection between the early map position and the lighting. The early version can break symmetry, while the late version repeats highlights too.</p>
+<p><b>Scale, 32 pairs.</b> One parent has over 60% of its field variance at broad scales, the other under 22%. We switch the parent order. In a multiscale hybrid the first parent contributes detail. In a shade hybrid the first parent controls illumination of the second. This changes the role of the whole parent, including its material. It does not isolate spatial frequency alone.</p>
+<p>384 standalone fields were sampled across different final operations. We excluded nearly constant inputs (standard deviation at most 0.03). The 112 source fields come from 112 distinct keeper graphs. No completed artwork was screened out. Each pair uses a fresh draw from the continuous palette prior.</p>
+</details>
+<details><summary>Independent reviews and interpretation</summary>
+<p>Two critics compared all 64 pairs without seeing the graphs. A vote means a preference within a pair, even if both images were weak. The last column combines ties and disagreements. The critics saw the same images, so the two votes are not independent experimental samples.</p>
+<section><table><thead><tr><th>Question</th><th>Both chose first option</th><th>Both chose second</th><th>Unresolved</th></tr></thead>
+<tbody id="totals"></tbody></table></section>
+<p>Early mapping often made the motifs feel lit from one direction. Late mapping sometimes turned the same material into a mechanical repeat. The effect was less decisive for hyperbolic maps. In multiscale hybrids the detail input usually benefited from finer structure. Shading was less predictable. In 12A, broad geometry presented as one crisp, tilted figure against a quieter field. Reversing that order buried its silhouette.</p>
+<p>Both critics gave extra credit for successful novelty to 12A, 30B, 46B and 55B. They marked 23 and 39 of 128 images strong respectively. Thin seams, muddy surfaces and cropped subjects remained visible failures. The sample leaned heavily toward centered emblems and continuous textures. The next test asks for several unequal focal groups before choosing a surface.</p></details>
+<div id="filters"><select id="filter" aria-label="Operation"><option value="">All methods</option></select><label><input type="checkbox" id="reveal"> Show construction and reviews</label><a href="#top">↑ Top</a></div>
+<div id="pairs"></div>
+<section id="space">
+<h2>Can the graph start with the empty space?</h2>
+<p>In <a href="./#1351">study 1351</a>, 24 of the 64 draws began with a request for two or three unequal regions. The solver searched for two large-scale keeper fields and a level at which their weighted sum separated into islands. Then it added a third field for fine marks, edge detail or a painted cutout.</p>
+<p>Each measurement used a 60 × 60 grid of block averages from native fields. Regions smaller than 1.3% of the image did not count. The two largest needed centers at least 24% of a canvas width apart. A gap between the centers cannot guarantee a visible gap between the edges.</p>
+<p>The first attempt overestimated separation. An additional critic saw unequal groups in 11, 26, 51 and 61 among the 24 planned images. None read as three unequal subjects. The batch critic rated 6 of 24 strong, with no novelty picks in this subset. The two reviewers disagreed on 61, where a silvery arc links the forms but a sliver at the right edge distracts.</p>
+<p>Replaying just the threshold operation at 900 × 900, 21 of the 24 masks matched the plan at their midpoint. Only four held up when the boundary expanded and contracted. Three of those four also made the image-only reviewer’s list. A match requires the same number of regions and centers within 10% of the canvas width, measured on block averages before applying texture.</p>
+<p>Across studies 1351–1353 the batch critics marked 16 of the 72 spatial plans strong, compared with 21 of 36 measured routing trials and 36 of 84 remaining draws. Those groups were generated by different procedures. The most revealing exception was <a href="runs/1353/12.png">1353/12</a>. Its interrupted grid of gold planes leaves room for a winding path between the groups.</p>
+<div class="examples" id="highlights"></div><h3>What survived the paint?</h3>
+<p>In <a href="./#1354">study 1354</a> the planner checked for separation above and below the chosen level, required a wider gap, and kept the texture from completely erasing a region. The same additional reviewer inspected both batches as images alone, without seeing the intended counts.</p>
+<table><thead><tr><th>Out of 24 planned draws</th><th>1351</th><th>1354</th></tr></thead>
+<tbody><tr><td>Mask matched at midpoint</td><td>21</td><td>24</td></tr><tr><td>Mask matched at 20%, 50% and 80%</td><td>4</td><td>19</td></tr><tr><td>Reviewer saw two or three unequal groups</td><td>4</td><td>8</td></tr><tr><td>Reviewer saw the exact planned count</td><td>3</td><td>7</td></tr><tr><td>Batch critic rated strong</td><td>6</td><td>4</td></tr></tbody></table>
+<p>The layout became easier to control. The finish remained unreliable. Broken arcs can still read as one ring, as in 1354/20. The image-only critic rewarded 31 and 59 for original spatial arrangements. The batch critic rated both strong and reserved the novelty bonus for 25, a different method. These are different draws, so this comparison cannot isolate which change helped.</p>
+<div class="examples" id="followup"></div>
+<label>Study <select id="study"><option value="1351">1351 · First attempt</option><option value="1354">1354 · Wider gaps</option></select></label> &nbsp; <label><input type="checkbox" id="plans"> Overlay planned centers and areas</label>
+<p class="hint">Each circle has the same area and center as a planned region. The actual contours can be irregular. A star marks an original composition chosen by the batch critic.</p>
+<div id="mass" class="examples"></div>
+<h2>What to try next</h2>
+<h3>Give the two parents different jobs</h3>
+<p>Start with a loose structural goal such as a curving path interrupted by several small accents. Search the branch library for a continuous direction field and a sparse motif whose activity falls along the path. Measure where its edges fall after lighting. Swap the inputs and render the parents alone to check whether both are still doing useful work.</p>
+<h3>Change one relationship at a time</h3>
+<p>Keep a donor’s internal sequence and parameters intact. Move a transformation across a material, plug a scalar into the flow driver instead of the paint, or turn a boundary into the source of strokes. Compare variants with the same palette and seeds. Keep alternatives where reversing the usual order gives an original composition.</p>
+<h3>Count shapes as well as graph structures</h3>
+<p>These three draws from 1355 used nine distinct keeper donors. All three contain a growth operation and still read as one broken ring. A viewer closes the gaps between arcs. A connected-component counter treats those gaps as separations. A stronger test would ask whether the shapes survive a little blurring and whether their edges all follow the same circle.</p>
+<div id="rings" class="examples"></div>
+<h3>Reserve room for rare arrangements</h3>
+<p>Track how many distinct shapes, scales and placements the best images occupy across batches. Trace strokes can be reliable, yet a batch of 64 successful swirls would leave much of the keeper collection unexplored. Continue sampling less reliable branches when they contribute strong work in otherwise missing arrangements.</p>
+</section>
+<script type="module">
+const el=id=>document.getElementById(id)
+const num=i=>String(i).padStart(2,'0')
+const img=(url,title)=>'<a href="'+url+'"><img loading="lazy" width="900" height="900" src="'+url+'" alt="'+title+'"></a>'
+const figure=(url,title)=>'<figure>'+img(url,title)+'<figcaption>'+title+'</figcaption></figure>'
+const replay=(path,title)=>'<figure>'+img(path+'.png',title)+'<figcaption>'+title+' · <a href="'+path+'.json" download>Graph ↓</a></figcaption></figure>'
+async function chains(){
+ const [rows,critics]=await Promise.all(['pairs','votes'].map(k=>fetch('runs/contexts/'+k+'.json').then(r=>r.json())))
+ const file=(id,broad)=>'runs/context'+(broad?'Broad':'Fine')+'/'+num(id)
+ el('chain-highlights').innerHTML=[18,51].map(i=>replay(file(i,true),num(i)+' · Broad')+replay(file(i,false),num(i)+' · Fine')).join('')
+ function show(){
+  const filter=el('chain-filter').value
+  const pairs=[]
+  rows.forEach(({broad,chain,paint,change,parents},i)=>{
+   const fine=broad==='A'?'B':'A'
+   const votes=critics.map(c=>c.choices[i])
+   if(filter==='guide'&&![4,32,39,49,54,63].includes(i))return
+   if(filter==='small'&&change>=5)return
+   if(filter==='novel'&&!critics.some(c=>c.novel.some(k=>k.startsWith(num(i)))))return
+   if(filter==='broad'&&!votes.every(x=>x===broad))return
+   if(filter==='fine'&&!votes.every(x=>x===fine))return
+   const pics=[broad,fine].map((side,k)=>{
+    const path=file(i,k===0),label=num(i)+' · '+(k===0?'Broad':'Fine')
+    const tags=critics.map(c=>c.novel.includes(num(i)+side)?'Strong + novel':c.strong.includes(num(i)+side)?'Strong':'—')
+    return '<figure>'+img(path+'.png',label)+'<figcaption>'+label+' · <a download href="'+path+'.json">Graph ↓</a><br>'+tags.join(' / ')+'</figcaption></figure>'
+   })
+   const picks=votes.map(v=>v===broad?'Broad':v===fine?'Fine':'Tie')
+   pairs.push('<article style="grid-column:span 2;min-width:0;overflow-wrap:anywhere"><h3>'+num(i)+' · Keeper '+parents[0]+'</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:.45em">'+pics.join('')+'</div><small>'+[...chain,paint].join(' → ')+'<br>Choices · '+picks.join(' / ')+'<br>Mean absolute change · '+change.toFixed(2)+' / 255</small></article>')
+  })
+  el('chain-count').textContent=pairs.length+' pairs. The labels below each image show the two critics’ ratings in order.'
+  el('chain-grid').innerHTML=pairs.join('')
+ }
+ el('chain-filter').onchange=show
+ show()
+}
+chains().catch(()=>{el('chain-count').textContent='Unable to load the comparison. Please reload.'})
+el('opacity').innerHTML=['1367/15','1380/49'].map(id=>replay('runs/'+id,id+' · Original')+replay('runs/live/opacity/'+id.replace('/','-'),id+' · Full opacity')).join('')
+el('live').ontoggle=async()=>{
+ if(!el('live').open||el('live-grid').childElementCount)return
+ const rows=await fetch('runs/live/results.json').then(r=>r.json())
+ el('live-grid').innerHTML=rows.map(({draw,repairs})=>{
+  const name=!repairs.length?'Unresolved':repairs[0].op==='reaction'?'Earlier simulation':'Luminance'
+  return replay('runs/'+draw,draw+' original')+replay('runs/live/'+draw.replace('/','-'),draw+' · '+name)
+ }).join('')
+}
+if((await fetch('runs/latest.json',{cache:'no-store'}).then(r=>r.json())).revision>=1378){
+ const ids=await Promise.all(Array.from({length:64},async(_,i)=>{
+  const id=num(i)
+  const {lineage}=await fetch('runs/1378/'+id+'.json').then(r=>r.json())
+  return lineage.experiment==='cast'?id:null
+ }))
+ el('cast-grid').innerHTML=ids.filter(Boolean).map(id=>replay('runs/1378/controls/'+id+'-smooth',id+' · Smooth')+replay('runs/1378/'+id,id+' · Textured')).join('')
+ el('casts').hidden=el('cast-link').hidden=false
+}
+const data=await (await fetch('runs/roles.json')).json()
+const names={'after painting':'Any program post-effect','post repeat':'Dihedral or wallpaper after painting','fold into relief':'Fold directly into relief','traceFlow into relief':'Traced strokes directly into relief','gabor into relief':'Gabor directly into relief','whole programs':'Whole-artwork hybrid','composite':'Image composite','coordinate map':'Coordinate transform or symmetry','fan-out':'One result read multiple times'}
+const rows=Object.keys(names).map(k=>data.table.find(t=>t.name===k))
+el('evidence').innerHTML=rows.map(t=>'<tr><td>'+names[t.name]+'</td><td>'+t.keepers+'</td><td>'+t.expected+'</td><td>'+t.studies+' / 4</td><td>'+(t.forest??'—')+'</td></tr>').join('')
+const sample=el('example')
+for(const t of rows)sample.add(new Option(names[t.name],t.name))
+sample.onchange=()=>el('keepers').innerHTML=rows.find(t=>t.name===sample.value).examples.map(([j,h])=>figure('../graph-training/rloo/keeper-e10/keeper-atlas/'+h+'.webp','Study '+(j+1))).join('')
+sample.value='post repeat';sample.onchange()
+const labels={free:'Free recombination',collage:'Masked collage',traceFlow:'Flow strokes',advect:'Advection'}
+el('yield').innerHTML=Object.entries(labels).map(([k,name])=>{
+ const td=t=>'<td>'+t.strong+' / '+t.total+'</td><td>'+t.novel+'</td>'
+ return '<tr><td>'+name+'</td>'+td(data.modes[k])+td(data.check[k])+'</tr>'
+}).join('')
+el('mapping').textContent='All nine novelty picks in the first 640 draws used a coordinate map or symmetry, as did all four picks in the next 256. These operations were already common ('+data.by_map.mapped.total+' and '+data.check.mapped.total+' draws respectively). They did not improve overall strong ratings in the first group. A map is a clue to investigate, not a requirement.'
+el('novel').innerHTML=data.novel.map(([v,i,k])=>figure('runs/'+v+'/'+num(i)+'.png',v+' · '+num(i)+' ★ '+labels[k])).join('')
+const pairs=await (await fetch('runs/routing/pairs.json')).json()
+const modeNames={dihedral:'Dihedral',wallpaper:'Wallpaper',hyperbolic:'Hyperbolic',logPolar:'Log polar',shade:'Shade',multiscale:'Multiscale'}
+const reviews=await Promise.all([1,2].map(i=>fetch('runs/routing/review'+i+'.json').then(r=>r.json())))
+const vote=(r,p)=>p.labels['AB'.indexOf(r.votes[p.id])]??'tie'
+for(const [title,subset,first] of [
+ ['Map before or after paint',pairs.filter(p=>p.labels[0].includes('paint')),'before paint'],
+ ['Multiscale · fine or broad first',pairs.filter(p=>p.mode==='multiscale'),'fine first'],
+ ['Shade · fine or broad first',pairs.filter(p=>p.mode==='shade'),'fine first']]){
+ const a=subset.filter(p=>reviews.every(r=>vote(r,p)===first)).length
+ const b=subset.filter(p=>reviews.every(r=>vote(r,p)!==first&&vote(r,p)!=='tie')).length
+ el('totals').insertAdjacentHTML('beforeend','<tr><td>'+title+'</td><td>'+a+'</td><td>'+b+'</td><td>'+(subset.length-a-b)+'</td></tr>')
+}
+el('hero').innerHTML=[['12A','A diagonal figure'],['30B','Folded light'],['46B','Shadow and line'],['55B','Broken symmetry']].map(([t,c])=>'<figure><a href="#pair'+t.slice(0,2)+'"><img width="900" height="900" src="runs/signal'+t[2]+'/'+t.slice(0,2)+'.png" alt="'+c+'"></a><small>'+t+' · '+c+'</small></figure>').join('')
+const filter=el('filter')
+for(const [m,title] of Object.entries(modeNames))filter.add(new Option(title,m))
+function render(){
+ el('pairs').innerHTML=pairs.filter(p=>!filter.value||p.mode===filter.value).map(p=>{
+  const id=num(p.id)
+  return '<figure id="pair'+id+'"><div>'+['A','B'].map(s=>img('runs/signal'+s+'/'+id+'.png',id+s)).join('')+'</div><figcaption>'+id+' · '+modeNames[p.mode]+(p.transport?' with advection':'')+'<span class="answer"><br>'+p.labels.map((name,i)=>'<a download href="runs/signal'+'AB'[i]+'/'+id+'.json">'+'AB'[i]+'</a> '+name).join(' &nbsp; · &nbsp; ')+'<br>'+reviews.map((r,i)=>'Critic '+(i+1)+' · '+(r.votes[p.id]==='-'?'tie':r.votes[p.id])+['A','B'].map(t=>r.novel.includes(id+t)?' ('+t+' novel ★)':r.strong.includes(id+t)?' ('+t+' strong)':'').join('')).join('<br>')+'</span></figcaption></figure>'
+ }).join('')
+}
+filter.onchange=render
+el('reveal').onchange=()=>document.body.classList.toggle('labels',el('reveal').checked)
+render()
+const controls=await (await fetch('runs/routing/parents/ids.json')).json()
+for(const id of controls){
+ const dir='runs/routing/parents/'+id+'-'
+ el(id==='18'?'lead':'rest').insertAdjacentHTML('beforeend','<div class="examples">'+[figure(dir+'a.png',id+' · first parent'),figure(dir+'b.png',id+' · second parent'),figure('runs/1351/'+id+'.png',id+' · original'),figure(dir+'reverse.png',id+' · reversed')].join('')+'</div>')
+}
+el('rings').innerHTML=['01','27','32'].map(id=>figure('runs/1355/'+id+'.png','1355 · '+id)).join('')
+const target=()=>document.getElementById(location.hash.slice(1))?.scrollIntoView()
+if(location.hash)target()
+el('highlights').innerHTML=[['1351/61','Two linked masses'],['1353/12','Interrupted grid'],['1352/36','Masked collage'],['1351/18','Reversed scale roles']].map(([id,title])=>figure('runs/'+id+'.png',id+' · '+title)).join('')
+el('followup').innerHTML=[['20','One perceived ring'],['31','A smaller echo'],['59','A diagonal gap'],['25','Outside the spatial trial']].map(([id,title])=>figure('runs/1354/'+id+'.png',id+' · '+title)).join('')
+async function showPlans(){
+const study=el('study').value
+const folder='runs/'+study+'/'
+const groupGraphs=await Promise.all(Array.from({length:64},(_,i)=>fetch(folder+num(i)+'.json').then(r=>r.json())))
+const report=await (await fetch(folder+'review.json')).json()
+if(study!==el('study').value)return
+const mass=el('mass')
+const planned=groupGraphs.flatMap(({lineage:g},i)=>g.experiment==='groups'?[i]:[])
+mass.innerHTML=planned.map(i=>{
+ const g=groupGraphs[i].lineage
+ const marks=g.parts.map(p=>'<span style="left:'+100*p.x+'%;top:'+100*p.y+'%;width:'+200*Math.sqrt(p.size/Math.PI)+'%"></span>').join('')
+ return '<figure><div>'+img(folder+num(i)+'.png','Draw '+num(i))+marks+'</div><figcaption>'+num(i)+' · '+g.parts.length+' planned · '+g.route+(report.novel.includes(i)?' ★':report.strong.includes(i)?' · strong':'')+'</figcaption></figure>'
+}).join('')
+el('plans').onchange=()=>mass.classList.toggle('overlay',el('plans').checked)
+}
+el('study').onchange=showPlans
+await showPlans()
+if(location.hash==='#space')target()
+</script>

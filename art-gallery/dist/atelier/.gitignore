@@ -1,0 +1,51 @@
+# Native studio output, including the Joints and light comparisons,
+# Casement replays, blind panels and manifests. Keep the viewer above it.
+# Cut paper, including matched replays, graph controls and all review notes.
+# Brocade. Native paired studies, fresh controls, comparison replays and manifests.
+/runs/brocade*/
+/runs/damask*/
+/runs/selvedge*/
+/runs/palisade*/
+/runs/best-1700-4/
+/runs/best-1700-5/
+/runs/best-1700-6/
+/runs/best-1730-*/
+/runs/comparison-1730/
+/runs/best-1700-12/
+/runs/best-1700-13/
+/runs/best-1700-14/
+/runs/best-1720-*/
+/runs/comparison-1720/
+# Sectors. Matched artwork, gallery controls, review sheets and replays.
+/runs/radii*/
+/runs/parterre*/
+/runs/tessera*/
+/runs/comparison-1710/
+/runs/best-1710-*/
+/runs/best-1700-8/
+/runs/best-1700-9/
+/runs/best-1700-10/
+# Soundings paired outputs, controls, replay comparisons and measurements.
+/runs/soundings*/
+/runs/readerLight*/
+/runs/estuaryMap*/
+/runs/newCoast*/
+/runs/deltaMap*/
+/runs/comparison-1700/
+/runs/best-1700-*/
+/runs/best-1690-8/
+/runs/best-1690-9/
+/runs/best-1690-10/
+# Islets native studies, paired graphs, review sheets and survey.
+/runs/stipple*/
+/runs/harbor*/
+/runs/islet*/
+/runs/comparison-1690/
+/runs/best-1690-*/
+/runs/cleave*/
+/runs/coppice*/
+/runs/breaks*/
+/runs/flint*/
+/runs/comparison-1680/
+/runs/best-1680-*/
+/runs/

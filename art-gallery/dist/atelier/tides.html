@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Following the current · Atelier</title>
+<style>
+:root{color-scheme:dark;background:#171715;color:#eeeae0;font:16px/1.55 system-ui}
+body{margin:auto;max-width:1440px;padding:3vw 5vw 8vw}
+a,summary{color:#e4cc99;text-underline-offset:.2em}
+nav,figcaption,.controls{display:flex;align-items:baseline;gap:.7em 1.25em;flex-wrap:wrap}
+h1,h2,h3{font:normal clamp(36px,5vw,74px)/1.13 Georgia,serif;letter-spacing:-.03em;margin:.65em 0 .4em}
+h2{font-size:clamp(28px,4vw,49px)}h3{font-size:1.45em}
+p{max-width:78ch}
+.hero,.grid,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
+.hero{max-width:1100px;margin:2em 0}
+.grid{gap:2em;margin-bottom:4em}.grid article{border-top:1px solid #504d43}
+figure{margin:0;min-width:0}img{width:100%;height:auto;display:block}
+figcaption,small,output{color:#c1bdb2;font:14px/1.55 system-ui}
+figcaption{justify-content:space-between;gap:.3em;margin:.5em 0}
+select{background:#272722;border:1px solid #79766b;color:inherit;font:inherit;padding:.4em;max-width:100%}
+.controls{margin:1em 0}summary{cursor:pointer}
+@media(max-width:830px){.grid{grid-template-columns:1fr}.pair,.hero{gap:.4em}}
+
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4em}
+.pair a,.hero a{position:relative;display:block}
+h2{margin-top:1.7em}h3{margin:.6em 0}
+@media(max-width:830px){.grid.three{grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}}
+@media(max-width:460px){.grid.three{grid-template-columns:1fr}}
+</style>
+<nav><a href="best.html">Current generator</a><a href="./">All studies</a><a href="/">Main gallery</a><a href="#mix">Gallery comparison</a><a href="#phase">Finer steps</a><a href="#flow">Fluid motion</a><a href="#growth">Color over time</a><a href="#spacing">Line spacing</a></nav>
+<h1>Following the current</h1>
+<p>These studies start with an outline. How can a line turn into a volume, and how can it stay visible when the field around it changes scale? Each study shows 64 pairs. Open any image at 900 × 900 or download its graph.</p>
+<section id="flow">
+<div class="hero"></div>
+<h2>Let a current pull the line</h2>
+<p>In 41, six hearts around an empty center turn into a frame of peach and teal folds. The opening becomes irregular. The current pulls one edge inward and carries other parts of the outline off the canvas.</p>
+<p>Each pair combines four keeper graphs. One supplies the contour, one the growth settings, one the fluid motion and one the field behind the marks. The only change is how strongly the fluid pushes the line as it grows. Across the 64 pairs there were 199 keeper sources, including 34 for the starting outlines.</p>
+<p>Both critics preferred the moving version in 49 pairs and the still one in five. Pair 52 shows how one diagonal can carry the whole image. In 00 both preferred the thin lines that leave the triangle visible. Keep an eye on detached marks in 17 and stepped edges where the folds overlap in 62.</p>
+</section>
+<section id="growth">
+<h2>Color the path by its age</h2>
+<div class="hero"></div>
+<p>In 40 the same band can look like folded copper or a solid cutout. One version colors each mark according to when it formed. The other uses density. The paths, palette, relief and light stay the same.</p>
+<p>The critics both preferred age in 58 pairs, and density in two. All 14 votes for an original, strong composition went to age. The forms repeat, especially the sawtooth rings and chains of three flowers. In 37 neither version makes much use of light and shadow.</p>
+</section>
+<section id="spacing">
+<h2>Give the contours room</h2>
+<div class="hero"></div>
+<p>In 03 line coverage rose from 0.63% to 5.59%. The original input contained a full pattern, but the contour bands reduced it to dots. Measuring how rapidly the input varies helps set the number of levels. The generator then adjusts line width to maintain coverage.</p>
+<p>Both critics favored the adjusted contours in 44 pairs and the originals in five. In 10, a dark curl becomes the focus. In 38, the original leaves space for fine internal whorls. Pair 56 still shows interference in the tightest lines. These are the first 64 eligible examples in a fixed sequence of gallery and recent studio batches.</p>
+</section>
+<section id="phase">
+<h2>How often to record a fold</h2>
+<div class="hero"></div>
+<p>Twice as many smaller steps over the same duration soften the ridges in 07. Both critics preferred finer steps in 46 pairs and the original in two. In 39 the ribbing gives the turn a rhythm that the smoother version loses. This follow-up remains a separate trial.</p>
+</section>
+<section id="mix">
+<h2>The complete generator</h2>
+<p>For each generator we drew three new sets of 64 works. A different reviewer compared each pair of sets anonymously. Two of three favored 1419’s asymmetric openings and layered forms. The third preferred 1410’s range of color and materials by a small margin. The reviewers marked 97 strong and 26 novel in 1419 versus 93 and 23 in 1410. Two substantial hues appeared in 109 versus 98 images. These are independent samples, so the totals are estimates.</p>
+<p>In 1419, five of 64 draws use growing contours. Three follow fluid motion and two start from simpler shapes. The remaining draws include 25 freely combined graphs, 16 routed fields, eight prints, five facets, two reliefs, two branches and one crossing pattern. Contour spacing adapts to the incoming field in eligible graphs.</p>
+<details><summary>Inspect all six sets from the comparison</summary>
+<div class="controls"><label for="set">Generator and set</label><select id="set"><option value="">Choose a set</option></select></div><div class="grid three" id="comparison"></div>
+</details>
+<h3>One missing contour</h3>
+<div class="hero" id="missing"></div>
+<p>One contour level was 0.368 while its field reached just 0.123 on the tracing grid. Generator 1421 resets an unreachable level using the actual distribution of values. In a separate test of 64 eligible graphs, the change affected four images. The critic preferred the correction twice and the original once, with one tie among the changed pairs.</p>
+<p>We ran all 192 comparison seeds from 1419 through 1421. The only changed image was 092, above. It regained a focal group and the palette adapted to the new marks. Its jagged edges remain visible. The other 191 files matched exactly. All 192 were reviewed again. No image was removed or substituted.</p>
+</section>
+<details><summary>How the reviews and color counts work</summary>
+<p>In each two-version grid, two independent critics reviewed the same randomized left and right versions, checked full-size successes and failures and compared the range to keeper panels, recent draws, gallery v7 and RL. Each strong original composition earned double credit, without a quota. The comparisons here restore a consistent order.</p>
+<p>We counted two distinct hues when two ranges at least 70° apart in OKLCH each covered at least 5% of the image with chroma of 0.055 or higher. The count rose from 9 to 32 of 64 with motion and from 12 to 18 with adjusted line spacing. Age showed two substantial hues in 21 images and density in 22. Color coverage alone cannot measure harmony.</p>
+</details>
+<script type="module">
+const studies=[
+ ['phase','phase',['currentMoving','currentFine'],['Original','Finer steps'],7,[9,17,23,26,38,39,54,60]],
+ ['flow','currents',['currentStill','currentMoving'],['Still','Moving'],41,[0,7,9,14,17,29,49,52,62]],
+ ['growth','tides',['tideAge','tideDensity'],['Age','Density'],40,[4,11,24,30,37,51,57,58]],
+ ['spacing','spacing',['lineOriginal','lineTrial'],['Original','Adjusted'],3,[0,8,10,27,31,38,40,56]]
+]
+import {render,work,pad} from './pair-grid.js'
+const set=document.getElementById('set')
+for(let i=0;i<3;i++)for(const v of [1410,1419])set.add(new Option(v+' · Set '+(i+1),'best-'+v+'-'+(i+(v===1410?10:0))))
+set.onchange=()=>document.getElementById('comparison').innerHTML=set.value?Array.from({length:64},(_,i)=>work(set.value,i,pad(i))).join(''):''
+document.getElementById('missing').innerHTML=work('best-1419-1',27,'1419 · Original')+work('best-1421-1',27,'1421 · Corrected')
+await Promise.all(studies.map(render))
+if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()
+</script>
+</html>

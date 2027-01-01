@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soundings · Atelier</title>
+<style>
+:root{color-scheme:dark;background:#171715;color:#eeeae0;font:16px/1.55 system-ui}
+body{margin:auto;max-width:1440px;padding:3vw 5vw 8vw}
+a,summary{color:#e4cc99;text-underline-offset:.2em}
+nav,figcaption,.controls{display:flex;align-items:baseline;gap:.7em 1.25em;flex-wrap:wrap}
+h1,h2,h3{font:normal clamp(36px,5vw,74px)/1.13 Georgia,serif;letter-spacing:-.03em;margin:.65em 0 .4em}
+h2{font-size:clamp(28px,4vw,49px)}h3{font-size:1.45em}
+p{max-width:78ch}
+.hero,.grid,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
+.hero{max-width:1100px;margin:2em 0}
+.grid{gap:2em;margin-bottom:4em}.grid article{border-top:1px solid #504d43}
+figure{margin:0;min-width:0}img{width:100%;height:auto;display:block}
+figcaption,small,output{color:#c1bdb2;font:14px/1.55 system-ui}
+figcaption{justify-content:space-between;gap:.3em;margin:.5em 0}
+select{background:#272722;border:1px solid #79766b;color:inherit;font:inherit;padding:.4em;max-width:100%}
+.controls{margin:1em 0}summary{cursor:pointer}
+@media(max-width:830px){.grid{grid-template-columns:1fr}.pair,.hero{gap:.4em}}
+
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4em}
+.pair a,.hero a{position:relative;display:block}
+h2{margin-top:1.7em}h3{margin:.6em 0}
+@media(max-width:830px){.grid.three{grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}}
+@media(max-width:460px){.grid.three{grid-template-columns:1fr}}
+
+section{padding-top:1em;border-top:1px solid #7b7062;margin:3em auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:.55em .9em .55em 0;border-bottom:1px solid #504d43;text-align:right}
+th:first-child,td:first-child{text-align:left}
+
+.grid.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:1em;margin:1em 0}
+#maps a{position:relative;display:block}
+.point{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font:26px/1 system-ui;color:white;text-shadow:0 1px 2px #000,0 -1px 2px #000}
+#inspect{margin:1.6em auto;border:1px solid #484942;padding:1em}
+@media(max-width:850px){.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:830px){.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}table{border-collapse:collapse; width:min(100%,75ch);font-size:clamp(14px,1.1vw,16px);font-variant-numeric:tabular-nums}td,th{padding:.6em .4em;text-align:right;border-bottom:1px solid #504d43}td:first-child,th:first-child{text-align:left}th{color:#e4cc99;font-weight:500}
+</style><body><nav><a href="best.html">Current generator</a><a href="./">Atelier</a><a href="/">Main gallery</a><a href="islets.html">Previous study</a></nav>
+<h1>Soundings</h1>
+<p>In <a href="islets.html#harbor">Islets</a>, the three closest pairs of compositions each reused the same foreground source. Can the source determine how marks grow without dictating their whole silhouette?</p>
+<p>Each test keeps all 64 pairs. Two independent reviewers see only the pictures in randomized order, with keeper panels, saved favorites, gallery v7, RL and recent work for comparison. They score a strong new composition twice, with no quota. The text counts agreements. The double credit filter includes discoveries by either reviewer.</p>
+<p>Click any drawing for its original 900 × 900 image. Each graph is available separately.</p><nav><a href="#readerLight">Faint glaze</a><a href="#soundings">Branches</a><a href="#sectors">Radial structure</a><a href="#newCoast">Contours and orbits</a><a href="#mix">Generator v1700</a></nav><section id="readerLight"><h2>Rescuing a hidden spiral</h2><div class="hero"></div><p>In the first set from Generator v1690, drawing 22 appears almost flat. The red and blue spiral on the right is already present on the left. The small painting inside the graph is only 11% opaque. After a twist, 96% of the values reaching the glaze fall between 0.029 and 0.063. Nearly the entire drawing uses the same part of its palette.</p>
+<p>I measured 2,884 readers across 11,232 free procedural graphs. Of the 326 that read a single translucent painted layer, only this one met the exact conditions for a repair. I stretched the signal just before glazing. I left the source painting, its opacity and the palette alone. The proportion of pixels differing from the median by more than 12 in any channel went from zero to 83.5%.</p>
+<p>The comparison uses the original, 51 variations with other keeper inputs and 12 archived controls. The two reviewers preferred all 27 adjustments. All 37 other pairs were byte-identical. Only two changed drawings were strong for both, 00 and 25. Neither earned double credit. The recurring spiral limits the range, and faint banding remains in places.</p>
+<p>In 52, 56 and 60 the earlier construction already worked well. In 57 a different graph also loses much of its structure, without the same twist. The new rule applies from Batch #1691 onward. The archived drawings stay as they were.</p></section>
+<section id="soundings"><h2>What gets lost when a branch connects the islands?</h2><div class="hero"></div><p>These drawings pair a relief with a group of shapes from a different keeper. I measured connected areas on a 60 × 60 map. Each of 32 subjects appears twice, with a different ground, palette and pen the second time. Across a pair, those ingredients stay the same.</p>
+<p>On the left, the brush follows the distance to the edge of each shape. On the right, growth starts near the largest shape’s center, attracted to the group and steered by the relief. The brush follows the growing branches instead.</p>
+<p>At 31 the great crescent on the left balances the tiny knot. At 55, separating the gold columns lets the quiet violet field show through. In 23, both drawings work. The open center holds a second, deeper pattern. At 13, the branch crosses sharp changes of tone which visibly cut through it. Fine lines turn back at the frame in 18 and 19.</p>
+<table><thead><tr><th>Both critics agreed</th><th>Shore</th><th>Tree</th></tr></thead><tbody><tr><td>Preferred</td><td>44</td><td>10</td></tr><tr><td>Strong</td><td>19</td><td>4</td></tr><tr><td>New and strong</td><td>10</td><td>0</td></tr></tbody></table>
+<p>Branching makes two uses of the same subject look less alike. Their median layout similarity falls from 0.823 to 0.637. But the median resemblance to the closest <em>different</em> subject rises from 0.406 to 0.609. The reviewers saw this too. Very different inputs kept coming back as a single coral. Both treatments put distinct hues over broad areas in 51 of 64 drawings.</p>
+<p>The next test keeps the separated shapes and rotates their sources. Tree stays here as a comparison.</p></section>
+<section id="sectors"><h2>Where does the small pattern repeat with the large one?</h2><p>I looked for the kind of repetition in which a viewer can trace the same fine lines through each turn of a star. It is unusually scarce in the current drawings. These are diagnostic examples from the two versions. Only the first two meet the test.</p>
+<div class="grid four" id="order-pairs"></div>
+<table><thead><tr><th>Source</th><th>Examples</th><th>Share</th></tr></thead><tbody>
+<tr><td>Private favorites</td><td>27 / 132</td><td>20.5%</td></tr>
+<tr><td>Keepers</td><td>226 / 2,513</td><td>9.0%</td></tr>
+<tr><td>Gallery v7 sample</td><td>2 / 64</td><td>3.1%</td></tr>
+<tr><td>RL sample</td><td>0 / 64</td><td>0%</td></tr>
+<tr><td>v1690 published sets</td><td>1 / 192</td><td>0.5%</td></tr>
+<tr><td>v1690 fresh sets</td><td>2 / 192</td><td>1.0%</td></tr>
+<tr><td>v1700 trial</td><td>1 / 192</td><td>0.5%</td></tr></tbody></table>
+<p>The 27 favorites span eight collections. The number includes related variations. I would treat it as a reason to explore. There is no target share. The last two examples show the limits of the test. Three excellent rosettes can run diagonally across a drawing. A fold buried in a larger graph can give an asymmetric current a rough edge. Both possibilities are worth keeping.</p>
+<p>I verified the graph of each keeper by its original study and identifier. Of the 226 flagged works, 131 contain a fold. In 80 the fold feeds directly into a glaze, an iridescent surface or a palette. That path occurs in 85 of the other 2,287 keepers. It appears only twice in the 192 original v1690 drawings and neither example retains the pattern at both scales. Another recurring strategy transforms the finished painting, including its lighting. A final or intermediate dihedral transformation of the painted image appears in 64 of the 226.</p>
+<p>I’d test what happens when a channel or a branching pen crosses a single sector before the fold. The source could determine the depth of the central opening and how the ends meet. I’d also compare relighting the folded surface with repeating the already lit painting. The danger is another predictable central star, particularly if its edges carry equal weight everywhere.</p>
+<details><summary>How I measured repetition</summary><p>I compared lightness around concentric rings at a common 320-pixel analysis scale. I removed each ring’s mean, separated broad tones from fine detail and measured how closely each aligned under all whole-sector rotations for four through sixteen sectors. Both scales must pass at the same order. Mean correlations above 0.62 and 0.47 produced the counts shown here. With looser or stricter thresholds the keeper count ranges from 215 to 243. The original v1690 sets stay at one. This misses displaced centers, motifs with changing brightness and patterns that exist only in color. I used it to locate a gap for investigation. It has no role in choosing gallery images.</p></details></section>
+<section id="newCoast"><h2>Can the contours carry a place in the gallery?</h2><div class="hero"></div><p>Each pair comes from the same gallery key. One position changes and the other 63 graphs match. Across 64 fresh odd keys the question is whether we gain anything by letting contours take the place of a fractal orbit every second page.</p>
+<p>In 47 the broad silver curves and the procession of tiny rosettes share a rhythm while changing scale. A growth field projected into a disk meets an entirely separate Julia field in logarithmic polar coordinates. In 25, the rose center loses its outline as it recedes. The original orbit still makes a more convincing gesture in 36 and 58. Those crescents turn the intervening space into part of the drawing.</p>
+<table><thead><tr><th>64 matched pairs</th><th>Orbit</th><th>Shore</th></tr></thead><tbody><tr><td>Both preferred</td><td>20</td><td>32</td></tr><tr><td>Both rated strong</td><td>12</td><td>11</td></tr><tr><td>Both gave double credit</td><td>4</td><td>3</td></tr><tr><td>Two hues over broad areas</td><td>8</td><td>49</td></tr><tr><td>Median shadow variation</td><td>0.0177</td><td>0.0534</td></tr></tbody></table>
+<p>The new construction wins more direct comparisons. At the high end the evidence is mixed. Counting a discovery twice, each reviewer gives the two methods the same total individually. The first gives 17 points apiece and the second gives 22. Their shared discoveries favor Orbit by one. Median resemblance to the closest of the other 63 positions in three independent sets drops from 0.490 to 0.348. Within these 64 examples it drops from 0.555 to 0.506.</p>
+<p>There is a persistent problem with repetition. I rotated the foreground source through a shuffled list of 130 keepers. These 64 keys cross a reshuffle and 22 first choices were unavailable or unsuitable. The result is 49 distinct foreground sources. Among the 24 most similar pairs within Shore, 16 share the foreground. The wheel at 27, 60 and 62 is the same source. 16 and 49 are another close pair. In 22, look for a dotted seam running left from the center, and in 12 and 13 the brush stops short of the right edge. These remain in the results.</p></section>
+<section id="mix"><h2>A place for both forms</h2><p>I adopted <a href="best.html">Generator v1700</a>. Odd page keys use the contour drawing in place of one orbit. Even keys keep the orbit. This adds a different way of using space, with a better chance of visible color separation and depth in the shadows. The orbit still produces very fine isolated gestures. In the <a href="#newCoast">64 direct comparisons</a>, the new method won more often but did not produce more shared discoveries.</p>
+<p>Below is the only position that uses the new construction in the three candidate sets. Both use the exact key of set two, drawing 42. The old graph is reconstructed separately. The new one keeps an awkward overlap of the upper ring and tiled ground. Neither independent gallery reviewer marked it strong.</p>
+<div id="examples" class="hero"></div>
+<p>We checked 35 pairs of complete gallery plans. The change affected one position in each of 17 odd plans. All 18 even plans matched exactly. I also regenerated all 192 candidate graphs, checked the original resolution and confirmed 192 distinct images and continuous palette draws.</p>
+<p>Six independent critics reviewed three fresh sets from each generator. Three saw whole pages and three saw the same drawings in a blind shuffle. The whole-page votes favored v1700 twice and v1690 once. Each discovery below counts twice in the review, once as a strong drawing and once for novelty.</p>
+<table><thead><tr><th>Out of 192</th><th>v1690</th><th>v1700</th></tr></thead><tbody>
+<tr><td>Strong on the page</td><td>69</td><td>76</td></tr>
+<tr><td>Discoveries on the page</td><td>28</td><td>28</td></tr>
+<tr><td>Strong in the shuffle</td><td>53</td><td>71</td></tr>
+<tr><td>Discoveries in the shuffle</td><td>20</td><td>31</td></tr>
+<tr><td>Discoveries in both</td><td>12</td><td>16</td></tr>
+<tr><td>Two hues over broad areas</td><td>74</td><td>74</td></tr></tbody></table>
+<p>The two versions drew independent sets. These counts cannot establish that the new method improved the whole gallery. The dramatic gold sweep in set three, drawing 30, and the light crossing deep shadows in set two, drawing 17, come from other methods. The free graphs in set one, drawing 14 and set three, drawings 17 and 44 are uncomfortably faint. They remain in the gallery. Future work should address those cases and the recurrence of the same foreground without losing the quieter works.</p><details><summary>See all 384 unfiltered drawings</summary><p>These are the three fresh comparison sets from v1690 and all three sets from v1700. The reconstructed v1690 control above is separate.</p><label>Set <select id="set"><option value="">Choose a set</option></select></label><div id="comparison" class="grid four"></div></details></section><script type="module">
+import {render,work,pad,get} from './pair-grid.js'
+const studies=[["readerLight","readerLight",["readerLightOld","readerLightNew"],["Earlier","Adjusted"],0,[0,1,3,5,7,8,11,12,14,18,19,20,21,25,29,31,36,42,52,55,56,57,60,61,62,63]],["soundings","soundings",["soundingsShore","soundingsTree"],["Shore","Tree"],31,[3,5,13,17,23,26,43,55,59,63]],["newCoast","newCoast",["newCoastOld","newCoastNew"],["Orbit","Shore"],47,[0,2,4,11,12,13,16,19,22,25,26,27,32,36,45,47,49,54,55,58,60,62,63]]]
+await Promise.all(studies.map(render))
+document.getElementById('order-pairs').innerHTML=[['best-1690-0',30,'Angular cuts'],['best-1700-2',19,'Nested stars'],['best-1700-1',53,'Three separate rosettes'],['best-1700-0',49,'Off-center current']].map(([run,i,title])=>work(run,i,title)).join('')
+const set=document.getElementById('set')
+if(set){
+ for(let i=0;i<3;i++)for(const v of [1690,1700])set.add(new Option(v+' · Set '+(i+1),'best-'+v+'-'+(i+(v===1690?8:0))))
+ set.onchange=()=>document.getElementById('comparison').innerHTML=set.value?Array.from({length:64},(_,i)=>work(set.value,i,pad(i))).join(''):''
+ document.getElementById('examples').innerHTML=[1].map((i,j)=>work('newCoastPrior',i,'v1690 · Same key · '+42)+work('best-1700-'+i,42,'v1700 · Set '+(i+1)+' · '+42)).join('')
+}
+function go(){
+ if(!location.hash)return
+ const target=document.getElementById(location.hash.slice(1))
+ if(target?.tagName==='DETAILS')target.open=true
+ target?.scrollIntoView()
+}
+window.addEventListener('hashchange',go)
+go()
+</script></html>

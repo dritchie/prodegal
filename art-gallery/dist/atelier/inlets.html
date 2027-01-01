@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where the small shape belongs · Atelier</title>
+<style>
+:root{color-scheme:dark;background:#171715;color:#eeeae0;font:16px/1.55 system-ui}
+body{margin:auto;max-width:1440px;padding:3vw 5vw 8vw}
+a,summary{color:#e4cc99;text-underline-offset:.2em}
+nav,figcaption,.controls{display:flex;align-items:baseline;gap:.7em 1.25em;flex-wrap:wrap}
+h1,h2,h3{font:normal clamp(36px,5vw,74px)/1.13 Georgia,serif;letter-spacing:-.03em;margin:.65em 0 .4em}
+h2{font-size:clamp(28px,4vw,49px)}h3{font-size:1.45em}
+p{max-width:78ch}
+.hero,.grid,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
+.hero{max-width:1100px;margin:2em 0}
+.grid{gap:2em;margin-bottom:4em}.grid article{border-top:1px solid #504d43}
+figure{margin:0;min-width:0}img{width:100%;height:auto;display:block}
+figcaption,small,output{color:#c1bdb2;font:14px/1.55 system-ui}
+figcaption{justify-content:space-between;gap:.3em;margin:.5em 0}
+select{background:#272722;border:1px solid #79766b;color:inherit;font:inherit;padding:.4em;max-width:100%}
+.controls{margin:1em 0}summary{cursor:pointer}
+@media(max-width:830px){.grid{grid-template-columns:1fr}.pair,.hero{gap:.4em}}
+
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4em}
+.pair a,.hero a{position:relative;display:block}
+h2{margin-top:1.7em}h3{margin:.6em 0}
+@media(max-width:830px){.grid.three{grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}}
+@media(max-width:460px){.grid.three{grid-template-columns:1fr}}
+
+section{padding-top:1em;border-top:1px solid #7b7062;margin:3em auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:.55em .9em .55em 0;border-bottom:1px solid #504d43;text-align:right}
+th:first-child,td:first-child{text-align:left}
+
+.grid.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:1em;margin:1em 0}
+#maps a{position:relative;display:block}
+.point{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font:26px/1 system-ui;color:white;text-shadow:0 1px 2px #000,0 -1px 2px #000}
+#inspect{margin:1.6em auto;border:1px solid #484942;padding:1em}
+@media(max-width:850px){.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<nav><a href="best.html">Current generator</a><a href="./">All studies</a><a href="/">Main gallery</a><a href="#fit">Placement</a><a href="#inspect">Inspect footprints</a><a href="#wake">Moving outlines</a><a href="#tones">Color</a><a href="#veins">Branching</a><a href="#plumes">Brushwork</a><a href="#connections">Keeper graphs</a><a href="#mix">Gallery comparison</a></nav>
+<h1>Where the small shape belongs</h1>
+<p>Can a small, intricate figure hold together two much larger shapes? Three keepers supply the parts. One defines the large shapes, one gives them texture, and one supplies the Julia set that makes the small figure. Its size, angle and color stay the same across each pair.</p>
+<section id="fit">
+<div class="hero"></div>
+<h2>How much contact is enough?</h2>
+<p>On the right, a chain of coral sparks bridges the dark gap between two broad bands. The generator tries hundreds of placements using the footprint of the little figure. It looks for a spot where the tips overlap the larger shape and the center stays clear. On the left the figure sits across the center of the canvas, at the same distance.</p>
+<p>Both critics preferred the fitted position in 23 pairs and the opposite position in 23. They both gave double credit to the fitted positions in 11 and 22 and the opposite positions in 40 and 60. In 60 the dark figure has space inside the apricot curl. The better placement depends on how the eye follows the big shape.</p>
+<details id="inspect"><summary>Inspect the overlap in each pair</summary>
+<p>Gold shows the larger shape before texture. Blue shows the small figure. Cream is the area they share. The percentages refer to the fraction of the small figure in that shared area. Each map uses the actual inputs at 900 × 900, with thresholds of 0.50 on the large shape and 0.22 on the small one.</p>
+<div class="controls"><label for="diagram">Drawing</label><select id="diagram"></select><output id="overlap"></output></div>
+<div class="hero" id="maps"></div>
+<p>The fitted position brought overlap into the 1–25% range in 63 of 64 works, compared with 15 on the other side. Median overlap fell from 44% to 12%. A precise fit alone did little for artistic quality. Watch for the doubled lobes, stepped halos and occasional diagonal seams.</p></details>
+</section>
+<section id="wake">
+<h2>Let the two outlines move together</h2>
+<div class="hero"></div>
+<p>The same two outlines now form one set of curves. Neighboring points push apart as the curves move, and each point leaves a stroke. Its age and the original surface texture control the pigment. In 41 an arch supports a heavy fold above a thin answering line. In 31 pink loops weave through a pale opening.</p>
+<p>Both critics preferred the moving version in 36 pairs and the still one in 15. They agreed on five strong novel moving compositions and two still ones. The static figure in 22 bridges the gap more clearly. The same serrated folds appear often, and two substantial hues fall from 33 drawings to 20.</p>
+</section><section id="tones"><h2>Where the second hue appears</h2><div class="hero"></div><p>The moving marks get darker when they pick up texture. Many never reach the second hue. Here the first two interior colors change hue and chroma while keeping the lightness order, geometry and end colors. The original palette stays intact for the draws reserved for quieter tones.</p><p>At a 2% coverage threshold, two hues appear in 45 drawings instead of 34. At 5%, that becomes 22 instead of 20. The critics agreed on 19 original and 16 revised. They liked the separation of planes in 58 but found that the red and cyan in 22 and 27 could look like doubled edges. The original treatment stays in the mix.</p></section>
+<section id="veins"><h2>A network becomes a cluster of lights</h2><div class="hero"></div><p>A keeper guides the direction in which cracks travel. A second supplies the fracture settings and a third the texture behind them. On the right, the band around every crack starts a single reaction. Four crescents of light now surround a dark center in 47. They can also resemble soft tubes, especially where branches fuse.</p><p>Both critics chose the branches in 26 pairs and the reaction in 22. Each approach had two drawings that both critics considered strong and novel. They singled out the off-center silver glints in 27 and the spiral that emerges through three broad hooks in 03. The reaction can wrap small fragments onto the opposite edge.</p></section>
+<section id="plumes"><h2>Let the texture steer the brush</h2><div class="hero"></div><p>On the right, the texture that lay behind the light now determines the direction of thousands of short strokes. Each starts with the color of the reaction at that point. The four yellow pools in 47 pull apart into dots, long streaks and a sharp turn. In 53 the gaps between violet hooks give the whole drawing its rhythm.</p><p>The critics agreed on the strokes in 50 pairs and the soft reaction in five. Both gave double credit to the same seven new compositions on the right. That improvement came with fewer substantial two-hue drawings, down from 38 to 28. At full size look for steps along the strokes in 04 and 46, tangles in 17 and the glow that gets lost in 55.</p></section>
+<section id="connections"><h2>Which connections are missing?</h2><p>The most striking gap is what happens after the initial painting. Among 2,513 keepers, 1,804 include a step that acts on a whole artwork. In 1,281 at least two such steps run in sequence. For example, 35 keepers soften relief and 32 apply a glaze after a glow. In the 192 fresh drawings from 1439, just 14 have the first connection and four have a sequence. In 1454 the counts are eight and one.</p>
+<p>These differences suggest testing how keepers combine light and surface texture. There is a risk of losing fine detail to softness or adding unwanted halos. Frequent use in keepers alone cannot establish that a treatment helps.</p>
+<div class="controls"><label for="unit">Show</label><select id="unit"><option value="share">Share of drawings</option><option value="count">Number of drawings</option></select></div>
+<div style="overflow:auto"><table><thead><tr><th>Connection</th><th>Keepers</th><th>1439</th><th>1454</th></tr></thead><tbody id="paths"></tbody></table></div>
+<p>Each row counts a connection at most once per graph. The keeper bank comes from four preference studies. The other columns use the recorded graph connections of the two complete comparison sets. A connection can sit inside a larger hybrid and may have little effect on the final pixels. A single drawing can appear in many rows.</p></section>
+<section id="mix"><h2>Six complete sets</h2><p>The <a href="best.html">current generator gallery</a> now shows all 192 draws from 1454. Two of the three critics preferred it. Randomization happened to place it on the same side each time. A fourth critic saw all six sets with sides reversed and also narrowly favored 1454 for the way small forms, empty spaces and larger structures interact.</p>
+<table><thead><tr><th>In 192 works</th><th>1439</th><th>1454</th></tr></thead>
+<tbody><tr><td>Strong compositions</td><td>63</td><td>60</td></tr><tr><td>Novel among the strong</td><td>21</td><td>23</td></tr><tr><td>Novel counted twice</td><td>84</td><td>83</td></tr><tr><td>Two substantial hues</td><td>110</td><td>104</td></tr></tbody></table>
+<p>I chose 1454 for the additional spatial variety. Its total with novelty doubled was one point lower. Both fitted figures received double credit, as did the <a href="runs/best-1454-1/61.png">yellow currents in set 2</a>. The <a href="runs/best-1454-1/37.png">diagonal glass forms</a> make three scales read clearly. Weaknesses include repeated rings, clipped relief in set 1 drawing 48, and bands around the dark figure in set 3 drawing 63. The moving inlets and moving trees drew no strong votes in these mixed sets.</p><p>Each of three independent critics reviewed a different pair of unnamed sets of 64. Both versions used fresh seeds. The comparison includes every drawing in order, so some of the difference may be down to chance.</p>
+<div class="hero" id="examples"></div>
+<p>The first critic liked how 1439 leaves air around a branching form on pink. In 1454 a small, intricate white silhouette fits against the edge of a much larger mass. The dark shape loses some interior detail.</p>
+<p>Each 64 in 1454 includes one still figure, one moving outline, one branching network painted in strokes and one <a href="crossings.html#sweep">moving tree</a>. It also samples one more current and one more tiling. These replace two unrestricted draws, two routed surfaces, one cast and one branching shape from 1439.</p>
+<details><summary>Inspect all six sets in draw order</summary>
+<div class="controls"><label for="set">Generator and set</label><select id="set"><option value="">Choose a set</option></select></div>
+<div class="grid three" id="comparison"></div>
+</details></section><details><summary>How to read these studies</summary>
+<p>Each group contains 64 matched pairs. Two independent critics each saw the whole set with the sides randomized, then inspected strengths and failures at native size. They compared the work with the keepers, gallery v7, RL and a recent studio batch. Strong novel compositions earn double credit, without a quota. Controls recur between studies. All drawings and graphs are available below the examples by choosing All 64 pairs.</p>
+<p>All palettes use continuous draws. Two substantial hues means that each of two 30° hue ranges occupies at least 5% of sampled pixels at OKLab chroma of 0.055 or more. The mean hues must be at least 70° apart.</p></details>
+<script type="module">
+import {render,work,pad,get} from './pair-grid.js'
+const studies=[
+ ['fit','inlets',['inletOther','inletFit'],['Opposite','Fitted'],22,[4,9,11,20,25,29,40,46,59,60]],
+ ['wake','wakes',['inletFit','inletWake'],['Still','Moving'],41,[1,11,12,22,31,34,48,59,60,62]],
+ ["tones","wakeTones",["inletWake","wakeColors"],["Original","Earlier hue"],58,[4,5,11,18,22,27,34,46,52,60]],
+["veins","veins",["veinLines","veinBloom"],["Branches","Reaction"],47,[3,5,13,27,28,33,36,42,54,55]],
+["plumes","plumes",["veinBloom","veinPlume"],["Reaction","Strokes"],47,[3,8,15,17,20,26,30,31,46,53,54,55]]
+]
+const data=await get('inlets/footprints/index')
+const diagram=document.getElementById('diagram')
+for(const row of data)diagram.add(new Option('Drawing '+row.key,row.key))
+diagram.value='22'
+function show(){
+ const row=data[Number(diagram.value)]
+ document.getElementById('maps').innerHTML=['Other','Fit'].map((key,i)=>{
+  const source='runs/inlets/footprints/'+row.key+key+'.png'
+  const label=(i?'Fitted':'Opposite')+' · '+(100*row[key].overlap).toFixed(1)+'% overlap'
+  return '<figure><a href="'+source+'"><img width="900" height="900" alt="'+label+'" src="'+source+'"></a><figcaption>'+label+'</figcaption></figure>'
+ }).join('')+['Other','Fit'].map((key,i)=>work('inlet'+key,Number(row.key),row.key+' · '+(i?'Fitted':'Opposite'))).join('')
+}
+show()
+diagram.onchange=show
+const set=document.getElementById('set')
+if(set){
+ for(let i=0;i<3;i++)for(const v of [1439,1454])set.add(new Option(v+' · Set '+(i+1),'best-'+v+'-'+(i+(v===1439?12:0))))
+ set.onchange=()=>document.getElementById('comparison').innerHTML=set.value?Array.from({length:64},(_,i)=>work(set.value,i,pad(i))).join(''):''
+ document.getElementById('examples').innerHTML=work('best-1439-12',7,'1439 · Set 1 · 07')+work('best-1454-0',56,'1454 · Set 1 · 56')
+}
+const table=document.getElementById('paths')
+if(table){
+ const result=await get('comparison-1454/connections')
+ const columns=['Keepers','1439','1454'].map(k=>result[k])
+ const labels=Object.keys(result.Keepers.counts)
+ const share=(k,row)=>(row.counts[k]??0)/row.graphs
+ const byGap=k=>Math.abs(share(k,columns[0])-share(k,columns[2]))
+ labels.sort((a,b)=>byGap(b)-byGap(a))
+ const unit=document.getElementById('unit')
+ function counts(){
+  table.innerHTML=labels.map(k=>'<tr><td>'+k+'</td>'+columns.map(row=>{
+   const percent=share(k,row)*100
+   return '<td style="background:linear-gradient(to right,#43402e '+percent+'%,transparent '+percent+'%)">'+(unit.value==='count'?(row.counts[k]??0):percent.toFixed(1)+'%')+'</td>'
+  }).join('')+'</tr>').join('')
+ }
+ unit.onchange=counts
+ counts()
+}
+await Promise.all(studies.map(render))
+function go(){
+ if(!location.hash)return
+ const target=document.getElementById(location.hash.slice(1))
+ if(target?.tagName==='DETAILS')target.open=true
+ target?.scrollIntoView()
+}
+window.addEventListener('hashchange',go)
+go()
+</script></html>

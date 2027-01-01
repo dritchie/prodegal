@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When light follows the drawing · Atelier</title>
+<style>
+:root{color-scheme:dark;background:#171715;color:#eeeae0;font:16px/1.55 system-ui}
+body{margin:auto;max-width:1440px;padding:3vw 5vw 8vw}
+a,summary{color:#e4cc99;text-underline-offset:.2em}
+nav,figcaption,.controls{display:flex;align-items:baseline;gap:.7em 1.25em;flex-wrap:wrap}
+h1,h2,h3{font:normal clamp(36px,5vw,74px)/1.13 Georgia,serif;letter-spacing:-.03em;margin:.65em 0 .4em}
+h2{font-size:clamp(28px,4vw,49px)}h3{font-size:1.45em}
+p{max-width:78ch}
+.hero,.grid,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
+.hero{max-width:1100px;margin:2em 0}
+.grid{gap:2em;margin-bottom:4em}.grid article{border-top:1px solid #504d43}
+figure{margin:0;min-width:0}img{width:100%;height:auto;display:block}
+figcaption,small,output{color:#c1bdb2;font:14px/1.55 system-ui}
+figcaption{justify-content:space-between;gap:.3em;margin:.5em 0}
+select{background:#272722;border:1px solid #79766b;color:inherit;font:inherit;padding:.4em;max-width:100%}
+.controls{margin:1em 0}summary{cursor:pointer}
+@media(max-width:830px){.grid{grid-template-columns:1fr}.pair,.hero{gap:.4em}}
+
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4em}
+.pair a,.hero a{position:relative;display:block}
+h2{margin-top:1.7em}h3{margin:.6em 0}
+@media(max-width:830px){.grid.three{grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}}
+@media(max-width:460px){.grid.three{grid-template-columns:1fr}}
+
+section{padding-top:1em;border-top:1px solid #7b7062;margin:3em auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:.55em .9em .55em 0;border-bottom:1px solid #504d43;text-align:right}
+th:first-child,td:first-child{text-align:left}
+
+.grid.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:1em;margin:1em 0}
+#maps a{position:relative;display:block}
+.point{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font:26px/1 system-ui;color:white;text-shadow:0 1px 2px #000,0 -1px 2px #000}
+#inspect{margin:1.6em auto;border:1px solid #484942;padding:1em}
+@media(max-width:850px){.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<nav><a href="best.html">Current generator</a><a href="./">All studies</a><a href="/">Main gallery</a><a href="inlets.html#connections">Keeper graphs</a></nav>
+<h1>When light follows the drawing</h1>
+<p>More than half the keepers use a sequence of surface treatments. Only one of the 192 drawings from generator 1454 did. Can we borrow the sense of depth without losing the crisp silhouettes and open space?</p>
+<p>Each paired study shows 64 matched pairs at 900 × 900. Two critics saw each pair in random order alongside keepers, gallery v7, RL and recent studio work. Every strong new composition earns double credit. Open an image for the original size or download the graph to replay it.</p>
+<nav><a href="#carve">Relief</a><a href="#light">Bloom</a><a href="#panes">Windows</a><a href="#strata">Contours</a><a href="#favorites">Saved favorites</a><a href="#mix">Gallery decision</a><a href="#nested">Three parents</a></nav><section id="carve"><h2>Ridges that turn with the folds</h2><div class="hero"></div><p>In 61 the ridges turn with the orange and plum folds. In 11 and 49 a diagonal scratch cuts across the drawing. A sequence from a keeper can bring along a competing pattern, even when its inputs fit the graph.</p>
+<p>Of 36 sequences of relief followed by softening in the keepers, 14 could travel with all their inputs. We tried them on 64 compatible drawings from generator 1454 and its early studio batches. Both critics preferred the original 53 times and the treatment twice, on 32 and 61. They split on nine. An extra field or mask was present in 24 treatments and helped win just one pair.</p>
+<p>Two substantial hues survived in 41 drawings, down from 51. We kept the originals.</p></section>
+<section id="light"><h2>A glow that costs a color</h2><div class="hero"></div><p>The fine pink trails in 14 still separate against the dark ground. In 44 a grey cloud fills the space that once made the turquoise chain stand out.</p>
+<p>We applied 13 portable sequences of bloom and glaze from 32 examples in keepers to the same drawings. Both critics preferred the original in 49 pairs and the treatment in two, with 13 ties or splits. Both wins came from the 39 treatments with an extra field or mask. Only 36 drawings still showed two substantial hues. This approach stays out of the gallery too.</p></section>
+<section id="panes"><h2>Light inside the openings</h2><div class="hero"></div><p>Four keepers contribute a line network, a field to steer it, a texture and a light source. The lines divide the drawing into regions. Each region’s label picks its pigment and determines how much light reaches the texture. Look for the gold opening in 05, the pink slit in 42 and the small coral shapes beneath a hook in 50.</p>
+<p><strong>Both critics preferred selective relief in 48 pairs and full relief in three.</strong> They split or tied on 13. They agreed on 14 strong selective drawings, eight with novel compositions. Two substantial hues appear in 54, up from 53. The blunt, rounded ends recur, especially in 19 and 40. A diagonal seam in 28 cuts through the second pattern. We’ll limit how often this construction appears.</p>
+<details id="inspect"><summary>Inspect the light reaching each region</summary>
+<p>The middle panel shows the mask read by the lighting step at 900 × 900. The median opacity across drawings was 37.5%. Grey regions receive partial light, measured here as between 10% and 90%. This covers 41% of drawing 15, enough for the faint weave to remain visible in the teal.</p>
+<label>Drawing <select id="diagram"></select></label> <output id="plateData"></output><div class="grid three" id="maps"></div></details></section>
+<section id="strata"><h2>Small worlds inside a larger shape</h2><div class="hero"></div><p>One keeper provides a silhouette. A second shapes its interior. We choose combinations with at least two unequal peaks on a coarse planning grid, then draw contours and take colors from their shared height field. In 24, fine violet spirals follow long diagonal openings. In 20 and 56 the same off-center arrangement of two wheels turns up twice.</p>
+<p>The critics favored added light by 28 pairs to 19, with 17 ties or disagreements. The unlit version earned more shared votes for strong novel compositions, eight versus six. Both versions showed two substantial hues in 52 works. Light turned pink into white in 14 and 29. The next mixed test uses the unlit version to preserve detail.</p></section>
+<section id="favorites"><h2>A hybrid can be a parent</h2><p>Of 132 favorites saved in the running gallery, 88 combine other artworks. In 70 of those, a hybrid becomes the parent of another hybrid. These nested designs occur in 22 of 26 collections. The three published batches of 1454 contained nine hybrids and none nested. The typed keeper bank contains 537 hybrid graphs among 2,513 keepers, with at least two hybrid operations in 108 graphs.</p>
+<p>We counted a connection once per favorite and once per collection, including its ancestry. Variants in one collection can share most of a graph. None of the 144 distinct source seeds crossed collection boundaries.</p>
+<table><thead><tr><th>Connection in the graph</th><th>Favorites</th><th>Collections</th></tr></thead><tbody>
+<tr><td>Shading feeds another shading step</td><td>22</td><td>9</td></tr>
+<tr><td>Multiscale hybrid feeds shading</td><td>16</td><td>7</td></tr>
+<tr><td>Guided hybrid feeds shading</td><td>17</td><td>6</td></tr>
+<tr><td>Guided hybrid feeds masking</td><td>12</td><td>4</td></tr></tbody></table>
+<p>The dark fractals hold a rough rim against a smooth, sweeping interior. In the dark stars a handful of fine dotted lines carry the composition. Both suggest separating the source of tiny marks from the shape that collects them. A multiscale hybrid can supply the surface geometry or the pigment in a final shading step. Both arrangements occur in five collections each. The <a href="#nested">three-parent study</a> switches those roles on the same three sources.</p>
+<p>These counts describe saved graphs. A step in a parent can have little effect on the final pixels. The gallery also exposes some combinations more often than others. We use them to choose experiments.</p><h3>A strong center with room for variation</h3>
+<p>We rendered all 132 saved graphs locally at 900 × 900. In one of the dark gears, the large shape repeats but the tiny tracks vary. In one eye, even the fine lines repeat. Both arrangements guide the eye toward a small center. The nearly black star drawings use sparse bright dots for the same purpose.</p>
+<table><thead><tr><th>Visible feature</th><th>Favorites<br>132 works</th><th>1454<br>192 works</th><th>1464<br>192 works</th></tr></thead><tbody>
+<tr><td>Large shapes align after a half-turn</td><td>43</td><td>14</td><td>12</td></tr>
+<tr><td>Strong alignment with looser fine detail</td><td>12</td><td>10</td><td>10</td></tr>
+<tr><td>Dark overall</td><td>93</td><td>72</td><td>67</td></tr>
+<tr><td>Brighter center</td><td>32</td><td>11</td><td>17</td></tr>
+<tr><td>Two substantial hues</td><td>4</td><td>104</td><td>108</td></tr></tbody></table>
+<p>Large-scale symmetry appears in 14 collections. Darkness appears in 23. The old favorites suggest ways to build a luminous center. For new work we’ll keep broad color contrasts in play and test how to make a small, bright second hue carry more weight in a dark drawing.</p>
+<details><summary>How the visual counts work</summary><p>We used the three published batches of each version here. We averaged pixels in 30 × 30 blocks and correlated the resulting RGB grid with its half-turn about the center. Strong agreement means at least 0.7. Looser detail means less than 0.4 correlation in the remaining detail, with contrast of at least 0.04 at both scales. This misses odd-fold symmetries and off-center arrangements. Dark means average weighted RGB brightness below 0.28. A brighter center means the inner third on both axes exceeds the frame average by 0.1. The two-hue test requires two colors at least 70° apart, each occupying at least 5% of the image above a chroma threshold. Small accents can be quite visible below that threshold.</p></details><h3>Using strokes to reveal color</h3><p>In 11 of 18 works from <em>Dec 16 fun stuff</em>, the coverage of flowing strokes determines where paint appears. Nine feed the same field into both the paint and the strokes. In eight, the painted layer also uses a symmetry transform. This is a particularly promising way to make fine detail follow the shape, though the evidence comes from a single collection.</p></section>
+<section id="mix"><h2>A close decision for 1464</h2><p>We added two drawings with selective relief and one unlit contour composition per 64. The new structures take the place of one cast and two unrestricted combinations. Three reviewers each saw 64 fresh drawings per generator with the sides concealed. A fourth saw both complete sets.</p>
+<div class="hero" id="examples"></div>
+<table><thead><tr><th>Across three sets</th><th>1454</th><th>1464</th></tr></thead><tbody><tr><td>Strong</td><td>59</td><td>59</td></tr><tr><td>Strong and novel</td><td>17</td><td>22</td></tr><tr><td>With double credit</td><td>76</td><td>81</td></tr><tr><td>Two substantial hues</td><td>106</td><td>108</td></tr><tr><td>Additional surface guided by a field</td><td>3</td><td>10</td></tr></tbody></table>
+<p>We adopted <a href="best.html">1464</a>. Two page reviewers preferred the new mix. Five of six drawings with selective relief earned strong ratings and four earned double credit. The layered pink wedges and fine grey contours bring a new kind of drawing into the gallery. None of the three unlit contour drawings earned a strong rating.</p>
+<p>The whole-set reviewer slightly preferred 1454. The new branching outlines have similar line weight and rounded ends, particularly in set three, 02 and 32. Other weak spots include a rectangular cutoff in set two, 39 and a dotted seam in set one, 25. All three page reviewers chose the right side, which held 1464 twice. The whole-set reviewer saw 1464 on the left. This gives us reason to check the result again on fresh draws.</p>
+<details><summary>Compare all 384 works and their graphs</summary><p><label>Generator and set <select id="set"><option value="">Choose a set</option></select></label></p><div class="grid four" id="comparison"></div></details>
+<p><small>A substantial hue covers at least 5% of sampled pixels with chroma at least 0.055 in OKLCH. The two hue groups must average at least 70° apart.</small></p></section>
+<section id="nested"><h2>Which parent supplies the shape?</h2><div class="hero"></div><p>The first two parents combine small marks and a broad field of color. That hybrid and a third source feed the same shading operation. In one version the hybrid controls the form, in the other it supplies the color. We changed only that switch. All three sources have different paint methods and come from independent keeper graphs.</p>
+<p>In 38, a cropped circle holds dozens of little turquoise rings. Switching the parents reveals a spiral on the left. It also makes a diagonal seam near the bottom much easier to see. In 20 the emerald spirals fade into the background when the top arc lights up.</p>
+<p><strong>Both critics preferred the hybrid as form in 35 pairs and as color in 19.</strong> They split on ten. Both gave double credit to six compositions on the left and two on the right. Notice the pink spiral in 09 and the open arc of feathery marks in 43. Too often a pattern stretches over unrelated forms, especially in 31. These experiments stay out of the current gallery while we work on the connections between marks and shapes.</p>
+<p>Only 15 of 64 in each version have two substantial hues. On 16 evenly spaced pairs we checked how much each source affected the rendered result. The fine marks had the smallest median effect on the pixels in both versions. In 20, 44 and 60 their contribution on the left falls below 0.01. All 32 replays matched the originals exactly.</p><details id="parents"><summary>Trace three parents through the final shading step</summary>
+<p>Each top row shows the inputs to one drawing. The first two combine fine marks and broad pigment. Below, that combination supplies the form on the left and the color on the right. Both use the same third parent. Switch drawings to compare different combinations.</p>
+<label>Drawing <select id="trio"></select></label> <output id="stage"></output>
+<div class="grid three" id="sources"></div><div id="outcomes" class="pair"></div>
+<p><small>Each pair of numbers shows how much the left and right results change when we flatten that source to its average. Larger values mean a stronger effect on the pixels. We measured the root mean square change in RGB values from 0 to 1 for every fourth drawing at 900 × 900. These numbers measure influence only.</small></p></details></section><script type="module">
+import {render,work,pad,get} from './pair-grid.js'
+const studies=[["carve","carve",["finishBase","finishCarve"],["Original","Soft relief"],61,[11,12,27,30,32,35,48,49,56,59]],["light","light",["finishBase","finishLight"],["Original","Bloom and glaze"],14,[2,12,19,21,30,33,44,48,52,59]],["panes","panes",["paneAll","panePart"],["Full relief","Selective relief"],15,[5,8,9,20,24,28,32,34,42,50,53,56]],["strata","strata",["strataFlat","strataLit"],["Contours","Lit contours"],24,[0,1,10,11,14,20,29,39,47,51,56,59]],["nested","nested",["nestForm","nestInk"],["Hybrid as form","Hybrid as color"],38,[0,6,9,11,15,20,26,31,34,43,45,56,58]]]
+await Promise.all(studies.map(render))
+const plates=await get('panes/plates/index')
+const selector=document.getElementById('diagram')
+for(const m of plates)selector.add(new Option(m.key+' · '+(m.area*100).toFixed(1)+'%',m.key))
+selector.value='15'
+function show(){
+ const item=plates[Number(selector.value)]
+ document.getElementById('plateData').textContent='Average opacity '+(item.area*100).toFixed(1)+'% · '+(item.partial*100).toFixed(1)+'% of the image is partially lit.'
+ const src='runs/panes/plates/'+item.key+'.png'
+ document.getElementById('maps').innerHTML=work('paneAll',+item.key,'Full relief')+'<figure><a href="'+src+'"><img src="'+src+'" width="900" height="900" alt="Opacity map"></a><figcaption>White admits light</figcaption></figure>'+work('panePart',+item.key,'Selective relief')
+}
+selector.onchange=show
+show()
+const trios=await get('nested/audit/index')
+const trio=document.getElementById('trio')
+for(const row of trios)trio.add(new Option(row.key,row.key))
+function showTrio(){
+ const item=trios.find(t=>t.key===trio.value)
+ document.getElementById('stage').textContent='Light follows '+item.channel
+ document.getElementById('sources').innerHTML=['Small marks','Broad form','Third parent'].map((title,j)=>{
+  const src='runs/nested/audit/'+item.key+'-'+j+'.png'
+  return '<figure><a href="'+src+'"><img src="'+src+'" width="900" height="900" alt="'+title+'"></a><figcaption>'+title+'<span>'+item.nestForm[j].toFixed(3)+' / '+item.nestInk[j].toFixed(3)+'</span></figcaption></figure>'
+ }).join('')
+ document.getElementById('outcomes').innerHTML=work('nestForm',+item.key,'Hybrid supplies form')+work('nestInk',+item.key,'Hybrid supplies color')
+}
+trio.onchange=showTrio
+showTrio()
+const set=document.getElementById('set')
+if(set){
+ for(let i=0;i<3;i++)for(const v of [1454,1464])set.add(new Option(v+' · Set '+(i+1),'best-'+v+'-'+(i+(v===1454?8:0))))
+ set.onchange=()=>document.getElementById('comparison').innerHTML=set.value?Array.from({length:64},(_,i)=>work(set.value,i,pad(i))).join(''):''
+ document.getElementById('examples').innerHTML=work('best-1464-0',12,'1464 · Set 1 · 12')+work('best-1464-1',14,'1464 · Set 2 · 14')
+}
+
+function go(){
+ if(!location.hash)return
+ const target=document.getElementById(location.hash.slice(1))
+ if(target?.tagName==='DETAILS')target.open=true
+ target?.scrollIntoView()
+}
+window.addEventListener('hashchange',go)
+go()
+</script></html>

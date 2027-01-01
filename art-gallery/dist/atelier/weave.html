@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Woven color · Atelier</title>
+<style>
+:root{color-scheme:dark;background:#171715;color:#eeeae0;font:16px/1.55 system-ui}
+body{margin:auto;max-width:1440px;padding:3vw 5vw 8vw}
+a,summary{color:#e4cc99;text-underline-offset:.2em}
+nav,figcaption,.controls{display:flex;align-items:baseline;gap:.7em 1.25em;flex-wrap:wrap}
+h1,h2,h3{font:normal clamp(36px,5vw,74px)/1.13 Georgia,serif;letter-spacing:-.03em;margin:.65em 0 .4em}
+h2{font-size:clamp(28px,4vw,49px)}h3{font-size:1.45em}
+p{max-width:78ch}
+.hero,.grid,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
+.hero{max-width:1100px;margin:2em 0}
+.grid{gap:2em;margin-bottom:4em}.grid article{border-top:1px solid #504d43}
+figure{margin:0;min-width:0}img{width:100%;height:auto;display:block}
+figcaption,small,output{color:#c1bdb2;font:14px/1.55 system-ui}
+figcaption{justify-content:space-between;gap:.3em;margin:.5em 0}
+select{background:#272722;border:1px solid #79766b;color:inherit;font:inherit;padding:.4em;max-width:100%}
+.controls{margin:1em 0}summary{cursor:pointer}
+@media(max-width:830px){.grid{grid-template-columns:1fr}.pair,.hero{gap:.4em}}
+
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4em}
+.pair a,.hero a{position:relative;display:block}
+h2{margin-top:1.7em}h3{margin:.6em 0}
+@media(max-width:830px){.grid.three{grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}}
+@media(max-width:460px){.grid.three{grid-template-columns:1fr}}
+
+section{padding-top:1em;border-top:1px solid #7b7062;margin:3em auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:.55em .9em .55em 0;border-bottom:1px solid #504d43;text-align:right}
+th:first-child,td:first-child{text-align:left}
+
+.grid.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:1em;margin:1em 0}
+#maps a{position:relative;display:block}
+.point{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font:26px/1 system-ui;color:white;text-shadow:0 1px 2px #000,0 -1px 2px #000}
+#inspect{margin:1.6em auto;border:1px solid #484942;padding:1em}
+@media(max-width:850px){.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+table{border-collapse:collapse; width:min(100%,75ch);font-size:clamp(14px,1.1vw,16px);font-variant-numeric:tabular-nums}td,th{padding:.6em .4em;text-align:right;border-bottom:1px solid #504d43}td:first-child,th:first-child{text-align:left}th{color:#e4cc99;font-weight:500}
+</style><body><nav><a href="best.html">Current generator</a><a href="./">Atelier</a><a href="/">Main gallery</a><a href="air.html#reedField">Previous study</a></nav>
+<h1>Woven color</h1>
+<p>In <a href="air.html#reedField">Crossing the grain</a>, thousands of short strokes form larger folds. When the print is small, contrasting inks can cancel each other out. What if the brush picks up the hue of the paper underneath it?</p>
+<p>Each study below has 64 pairs. Two independent critics saw the sides in random order, alongside keepers, saved favorites, gallery v7, RL and recent studio batches. Each critic gives one point to a strong drawing and an extra point to every strong new composition. The text counts agreements. The double credit filter includes discoveries by either critic.</p>
+<p>Click an image for the full 900 × 900 drawing. Each graph can be downloaded separately. See <a href="best.html">Current generator</a> for the unfiltered gallery.</p>
+<nav><a href="#reedZonePair">Following the folds</a><a href="#echoSector">A missed contour</a><a href="#marsh">Trading a facet</a><a href="#calyx">Growing edges</a><a href="#mix">Complete galleries</a></nav><section id="reedZonePair"><h2>Can ink and paper hold a color together?</h2><div class="hero"></div><p>In 16, orange and violet once met at the edge of each tiny stroke. Now they meet in the central cleft. The strokes still pick up the underlying tone at their starting points. The ink and the paper follow the same hue change near the median tone of that particular drawing.</p>
+<p>The continuous coordinates, brush paths, geometry and lighting stay fixed. The hue changes along a continuous arc without increasing the requested chroma. Converting back to display colors shifted lightness by at most 0.0044 on the 0–1 OKLab scale. Six intentionally neutral drawings stayed identical.</p>
+<table><thead><tr><th>Out of 64</th><th>Independent inks</th><th>Shared hues</th></tr></thead><tbody><tr><td>Two hues at pixel scale</td><td>50</td><td>45</td></tr><tr><td>Two hues at 30 px</td><td>8</td><td>33</td></tr><tr><td>Both preferred</td><td>2</td><td>48</td></tr><tr><td>Both strong</td><td>12</td><td>22</td></tr><tr><td>Including discoveries</td><td>6</td><td>9</td></tr></tbody></table>
+<p>The two-hue test asks whether two hues at least 70° apart each cover 5% of the work. Averaging 30 × 30 pixel squares reveals whether the difference survives at a distance. The pixel count alone would point us in the wrong direction.</p>
+<p>The luminous sweep of 33, crest in 51 and return curve in 61 hold together well at a distance. Both critics preferred the original in 40 and 49. The dim corners of 29 and jagged seam in 11 remain. This is a promising addition in small doses. The folds and bristles repeat too often to carry a whole gallery.</p></section>
+<section id="echoSector"><h2>When every brush misses</h2><div class="hero"></div><p>00 replays <a href="runs/1638/12.png">Batch #1638, drawing 12</a>. A contour occupied 2,273 samples before folding and just one afterward. None of 2,910 strokes touched it. The fold always reads the same wedge of the source, even when the drawing is rotated.</p>
+<p>For this construction, I now check the exact starting points on the 192 × 192 grid the brush reads. If <em>every</em> stroke carries zero and a contour exists, the generator takes the 68th percentile of values within the wedge as its new level. The very same brush now picks up pigment 1,078 times in 00. The image has 271,844 active trace pixels. No finished drawings are resampled.</p>
+<p>This deliberately difficult set contains 16 variations around the missed contour including the original, 16 nearby levels, then 32 altered sources and folds. All 15 flat fields recovered visible drawings. The other 49 graphs stayed identical, including the almost empty 02, 05 and 63. These proportions do not estimate the gallery’s failure rate.</p>
+<p>Both critics preferred all 15 repairs. They agreed that 00, 04 and 15 were strong, with no shared new discoveries among the repairs. The bright junction in 35 and suspended coil in 47 earned double credit on both sides. Stray dots and stepped edges remain in 08 and 50. The repair applies only to this narrow procedural construction from Batch #1647 onward.</p></section>
+<section id="marsh"><h2>What should a new drawing replace?</h2><div class="hero"></div><p>In 25 consecutive studio batches, 13 of 50 raised facets earned strong marks. They also gave us sharp contrasts between solid shapes and open space. I tested replacing one of the two raised facets on odd pages and keeping both on even pages. Four or five of the 64 drawings on each page still come from the wider family of facets.</p>
+<p>For each of 64 fresh odd keys I compared the proposed generator with v1640. The other 63 programs were identical at each key. The displaced sources were unavailable to the new drawing. Across the trial, 230 different keepers supplied 256 fragments. Each pair here compares the drawings at the same position. Neither side was selected by appearance.</p>
+<table><thead><tr><th>Out of 64</th><th>Facets</th><th>Currents</th></tr></thead><tbody><tr><td>Both preferred</td><td>10</td><td>45</td></tr><tr><td>Both strong</td><td>11</td><td>31</td></tr><tr><td>Including discoveries</td><td>7</td><td>10</td></tr><tr><td>Points with double credit</td><td>18</td><td>41</td></tr><tr><td>Two hues at pixel scale</td><td>25</td><td>42</td></tr><tr><td>Two hues at 30 px</td><td>24</td><td>34</td></tr></tbody></table>
+<p>In 55 hundreds of tiny forked marks gather into the slanting edge of a turquoise eye. Compare the pale folded paper in 42 with the sweep of orange in 32. The older method is much better at the tiny dark center in 17, the distance between two bright edges in 51 and the crumbling planes in 56. The low contrast in 60 costs the new drawing much of its depth.</p>
+<p>Facets have the wider range of layouts. At the scale of 20 × 20 blocks, the median similarity to the closest other drawing was 0.31 for facets and 0.48 for currents, allowing for turns and reflections. Compare the broad division into two halves in 07 and 37. This is a reason to keep both constructions available, even with the advantage in double credit.</p></section>
+<section id="calyx"><h2>Where the ring opens up</h2><div class="hero"></div><p>Fifty saved works across eight collections use rotational or dihedral symmetry. Another clue comes from the keepers that send a field of cells through hatching into relief. Here a single mapped cell field controls the grooves, the shape of a border and the motion of its growing edge. I turned the growth direction by 90° while keeping the same initial curves, ink and light.</p>
+<p>The critics preferred growth along the cells in 51 pairs and across them in five. They agreed on 19 strong drawings including seven new compositions for the first, against four including two new ones for the second. In 42 and 44 the motion across cells preserves the spaces between neighboring shapes.</p>
+<table><thead><tr><th>Along the cells</th><th>Draws</th><th>Both strong</th><th>Both novel</th></tr></thead><tbody><tr><td>Centered symmetry</td><td>32</td><td>11</td><td>0</td></tr><tr><td>Offset circle</td><td>9</td><td>1</td><td>1</td></tr><tr><td>Linked loops</td><td>16</td><td>4</td><td>4</td></tr><tr><td>Bands</td><td>7</td><td>3</td><td>2</td></tr></tbody></table>
+<p>All seven shared discoveries in the curling drawings came from the less regular arrangements. The opening between loops in 09 and 31 reads like a second silhouette. In 33 the loops become one rising wave. The centered copper curls in 63 are beautifully lit but familiar. These groups are small and their starting geometry differs too.</p>
+<p>The pale highlights in 18 lose detail and the stacked outlines in 53 crowd the folds. In 11 pairs a soft mask lets more than 5% of the hatching through even at zero input. At 10 that reaches 31%. A faint star appears in the empty area. Only one curling drawing and two across the cells show two distinct hues over broad areas. The next experiment should give the surrounding space a role in the composition.</p></section>
+<section id="mix"><h2>One change in 192 positions</h2><p>The proof of a better generator is partly in what the rest of a page already offers. Here is the only changed position across the trial’s three pages when v1640 receives exactly the same seeds. The older program puts a broad strip of raised grain on blue. The new one sends a fine green wave around the right edge of a dark field. One of two critics gave that wave double credit. The other passed it over.</p><div class="hero" id="examples"></div>
+<p>I checked 35 paired page keys. All 18 even pages were identical and each odd page had one change. On the three gallery keys, 191 other programs were identical before calibration. An additional test compared each of the 64 replacements above with the 62 positions outside the two raised facets on three fresh control pages. The median similarity to the closest layout increased from 0.29 to 0.40. The woven drawings more often resembled a layout already available elsewhere.</p>
+<p>The six full sets below use different seeds. Their scores tell us what the critics saw in these draws. One change in 192 positions cannot explain the whole difference.</p>
+<table><thead><tr><th>192 works each</th><th>Strong</th><th>Novel</th><th>Points</th></tr></thead><tbody><tr><td>Whole pages · v1640</td><td>88</td><td>45</td><td>133</td></tr><tr><td>Whole pages · v1650</td><td>72</td><td>34</td><td>106</td></tr><tr><td>Shuffled · v1640</td><td>78</td><td>37</td><td>115</td></tr><tr><td>Shuffled · v1650</td><td>66</td><td>33</td><td>99</td></tr></tbody></table>
+<p>All three page reviewers chose v1640. The random order happened to put that version second every time. Each independent shuffled review removed the page label and order. Both reviews agreed on 26 discoveries in v1640 and 21 in v1650. Broad two-hue coverage was 78 versus 73. No drawing was a single color, although the thin marks in control set two at 44 nearly disappear.</p>
+<p>I kept <a href="best.html">Generator v1640</a>. The new pages have beautiful moments, especially the feathered light in set one at 28 and ink blossoms in set three at 30. But the facets give us more ways to organize space. I want to try the woven method in a position where the generator already repeats a sweeping fold. The seams in set one at 12 and the faint superimposed ring in set two at 32 come from other constructions.</p><details><summary>See all 384 unfiltered drawings</summary><p>Three fresh sets from v1640 and three from the trial. Each includes all 64 works in their original order.</p><label>Set <select id="set"><option value="">Choose a set</option></select></label><div id="comparison" class="grid four"></div></details></section><script type="module">
+import {render,work,pad,get} from './pair-grid.js'
+const studies=[["reedZonePair","reedZonePair",["reedCross","reedZone"],["Independent inks","Shared hues"],16,[2,5,9,11,13,14,16,21,22,25,29,33,34,36,40,42,49,51,61,62,63]],["echoSector","echoSector",["sectorOld","sectorNew"],["Original level","Level in the fold"],0,[0,1,2,4,5,7,8,12,14,15,16,18,25,35,40,41,45,47,50,56,63]],["marsh","marsh",["marshOld","marshNew"],["Raised facets","Woven currents"],55,[0,1,6,7,11,12,15,16,17,20,24,25,28,31,32,36,37,42,50,51,54,55,56,60,62]],["calyx","calyx",["calyxPush","calyxSpin"],["Across the cells","Along the cells"],33,[0,2,3,6,9,10,13,14,17,18,26,28,29,31,33,39,42,44,49,50,51,53,54,63]]]
+await Promise.all(studies.map(render))
+
+const set=document.getElementById('set')
+if(set){
+ for(let i=0;i<3;i++)for(const v of [1640,1650])set.add(new Option(v+' · Set '+(i+1),'best-'+v+'-'+(i+(v===1640?4:0))))
+ set.onchange=()=>document.getElementById('comparison').innerHTML=set.value?Array.from({length:64},(_,i)=>work(set.value,i,pad(i))).join(''):''
+ document.getElementById('examples').innerHTML=work('marshPrior',1,'v1640 · Set 2 · 22')+work('best-1650-1',22,'v1650 · Set 2 · 22')
+}
+function go(){
+ if(!location.hash)return
+ const target=document.getElementById(location.hash.slice(1))
+ if(target?.tagName==='DETAILS')target.open=true
+ target?.scrollIntoView()
+}
+window.addEventListener('hashchange',go)
+go()
+</script></html>

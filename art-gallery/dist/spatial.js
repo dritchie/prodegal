@@ -31,7 +31,18 @@ export function mapSpace(u,v,s){
 }
 // Clamped bilinear sampling avoids wrapping opposite edges at mirror seams.
 export function readGrid(src,n,u,v,channels=1,c=0){const x=clamp((u+.5)*n-.5,0,n-1),y=clamp((v+.5)*n-.5,0,n-1),ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,at=(xx,yy)=>src[(yy*n+xx)*channels+c];return (at(ix,iy)*(1-fx)+at(Math.min(n-1,ix+1),iy)*fx)*(1-fy)+(at(ix,Math.min(n-1,iy+1))*(1-fx)+at(Math.min(n-1,ix+1),Math.min(n-1,iy+1))*fx)*fy}
-export function transformScalar(src,n,s){if(!s)return src;if(s.mode==='sequence')return s.steps.reduce((a,t)=>transformScalar(a,n,t),src);const accelerated=gpuTransformScalar(src,n,s);if(accelerated)return accelerated;if(isStructured(s))return resampleSpatial(src,n,s);const out=new Float32Array(src.length);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const p=mapSpace((x+.5)/n-.5,(y+.5)/n-.5,s);out[y*n+x]=readGrid(src,n,p.u,p.v)}return out}
+export function transformScalar(src,n,s){if(!s)return src;if(s.mode==='sequence')return s.steps.reduce((a,t)=>transformScalar(a,n,t),src);const accelerated=gpuTransformScalar(src,n,s);if(accelerated)return accelerated;if(isStructured(s))return resampleSpatial(src,n,s);
+ // A rotated mirror can overshoot the source by at most sqrt(2)-1.
+ // Reflect only that overshoot before the one bilinear read.
+ const reflect=s.scalarBoundary==='mirror'&&['mirrorX','mirrorY','mirrorXY'].includes(s.mode);
+ const fold=t=>t>.5?1-t:t<-.5?-1-t:t;
+ const out=new Float32Array(src.length);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const p=mapSpace((x+.5)/n-.5,(y+.5)/n-.5,s);
+  out[y*n+x]=reflect?readGrid(src,n,fold(p.u),fold(p.v)):readGrid(src,n,p.u,p.v);
+ }
+ return out
+}
 export function transformVectors(u,v,n,s){if(!s)return {u,v};if(s.mode==='sequence')return s.steps.reduce((a,t)=>transformVectors(a.u,a.v,n,t),{u,v});if(isStructured(s))return gpuTransformVectors(u,v,n,s)??resampleVectors(u,v,n,s);const uu=new Float32Array(u.length),vv=new Float32Array(v.length);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const p=mapSpace((x+.5)/n-.5,(y+.5)/n-.5,s),i=y*n+x,ux=readGrid(u,n,p.u,p.v),vy=readGrid(v,n,p.u,p.v);uu[i]=p.a*ux+p.b*vy;vv[i]=p.c*ux+p.d*vy}return {u:uu,v:vv}}
 function segment(x,y,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,t=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy),0,1);return Math.hypot(x-ax-t*dx,y-ay-t*dy)}
 function polygon(x,y,points){let inside=false,d=Infinity;for(let i=0,j=points.length-1;i<points.length;j=i++){const [ax,ay]=points[i],[bx,by]=points[j];d=Math.min(d,segment(x,y,ax,ay,bx,by));if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)inside=!inside}return inside?-d:d}

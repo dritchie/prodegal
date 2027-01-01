@@ -14,8 +14,15 @@ vec4 readClamped(sampler2D src,vec2 uv){vec2 n=vec2(textureSize(src,0)),p=clamp(
 const imageShader=mapping+`uniform sampler2D source,alternate;uniform float useAlternate,contrast,material,size;
 void main(){vec3 p=mapped((gl_FragCoord.xy-size*.5)/size);vec4 v=readClamped(source,p.xy);if(useAlternate>.5&&p.z>.5){vec3 c=readClamped(alternate,p.xy).rgb;c=clamp((c-.5)*contrast+.5,0.,1.);if(material==1.)c=1.-c;else if(material==2.)c=floor(c*5.)/4.;else if(material==3.)c=sqrt(max(vec3(0),c));v.rgb=c;}result=v;}`;
 const scalarShader=mapping+`uniform sampler2D source;uniform float size;void main(){result=readClamped(source,mapped((gl_FragCoord.xy-size*.5)/size).xy);}`;
+// Match the optional scalar boundary in transformScalar without a second pass.
+const reflectedScalar=mapping+`uniform sampler2D source;uniform float size;
+void main(){
+ vec2 p=mapped((gl_FragCoord.xy-size*.5)/size).xy;
+ result=readClamped(source,clamp(p,-.5,.5)*2.-p);
+}`;
+const scalarFor=s=>s.scalarBoundary==='mirror'&&['mirrorX','mirrorY','mirrorXY'].includes(s.mode)?reflectedScalar:scalarShader;
 function uniforms(s,n){return {mode:['mirrorX','mirrorY','mirrorXY','tile','brick','glide','rotate','dihedral'].indexOf(s.mode),copies:Math.max(2,Math.min(12,Math.round(s.count??4))),rows:Math.max(2,Math.min(12,Math.round(s.rows??s.count??4))),angle:s.angle??0,size:n};}
-export function gpuTransformScalar(src,n,s){if(!s||n<192)return null;if(isStructured(s))return gpuRun('spatialScalar',gpu=>gpu.read(textureSymmetry(gpu,gpu.upload(src,n),s),1));if(n<384)return null;return gpuRun('symmetry',gpu=>{const source=gpu.upload(src,n),out=gpu.texture(n);gpu.draw(scalarShader,out,{source},uniforms(s,n));return gpu.read(out,1);});}
+export function gpuTransformScalar(src,n,s){if(!s||n<192)return null;if(isStructured(s))return gpuRun('spatialScalar',gpu=>gpu.read(textureSymmetry(gpu,gpu.upload(src,n),s),1));if(n<384)return null;return gpuRun('symmetry',gpu=>{const source=gpu.upload(src,n),out=gpu.texture(n);gpu.draw(scalarFor(s),out,{source},uniforms(s,n));return gpu.read(out,1);});}
 export function gpuTransformImage(rgb,alpha,n,s,alternate){if(!s||n<192)return null;return gpuRun('imageSymmetry',gpu=>{
  const data=new Float32Array(n*n*4);for(let i=0;i<n*n;i++){for(let c=0;c<3;c++)data[i*4+c]=rgb[i*3+c];data[i*4+3]=alpha?.[i]??0;}
  const source=gpu.texture(n,data);if(isStructured(s)){const pixels=gpu.read(textureSymmetry(gpu,source,s)),result=new Float32Array(rgb.length),coverage=alpha?new Float32Array(alpha.length):null;for(let i=0;i<n*n;i++){for(let c=0;c<3;c++)result[i*3+c]=pixels[i*4+c];if(coverage)coverage[i]=pixels[i*4+3];}return {rgb:result,alpha:coverage};}const other=alternate?gpu.upload(alternate,n,3):source,out=gpu.texture(n);gpu.draw(imageShader,out,{source,alternate:other},{...uniforms(s,n),useAlternate:s.variation==='alternate'?1:0,contrast:s.contrast??1,material:['none','invert','ink','glow'].indexOf(s.material??'none')});
@@ -25,7 +32,7 @@ export function gpuTransformImage(rgb,alpha,n,s,alternate){if(!s||n<192)return n
 const recolorShader=`uniform sampler2D source;uniform vec3 c0,c1,c2,c3,c4;void main(){vec4 v=at(source,ivec2(gl_FragCoord.xy));float t=clamp(dot(v.rgb,vec3(.2126,.7152,.0722))*4.,0.,3.999);int i=int(floor(t));vec3 a=i==0?c0:i==1?c1:i==2?c2:c3,b=i==0?c1:i==1?c2:i==2?c3:c4;result=vec4(mix(a,b,fract(t)),v.a);}`;
 export function textureSymmetry(gpu,source,s,palette=null){if(!s)return source;if(s.mode==='sequence'){let out=source;for(const step of s.steps){const next=textureSymmetry(gpu,out,step,palette);if(out!==source&&out!==next)gpu.free(out);out=next;}return out;}if(isStructured(s))return textureSpatial(gpu,source,s);if(typeof palette==='function')palette=palette(s);if(s.colors&&palette)palette=rgbColors(s.colors);const n=source.n,out=source.scalar&&!palette?gpu.scalar(n):gpu.texture(n);let other=source;
  if(palette&&s.variation==='alternate'){other=gpu.texture(n);gpu.draw(recolorShader,other,{source},{c0:palette[0],c1:palette[1],c2:palette[2],c3:palette[3],c4:palette[4]});}
- gpu.draw(palette?imageShader:scalarShader,out,{source,alternate:other},{...uniforms(s,n),useAlternate:palette&&s.variation==='alternate'?1:0,contrast:s.contrast??1,material:['none','invert','ink','glow'].indexOf(s.material??'none')});if(other!==source)gpu.free(other);return out;
+ gpu.draw(palette?imageShader:scalarFor(s),out,{source,alternate:other},{...uniforms(s,n),useAlternate:palette&&s.variation==='alternate'?1:0,contrast:s.contrast??1,material:['none','invert','ink','glow'].indexOf(s.material??'none')});if(other!==source)gpu.free(other);return out;
 }
 
 // Transport both components with the inverse coordinate Jacobian, matching

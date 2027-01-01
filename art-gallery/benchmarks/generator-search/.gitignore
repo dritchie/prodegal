@@ -1,0 +1,26 @@
+# Private gallery references and comparisons, including the native
+# detail, shadow, color and layout measurements for Joints and light and Cut paper.
+/favorite-study/20270101/rotation/
+# Translation measurements on references, live batches and the trial galleries.
+/favorite-study/20270101/lattice/
+# Brocade. All native measurements and privately joined source references.
+/favorite-study/20270101/spatial/brocade*
+/favorite-study/20270101/scales/damask*
+/favorite-study/20270101/shadows/selvedge*
+/favorite-study/20270101/color-scale/palisade*
+/favorite-study/20270101/color-scale/1720/
+/favorite-study/20270101/color-scale/1730/
+# Sectors native analyses and palette measurements.
+/favorite-study/20270101/spatial/radii*
+/favorite-study/20270101/scales/tessera*
+/favorite-study/20270101/shadows/parterre*
+/favorite-study/20270101/color-scale/1710/
+# Soundings native measurements and color summaries.
+/favorite-study/20270101/scales/readerLight*.json
+/favorite-study/20270101/spatial/newCoast*.json
+/favorite-study/20270101/shadows/estuaryMap*.json
+# Islets comparisons against private gallery favorites.
+/favorite-study/20270101/shadows/stipple*.json
+/favorite-study/20270101/scales/islet*.json
+/favorite-study/20270101/shadows/cleave*.json
+/favorite-study/

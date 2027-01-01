@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turning a contour into a drawing · Atelier</title>
+<style>
+:root{color-scheme:dark;background:#171715;color:#eeeae0;font:16px/1.55 system-ui}
+body{margin:auto;max-width:1440px;padding:3vw 5vw 8vw}
+a,summary{color:#e4cc99;text-underline-offset:.2em}
+nav,figcaption,.controls{display:flex;align-items:baseline;gap:.7em 1.25em;flex-wrap:wrap}
+h1,h2,h3{font:normal clamp(36px,5vw,74px)/1.13 Georgia,serif;letter-spacing:-.03em;margin:.65em 0 .4em}
+h2{font-size:clamp(28px,4vw,49px)}h3{font-size:1.45em}
+p{max-width:78ch}
+.hero,.grid,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
+.hero{max-width:1100px;margin:2em 0}
+.grid{gap:2em;margin-bottom:4em}.grid article{border-top:1px solid #504d43}
+figure{margin:0;min-width:0}img{width:100%;height:auto;display:block}
+figcaption,small,output{color:#c1bdb2;font:14px/1.55 system-ui}
+figcaption{justify-content:space-between;gap:.3em;margin:.5em 0}
+select{background:#272722;border:1px solid #79766b;color:inherit;font:inherit;padding:.4em;max-width:100%}
+.controls{margin:1em 0}summary{cursor:pointer}
+@media(max-width:830px){.grid{grid-template-columns:1fr}.pair,.hero{gap:.4em}}
+
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4em}
+.pair a,.hero a{position:relative;display:block}
+h2{margin-top:1.7em}h3{margin:.6em 0}
+@media(max-width:830px){.grid.three{grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}}
+@media(max-width:460px){.grid.three{grid-template-columns:1fr}}
+
+#rule{margin:1em 0 3em;border:1px solid #464643;padding:1em 1.25em}
+#rule svg{width:100%;max-width:26em;background:#211f20}
+#rule label{display:flex;align-items:center;gap:.6em}
+#diagram{display:flex;gap:2em;flex-wrap:wrap;align-items:center}
+#diagram p{max-width:33em}
+section{padding-top:1em;border-top:1px solid #7b7062;margin:3em auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:.55em .9em .55em 0;border-bottom:1px solid #504d43;text-align:right}
+th:first-child,td:first-child{text-align:left}
+</style>
+<nav><a href="best.html">Current generator</a><a href="./">All studies</a><a href="/">Main gallery</a><a href="#mix">Gallery comparison</a><a href="#detail">Detail</a><a href="#weight">Weight</a><a href="#ground">Color</a><a href="#fibers">Directional marks</a><a href="#distance">Empty masks</a></nav>
+<h1>Turning a contour into a drawing</h1>
+<p>Can a single bend in a keeper generate an entire composition? One keeper supplies the path. Another supplies the surface behind it. The flame node repeatedly places smaller copies of the path, using the angle and length of each section to decide where the copies go.</p>
+<section id="orbit">
+<div class="hero"></div>
+<h2>When the ends come apart</h2>
+<p>In 10 a sequence of gold curls becomes a branching fan. Both versions use the same relative sizes, color and ground. On the left each section meets the next. On the right each section can turn about its midpoint. The generator fits each result inside the same span of the canvas.</p>
+<p>The two critics agreed on joined contours in 40 pairs and separate turns in eight. But separate turns earned 15 votes for novel strong compositions across both critics, compared with ten for joined contours. The repeated C shape in the joined drawings is a real limitation.</p>
+<details id="rule"><summary>Explore the geometry of a joined contour</summary>
+<div class="controls"><label>Drawing <select id="which"></select></label><label>Depth <input id="depth" type="range" min="1" max="6" value="3"><output id="depthValue"></output></label></div>
+<div id="diagram"><svg viewBox="-55 -55 110 110" role="img" aria-label="Nested copies of the chosen line"><path id="structure" stroke="#857965" stroke-width=".65" stroke-dasharray="1.25 1.25" fill="none"/><path id="recursive" stroke="#f1d595" stroke-linecap="round" fill="none"/></svg><div><p>Start at depth 1. Each increase replaces every section with a smaller copy of the original line. The dotted line shows the first step.</p><p id="segments"></p><p>The diagram follows the exact transformations in the saved graph. The finished artwork also depends on how often the node visits each point, the material and the second keeper.</p></div></div>
+</details>
+</section>
+<section id="detail">
+<h2>Resolving a cluster</h2>
+<div class="hero"></div>
+<p>Both PNGs measure 900 × 900. The flame node normally accumulates visits on a fixed 192 × 192 grid. The second drawing uses a fixed 900 × 900 grid, even for previews. Older graphs keep their previous setting.</p>
+<p>The critics agreed on the finer grid in 24 pairs and the original in 22. The fine grid opens the gaps between triangles in 21 and reveals crystalline structures in 31. The price is visible in 09 and 41, where thin shapes almost disappear. Open either work at full size to compare the edges.</p>
+</section>
+<section id="weight">
+<h2>How much space does the line need?</h2>
+<div class="hero"></div>
+<p>We measured the share of each drawing where the orbit signal exceeds 0.20, before adding the background, paint or lighting. The second version makes a soft band around the path based on distance to its nearest mark. In 37 this brings the rose-colored sweep into focus. In 21 the triangular openings fill in.</p>
+<table><thead><tr><th>Area covered</th><th>Fine</th><th>Soft</th><th>Split</th></tr></thead><tbody><tr><td>Under 3%</td><td>3</td><td>17</td><td>3</td></tr><tr><td>3% or more</td><td>22</td><td>9</td><td>10</td></tr></tbody></table>
+<p>The 3% cutoff came from these comparisons. It is a working rule for this family. The full comparison below uses fresh draws. We skip this adjustment when a keeper already uses an operation needed for the band.</p>
+</section>
+<section id="ground">
+<h2>Where the second hue belongs</h2>
+<div class="hero"></div>
+<p>In 31 the magenta crescent catches a cluster of pale gold flecks. In 16 a bright stripe almost erases the chain below it. Giving more of the continuous color ramp to the background brought substantial second hues to 28 of 64 drawings, up from eight. The critics agreed on the quieter version in 46 cases and the richer ground in seven. The richer grounds remain experimental.</p>
+</section>
+<section id="fibers">
+<h2>Where the strokes go quiet</h2>
+<div class="hero"></div>
+<p>This separate study uses three keeper graphs. One provides a boundary, another steers the angle of the marks, and the third supplies a Gabor texture. In the first version the marks continue across the boundary. In the second they fade on one side, giving the eye somewhere to rest.</p>
+<p>The critics agreed on continuous marks in 26 pairs and localized marks in 24. They gave the localized marks 26 votes for strong novel compositions against ten for continuous marks. In 27 the dark channels give the coral ridges depth. In 45 the gold figure gains a clean silhouette. The double edge across 06 and the thin distortion along the foot of 27 still need work. This study remains separate from 1427.</p>
+</section>
+<section id="mix">
+<h2>The complete generator</h2>
+<p>Three independent critics each compared two anonymous sets of 64 new images. Each version used different seeds. Each critic inspected the whole draw and opened selected successes and failures at 900 × 900.</p>
+<p>1427 gives three of 64 draws to the new contour construction, leaving 22 freely assembled graphs. Two of the three moving contours use <a href="tides.html#phase">smaller time steps</a>. This preserves the occasional ribbed edge. All methods still use continuous palettes.</p>
+<h3>Keep 1421 in the gallery</h3>
+<table><thead><tr><th>192 fresh images each</th><th>1421</th><th>1427</th></tr></thead><tbody>
+<tr><th>Strong</th><td>64</td><td>64</td></tr>
+<tr><th>Of those, novel</th><td>21</td><td>20</td></tr>
+<tr><th>Two substantial hues</th><td>100</td><td>91</td></tr>
+<tr><th>Sets preferred</th><td>2</td><td>1</td></tr></tbody></table>
+<p>One critic preferred the asymmetric openings and sweeping gestures in the first set from 1427. The other two favored 1421 for the range of forms, scale changes and balance of light and empty space. The difference is small. The counts describe separate draws and cannot isolate the effects of changing five slots.</p>
+<p>In the first 1427 set, 08 has two dark clusters on a pink field. The openings between their branches stay sharp at full size. In 58 the soft gray outlines have little contrast. In the second 1421 set, 47 is completely flat. We kept every draw in the comparison, including that failure.</p>
+<details><summary>Inspect the six sets in draw order</summary>
+<div class="controls"><label for="set">Generator and set</label><select id="set"><option value="">Choose a set</option></select></div>
+<div class="grid three" id="comparison"></div>
+</details>
+</section>
+<section id="distance">
+<h2>When a threshold misses the entire drawing</h2>
+<div class="hero" id="flat"></div>
+<p>In set two from 1421, work 47 asked for the distance to pixels at or above 0.694. The brightest value reaching that operation was 0.475. Nothing qualified, so the picture was one flat color. The experimental repair places the cutoff at 0.238. The rosette is legible again, though its yellow highlights are harsh.</p>
+<p>We rerendered 64 eligible graphs from this cycle with their original palettes. Only one image changed. The other 63 PNGs matched byte for byte, including the nearly invisible gray field in 00. That failure still needs a different repair. This trial is separate from the two generators above.</p>
+<details id="checks"><summary>Inspect all 64 maintenance pairs</summary><div class="grid" id="distance-grid"></div></details>
+</section>
+<details><summary>Reading the studies</summary>
+<p>Every pair uses 900 × 900 images. Each study has 64 pairs. For the five composition studies, two independent critics saw the two sides in randomized order. They compared the range with fixed and rotating keeper panels, recent studio output, gallery v7 and RL, then checked representative successes and failures at full size. Here the order is consistent within each study. Either side can earn a strong rating. Each strong, novel composition earns double credit, without quotas. The counts of novelty votes include both critics, so a drawing can earn two votes.</p>
+<p>The four contour studies reuse some drawings. The weight study replaces incompatible inputs in draw order. The directional texture study uses separate draws. The two-hue measure requires two 30° ranges in OKLCH with mean hues at least 70° apart. Each must cover 5% of the image with chroma of at least 0.055. It does not assess color harmony.</p>
+</details>
+<script type="module" src="./orbit-rule.js"></script>
+<script type="module">
+import {render,work,pad} from './pair-grid.js'
+const studies=[
+ ['orbit','orbit',['orbitJoin','orbitTurn'],['Joined','Turned'],10,[1,5,9,21,31,35,45,55]],
+ ['detail','detail',['orbitLow','orbitHigh'],['Original grid','Fine grid'],21,[1,4,9,24,31,38,41,55]],
+ ['weight','weight',['orbitThin','orbitSoft'],['Fine','Soft'],37,[9,10,21,31,39,42,55,57]],
+ ['ground','ground',['orbitHigh','orbitGround'],['Quiet ground','Richer ground'],31,[4,10,16,26,38,47,51,55]],
+ ['fibers','fibers',['fibersAcross','fibersLocal'],['Continuous','Localized'],27,[0,6,12,17,29,45,51,61]]
+]
+const set=document.getElementById('set')
+for(let i=0;i<3;i++)for(const v of [1421,1427])set.add(new Option(v+' · Set '+(i+1),'best-'+v+'-'+(i+(v===1421?10:0))))
+set.onchange=()=>document.getElementById('comparison').innerHTML=set.value?Array.from({length:64},(_,i)=>work(set.value,i,pad(i))).join(''):''
+const maintenance=i=>work('distanceReference',i,pad(i)+' · Original')+work('distanceTrial',i,pad(i)+' · Checked')
+document.getElementById('flat').innerHTML=maintenance(3)
+document.getElementById('distance-grid').innerHTML=Array.from({length:64},(_,i)=>'<article><div class="pair">'+maintenance(i)+'</div></article>').join('')
+await Promise.all(studies.map(render))
+if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView()
+</script>
+</html>
