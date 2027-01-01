@@ -209,7 +209,16 @@ const abOpal=['opalHigh','opalLow'].includes(v)?(await import('./opal.mjs')).opa
 const abCabinetPane=["cabinetPane","cabinetGlass"].includes(v)?(await import('./cabinet.mjs')).cabinet(v==='cabinetGlass'):null
 const abShoreAcross=["shoreAcross","shoreAlong"].includes(v)?(await import('./foreshore.mjs')).shoreSet(v==='shoreAlong'):null
 const abFoilAcross=["foilAcross","foilAlong"].includes(v)?(await import('./leading.mjs')).leadSet(v==='foilAlong'):null
-const abCoastStill=['damaskTile','damaskOpen'].includes(v)?(await import('./damask.mjs')).damaskSet(v==='damaskTile'):
+const abCoastStill=['burdockScreen','burdockCut'].includes(v)?(await import('./burdock.mjs')).burdockSet(v==='burdockCut'):
+ ['mallowFixed','mallowMoving'].includes(v)?(await import('./mallow.mjs')).mallowSet(v==='mallowMoving'):
+ ['sorrelLayers','sorrelRegions'].includes(v)?(await import('./sorrel.mjs')).sorrelSet(v==='sorrelRegions'):
+ ['swaleFlat','swaleTint'].includes(v)?(await import('./swale.mjs')).swaleSet(v==='swaleTint'):
+ ['oxbowLine','oxbowLoop'].includes(v)?(await import('./oxbow.mjs')).oxbowSet(v==='oxbowLoop'):
+ ['dendriteOrigin','dendriteFeed'].includes(v)?(await import('./dendrites.mjs')).dendriteSet(v==='dendriteFeed'):
+ ['watershedTree','watershedGap'].includes(v)?(await import('./watershed.mjs')).watershedSet(v==='watershedGap'):
+ ['firstlinesOld','firstlinesNew'].includes(v)?(await import('./firstlines-study.mjs')).firstSet(v==='firstlinesNew'):
+ ['penumbraOpen','penumbraLit'].includes(v)?(await import('./penumbra.mjs')).penumbraSet(v==='penumbraLit'):
+ ['damaskTile','damaskOpen'].includes(v)?(await import('./damask.mjs')).damaskSet(v==='damaskTile'):
  ['brocadeAll','brocadeCut'].includes(v)?(await import('./brocade.mjs')).brocadeSet(v==='brocadeAll'):
  ['radiiNear','radiiFar'].includes(v)?(await import('./radii.mjs')).roleSet(v==='radiiFar'?'far':'near'):
  ['parterreAxial','parterreSide'].includes(v)?(await import('./parterre.mjs')).parterreSet(v==='parterreSide'):

@@ -59,7 +59,7 @@ export function balance(g){
 import {rng} from '../../dist/engine.js'
 import {colorStudy} from './atelier-color.mjs'
 export function colorPortfolio(g){
- if(g.lineage.experiment==='casement'||g.lineage.experiment==='flint'||g.lineage.experiment==='islets'||g.lineage.experiment==='soundings'||g.lineage.experiment==='tessera'||g.lineage.experiment==='damask')return g
+ if(g.lineage.experiment==='casement'||g.lineage.experiment==='flint'||g.lineage.experiment==='islets'||g.lineage.experiment==='soundings'||g.lineage.experiment==='tessera'||g.lineage.experiment==='damask'||g.lineage.experiment==='penumbra'||g.lineage.experiment==='oxbow'||g.lineage.experiment==='sorrel')return g
  if(['tides','mineral','eclipse','plumage','frond','shale','embers','tension','nacre','tug','lantern','garden','continent','tidal','whorl','spool','leading','foreshore','lagoon','plumes','lodestar','millet','reed-zones'].includes(g.lineage.colorDesign))return g
  const z=g.colorPalette.latents
  const r=rng((g.lineage.seed^0x716ff3dd)>>>0)()

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier · Preference study</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--gold:#e7cb9a;--muted:#b7b4aa;--rule:#393934;--paper:#141412;--yes:#a3e3bd;--no:#ffaf96;background:var(--paper);color:#f6f1e7;font:14px/1.46 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{margin:0;padding:0 clamp(12px,3vw,58px) 42px}
+a{color:var(--gold);text-underline-offset:4px}button,select{font:inherit;color:inherit;background:transparent;cursor:pointer;padding:8px 13px;border:1px solid #494943;border-radius:7px;touch-action:manipulation}
+button:hover,select:hover,button[aria-pressed=true]{background:#302c23;border-color:var(--gold);color:#ffebc7}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+header,nav,.group,footer,.caption,.rail{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header{padding:23px 0 12px;gap:18px}h1{margin:0;font:normal clamp(34px,3.4vw,51px)/1.16 Georgia,serif;letter-spacing:-.04em}
+small{font:600 11px/1.6 system-ui;letter-spacing:.15em;color:var(--gold);text-transform:uppercase}
+.right{margin-left:auto}
+p{margin:0 0 16px;color:var(--muted)}kbd{border:1px solid #48483f;border-radius:4px;padding:1px 5px;background:#252521;color:#eee9dd;font:12px system-ui}
+nav{position:sticky;top:0;z-index:5;background:var(--paper);padding:11px 0;border-block:1px solid var(--rule);margin-bottom:16px}
+nav .group{gap:5px}nav button b{font-weight:500;padding-left:5px;color:var(--muted)}
+#yes b,.up[aria-pressed=true],.up:hover{color:var(--yes)}#no b,.down[aria-pressed=true],.down:hover{color:var(--no)}
+#status,#saved,footer,.caption{color:var(--muted);font-size:13px}
+#saved{color:var(--yes)}#status{margin-right:6px}
+#message{padding:10px 0}#grid{display:grid;column-gap:12px;align-content:start;overflow-anchor:none}
+#grid article{min-width:0;position:relative}
+.open{display:block;width:100%;padding:0;aspect-ratio:1;cursor:zoom-in;border:none;border-radius:3px;overflow:hidden;background:#22221f}
+.open img{display:block;width:100%;height:auto}
+.rail{height:38px;gap:2px;flex-wrap:nowrap;font-size:12px;color:#99998e;padding-bottom:5px}
+.rail button{padding:4px;border:none;display:grid;place-items:center;width:31px;height:29px}
+.rail span{margin-right:auto}
+svg{width:17px;height:17px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+.down svg{transform:rotate(180deg)}.up[aria-pressed=true],.down[aria-pressed=true]{background:color-mix(in srgb,currentColor 13%,transparent);border-color:currentColor}
+[data-vote="1"] .open{outline:2px solid var(--yes)}[data-vote="-1"] .open{outline:2px solid var(--no)}
+dialog{padding:0;border:0;background:#181815;max-width:100vw;max-height:100dvh;color:inherit}
+dialog::backdrop{background:#090907f7}body:has(dialog[open]){overflow:hidden}
+#stage{width:min(900px,97vw,calc(100dvh - 86px));height:min(900px,97vw,calc(100dvh - 86px));overflow:auto}
+#full{display:block;width:100%;cursor:zoom-in}#stage.zoom #full{width:900px;cursor:zoom-out}
+.caption{padding:10px;justify-content:center;gap:7px}
+#pos{margin-right:auto}#alert{position:fixed;bottom:6px;right:6px;background:#342722;color:var(--no);padding:8px 14px;border-radius:6px;z-index:9}
+@media(max-width:800px){button,select{padding:6px 9px}header{gap:10px;padding-top:14px}nav{gap:6px;font-size:13px}#status{order:5;width:100%}.caption{gap:6px}#pos{width:100%}#stage{width:min(97vw,calc(100dvh - 130px));height:min(97vw,calc(100dvh - 130px))}#view{width:min(97vw,900px)}#stage{margin:auto}#saved{display:none}}
+</style>
+<svg style="display:none"><symbol id="hand" viewBox="0 0 24 24"><path d="M7 10l4-5 1-3c2 0 3 1 3 3l-1 5h6c1 0 2 1 1.7 2.5L20 19c-.3 1.2-1 2-2.4 2H11l-4-1.5zM3 10h4v10H3z"/></symbol></svg>
+<header>
+<div><small id="version">Atelier</small><h1>Preference study</h1></div>
+<span class="right" id="saved" role="status"></span>
+<a href="../best.html">Current generator</a>
+<button id="export">Export votes ↓</button>
+</header>
+<p>Click an image to inspect. <kbd>X</kbd> Like &nbsp; <kbd>D</kbd> Dislike &nbsp; <kbd>0</kbd> Clear &nbsp; <kbd>←</kbd> <kbd>→</kbd> Browse. &nbsp; Skipped images stay unlabeled.</p>
+<nav>
+<div class="group">
+<button id="all" aria-pressed="true">All <b></b></button>
+<button id="yes" aria-pressed="false">Liked <b></b></button>
+<button id="no" aria-pressed="false">Disliked <b></b></button>
+</div>
+<span class="right" id="status">Connecting…</span>
+<select id="size" aria-label="Artwork size"><option value="112">Small</option><option value="160" selected>Medium</option><option value="245">Large</option><option value="365">Extra large</option></select>
+<button id="pause">Pause</button>
+</nav>
+<main id="grid" aria-label="Artwork"></main>
+<p id="message"></p>
+<footer>900 × 900 · Only explicit votes are exported.<button id="top" class="right">Back to top ↑</button></footer>
+<div id="alert" hidden role="alert"></div>
+<dialog id="view" aria-label="Inspect artwork">
+<div id="stage"><img id="full" alt="Selected artwork" title="Click for actual size"></div>
+<div class="caption"><span id="pos"></span>
+<button id="prev" aria-label="Previous">←</button>
+<button class="up" id="like">Like <kbd>X</kbd></button>
+<button class="down" id="dislike">Dislike <kbd>D</kbd></button>
+<button id="next" aria-label="Next">→</button>
+<button id="close">Close</button></div>
+</dialog>
+<script type="module" src="review.mjs"></script>
+</html>

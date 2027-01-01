@@ -6,6 +6,7 @@ import {fitMaterial} from './material-span.mjs'
 import {fitTime} from './reaction-time.mjs'
 import {fitLevel} from './iso-level.mjs'
 import {fitSector} from './sector-fit.mjs'
+import {firstLines} from './firstlines.mjs'
 import {readerLight} from './reader-light.mjs'
 import {stippleFit} from './stipple-fit.mjs'
 import {retrace} from './retrace.mjs'
@@ -157,6 +158,10 @@ export function liveFields(g,revision=1376){
  }
  if(revision>=1681&&g.lineage.forms?.includes('stipplePattern')){
   const restored=stippleFit(g)
+  if(restored!==g)Object.assign(g,restored)
+ }
+ if(revision>=1741&&g.lineage.forms?.includes('growth')){
+  const restored=firstLines(g)
   if(restored!==g)Object.assign(g,restored)
  }
  if(revision>=1691&&g.lineage.forms?.includes('deform/twist')){

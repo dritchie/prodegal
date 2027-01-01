@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penumbra · Atelier</title>
+<style>
+:root{color-scheme:dark;background:#171715;color:#eeeae0;font:16px/1.55 system-ui}
+body{margin:auto;max-width:1440px;padding:3vw 5vw 8vw}
+a,summary{color:#e4cc99;text-underline-offset:.2em}
+nav,figcaption,.controls{display:flex;align-items:baseline;gap:.7em 1.25em;flex-wrap:wrap}
+h1,h2,h3{font:normal clamp(36px,5vw,74px)/1.13 Georgia,serif;letter-spacing:-.03em;margin:.65em 0 .4em}
+h2{font-size:clamp(28px,4vw,49px)}h3{font-size:1.45em}
+p{max-width:78ch}
+.hero,.grid,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
+.hero{max-width:1100px;margin:2em 0}
+.grid{gap:2em;margin-bottom:4em}.grid article{border-top:1px solid #504d43}
+figure{margin:0;min-width:0}img{width:100%;height:auto;display:block}
+figcaption,small,output{color:#c1bdb2;font:14px/1.55 system-ui}
+figcaption{justify-content:space-between;gap:.3em;margin:.5em 0}
+select{background:#272722;border:1px solid #79766b;color:inherit;font:inherit;padding:.4em;max-width:100%}
+.controls{margin:1em 0}summary{cursor:pointer}
+@media(max-width:830px){.grid{grid-template-columns:1fr}.pair,.hero{gap:.4em}}
+
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4em}
+.pair a,.hero a{position:relative;display:block}
+h2{margin-top:1.7em}h3{margin:.6em 0}
+@media(max-width:830px){.grid.three{grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}}
+@media(max-width:460px){.grid.three{grid-template-columns:1fr}}
+
+section{padding-top:1em;border-top:1px solid #7b7062;margin:3em auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:.55em .9em .55em 0;border-bottom:1px solid #504d43;text-align:right}
+th:first-child,td:first-child{text-align:left}
+
+.grid.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:1em;margin:1em 0}
+#maps a{position:relative;display:block}
+.point{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font:26px/1 system-ui;color:white;text-shadow:0 1px 2px #000,0 -1px 2px #000}
+#inspect{margin:1.6em auto;border:1px solid #484942;padding:1em}
+@media(max-width:850px){.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:830px){.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}table{border-collapse:collapse; width:min(100%,75ch);font-size:clamp(14px,1.1vw,16px);font-variant-numeric:tabular-nums}td,th{padding:.6em .4em;text-align:right;border-bottom:1px solid #504d43}td:first-child,th:first-child{text-align:left}th{color:#e4cc99;font-weight:500}
+</style><body><nav><a href="best.html">Current generator</a><a href="./">Atelier</a><a href="/">Main gallery</a><a href="brocade.html">Previous study</a></nav>
+<h1>Penumbra</h1>
+<p>A line of light crosses a dark surface. How far should the drawing continue into the shadow? Some recent favorites carry a barely visible second rhythm in the dark. In <a href="runs/1714/36.png">Batch #1714, drawing 36</a> that rhythm is made by the same strokes that catch the light. In <a href="brocade.html#company">Brocade</a>, a clear break between strokes and background often gave the better shape.</p>
+<p>Two independent critics judged each of 64 pairs in random order against keeper panels, saved favorites, gallery v7, RL and recent batches. Each strong original composition gets double credit, without a quota. The text reports agreements. The double credit filter shows discoveries by either critic. Open a drawing for the original 900 × 900 image, or download its graph.</p><nav><a href="#penumbra">Cutout or light</a><a href="#space">Openings</a><a href="#cutlight">Against the facet</a><a href="#reuse">Repeated sources</a><a href="#mix">Generator v1740</a><a href="#sparse">Faint drawings</a><a href="#firstlines">Empty curves</a></nav><section id="penumbra"><h2>When the ground shows through</h2><div class="hero"></div><p>Two separate keeper graphs supply the relief and the shape of the opening. Their combined fields turn one brush as it moves across the opening. The left drawing puts the brush marks on a new ground inside the shape. The right keeps the original surface visible between the strokes, varying their brightness and opacity instead. Each pair shares the same path, relief and continuous color palette. The study uses 128 distinct sources.</p>
+<table><thead><tr><th>64 pairs</th><th>Cutout</th><th>Light</th></tr></thead><tbody><tr><td>Both preferred</td><td>44</td><td>11</td></tr><tr><td>Both found strong</td><td>24</td><td>2</td></tr><tr><td>Shared discoveries</td><td>7</td><td>0</td></tr><tr><td>First critic with double credit</td><td>42</td><td>2</td></tr><tr><td>Second critic with double credit</td><td>38</td><td>16</td></tr><tr><td>Two hues over broad areas</td><td>31</td><td>17</td></tr></tbody></table>
+<p>The blue channel in 52 makes room for each small hook against the broad waves. In 08 one blue form is exposed, the other caught in a web of violet lines. In 07 and 41 a spiral changes the direction of the marks around it. The shared discoveries were 07, 08, 24, 41, 42, 52 and 58.</p>
+<p>The light treatment does succeed in 42, letting the carved center remain visible, and 39 keeps its fine curled silhouette in both versions. Across the set, however, showing more of the ground often costs the strokes too much contrast. The median local variation in the darker half of each image falls from 0.081 to 0.048. The second critic still found six discoveries in the light set. The first found none.</p>
+<p>Both versions struggle where the relief itself has artifacts. Look for the abrupt corner in 21, visible diagonal breaks in 28 and 40, and stretched marks along the edges of 56. Repeated feathering and the recurring cyan and purple combination also limit the range.</p></section>
+<section id="space"><h2>A gap in a line can make many shapes</h2><p>I took horizontal and vertical sections through a 60 × 60 sample of a keeper field. I looked for a shape that breaks into two substantial runs separated by a gap, in at least eight parallel sections. This leaves room for hooks, holes, and clusters, and excludes the lone straight band that kept coming back in <a href="brocade.html#palisade">the earlier study</a>. All 64 examples passed this test. These five have an enclosed opening that takes up at least 5% of the picture.</p><div class="grid three" id="holes"></div>
+<p>Even after allowing quarter turns and reflection, none of the 64 silhouettes overlapped another by 85% of their combined area. The earlier study using 128 different donors had two such pairs. The median overlap with the closest other shape fell from 0.535 to 0.424.</p>
+<p>That leaves an important blind spot. A central cluster on a plain ground can repeat the same arrangement as a central ring. Here a search for similar areas of light and detail matched three cutouts to the same drawing in the current reference set. Look at how differently they use the space around and inside the central mass.</p><div class="grid four" id="rounds"></div></section>
+<section id="cutlight"><h2>How much should one position carry?</h2><div class="hero"></div><p>The lit facet lights the surface through a mask made from its own field. In 46 recent studio batches, from #1670 to #1715, the batch critics found six of them strong, including two discoveries. I tested replacing that position on every other page. All 63 other drawings were the same at each of 64 new seeds. The outgoing drawing’s sources stay reserved, so the new construction must find two others.</p>
+<table><thead><tr><th>64 matched positions</th><th>Lit facet</th><th>Cutout</th></tr></thead><tbody><tr><td>Both preferred</td><td>9</td><td>44</td></tr><tr><td>Both found strong</td><td>1</td><td>17</td></tr><tr><td>Shared discoveries</td><td>0</td><td>9</td></tr><tr><td>First critic with double credit</td><td>1</td><td>33</td></tr><tr><td>Second critic with double credit</td><td>11</td><td>41</td></tr><tr><td>Two hues over broad areas</td><td>31</td><td>33</td></tr></tbody></table>
+<p>Both critics gave double credit to the cutouts in 06, 08, 09, 27, 28, 36, 50, 53 and 55. In 36 the lines on either side draw attention to the tiny blue figure suspended between them. In 06 the thin dark crescent floats above much broader pearl folds. The earlier drawing in 33 is a reminder that the simpler geometry can carry light beautifully.</p>
+<p>There is a cost. Within each 64-drawing group, median resemblance to the closest composition rose from 0.372 to 0.463. Compared with the other 63 positions on each of three fixed reference pages, it rose a little, from 0.323 to 0.343. The new works sustain much finer variation in shadow, from 0.015 to 0.092, but both critics noticed the return of the same wreath of plumes. Compare 12, 20, 38 and 58. The joins in 13 and 17 and the stretched borders of 29 and 47 remain visible at full size.</p></section>
+<section id="reuse"><h2>One outline, different paintings</h2><p>The 64 cutouts draw from 55 grounds and 50 foregrounds. Nine pairs of openings overlap by at least 85% after rotation or reflection. Four works use the same ring from source 1078. Variations in the ground change the way its strands bend but the wreath is unmistakable.</p><div class="grid four" id="reuse"></div><p>The opening in 00 and 59 overlaps by 99.7%, while 25 and 49 overlap by 94%. Here the different grounds give a much stronger shift in character. In 25 the lines run through in a single sweep. In 49 the same region is split into pieces by a dark scaffold. The overlap test can tell us where to look for repeats. The pictures show which ones matter.</p></section>
+<section id="mix"><h2>An occasional cutout in Generator v1740</h2><p>In set 2, drawing 43, the burgundy hatching changes direction as it goes around an ice-blue inlet. Both the whole-page critic and the critic who saw the drawing in a shuffle counted it as a discovery. Here it is next to the lit facet generated with the same key.</p><div id="examples" class="hero"></div>
+<p>I adopted the cutout for one position on odd keys. That changes just one of the 192 drawings here. All 192 drawings and their continuous palettes are distinct. The <a href="best.html">current gallery</a> shows the complete run in its original order.</p>
+<table><thead><tr><th>Three fresh sets each</th><th>v1730</th><th>v1740</th></tr></thead><tbody><tr><td>Pages preferred</td><td>2</td><td>1</td></tr><tr><td>Strong on whole pages</td><td>68</td><td>69</td></tr><tr><td>Discoveries on whole pages</td><td>23</td><td>25</td></tr><tr><td>Strong in the shuffle</td><td>59</td><td>57</td></tr><tr><td>Discoveries in the shuffle</td><td>17</td><td>20</td></tr><tr><td>Discoveries in both</td><td>13</td><td>14</td></tr><tr><td>Two hues over broad areas</td><td>78</td><td>75</td></tr></tbody></table>
+<p>Six independent critics saw either two anonymous pages or a single shuffle of those 128 works. Two preferred earlier pages where the new method made no appearances on the opposing page. The third preferred the set containing 43. Differences across these fresh draws are too small to establish a general gain in quality or hue variety. I gave more weight to the <a href="#cutlight">64 matched positions</a> and kept the lit facet on even keys to preserve variety.</p><details><summary>See all 384 unfiltered drawings</summary><p>These are the three fresh comparison sets from v1730 and all three sets from v1740. The same-key comparison above is separate.</p><label>Set <select id="set"><option value="">Choose a set</option></select></label><div id="comparison" class="grid four"></div></details></section>
+<section id="sparse"><h2>When a faint drawing is intentional</h2><p>In 12,016 freely assembled graphs I found 183 where a single paint layer used the orientation of a growing curve, a fracture or a branch in its main field. That includes 169 distinct seeds. In 22 drawings, less than 5% of the pixels differed from the median color by more than 12 levels in any channel.</p><div id="thin" class="grid three"></div><p>The first three lose support at different stages. In 14 only 4.55% of the fracture field clears 0.05. In 17 a single-child tree leaves connections across just 0.85% of the field above that level. In 44 only 23 of the 590 starting points sample a value above 0.05. I corrected the earlier count of 21 in <a href="radii.html#sparse">Radii</a> after checking the actual 192 × 192 grid used to start the brush. The final pictures are all 900 × 900.</p>
+<p>In 38 the fracture age signal falls from 8.19% to 0.75% after stippling. The last two pictures make a case for restraint. Drawing 22 holds together with only 3.08% of its pixels far from the median color. I kept both as controls in the next experiment. A general rule to increase coverage would also change successful sparse drawings.</p></section>
+<section id="firstlines"><h2>A starting line for two empty fields</h2><div class="hero"></div><p>Drawing 00 uses growth to reveal a field. In 01 the growing curves supply the surface itself. Both inputs were entirely above the usual contour level of 0.25. With no crossings, the growth operation started with zero curves. In these two very specific graphs, I now look for an interior level that yields up to 24 curves and at most 384 points. This adds one operation before growth. It leaves the original input and palette intact.</p>
+<p>00 and 01 reproduce two actual failures, Generator v1700 page 4 drawing 21 and Batch #1711 drawing 12. I also tested 30 variations of those graphs and 32 controls, all at native size. Both reviewers preferred all 32 repairs. Every control stayed byte-for-byte identical. Four repaired drawings earned strong votes from both critics, 03, 13, 21 and 31. Only 31 earned double credit from both. Its small curl pulls the scattered red lines together across a broad pink gap.</p>
+<p>The repaired inputs now have 11 to 24 curves. The two originals start with 110 and 112 points. In the first family, the same band of sticks reappears with ragged tips, soft doubles and small fragments at the corners. In the second, dense speckling floods the surface in 17. This is a repair for blank output, with limited evidence for new compositions. It takes effect from revision 1741, leaving the current gallery and archived graphs intact.</p></section><script type="module">
+import {render,work,pad,get} from './pair-grid.js'
+const studies=[["penumbra","penumbra",["penumbraOpen","penumbraLit"],["Cutout","Light"],52,[0,1,3,4,6,7,8,9,10,11,14,15,16,18,19,20,21,22,23,24,26,27,28,34,35,36,38,39,40,41,42,46,47,48,50,52,54,55,56,58,61,62]],["cutlight","cutlight",["cutlightOld","cutlightNew"],["Lit facet","Cutout"],36,[0,1,2,4,5,6,7,8,9,10,12,13,16,17,19,20,24,25,27,28,29,30,33,35,36,37,38,41,42,44,46,47,48,49,50,52,53,55,56,57,58,59,61,62]],["firstlines","firstlines",["firstlinesOld","firstlinesNew"],["Earlier","Level curves"],0,[0,1,2,3,4,5,6,7,10,11,13,16,17,18,19,21,22,23,25,26,27,28,29,30,31,32,33,38,43,47,49,50,51,53,59]]]
+await Promise.all(studies.map(render))
+document.getElementById('rounds').innerHTML=[['best-1730-1',17,'Generator v1730'],['penumbraOpen',39,'Opening'],['penumbraOpen',24,'Opening'],['penumbraOpen',36,'Opening']].map(([f,i,t])=>work(f,i,t+' · '+pad(i))).join('')
+document.getElementById('holes').innerHTML=[0,9,11,57,63].map(i=>work('penumbraOpen',i,pad(i))).join('')
+document.getElementById('reuse').innerHTML=[12,20,38,58,0,59,25,49].map(i=>work('cutlightNew',i,pad(i))).join('')
+document.getElementById('thin').innerHTML=[['best-1700-0',14],['best-1700-2',17],['best-1700-2',44],['best-1730-0',38],['best-1700-8',22],['best-1700-9',46]].map(([f,i])=>work(f,i,'v'+f.split('-')[1]+' · Page '+f.split('-')[2]+' · '+pad(i))).join('')
+const set=document.getElementById('set')
+if(set){
+ for(let i=0;i<3;i++)for(const v of [1730,1740])set.add(new Option(v+' · Set '+(i+1),'best-'+v+'-'+(i+(v===1730?8:0))))
+ set.onchange=()=>document.getElementById('comparison').innerHTML=set.value?Array.from({length:64},(_,i)=>work(set.value,i,pad(i))).join(''):''
+ document.getElementById('examples').innerHTML=[1].map((i,j)=>work('cutlightPrior',i,'v1730 · Same key · '+[43][j])+work('best-1740-'+i,[43][j],'v1740 · Set '+(i+1)+' · '+[43][j])).join('')
+}
+function go(){
+ if(!location.hash)return
+ const target=document.getElementById(location.hash.slice(1))
+ if(target?.tagName==='DETAILS')target.open=true
+ target?.scrollIntoView()
+}
+window.addEventListener('hashchange',go)
+go()
+</script></html>

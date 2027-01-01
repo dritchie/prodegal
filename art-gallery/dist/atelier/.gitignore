@@ -1,6 +1,40 @@
+# Fallow matched gallery positions and earlier controls.
+/runs/fallow*/
+# Burdock, a moving shape in the relief.
+/runs/burdock*/
+# Shape masks over the moving field.
+/runs/mallow*/
+# Sorrel, color and brush comparisons. Keep the authored review page.
+/runs/sorrel*/
+/runs/best-1750-8/
+/runs/best-1750-9/
+/runs/best-1750-10/
+/runs/best-1760-*/
+/runs/comparison-1760/
 # Native studio output, including the Joints and light comparisons,
 # Casement replays, blind panels and manifests. Keep the viewer above it.
+# Watershed comparisons, native replays and gallery controls.
+/runs/watershed*/
+/runs/dendrite*/
+/runs/oxbow*/
+/runs/swale*/
+/runs/riverbed*/
+/runs/best-1740-8/
+/runs/best-1740-9/
+/runs/best-1740-10/
+/runs/best-1750-*/
+/runs/comparison-1750/
 # Cut paper, including matched replays, graph controls and all review notes.
+/runs/cutlight*/
+/runs/comparison-1740/
+/runs/best-1740-*/
+/runs/best-1730-8/
+/runs/best-1730-9/
+/runs/best-1730-10/
+# First lines. Native growth support tests, panels, votes and programs.
+/runs/firstlines*/
+# Penumbra. Native draws, graphs, votes and verification logs.
+/runs/penumbra*/
 # Brocade. Native paired studies, fresh controls, comparison replays and manifests.
 /runs/brocade*/
 /runs/damask*/

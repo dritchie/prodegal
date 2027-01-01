@@ -37,9 +37,12 @@ function inspect(key){
   if(op.op==='isocontour'){
    const pen=path.find(n=>n.op==='traceFlow')
    if(!pen)continue
+   // Native strokes sample a fixed 192² field (patterns.js and fields.js).
+   if(pen.randomBefore?.length)throw Error('Replay the preceding patterns first')
+   const starts=field(pen.field,{...context(192),nativeResolution:true})
    const rand=rng(pen.seed)
    let hits=0
-   for(let i=0;i<pen.strokeCount;i++)if(sample(data,900,rand()*900,rand()*900)>.05)hits++
+   for(let i=0;i<pen.strokeCount;i++)if(sample(starts,192,rand()*192,rand()*192)>.05)hits++
    console.log('starts picking up over .05',hits,pen.strokeCount)
   }
  }

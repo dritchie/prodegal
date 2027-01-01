@@ -15,6 +15,11 @@ for test in ['selvedgeOld','selvedgeNew','palisadeOld','palisadeNew']:
     if not (echo.out/(test+'.npy')).exists():continue
     similar=echo.similarities(echo.features(test))
     chips=[json.loads((root/test/f'{i:02}.json').read_text())['lineage']['parents'] for i in range(64)]
+    for slot,title in ((0,'ground'),(-1,'foreground')):
+        sources=[parents[slot] for parents in chips]
+        print(test,title,'distinct',len(set(sources)),'repeated pairs',
+              sum(value==other for i,value in enumerate(sources) for other in sources[:i]))
+    print(test,'different ordered source pairs',len({tuple(row) for row in chips}))
     links=sorted([(float(similar[i,j]),i,j,chips[i][-1]==chips[j][-1]) for i in range(64) for j in range(i)],reverse=True)
     print(test,'strongest 24 same last source',sum(q[-1] for q in links[:24]),'top',links[:4])
     hits = []

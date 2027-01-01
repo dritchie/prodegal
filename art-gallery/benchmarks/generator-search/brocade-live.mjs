@@ -11,12 +11,15 @@ import {descendingWash} from './wash.mjs'
 import {fitContours} from './contour-fit.mjs'
 import {auditGallery} from './flock-audit.mjs'
 import {assertDistinctBlends} from '../../dist/guided-blends.js'
-const key=1710,version=1700,root='../../dist/atelier/runs/'
+const key=Number(process.argv[2]??1710),root='../../dist/atelier/runs/'
+assert(Number.isInteger(key)&&key>=1710&&key<=1730)
+const version=key===1730?1730:1700
 const dir=root+key+'/'
 const stop=()=>{if(fs.existsSync(root+'STOP'))process.exit(2)}
 const plan=JSON.parse(fs.readFileSync(dir+'plan.json'))
 const graphs=portfolio(version,forest(version,plan,key),key)
 assert.equal(graphs.length,64)
+assert.equal(graphs.filter(g=>g.lineage.experiment==='damask').length,Number(key===1730))
 const limit=Date.now()+480000
 for(const [i,g] of graphs.entries()){
  stop()
@@ -28,6 +31,7 @@ for(const [i,g] of graphs.entries()){
  const png=fs.readFileSync(path+'.png')
  for(const k of [16,20])assert.equal(png.readUInt32BE(k),900)
  assert.notEqual(saved.lineage.experiment,'tessera')
+ assert.equal(saved.lineage.deal?.cycle,undefined)
  liveFields(g,version)
  if(g.lineage.experiment==='cast')fitCast(g)
  if(g.lineage.experiment!=='counterchange')colorPortfolio(g)

@@ -36,6 +36,9 @@ function save(g,v,q){
 // appearance of either side. Untouched pages are verified separately.
 const study=process.argv[3]??'coil'
 const test={
+ fallow:{base:1750,v:1760,start:481000,affected:k=>k%2===0,prior:'ore',priorMode:'plane',next:'sorrel',mode:'regional'},
+ riverbed:{base:1740,v:1750,start:475001,affected:k=>k%2===1,prior:k=>k%4===3?'bough':'routing',priorMode:k=>k%4===1?'shade':undefined,next:'oxbow',mode:'outline'},
+ cutlight:{base:1730,v:1740,start:469001,affected:k=>k%2===1,prior:'facets',priorMode:'light',next:'penumbra',mode:'opening'},
  palisade:{base:1700,v:1730,start:463000,affected:k=>k%2===0,prior:'tiling',priorMode:'across',next:'damask',mode:'opening'},
  selvedge:{base:1700,v:1720,start:457001,affected:k=>k%2===1,prior:'soundings',priorMode:'shore',next:'soundings',mode:'shore'},
  tessera:{base:1700,v:1710,start:451000,affected:k=>k%2===0,prior:'routing',priorMode:'dihedral',next:'tessera',mode:k=>k%4===0?'axial':'paint'},
@@ -67,8 +70,9 @@ for(let n=Number(process.argv[2]);n<64;n+=3){
  const j=trial.findIndex(g=>g.lineage.experiment===test.next)
  assert.equal(trial.length,64)
  assert.equal(old.length,64)
- assert(j>=0&&old[j].lineage.experiment===test.prior)
- if(test.priorMode)assert.equal(old[j].lineage.mode,test.priorMode)
+ assert(j>=0&&old[j].lineage.experiment===(typeof test.prior==='function'?test.prior(key):test.prior))
+ const priorMode=typeof test.priorMode==='function'?test.priorMode(key):test.priorMode
+ if(priorMode)assert.equal(old[j].lineage.mode,priorMode)
  const signals=trial.flatMap(g=>(g.lineage.signals??[]).map(s=>s.id))
  assert.equal(new Set(signals).size,signals.length)
  for(let i=0;i<64;i++)if(i!==j)assert.deepEqual(old[i],trial[i])

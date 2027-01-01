@@ -4,6 +4,9 @@ import fs from 'node:fs'
 import {compile} from '../typed-grammar/language/compile.mjs'
 import {rng} from '../../dist/engine.js'
 import {casement} from './casement.mjs'
+import {sorrel} from './sorrel.mjs'
+import {oxbow} from './oxbow.mjs'
+import {penumbra} from './penumbra.mjs'
 import {damask} from './damask.mjs'
 import {radii} from './radii.mjs'
 import {parterre} from './parterre.mjs'
@@ -528,6 +531,28 @@ export function portfolio(v,batch,keySeed=v){
   if(tilings.length!==2)throw Error('Expected two tilings')
   const reserved=new Set(batch.flatMap(g=>[...(g.lineage.parents??[]),...(g.lineage.signals??[]).map(s=>s.id)]))
   batch[tilings[keySeed%4===0?0:1]]=damask(1981000000+65*keySeed,reserved,false)
+ }
+ // Test a broken opening in place of a masked facet, using fresh sources.
+ if(v>=1740&&keySeed%2===1){
+  const index=batch.findIndex(g=>g.lineage.experiment==='facets'&&g.lineage.mode==='light')
+  if(index<0)throw Error('Missing lit facet')
+  const reserved=new Set(batch.flatMap(g=>[...(g.lineage.parents??[]),...(g.lineage.signals??[]).map(s=>s.id)]))
+  batch[index]=penumbra(2021000000+71*keySeed,reserved,false)
+ }
+ // One opening on alternating pages. Keep the other 63 programs intact.
+ if(v>=1750&&keySeed%2===1){
+  const where=batch.findIndex(g=>keySeed%4===3?g.lineage.experiment==='bough':
+   g.lineage.experiment==='routing'&&g.lineage.mode==='shade')
+  if(where<0)throw Error('Missing branch or shade position')
+  const reserved=new Set(batch.flatMap(g=>[...(g.lineage.parents??[]),...(g.lineage.signals??[]).map(s=>s.id)]))
+  batch[where]=oxbow(2053000000+73*keySeed,reserved,true)
+ }
+ // Compare fields with local color against one of the metallic planes.
+ if(v===1760&&keySeed>=200000&&keySeed%2===0){
+  const where=batch.findIndex(g=>g.lineage.experiment==='ore'&&g.lineage.mode==='plane')
+  if(where<0)throw Error('Missing metallic plane')
+  const reserved=new Set(batch.flatMap(g=>[...(g.lineage.parents??[]),...(g.lineage.signals??[]).map(s=>s.id)]))
+  batch[where]=sorrel(2081000000+79*keySeed,reserved,true)
  }
  if(v>=1398)batch.forEach(frameLights)
  return batch

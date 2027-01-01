@@ -31,9 +31,9 @@ delete original.lineage
 assert.deepEqual(frameLights(structuredClone(original)),original)
 assert.equal(frameLights(litFixture).images[0].normalBoundary,'frame')
 assert.deepEqual(litFixture.images[0].field,original.images[0].field)
-for(const v of [1351,1354,1355,1359,1368,1369,1370,1371,1372,1373,1378,1379,1380,1388,1389,1390,1397,1398,1399,1401,1402,1403,1409,1410,1411,1412,1418,1419,1420,1421,1426,1427,1428,1433,1434,1435,1439,1445,1446,1447,1448,1449,1453,1454,1455,1456,1457,1463,1464,1465,1466,1467,1474,1475,1476,1477,1485,1486,1487,1488,1494,1495,1496,1497,1505,1506,1507,1508,1509,1512,1513,1514,1515,1519,1520,1521,1522,1523,1526,1527,1528,1529,1530,1532,1542,1543,1544,1545,1546,1547,1548,1555,1556,1557,1558,1561,1562,1563,1569,1570,1571,1577,1579,1580,1581,1582,1583,1587,1589,1590,1591,1592,1598,1599,1600,1601,1602,1608,1609,1610,1611,1612,1613,1614,1618,1619,1620,1621,1622,1623,1624,1625,1626,1627,1628,1629,1630,1631,1632,1633,1634,1635,1636,1637,1638,1639,1640,1641,1642,1643,1644,1645,1646,1647,1648,1649,1650,1651,1652,1653,1654,1655,1656,1657,1658,1659,1660,1661,1662,1663,1664,1665,1666,1667,1668,1669,1670,1671,1672,1673,1674,1675,1676,1677,1678,1679,1680,1681,1682,1683,1684,1685,1686,1687,1688,1689,1690,1691,1692,1693,1694,1695,1696,1697,1698,1699,1700,1701,1702,1703,1704,1705,1706,1707,1708,1709,1710,1711,1712,1713,1714,1715,1716,1717,1718,1719,1720,1721,1722,1723,1724,1725,1726,1727,1728,1729,1730,1731,1732,1733,1734,1735,1736,1737,1738,1739]){
+for(const v of [1351,1354,1355,1359,1368,1369,1370,1371,1372,1373,1378,1379,1380,1388,1389,1390,1397,1398,1399,1401,1402,1403,1409,1410,1411,1412,1418,1419,1420,1421,1426,1427,1428,1433,1434,1435,1439,1445,1446,1447,1448,1449,1453,1454,1455,1456,1457,1463,1464,1465,1466,1467,1474,1475,1476,1477,1485,1486,1487,1488,1494,1495,1496,1497,1505,1506,1507,1508,1509,1512,1513,1514,1515,1519,1520,1521,1522,1523,1526,1527,1528,1529,1530,1532,1542,1543,1544,1545,1546,1547,1548,1555,1556,1557,1558,1561,1562,1563,1569,1570,1571,1577,1579,1580,1581,1582,1583,1587,1589,1590,1591,1592,1598,1599,1600,1601,1602,1608,1609,1610,1611,1612,1613,1614,1618,1619,1620,1621,1622,1623,1624,1625,1626,1627,1628,1629,1630,1631,1632,1633,1634,1635,1636,1637,1638,1639,1640,1641,1642,1643,1644,1645,1646,1647,1648,1649,1650,1651,1652,1653,1654,1655,1656,1657,1658,1659,1660,1661,1662,1663,1664,1665,1666,1667,1668,1669,1670,1671,1672,1673,1674,1675,1676,1677,1678,1679,1680,1681,1682,1683,1684,1685,1686,1687,1688,1689,1690,1691,1692,1693,1694,1695,1696,1697,1698,1699,1700,1701,1702,1703,1704,1705,1706,1707,1708,1709,1710,1711,1712,1713,1714,1715,1716,1717,1718,1719,1720,1721,1722,1723,1724,1725,1726,1727,1728,1729,1730,1731,1732,1733,1734,1735,1736,1737,1738,1739,1740,1741,1742,1743,1744,1745,1746,1747,1748,1749,1750,1751,1752,1753,1754,1755,1756,1757,1758,1759,1760,1761,1762,1763,1764,1765,1766,1767,1768,1769]){
  if(v<Number(process.argv[2]??0))continue
- const key=v===1730?221120:v===1720?220481:v===1710?219840:v===1700?219201:v===1690?218560:v===1680?217921:v===1670?217280:v===1660?216640:v===1640?215360:v===1630?214720:v
+ const key=v===1760?223040:v===1750?222401:v===1740?221761:v===1730?221120:v===1720?220481:v===1710?219840:v===1700?219201:v===1690?218560:v===1680?217921:v===1670?217280:v===1660?216640:v===1640?215360:v===1630?214720:v
  const gs=portfolio(v,forest(v,plan,key),key)
  assert.equal(new Set(gs.map(g=>g.colorPalette.latents.join())).size,64)
  const planned=gs.filter(g=>g.lineage.experiment==='groups')
@@ -68,7 +68,37 @@ for(const v of [1351,1354,1355,1359,1368,1369,1370,1371,1372,1373,1378,1379,1380
  const facetSwap=v===1650&&key>=200000&&key%2===1
  const foldSwap=v===1660&&key>=200000&&key%2===0
  assert.equal(reeds.length,Number(facetSwap||foldSwap))
- assert.equal(facets.length,v>=1410?5-Number(facetSwap)-Number(brushSwap):v>=1388?4:0)
+ const fallow=v===1760&&key>=200000&&key%2===0
+ const fields=gs.filter(g=>g.lineage.experiment==='sorrel')
+ assert.equal(fields.length,Number(fallow))
+ for(const g of fields){
+  assert.equal(g.lineage.mode,'regional')
+  assert.equal(g.lineage.parents.length,1)
+  assert.equal(g.lineage.colorDesign,'sorrel')
+  assert.deepEqual(g.images[0].field,g.images[1].field.a)
+  assert.deepEqual(g.images[0].field,g.images[2].mask.a.source.flow.field)
+  audit(g.lineage.forms.map(a))
+ }
+ const river=v>=1750&&key%2===1
+ const outruns=gs.filter(g=>g.lineage.experiment==='oxbow')
+ assert.equal(outruns.length,Number(river))
+ for(const g of outruns){
+  assert.equal(g.lineage.mode,'outline')
+  assert.equal(g.lineage.parents.length,3)
+  assert.equal(g.images[2].mask.initialContours.op,'isocontour')
+  assert.deepEqual(g.images[2].mask.flow,g.images[0].field.b.source.flow)
+  audit(g.lineage.forms.map(a))
+ }
+ const cutlight=v>=1740&&key%2===1
+ const openings=gs.filter(g=>g.lineage.experiment==='penumbra')
+ assert.equal(openings.length,Number(cutlight))
+ for(const g of openings){
+  assert.equal(g.lineage.mode,'opening')
+  assert.equal(g.lineage.parents.length,2)
+  assert.deepEqual(g.images[1].field.source.field,g.images[0].field)
+  audit(g.lineage.forms.map(a))
+ }
+ assert.equal(facets.length,v>=1410?5-Number(cutlight)-Number(facetSwap)-Number(brushSwap):v>=1388?4:0)
  for(const g of facets){
   audit(g.lineage.forms.map(a))
   const paint=g.images[0]
@@ -98,7 +128,7 @@ for(const v of [1351,1354,1355,1359,1368,1369,1370,1371,1372,1373,1378,1379,1380
   assert.deepEqual(colors,g.colorPalette.colors)
   audit(g.lineage.forms.map(a))
  }
- const ids=gs.filter(g=>['quiet-base','counterchange','cast','facets','routing','bough','tiling','tides','currents','orbit','fibers','basin','crossing','inlet','veins','panes','strata','halo','threads','ore','shoal','openArc','cinder','plumage','frond','estuary','shale','embers','tension','nacre','tug','lantern','lens','continent','tidal','whorl','spool','leading','undertow','flock','trail-weave','millet','casement','flint','islets','soundings','tessera','damask'].includes(g.lineage.experiment)).flatMap(g=>g.lineage.signals.map(s=>s.id))
+ const ids=gs.filter(g=>['quiet-base','counterchange','cast','facets','routing','bough','tiling','tides','currents','orbit','fibers','basin','crossing','inlet','veins','panes','strata','halo','threads','ore','shoal','openArc','cinder','plumage','frond','estuary','shale','embers','tension','nacre','tug','lantern','lens','continent','tidal','whorl','spool','leading','undertow','flock','trail-weave','millet','casement','flint','islets','soundings','tessera','damask','penumbra','oxbow','sorrel'].includes(g.lineage.experiment)).flatMap(g=>g.lineage.signals.map(s=>s.id))
  assert.equal(ids.length,new Set(ids).size)
  const joints=v>=1670&&key%2===0
  const pieces=gs.filter(g=>g.lineage.experiment==='casement')
@@ -124,7 +154,7 @@ for(const v of [1351,1354,1355,1359,1368,1369,1370,1371,1372,1373,1378,1379,1380
   assert.equal(g.lineage.parents.length,2)
   audit(g.lineage.forms.map(a))
  }
- assert.equal(gs.filter(g=>g.lineage.experiment==='routing').length,v>=1520?7-newCurrents.length-Number(joints)-Number(radial):v>=1506?9:v>=1495?11:v>=1486?13:v>=1454?14:v>=1410?16:v>=1401?20:12)
+ assert.equal(gs.filter(g=>g.lineage.experiment==='routing').length,v>=1520?7-newCurrents.length-Number(joints)-Number(radial)-Number(river&&key%4===1):v>=1506?9:v>=1495?11:v>=1486?13:v>=1454?14:v>=1410?16:v>=1401?20:12)
  for(const [kind,mode] of [['openArc','curl'],['cinder','edge']]){
   const found=gs.filter(g=>g.lineage.experiment===kind)
   assert.equal(found.length,v>=1495?1:0)
@@ -201,7 +231,7 @@ for(const v of [1351,1354,1355,1359,1368,1369,1370,1371,1372,1373,1378,1379,1380
   assert.equal(g.images[1].normalBoundary,'frame')
  }
  if(v>=1506){
-  for(const k of ['logPolar','shade'])assert.equal(gs.filter(g=>g.lineage.experiment==='routing'&&g.lineage.mode===k).length,1-Number(joints&&k==='shade'))
+  for(const k of ['logPolar','shade'])assert.equal(gs.filter(g=>g.lineage.experiment==='routing'&&g.lineage.mode===k).length,1-Number((joints||(river&&key%4===1))&&k==='shade'))
   const plumes=gs.filter(g=>g.lineage.experiment==='plumage')
   const leaves=gs.filter(g=>['frond','estuary'].includes(g.lineage.experiment))
   assert.equal(plumes.length,1);assert.equal(leaves.length,1)
@@ -234,7 +264,7 @@ for(const v of [1351,1354,1355,1359,1368,1369,1370,1371,1372,1373,1378,1379,1380
   assert(g.lineage.coverage>.14&&g.lineage.coverage<.61)
   audit(g.lineage.forms.map(a))
  }
- assert.equal(paths.length,v>=1570?key%2-filaments.length:v>=1446?1:v>=1419?2:v>=1410?3:0)
+ assert.equal(paths.length,v>=1570?key%2-filaments.length-Number(river&&key%4===3):v>=1446?1:v>=1419?2:v>=1410?3:0)
  const curves=gs.filter(g=>['tides','currents'].includes(g.lineage.experiment))
  assert.equal(curves.length,v>=1454?6-Number(foldSwap)-Number(harbor):v>=1419?5:0)
  for(const g of curves){
@@ -276,7 +306,7 @@ for(const v of [1351,1354,1355,1359,1368,1369,1370,1371,1372,1373,1378,1379,1380
  if(v>=1434)assert.equal(gs.filter(g=>'current' in g.lineage).length,v>=1527?14:v>=1464?16:v>=1446?18:20)
  for(const [kind,mode] of [['ore','plane'],['shoal','profile']]){
   const group=gs.filter(g=>g.lineage.experiment===kind)
-  assert.equal(group.length,v>=1486?1:0)
+  assert.equal(group.length,v>=1486?1-Number(fallow&&kind==='ore'):0)
   for(const g of group){
    assert.equal(g.lineage.mode,mode)
    assert.equal(new Set(g.lineage.parents).size,4)

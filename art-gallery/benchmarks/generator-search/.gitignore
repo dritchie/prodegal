@@ -1,8 +1,72 @@
+# Fallow measurement caches.
+/favorite-study/20270101/spatial/fallow*
+/favorite-study/20270101/color-scale/fallow*/
+/favorite-study/20270101/scales/fallow*
+/favorite-study/20270101/shadows/fallow*
+# Burdock comparisons with keeper designs.
+/favorite-study/20270101/spatial/burdock*
+/favorite-study/20270101/color-scale/burdock*/
+/favorite-study/20270101/scales/burdock*
+/favorite-study/20270101/shadows/burdock*
+# Mallow private measurement caches.
+/favorite-study/20270101/spatial/mallow*
+/favorite-study/20270101/scales/mallow*
+/favorite-study/20270101/shadows/mallow*
+/favorite-study/20270101/color-scale/mallow*/
+# Private measurements for Sorrel and its unfiltered comparison.
+/favorite-study/20270101/spatial/sorrel*
+/favorite-study/20270101/scales/sorrel*
+/favorite-study/20270101/shadows/sorrel*
+/favorite-study/20270101/color-scale/sorrel*/
+/favorite-study/20270101/color-scale/1760/
+/favorite-study/20270101/color-scale/best-1750-*/
+/favorite-study/20270101/spatial/best-1750-*
 # Private gallery references and comparisons, including the native
 # detail, shadow, color and layout measurements for Joints and light and Cut paper.
 /favorite-study/20270101/rotation/
 # Translation measurements on references, live batches and the trial galleries.
 /favorite-study/20270101/lattice/
+/favorite-study/20270101/spatial/best-1730-*
+/favorite-study/20270101/spatial/cutlight*
+/favorite-study/20270101/scales/cutlight*
+/favorite-study/20270101/shadows/cutlight*
+/favorite-study/20270101/color-scale/cutlight*/
+/favorite-study/20270101/color-scale/1740/
+/favorite-study/20270101/spatial/firstlines*
+/favorite-study/20270101/scales/firstlines*
+/favorite-study/20270101/shadows/firstlines*
+/favorite-study/20270101/color-scale/firstlines*/
+/favorite-study/20270101/color-scale/best-1730-*/
+/favorite-study/20270101/color-scale/watershed*
+/favorite-study/20270101/spatial/dendrite*
+/favorite-study/20270101/scales/dendrite*
+/favorite-study/20270101/shadows/dendrite*
+/favorite-study/20270101/color-scale/dendrite*
+/favorite-study/20270101/spatial/oxbow*
+/favorite-study/20270101/scales/oxbow*
+/favorite-study/20270101/shadows/oxbow*
+/favorite-study/20270101/color-scale/oxbow*/
+/favorite-study/20270101/spatial/swale*
+/favorite-study/20270101/scales/swale*
+/favorite-study/20270101/shadows/swale*
+/favorite-study/20270101/color-scale/swale*/
+/favorite-study/20270101/color-scale/riverbed*/
+/favorite-study/20270101/color-scale/best-1740-*/
+/favorite-study/20270101/spatial/best-1740-*
+# Watershed geometry and private comparisons.
+/favorite-study/20270101/spatial/watershed*
+/favorite-study/20270101/scales/watershed*
+/favorite-study/20270101/shadows/watershed*
+/favorite-study/20270101/spatial/riverbed*
+/favorite-study/20270101/scales/riverbed*
+/favorite-study/20270101/shadows/riverbed*
+/favorite-study/20270101/color-scale/1750/
+# Penumbra. Measurements of profiles, repeated motifs and light.
+/favorite-study/20270101/spatial/penumbra*
+/favorite-study/20270101/scales/penumbra*
+/favorite-study/20270101/shadows/penumbra*
+/favorite-study/20270101/color-scale/penumbra*/
+/favorite-study/20270101/penumbra/
 # Brocade. All native measurements and privately joined source references.
 /favorite-study/20270101/spatial/brocade*
 /favorite-study/20270101/scales/damask*
@@ -24,3 +88,6 @@
 /favorite-study/20270101/scales/islet*.json
 /favorite-study/20270101/shadows/cleave*.json
 /favorite-study/
+
+# Local full-resolution explicit preference study (graphs, labels and caches).
+/atelier-review-data/

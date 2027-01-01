@@ -49,7 +49,10 @@ const plans={
  1700:{depth:16,splice:.25,rarity:1.36},
  1710:{depth:16,splice:.25,rarity:1.36},
  1720:{depth:16,splice:.25,rarity:1.36},
- 1730:{depth:16,splice:.25,rarity:1.36}
+ 1730:{depth:16,splice:.25,rarity:1.36},
+ 1740:{depth:16,splice:.25,rarity:1.36},
+ 1750:{depth:16,splice:.25,rarity:1.36},
+ 1760:{depth:16,splice:.25,rarity:1.36}
 }
 export function bestBatch(revision,page){
  const plan=plans[revision]

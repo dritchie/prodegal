@@ -11,6 +11,9 @@ case "$study" in
  silk) shuffle=172465 ;;
  marsh) shuffle=251964 ;;
  sedge) shuffle=628093 ;;
+ fallow) shuffle=476219 ;;
+ riverbed) shuffle=824707 ;;
+ cutlight) shuffle=471029 ;;
  palisade) shuffle=295957 ;;
  selvedge) shuffle=319887 ;;
  tessera) shuffle=864533 ;;
